@@ -454,6 +454,8 @@ export function Details({
   );
   const syss = new Set(parts.map((m) => m.system));
   const id = first.system;
+  const hasZA = parts.some((p) => p.id.startsWith('ZA:'));
+  const mixedZA = hasZA && parts.some((p) => !p.id.startsWith('ZA:'));
   const donor = parts.find((p) => p.fittedSource)?.fittedSource;
   const donorName =
     donor === 'CT'
@@ -462,13 +464,15 @@ export function Details({
         ? 'HuBMAP · Visible Human Male'
         : 'BodyParts3D · Male';
   const mixed = donor && parts.some((p) => !p.fittedSource);
-  const actual = donor
-    ? (mixed ? source.dataset + ' + ' : '') + donorName
-    : syss.has('borrowed')
-      ? 'Fitted bones · BodyParts3D'
-      : syss.has('donor-muscle')
-        ? 'Donor leg muscles · Andreassen et al.'
-        : source.dataset;
+  const actual = hasZA
+    ? (mixedZA ? source.dataset + ' + ' : '') + 'Z-Anatomy · CC BY-SA 4.0'
+    : donor
+      ? (mixed ? source.dataset + ' + ' : '') + donorName
+      : syss.has('borrowed')
+        ? 'Fitted bones · BodyParts3D'
+        : syss.has('donor-muscle')
+          ? 'Donor leg muscles · Andreassen et al.'
+          : source.dataset;
   const note = isBoneHub ? boneNote(concept.name) : undefined;
   const card = medicalCard(concept.name);
   const description =

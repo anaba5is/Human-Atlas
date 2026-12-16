@@ -38,6 +38,7 @@ function provenance(sex, part, atlas) {
   if (sex === 'male') {
     if (id.startsWith('FIT:lung')) return { tier: 'registered', source: 'HuBMAP lung, male v1.4' };
     if (id.startsWith('FIT:')) return { tier: 'registered', source: 'TotalSegmentator CT (different male)' };
+    if (id.startsWith('ZA:')) return { tier: 'registered', source: 'Z-Anatomy (CC BY-SA 4.0)' };
     if (/^FJ\d+M$/.test(id)) return { tier: 'mirrored', source: atlas.source };
     return { tier: 'native', source: atlas.source };
   }

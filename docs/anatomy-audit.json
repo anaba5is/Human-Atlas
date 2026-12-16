@@ -4,24 +4,24 @@
   "male": {
    "file": "atlas.json",
    "source": "BodyParts3D",
-   "parts": 2262,
-   "triangles": 2310717,
+   "parts": 2281,
+   "triangles": 2340181,
    "sourceTriangles": 6681030,
    "provenance": {
     "native": 1993,
     "mirrored": 241,
-    "registered": 28
+    "registered": 47
    },
    "provenanceTriangles": {
     "native": 1975620,
     "mirrored": 312648,
-    "registered": 22449
+    "registered": 51913
    },
    "systems": {
     "skeletal": 296,
     "sensory": 45,
-    "nervous": 139,
-    "connective": 40,
+    "nervous": 149,
+    "connective": 41,
     "muscular": 402,
     "arterial": 639,
     "cardiac": 23,
@@ -29,7 +29,7 @@
     "venous": 404,
     "digestive": 97,
     "respiratory": 146,
-    "lymphatic": 3,
+    "lymphatic": 11,
     "integumentary": 5,
     "reproductive": 12,
     "urinary": 6
@@ -217,10 +217,15 @@
      "region": "Thorax: wall",
      "structure": "Intercostal nerves",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left intercostal nerves",
+      "Right intercostal nerves"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Thorax: wall",
@@ -235,10 +240,14 @@
      "region": "Thorax: pleura and lungs",
      "structure": "Parietal pleura",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Parietal pleura"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Thorax: pleura and lungs",
@@ -689,19 +698,29 @@
      "region": "Thorax: mediastinum",
      "structure": "Mediastinal lymph nodes",
      "priority": "high",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Inferior tracheobronchial lymph nodes",
+      "Superior tracheobronchial lymph nodes"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Thorax: nerves",
      "structure": "Vagus nerve",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left vagus nerve",
+      "Right vagus nerve"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Thorax: nerves",
@@ -725,10 +744,16 @@
      "region": "Thorax: nerves",
      "structure": "Sympathetic trunk",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 4,
+     "examples": [
+      "Left sympathetic trunk",
+      "Right sympathetic trunk",
+      "Left ganglia of sympathetic trunk"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Thorax: nerves",
@@ -861,10 +886,16 @@
      "region": "Other regions",
      "structure": "Lymph nodes (any)",
      "priority": "high",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 8,
+     "examples": [
+      "Inferior tracheobronchial lymph nodes",
+      "Superior tracheobronchial lymph nodes",
+      "Paratracheal thoracic lymph nodes"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Other regions",
@@ -906,13 +937,13 @@
     }
    ],
    "geometry": {
-    "parts": 2262,
-    "closed": 1992,
+    "parts": 2281,
+    "closed": 2011,
     "open": 31,
     "nonManifold": 242,
     "inconsistentWinding": 0,
     "inverted": 0,
-    "withFragments": 229,
+    "withFragments": 232,
     "degenerateTriangles": 3411,
     "tinyTriangleBudget": 5
    },

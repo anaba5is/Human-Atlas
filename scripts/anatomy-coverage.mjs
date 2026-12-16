@@ -52,7 +52,7 @@ export const COVERAGE = [
   { region: 'Thorax: mediastinum', structure: 'Inferior vena cava', match: 'inferior vena cava', priority: 'critical' },
   { region: 'Thorax: mediastinum', structure: 'Brachiocephalic veins', match: 'brachiocephalic vein', priority: 'critical' },
   { region: 'Thorax: mediastinum', structure: 'Brachiocephalic trunk', match: 'brachiocephalic (artery|trunk)', priority: 'critical' },
-  { region: 'Thorax: mediastinum', structure: 'Ligamentum arteriosum', match: 'ligamentum arteriosum|arterial ligament', priority: 'high' },
+  { region: 'Thorax: mediastinum', structure: 'Ligamentum arteriosum', match: 'ligamentum arteriosum|arterial ligament', exclude: 'lymph node|node of', priority: 'high' },
   { region: 'Thorax: mediastinum', structure: 'Azygos vein', match: '^azygos vein', priority: 'critical' },
   { region: 'Thorax: mediastinum', structure: 'Hemiazygos veins', match: 'hemiazygos', priority: 'high' },
   { region: 'Thorax: mediastinum', structure: 'Esophagus', match: 'esophagus|oesophagus', priority: 'critical' },

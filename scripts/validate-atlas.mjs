@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 // Each reference body ships a fixed inventory; a drift in either is a build fault.
-const EXPECTED={'atlas.json':{parts:2262,concepts:3461},'atlas-female.json':{parts:1226,concepts:1446}};
+const EXPECTED={'atlas.json':{parts:2281,concepts:3484},'atlas-female.json':{parts:1226,concepts:1446}};
 const filename=process.argv[2]??'atlas.json';
 const base=new URL('../public/models/',import.meta.url),atlas=JSON.parse(fs.readFileSync(new URL(filename,base)));
 const expected=EXPECTED[filename];assert.ok(expected,`No expected inventory recorded for ${filename}.`);

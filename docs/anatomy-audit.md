@@ -10,12 +10,12 @@ This audit measures the shipped geometry. It finds coverage gaps, mixed sources 
 | --- | --- | ---: | ---: |
 | native | Same specimen as the reference body | 1,993 | 964 |
 | mirrored | Source-published mirror of the contralateral mesh | 241 | 0 |
-| registered | Different same-sex specimen aligned onto this body | 28 | 81 |
+| registered | Different same-sex specimen aligned onto this body | 47 | 81 |
 | approximate | Cross-sex donor or landmark-only alignment | 0 | 181 |
 
-Native geometry carries 85.5% of male triangles and 82.4% of female triangles.
+Native geometry carries 84.4% of male triangles and 82.4% of female triangles.
 
-Male lymphatic meshes: 3. Female muscular meshes: 17, of which most are registered or approximate donors.
+Male lymphatic meshes: 11. Female muscular meshes: 17, of which most are registered or approximate donors.
 
 ## Coverage
 
@@ -37,14 +37,14 @@ Male lymphatic meshes: 3. Female muscular meshes: 17, of which most are register
 | Diaphragm | critical | mesh (1) | mesh (3, native/approximate) | Diaphragm |
 | Internal thoracic artery | critical | mesh (2) | missing | Right internal thoracic artery |
 | Posterior intercostal arteries | high | mesh (6) | missing | Right first posterior intercostal artery |
-| Intercostal nerves | critical | missing | missing |  |
+| Intercostal nerves | critical | mesh (2, registered) | missing | Left intercostal nerves |
 | Breast / mammary gland | high | missing | grouped |  |
 
 ### Thorax: pleura and lungs
 
 | Structure | Priority | Male | Female | Male example |
 | --- | --- | --- | --- | --- |
-| Parietal pleura | critical | missing | missing |  |
+| Parietal pleura | critical | mesh (1, registered) | missing | Parietal pleura |
 | Visceral pleura | high | missing | missing |  |
 | Lung (whole organ) | critical | grouped | grouped |  |
 | Lung lobes | critical | grouped | missing |  |
@@ -90,16 +90,16 @@ Male lymphatic meshes: 3. Female muscular meshes: 17, of which most are register
 | Esophagus | critical | mesh (1) | mesh (1, registered) | Esophagus |
 | Thymus | high | mesh (2) | mesh (2) | Left lobe of thymus |
 | Thoracic duct | critical | missing | missing |  |
-| Mediastinal lymph nodes | high | missing | missing |  |
+| Mediastinal lymph nodes | high | mesh (2, registered) | missing | Inferior tracheobronchial lymph nodes |
 
 ### Thorax: nerves
 
 | Structure | Priority | Male | Female | Male example |
 | --- | --- | --- | --- | --- |
-| Vagus nerve | critical | missing | missing |  |
+| Vagus nerve | critical | mesh (2, registered) | missing | Left vagus nerve |
 | Recurrent laryngeal nerves | critical | missing | missing |  |
 | Phrenic nerves | critical | missing | missing |  |
-| Sympathetic trunk | critical | missing | missing |  |
+| Sympathetic trunk | critical | mesh (4, registered) | missing | Left sympathetic trunk |
 | Splanchnic nerves | high | missing | missing |  |
 | Cardiac plexus | medium | missing | missing |  |
 | Spinal cord (thoracic) | high | mesh (1) | mesh (29) | Central canal of spinal cord |
@@ -118,14 +118,14 @@ Male lymphatic meshes: 3. Female muscular meshes: 17, of which most are register
 | Transversus abdominis | critical | missing | missing |  |
 | Inguinal ligament / canal | high | missing | missing |  |
 | Peritoneum / greater omentum | high | grouped | mesh (1) |  |
-| Lymph nodes (any) | high | missing | mesh (6) |  |
+| Lymph nodes (any) | high | mesh (8, registered) | mesh (6) | Inferior tracheobronchial lymph nodes |
 | Cisterna chyli | medium | missing | missing |  |
 | Joint ligaments (any) | high | mesh (18) | mesh (31) | Check ligament of left lateral rectus |
 | Thyroid gland | high | mesh (1, registered) | mesh (1, registered) | Thyroid gland |
 
-Of 72 checklist structures, the male model has 42 with meshes, 3 grouped and 27 missing. The female model has 33, 3 and 36.
+Of 72 checklist structures, the male model has 48 with meshes, 3 grouped and 21 missing. The female model has 33, 3 and 36.
 
-**Missing from both bodies:** Intercostal nerves (critical), Parietal pleura (critical), Visceral pleura (high), Fibrous pericardium (critical), Transverse / oblique pericardial sinus (high), Conduction system (SA/AV node) (medium), Ligamentum arteriosum (high), Thoracic duct (critical), Mediastinal lymph nodes (high), Vagus nerve (critical), Recurrent laryngeal nerves (critical), Phrenic nerves (critical), Sympathetic trunk (critical), Splanchnic nerves (high), Cardiac plexus (medium), Brachial plexus (critical), Median / ulnar / radial nerves (critical), Lumbosacral plexus (critical), Sciatic / femoral nerves (critical), Rectus abdominis (critical), Internal oblique (critical), Transversus abdominis (critical), Inguinal ligament / canal (high), Cisterna chyli (medium).
+**Missing from both bodies:** Visceral pleura (high), Fibrous pericardium (critical), Transverse / oblique pericardial sinus (high), Conduction system (SA/AV node) (medium), Ligamentum arteriosum (high), Thoracic duct (critical), Recurrent laryngeal nerves (critical), Phrenic nerves (critical), Splanchnic nerves (high), Cardiac plexus (medium), Brachial plexus (critical), Median / ulnar / radial nerves (critical), Lumbosacral plexus (critical), Sciatic / femoral nerves (critical), Rectus abdominis (critical), Internal oblique (critical), Transversus abdominis (critical), Inguinal ligament / canal (high), Cisterna chyli (medium).
 
 ## Mesh geometry
 
@@ -133,19 +133,19 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 
 | Check | Male | Female |
 | --- | ---: | ---: |
-| Meshes | 2,262 | 1,226 |
-| Closed, manifold surfaces | 1,992 | 732 |
+| Meshes | 2,281 | 1,226 |
+| Closed, manifold surfaces | 2,011 | 732 |
 | Meshes with holes (boundary edges) | 31 | 465 |
 | Meshes with non-manifold edges | 242 | 49 |
 | Meshes with inconsistent face winding | 0 | 4 |
 | Closed meshes with inverted normals | 0 | 2 |
-| Meshes with small detached fragments | 229 | 39 |
+| Meshes with small detached fragments | 232 | 39 |
 | Degenerate triangles | 3,411 | 596 |
 | Meshes under 60 triangles | 5 | 23 |
 
 Detached fragments include structures that are legitimately multi-part, such as intercostal muscles in separate spaces. Holes and non-manifold edges are the actionable defects; holes in the HuBMAP lung segments are walls stored once and shared with a neighbor.
 
-Triangle budget: male 2,310,717 of 6,681,030 source triangles (65.4% removed); female 2,798,840 of 7,786,935 (64.1% removed). The male source is already BodyParts3D's 99% reduction set.
+Triangle budget: male 2,340,181 of 6,681,030 source triangles (65.0% removed); female 2,798,840 of 7,786,935 (64.1% removed). The male source is already BodyParts3D's 99% reduction set.
 
 ### Male: largest topology defects
 
