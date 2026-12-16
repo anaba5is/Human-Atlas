@@ -211,13 +211,13 @@ export function Study({
             )}
             {step.clinical && (
               <div className="clinical-note">
-                <b>Clinical connection</b>
+                <b>Clinical</b>
                 <p>{step.clinical}</p>
               </div>
             )}
             {last && (
               <div className="transfer">
-                <b>Before the practical</b>
+                <b>Check yourself</b>
                 <p>{connections[lesson.id]}</p>
                 <details className="self-check">
                   <summary>
@@ -447,32 +447,26 @@ export function Study({
             )}
           </>
         ) : isResult ? (
-          <>
-            <button
-              className="primary"
-              onClick={() =>
-                transition(
-                  begin(
-                    lesson.modules && !missed.length ? mixedSet(path, (lesson.round ?? 0) + 1) : lesson,
-                    'quiz',
-                    0,
-                    missed.length ? missed : undefined,
-                  ),
-                )
-              }
-            >
-              <RotateCcw />{' '}
-              {missed.length
-                ? `Retry ${missed.length} missed`
-                : lesson.modules
-                  ? 'New cumulative round'
-                  : 'Retake practical'}
-            </button>
-            <button className="quiet" onClick={() => onLibrary()}>
-              Course outline
-              <ChevronRight />
-            </button>
-          </>
+          <button
+            className="primary"
+            onClick={() =>
+              transition(
+                begin(
+                  lesson.modules && !missed.length ? mixedSet(path, (lesson.round ?? 0) + 1) : lesson,
+                  'quiz',
+                  0,
+                  missed.length ? missed : undefined,
+                ),
+              )
+            }
+          >
+            <RotateCcw />{' '}
+            {missed.length
+              ? `Retry ${missed.length} missed`
+              : lesson.modules
+                ? 'New cumulative round'
+                : 'Retake practical'}
+          </button>
         ) : (
           <>
             <button className="primary" disabled={!response || !ready} onClick={goNext}>

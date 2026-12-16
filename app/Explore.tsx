@@ -284,17 +284,6 @@ export function Layers({
           ))}
         </div>
       )}
-      {!bones && !regionTab && activeRegion !== 'lungs' && (
-        <div className="organ-shortcuts" role="group" aria-label="Organ views">
-          {regions
-            .filter((r) => r.id === 'lungs' || r.id === 'stomach')
-            .map((r) => (
-              <button key={r.id} onClick={() => setRegion(r)} aria-pressed={activeRegion === r.id}>
-                {r.id === 'lungs' ? 'Lungs' : 'Stomach'} <ChevronRight size={13} />
-              </button>
-            ))}
-        </div>
-      )}
       <footer className="layer-foot">
         {hidden ? (
           <button className="restore" onClick={restore}>
@@ -479,12 +468,12 @@ export function Details({
     note?.text ??
     (described(concept.name) || syss.size === 1 ? explanation(concept.name, id, atlas.sex) : '');
   return (
-    <aside key={concept.id} className="details panel reader" aria-label={'SELECTED STRUCTURE'}>
+    <aside key={concept.id} className="details panel reader" aria-label={'Selected structure'}>
       <div className="panel-head">
         <span className="detail-type">
           <SystemGlyph id={id} />
           {scene.isolate && <strong role="status">Isolated · </strong>}
-          {syss.size === 1 ? systemName(id) : 'ANATOMY'}
+          {syss.size === 1 ? systemName(id) : 'Anatomy'}
         </span>
         <IconButton title={pinned ? 'Remove bookmark' : 'Save structure'} onClick={pin} active={pinned}>
           {pinned ? <BookmarkCheck /> : <Bookmark />}
@@ -514,7 +503,7 @@ export function Details({
                 )}
                 {card.attachments && (
                   <div className="medical-fact">
-                    <dt>Attachments / Relations</dt>
+                    <dt>Attachments</dt>
                     <dd>{card.attachments}</dd>
                   </div>
                 )}
@@ -526,7 +515,7 @@ export function Details({
                 )}
                 {card.bloodSupply && (
                   <div className="medical-fact">
-                    <dt>Blood supply</dt>
+                    <dt>Vascular</dt>
                     <dd>{card.bloodSupply}</dd>
                   </div>
                 )}
@@ -534,7 +523,7 @@ export function Details({
             )}
             {card.clinical && (
               <div className="medical-clinical">
-                <strong>Clinical correlate</strong>
+                <strong>Clinical</strong>
                 <p>{card.clinical}</p>
               </div>
             )}

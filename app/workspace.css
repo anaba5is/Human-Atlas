@@ -19,9 +19,10 @@
 }
 .details .detail-actions .primary,
 .details .detail-actions .outline {
-  min-height: 34px;
+  min-height: 33px;
   padding-block: 6px;
   font-size: 12.5px;
+  border-radius: 9px;
 }
 .details .detail-actions .actions-row {
   gap: 6px;
@@ -416,6 +417,9 @@
 }
 .bone-list small {
   margin-left: auto;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
   color: var(--muted);
 }
 /* Part manipulation */
@@ -756,7 +760,7 @@
   }
 }
 
-/* Preclinical medical reference card in Details inspector */
+/* Preclinical medical reference property sheet in Details inspector */
 .reader .medical-summary {
   font-size: 13.5px;
   line-height: 1.58;
@@ -764,43 +768,43 @@
 }
 .medical-facts {
   margin-top: 14px;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 10px;
-  padding-top: 13px;
-  border-top: 1px solid var(--line);
 }
 .medical-fact {
   display: grid;
-  gap: 2px;
+  gap: 3px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
 }
 .medical-fact dt {
-  font-size: 10.5px;
-  font-weight: 620;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--teal);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
 }
 .medical-fact dd {
   font-size: 12.5px;
-  line-height: 1.52;
-  color: var(--body);
+  line-height: 1.54;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 .medical-clinical {
-  margin-top: 14px;
-  padding: 11px 13px;
-  border-radius: 10px;
-  background: var(--warm);
-  border-left: 3px solid var(--accent);
+  margin-top: 10px;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
 }
 .medical-clinical strong {
   display: block;
-  font-size: 11px;
-  font-weight: 640;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 4px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+  margin-bottom: 3px;
 }
 .reader .medical-clinical p {
   font-size: 12.5px;
@@ -886,39 +890,49 @@
 
 .organ-shortcuts {
   display: flex;
-  gap: 5px;
-  margin: 5px 12px;
+  gap: 2px;
+  margin: 6px 12px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--fill);
 }
 .organ-shortcuts button {
   flex: 1;
-  min-height: 32px;
-  font-size: 12px;
-  font-weight: 550;
-  border-radius: 8px;
-  color: var(--teal);
-  background: var(--mint);
+  min-height: 28px;
+  font-size: 11.5px;
+  font-weight: 520;
+  border-radius: 6px;
+  color: var(--muted);
+  background: transparent;
   gap: 5px;
 }
-.organ-shortcuts button:hover { background: var(--over); }
+.organ-shortcuts button:hover {
+  color: var(--ink);
+}
 .organ-origin {
   display: grid;
   margin: 8px 0 14px;
   padding: 8px 11px;
-  gap: 3px;
-  color: var(--body);
-  border-left: 2px solid var(--teal);
-  background: var(--mint);
+  gap: 2px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--soft);
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.42;
 }
-.organ-origin strong { color: var(--teal); }
+.organ-origin strong {
+  color: var(--ink);
+  font-weight: 540;
+}
 .organ-shortcuts[aria-label="Lung layers"] button {
-  background: var(--fill);
-  color: var(--body);
+  background: transparent;
+  color: var(--muted);
 }
 .organ-shortcuts[aria-label="Lung layers"] button[aria-pressed="true"] {
-  background: var(--teal);
-  color: var(--surface);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
 }
 
 /* Side-by-side Male vs. Female Comparison View */

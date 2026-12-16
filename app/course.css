@@ -54,18 +54,9 @@
   gap: 12px;
   margin-left: auto;
 }
-.course-status > div {
-  display: flex;
-  gap: 3px;
-}
-.course-status i {
-  height: 6px;
-  width: 11px;
-  background: var(--fill);
-  border-radius: 2px;
-}
-.course-status i[data-done='true'] {
-  background: var(--teal);
+.course-status > span {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
 }
 .curriculum {
   display: grid;
@@ -258,6 +249,10 @@
 .unit-image div {
   top: 18px;
   left: 24px;
+  font:
+    500 11.5px 'Geist Variable',
+    sans-serif;
+  letter-spacing: 0;
 }
 .unit-image span {
   bottom: 14px;
@@ -421,25 +416,26 @@
   gap: 6px;
 }
 .clinical-note {
-  margin-top: 15px;
-  padding: 11px 13px;
-  border-radius: 10px;
-  background: var(--warm);
-  border-left: 3px solid var(--accent);
+  margin-top: 14px;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+  border-left: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .clinical-note b {
   display: block;
-  font-size: 11px;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--accent);
-  font-weight: 630;
+  font-size: 11.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+  font-weight: 500;
 }
 .study .reader-scroll .clinical-note p {
-  margin-top: 4px;
-  font-size: 13px;
-  line-height: 1.56;
-  color: var(--ink);
+  margin-top: 5px;
+  font-size: 13.5px;
+  line-height: 1.58;
+  color: var(--body);
 }
 .study-actions .quiet svg {
   height: 14px;
@@ -447,20 +443,27 @@
 }
 .study .next-unit {
   width: 100%;
-  margin-top: 17px;
+  margin-top: 18px;
   text-align: start;
   justify-content: space-between;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 9px;
+  padding: 12px 13px;
+  font-size: 13px;
+  font-weight: 520;
+}
+.study .next-unit:hover {
   background: var(--soft);
-  color: var(--body);
-  border-radius: 8px;
-  padding: 11px 12px;
-  font-size: 12px;
+  border-color: var(--line-strong);
 }
 .study .next-unit small {
   display: block;
   color: var(--muted);
-  font-size: 11px;
-  margin-bottom: 3px;
+  font-size: 11.5px;
+  font-weight: 450;
+  margin-bottom: 2px;
 }
 @media (max-height: 760px) {
   .course-dialog {
@@ -495,8 +498,7 @@
   .course-bar {
     gap: 10px;
   }
-  .course-brand span,
-  .course-status > div {
+  .course-brand span {
     display: none;
   }
   .unit-copy {
@@ -589,9 +591,6 @@
 .course-dialog .curriculum {
   grid-template-columns: clamp(310px, 31vw, 370px) minmax(0, 1fr);
 }
-.course-status i {
-  width: 8px;
-}
 .course-dialog .syllabus {
   padding: 5px 10px 12px;
 }
@@ -666,6 +665,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+.chapter-opener .overline {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
 }
 .chapter-opener img {
   object-fit: contain;
@@ -870,10 +876,25 @@
   min-height: 33px;
   margin-top: 10px;
 }
+.study .reader-scroll {
+  padding-top: 6px;
+  padding-bottom: 34px;
+}
+.study .study-index {
+  font-size: 11.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.study .study-index span:first-child {
+  color: var(--ink);
+}
 .study .reader-scroll .category {
   display: block;
-  color: var(--teal);
-  font-weight: 540;
+  color: var(--muted);
+  font-weight: 500;
 }
 .study .sources a {
   flex-shrink: 0;
@@ -884,9 +905,6 @@
   }
   .course-dialog .curriculum {
     grid-template-columns: 313px minmax(0, 1fr);
-  }
-  .course-status > div {
-    display: none;
   }
   .chapter-reading > section p {
     font-size: 14px;
@@ -943,23 +961,24 @@
   .course-dialog .course-nav {
     min-width: 0;
   }
-  .course-dialog .course-status i {
-    width: 6px;
-  }
 }
 .transfer {
-  padding-top: 14px;
-  margin-top: 15px;
+  padding: 14px 0 0;
+  margin-top: 16px;
   border-top: 1px solid var(--line);
+  background: transparent;
 }
 .transfer b {
-  font-size: 12.5px;
-  font-weight: 580;
-  color: var(--accent);
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
 }
 .transfer p {
   font-size: 13.5px;
+  line-height: 1.58;
   margin-top: 5px;
+  color: var(--body);
 }
 @media (min-width: 1200px) and (min-height: 780px) {
   .study.reader .reader-scroll p {
@@ -968,19 +987,23 @@
   }
 }
 .case-scenario {
-  margin: 15px 0;
-  padding: 15px 18px;
-  border-radius: 10px;
-  background: var(--mint);
+  margin: 18px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
 }
 .case-scenario strong {
-  font-size: 12px;
-  color: var(--teal);
-  font-weight: 590;
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 500;
 }
 .case-scenario p {
   margin-top: 5px;
-  font-size: 13px;
+  font-size: 13.5px;
+  line-height: 1.58;
+  color: var(--body);
 }
 .lab-badges {
   margin-left: auto;
@@ -1021,15 +1044,16 @@
   align-items: center;
   gap: 5px;
   font-size: 11px;
-  padding: 4px 8px;
+  padding: 3px 7px;
   min-height: 24px;
   border-radius: 6px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--body);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
 }
 .course-backup button:hover {
   background: var(--over);
+  border-color: var(--line);
   color: var(--ink);
 }
 .course-backup button svg {
@@ -1051,24 +1075,38 @@
 
 /* Active 3D prompt and pre-practical self-check */
 .cue.try-3d {
-  border-left: 3px solid var(--teal);
+  border-top: 1px solid var(--line);
+  border-left: 0;
+  border-radius: 0;
+  padding: 11px 0 0;
+  margin-top: 14px;
+  background: transparent;
+  color: var(--body);
+  gap: 9px;
+}
+.cue.try-3d svg {
+  color: var(--teal);
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
 }
 .self-check {
   margin-top: 12px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--soft);
-  padding: 0 12px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
 }
 .self-check summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 38px;
+  min-height: 36px;
   font-size: 12px;
-  font-weight: 590;
-  color: var(--teal);
+  font-weight: 520;
+  color: var(--ink);
   cursor: pointer;
   list-style: none;
 }

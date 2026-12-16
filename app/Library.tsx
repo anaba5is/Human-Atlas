@@ -198,11 +198,6 @@ export function Library({
           <span>
             {completed.length} / {path.length} tested
           </span>
-          <div>
-            {path.map((u) => (
-              <i key={u.id} data-done={records[u.id]?.score != null} />
-            ))}
-          </div>
         </div>
         <Close onClick={onClose} />
       </div>
@@ -344,7 +339,7 @@ export function Library({
               {lab ? (
                 <>
                   <div className="unit-image">
-                    <div>LAB {labNumber(lab.id)}</div>
+                    <div>Lab {labNumber(lab.id)}</div>
                     <img src={`./plates/${lab.id}.png`} alt={lab.region + ' anatomy'} />
                     <span>
                       {lab.sex === 'female' ? 'Human Reference Atlas · Female' : 'BodyParts3D · Male'}
