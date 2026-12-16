@@ -7,6 +7,7 @@ type Pose = { center: Vector3; distance: number; yaw: number; pitch: number };
 const radians = MathUtils.degToRad;
 const clamp = MathUtils.clamp;
 const limit = radians(79);
+const flightDuration = 0.38;
 const pose = (): Pose => ({ center: new Vector3(), distance: 1, yaw: 0, pitch: 0 });
 
 /** A grab moves in a plane through the actual surface hit, parallel to the
@@ -92,6 +93,8 @@ export class Navigation {
   private shiftX = 0;
   private shiftY = 0;
   private speed = 16;
+  // A finite ease for deliberate camera flights. Pointer gestures retain fast damping.
+  private flight = 0;
   private initialized = false;
   private manualScale = false;
   private kind: Scope = 'body';
@@ -123,6 +126,7 @@ export class Navigation {
 
   // Stop residual orbit/zoom damping so the point under the finger is fixed.
   hold() {
+    this.flight = 0;
     this.goal.center.copy(this.current.center);
     this.goal.yaw = this.current.yaw;
     this.goal.pitch = this.current.pitch;
@@ -133,7 +137,7 @@ export class Navigation {
     this.bounds.union(box);
   }
 
-  fit(boxes: readonly Box3[], kind: Scope, view: View, angle?: number, keepPose = false, keepOrbit = false) {
+  fit(boxes: readonly Box3[], kind: Scope, view: View, angle?: number, keepPose = false, keepOrbit = false, preserveAngle = false) {
     if (!boxes.length) return;
     const goal = this.goal;
     const relative = goal.distance / this.fitted;
@@ -145,7 +149,7 @@ export class Navigation {
     for (const box of boxes) this.bounds.union(box);
     this.bounds.getCenter(this.center);
     if (!preserveScale) goal.center.copy(this.center);
-    if (!keepPose && !keepOrbit) {
+    if (!keepPose && !keepOrbit && !preserveAngle) {
       const yaw =
         angle ?? { front: 0, 'three-quarter': 23, side: 90, back: 180, superior: 0, inferior: 0 }[view];
       const turn = radians(yaw) - this.current.yaw;
@@ -170,6 +174,7 @@ export class Navigation {
     }
     goal.distance = this.fitted * (preserveScale ? clamp(relative, 0.001, 3) : 1);
     this.speed = 13;
+    this.flight = this.initialized && !keepPose && !keepOrbit ? flightDuration : 0;
     if (!this.initialized || fromGrid) {
       this.initialized = true;
       this.step(0, true);
@@ -369,7 +374,15 @@ export class Navigation {
   step(dt: number, snap = false) {
     const goal = this.goal,
       current = this.current;
-    const t = snap ? 1 : 1 - Math.exp(-this.speed * dt);
+    let t = snap ? 1 : 1 - Math.exp(-this.speed * dt);
+    if (snap || this.speed !== 13) this.flight = 0;
+    if (this.flight > 0) {
+      // Ratio of remaining smoothstep weights avoids dependence on frame rate.
+      const before = this.flight;
+      this.flight = Math.max(0, before - dt);
+      t = 1 - MathUtils.smoothstep(this.flight, 0, flightDuration) / MathUtils.smoothstep(before, 0, flightDuration);
+      if (!this.flight) snap = true;
+    }
     const mix = (a: number, b: number, epsilon: number) =>
       Math.abs(a - b) < epsilon || snap ? b : MathUtils.lerp(a, b, t);
     const epsilon = Math.min(goal.distance, current.distance) * 0.00005;

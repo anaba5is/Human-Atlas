@@ -271,6 +271,20 @@ export function Layers({
           </div>
         </>
       )}
+      {!bones && (sex === 'male' || activeRegion === 'lungs' || activeRegion === 'abdomen' || activeRegion === 'thorax') && (
+        <a className="source-route" href={sex === 'male'
+          ? '?body=female&region=lungs&layout=explode'
+          : activeRegion === 'lungs'
+            ? '?body=male&region=lungs&layout=explode'
+            : activeRegion === 'abdomen'
+              ? '?body=male&region=abdomen&layout=explode'
+              : '?body=male&region=thorax&layout=explode'}>
+          <span>{sex === 'male' ? 'Lung surfaces · Female' : activeRegion === 'lungs'
+            ? 'Lung branches · Male' : activeRegion === 'abdomen'
+              ? 'Stomach · Male' : 'Diaphragm · Male'}</span>
+          <ChevronRight size={15} />
+        </a>
+      )}
       <footer className="layer-foot">
         {hidden ? (
           <button className="restore" onClick={restore}>
@@ -449,6 +463,7 @@ export function Details({
       <div className="panel-head">
         <span className="detail-type">
           <SystemGlyph id={id} />
+          {scene.isolate && <strong role="status">Isolated · </strong>}
           {syss.size === 1 ? systemName(id) : 'ANATOMY'}
         </span>
         <IconButton title={pinned ? 'Remove bookmark' : 'Save structure'} onClick={pin} active={pinned}>
@@ -458,6 +473,11 @@ export function Details({
       </div>
       <div className="reader-scroll">
         <h2>{displayName(concept.name)}</h2>
+        {atlas.sex === 'male' && /lung|pulmonary|bronch/i.test(concept.name) && (
+          <a className="source-route" href="?body=female&region=lungs&layout=explode">
+            Explore lung surfaces on the female model <ChevronRight size={15} />
+          </a>
+        )}
 
         {card ? (
           <>

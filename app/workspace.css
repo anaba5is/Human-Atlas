@@ -832,3 +832,22 @@
     }
   }
 }
+
+.source-route {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin: 5px 12px;
+  padding: 9px 10px;
+  background: var(--mint);
+  color: var(--teal);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 550;
+  text-decoration: none;
+}
+.source-route:hover { text-decoration: underline; }
+.source-route svg { flex: none; }
+.reader .source-route { margin: 10px 0; }

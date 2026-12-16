@@ -10,6 +10,8 @@ Bring an independent science graduate to **U.S. preclinical medical school gross
 
 ## Current Baseline (Shipped)
 
+- **Lung exploration and camera feedback.** The HRA lung region separates the two lungs around the airway tree, with independent drag and return. BodyParts3D retains its own branch view. Camera fits ease into position and isolated or returning structures briefly change color. Reduced motion uses immediate updates.
+
 - **Laptop interaction feedback:** Sliding selection indicators for dissection, slice axes and course tracks, dock entry and search reveal. Reduced motion keeps changes immediate.
 
 - **3D spatial exploration (`Body / Systems / Parts`):** Replaced the flat 2D tile Inventory dock mode with a true 3D spatial `Parts` spread (`explode = 0.65`, `spreadBy = 'part'`) so learners can orbit/rotate/move around all visible structures and click any part to pop up structured medical details. (`?layout=inventory` routes to 3D `Parts` spread.)

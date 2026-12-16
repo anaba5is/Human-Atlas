@@ -55,6 +55,8 @@ Each lesson links to written references, including [Michigan Medicine BlueLink](
 
 ## Explore
 
+[Move the lungs](https://anaba5is.github.io/Human-Atlas/?body=female&region=lungs&layout=explode) in the female Human Reference Atlas. **Lungs** separates the two lungs around the airway tree. **Organ** lets you drag one intact lung. Switch to **Part** to move a single segment. **Return group** reverses a drag. **Body** closes the spread. The [male branch view](https://anaba5is.github.io/Human-Atlas/?body=male&region=lungs&layout=explode) shows bronchi and vessels without outer lung surfaces. A reference switch loads a separate model.
+
 **Try the sternum exercise.** Open the [male thorax](https://anaba5is.github.io/Human-Atlas/?body=male&region=thorax&layout=explode), drag the sternum aside, and follow the line back to its original position. Drag empty space to orbit. Use **Return part** to put it back, **Cmd/Ctrl + Z** to undo a move, or **Body** to reassemble everything. **Systems** separates intact systems. **Parts** spreads individual structures. Select **Hold in place** to keep the target at its original position as the surrounding structures separate. In a teaching step, use **Move parts** to uncover a deeper structure. Tests always open in their prescribed view.
 
 - Choose a reference body. **Regions** opens a framed anatomical group. The same region stays selected when you change bodies. The anatomical inventories differ.

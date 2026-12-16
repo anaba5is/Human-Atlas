@@ -61,6 +61,7 @@ export type MoveHistoryEntry = {
 };
 export interface ClipPlane {axis:ClipAxis;position:number;flip?:boolean}
 export interface SceneState {
+ lungView?: boolean;
  spreadBy?: 'system'|'part';
  grabScope?: GrabScope;
  dissection?: boolean;

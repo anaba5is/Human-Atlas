@@ -30,7 +30,9 @@ const ORGAN_CONCEPT_IDS = [
   'FMA9600', // prostate
   'FMA7394', // trachea
   'FMA7131', // esophagus
-  'FMA55097', // larynx
+  'FMA12514', // right eyeball
+  'FMA12515', // left eyeball
+  'FMA9607', // thymus
   'FMA7201', // large intestine
   'FMA7200', // small intestine
   'FMA14541', // cecum / large intestine
@@ -39,7 +41,10 @@ const ORGAN_CONCEPT_IDS = [
   'HRA:liver',
   'HRA:heart',
   'HRA:brain',
-  'HRA:lungs',
+  'HRA:left_lungs_L',
+  'HRA:lungs_R',
+  'HRA:larynx',
+  'HRA:thymus',
   'HRA:pancreas',
   'HRA:spleen',
   'HRA:gallbladder',

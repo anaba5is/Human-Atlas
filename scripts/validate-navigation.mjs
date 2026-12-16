@@ -295,3 +295,31 @@ console.log(
     gestures +
     ' two-finger gestures, including cursor zoom, resize, orbit limits and reset.',
 );
+
+// Screen targets ease in, finish on time across refresh rates, and yield to a grab.
+for (const fps of [30, 60, 120]) {
+  const flight = new Navigation();
+  flight.resize(...frames[0]);
+  const a = new Box3(new Vector3(-1, -1, -1), new Vector3(1, 1, 1));
+  const b = a.clone().translate(new Vector3(1, 0, 0));
+  flight.fit([a], 'detail', 'front');
+  flight.fit([b], 'detail', 'front');
+  let last = 0;
+  for (let i = 1; i <= fps * 0.4; i++) {
+    flight.step(1 / fps);
+    const x = flight.camera.position.x;
+    assert(x >= last && x <= 1);
+    if (i === 1) assert(x < 1 / (fps * 0.38));
+    last = x;
+  }
+  assert.equal(last, 1);
+  flight.fit([a], 'detail', 'front');
+  flight.step(0.12);
+  const stopped = flight.camera.position.clone();
+  flight.hold();
+  flight.step(0.2);
+  assert(flight.camera.position.distanceTo(stopped) < 1e-9);
+  flight.fit([a], 'detail', 'front');
+  assert.equal(flight.step(0, true), false);
+  assert.equal(flight.camera.position.x, 0);
+}

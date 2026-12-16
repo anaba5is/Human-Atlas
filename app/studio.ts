@@ -38,6 +38,7 @@ export const organs: SystemId[] = [
   'endocrine',
   'reproductive',
   'brain',
+  'lymphatic',
 ];
 export type Region = { id: string; title: string; description: string; elements: string[]; focus?: string[] };
 export function visibleIds(atlas: Atlas, scene: SceneState) {

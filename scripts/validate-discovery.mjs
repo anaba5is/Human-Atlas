@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { displayName, getRegions, prepareAtlas, searchAtlas } from '../app/discovery.ts';
 
-const regionIds = ['thorax', 'heart', 'brain', 'abdomen', 'pelvis', 'upper-limb', 'lower-limb'];
+import { lungSeparation } from '../app/explosion-layout.ts';
+import { resolveGroup } from '../app/dissection.ts';
+
+const regionIds = ['thorax', 'lungs', 'heart', 'brain', 'abdomen', 'pelvis', 'upper-limb', 'lower-limb'];
 const examples = [
   ['I.V.C.', 'Inferior vena cava'],
   ['svc', 'Superior vena cava'],
@@ -116,6 +119,12 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   assert.ok(partNames(mitral).every((name) => /mitral/i.test(name)));
   assert.deepEqual(searchAtlas(raw, mitral.id, 'en'), [mitral]);
   assert.deepEqual(searchAtlas(atlas, mitral.id.toLowerCase(), 'en'), [mitral]);
+  const allVisible = new Set(atlas.parts.map((p) => p.id));
+  for (const part of atlas.parts) {
+    const group = resolveGroup(atlas, part.id, 'organ', allVisible);
+    assert.ok(group.ids.includes(part.id), part.name + ' missing from its own drag group');
+    assert.ok(group.ids.every((id) => allVisible.has(id)), part.name + ' group contains a missing mesh');
+  }
   const regions = getRegions(raw);
   assert.deepEqual(
     regions.map((r) => r.id),
@@ -140,6 +149,27 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
       regionId + ' needs ' + query,
     );
   };
+  for (const q of ['lungs', 'trachea']) includes('lungs', q);
+  const lungGroups = ['left lung', 'right lung'].map((q) => find(q).elements);
+  for (const ids of lungGroups) {
+    for (const id of ids) {
+      assert.ok(region('lungs').elements.includes(id));
+      assert.deepEqual(new Set(resolveGroup(atlas, id, 'organ').ids), new Set(ids), id);
+      assert.deepEqual(resolveGroup(atlas, id, 'part').ids, [id]);
+    }
+  }
+  if (female) {
+    assert.equal(new Set(lungGroups.flat()).size, 27);
+    const elements = region('lungs').elements.map((id) => parts.get(id));
+    const shifts = lungSeparation(atlas, elements);
+    const pinned = lungSeparation(atlas, elements, lungGroups[0]);
+    for (const [i, part] of elements.entries()) {
+      const left = lungGroups[0].includes(part.id);
+      const right = lungGroups[1].includes(part.id);
+      assert.equal(Math.sign(shifts[i][0]), left ? 1 : right ? -1 : 0);
+      assert.equal(pinned[i][0], left ? 0 : shifts[i][0]);
+    }
+  }
   for (const q of ['heart', 'lungs', 'trachea', 'breastbone']) includes('thorax', q);
   for (const q of ['heart', 'SVC', 'MV', 'tricuspid valve', 'pulmonary trunk']) includes('heart', q);
   for (const q of ['brain', 'right eye']) includes('brain', q);

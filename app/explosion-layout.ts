@@ -1,4 +1,4 @@
-import type { Part } from './anatomy';
+import type { Atlas, Part } from './anatomy';
 
 export const CELL = 0.12;
 export const EXPLORE_END = 0.65;
@@ -99,6 +99,19 @@ function extent(parts: readonly Part[]) {
     center: lo.map((x, a) => (x + hi[a]) / 2),
     span: lo.map((x, a) => Math.max(1e-6, hi[a] - x)),
   };
+}
+
+/** Preserve each native HRA lung as a rigid unit, with the airway tree at rest. */
+export function lungSeparation(atlas: Atlas, parts: readonly Part[], anchor: readonly string[] = []) {
+  if (!parts.length) return [];
+  const offset = new Map<string, number>();
+  const width = extent(parts).span[0];
+  for (const [id, direction] of [['HRA:left_lungs_L', 1], ['HRA:lungs_R', -1]] as const) {
+    const ids = atlas.concepts.find((c) => c.id === id)?.elements ?? [];
+    if (ids.some((item) => anchor.includes(item))) continue;
+    for (const item of ids) offset.set(item, direction * width * 0.55);
+  }
+  return parts.map((p) => [offset.get(p.id) ?? 0, 0, 0]);
 }
 
 /** Rigid translations only. Systems open around a fixed core, preserving

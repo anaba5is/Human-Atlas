@@ -8,6 +8,7 @@ import {
   createExplosionLayout,
   inventoryAt,
   separation,
+  lungSeparation,
   type Inventory,
 } from './explosion-layout';
 import { fitFemaleChunk } from './female-fit';
@@ -277,6 +278,7 @@ function makeMaterial(id: SystemId, color: string, partState: T.DataTexture, sel
       uniform float stateWidth;
       varying float partSelected;
       varying float partOpacity;
+      varying float feedback;
     ` + shader.vertexShader;
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -286,7 +288,8 @@ function makeMaterial(id: SystemId, color: string, partState: T.DataTexture, sel
       vec2 stateUv=vec2((partIndex+0.5)/stateWidth,0.5);
       vec4 part=texture2D(partState,stateUv);
       transformed=transformed*part.w+part.xyz;
-      vec2 mark=texture2D(selectionState,stateUv).rg;
+      vec3 mark=texture2D(selectionState,stateUv).rgb;
+      feedback=mark.b;
       partSelected=mark.r;
       partOpacity=mark.g;
     `,
@@ -299,7 +302,7 @@ function makeMaterial(id: SystemId, color: string, partState: T.DataTexture, sel
     `,
       );
     shader.fragmentShader =
-      'varying float partSelected; varying float partOpacity; uniform vec3 selectedColor;\n' +
+      'varying float feedback; varying float partSelected; varying float partOpacity; uniform vec3 selectedColor;\n' +
       shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -307,6 +310,7 @@ function makeMaterial(id: SystemId, color: string, partState: T.DataTexture, sel
         `
       #include <color_fragment>
       diffuseColor.rgb=mix(diffuseColor.rgb,selectedColor,partSelected);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.16,0.88,0.69),feedback*0.58);
       diffuseColor.a=max(diffuseColor.a,partSelected*0.68);
     `,
       )
@@ -572,6 +576,10 @@ export default function AnatomyScene(props: Props) {
     };
     let grab: Grab | undefined;
     let dragDirty = false;
+    // Use the last rendered displacement, including any interrupted return.
+    const returning = new Map<number, T.Vector3>();
+    let returnTime = 0;
+    let isolateTime = 0;
     const guideEnd = new T.Vector3();
     const delta = new T.Vector3();
     function updateParts(s: SceneState) {
@@ -589,6 +597,7 @@ export default function AnatomyScene(props: Props) {
         selectedData[i * 4] =
           shown && (activeGrab ? activeGrab.baseByIndex.has(i) : selection.has(p.id)) ? 255 : 0;
         selectedData[i * 4 + 1] = 255;
+        selectedData[i * 4 + 2] = 0;
         if (shown) visibleIndices.push(i);
       });
       hasSolid = amount <= EXPLORE_END && visibleIndices.some((i) => parts[i].system !== 'integumentary');
@@ -599,14 +608,13 @@ export default function AnatomyScene(props: Props) {
       );
       const members = visibleIndices.join(',');
       const groupMode = s.spreadBy ?? (s.only ? 'part' : 'system');
-      const grouping = [members, groupMode, s.anchor?.join(',')].join(':');
+      const grouping = [members, s.lungView, groupMode, s.anchor?.join(',')].join(':');
       membersChanged = amount > 0 && grouping !== spreadKey;
       if (membersChanged) {
-        const shifts = separation(
-          visibleIndices.map((i) => parts[i]),
-          groupMode,
-          s.anchor,
-        );
+        const included = visibleIndices.map((i) => parts[i]);
+        const shifts = s.lungView && groupMode === 'system'
+          ? lungSeparation(atlas, included, s.anchor)
+          : separation(included, groupMode, s.anchor);
         visibleIndices.forEach((i, j) => spread[i].fromArray(shifts[j]));
         spreadKey = grouping;
       }
@@ -686,6 +694,10 @@ export default function AnatomyScene(props: Props) {
         } else if (saved) {
           delta.add(guideEnd.fromArray(saved));
         }
+        const returningFrom = returning.get(i);
+        if (returningFrom) {
+          delta.lerp(returningFrom, T.MathUtils.smoothstep(returnTime, 0, 0.32));
+        }
         if (cell) {
           // A single uniform scale preserves each part's proportions. The GPU,
           // bounds and raycasters all use exactly this affine transform.
@@ -694,6 +706,10 @@ export default function AnatomyScene(props: Props) {
           delta.x += (cell.x - c.x * cell.scale) * fraction;
           delta.y += (cell.y + CELL * 0.106 - c.y * cell.scale) * fraction;
           delta.z -= c.z * cell.scale * fraction;
+        }
+        if (returningFrom || (isolateTime && selection.has(parts[i].id))) {
+          const remaining = returningFrom ? returnTime / 0.32 : isolateTime / 0.38;
+          selectedData[i * 4 + 2] = Math.round(255 * Math.sin(Math.PI * remaining));
         }
         delta.toArray(data, i * 4);
         data[i * 4 + 3] = scale;
@@ -1122,7 +1138,30 @@ export default function AnatomyScene(props: Props) {
       const locating = inventory && s.locate && s.locate.key !== locateKey;
       const fitAll = inventory && command === 'fit';
       const selectedChanged = lastParts?.selected !== s.selected;
+      const isolationChanged = !!lastParts && lastParts.isolate !== s.isolate;
+      const animating = returnTime > 0 || isolateTime > 0;
+      if (reducedMotion.matches || s.hideHints || grab || inventory) {
+        isolateTime = returnTime = 0;
+        returning.clear();
+      } else {
+        isolateTime = isolationChanged ? 0.38 : Math.max(0, isolateTime - dt);
+        if (lastParts?.offsets !== s.offsets || isolationChanged) {
+          returning.clear();
+          for (const i of visibleIndices) {
+            const id = parts[i].id;
+            if ((lastParts?.offsets?.[id] && !s.offsets?.[id]) ||
+                (isolationChanged && (s.isolate ? s.selected : lastParts?.selected)?.includes(id))) {
+              returning.set(i, new T.Vector3().fromArray(data, i * 4));
+            }
+          }
+          returnTime = returning.size ? 0.32 : 0;
+        } else {
+          returnTime = Math.max(0, returnTime - dt);
+          if (!returnTime) returning.clear();
+        }
+      }
       const partsChanged =
+        animating ||
         lastParts?.visible !== s.visible ||
         selectedChanged ||
         lastParts?.only !== s.only ||
@@ -1130,6 +1169,7 @@ export default function AnatomyScene(props: Props) {
         lastParts?.isolate !== s.isolate ||
         lastParts?.monochrome !== s.monochrome ||
         lastParts?.skinOpacity !== s.skinOpacity ||
+        lastParts?.lungView !== s.lungView ||
         lastParts?.spreadBy !== s.spreadBy ||
         lastParts?.anchor !== s.anchor ||
         lastParts?.dissection !== s.dissection ||
@@ -1199,7 +1239,7 @@ export default function AnatomyScene(props: Props) {
           viewKey === nextView &&
           command !== 'fit' &&
           (wasMoving || amount > 0);
-        nav.fit(fittedBoxes, kind, front ? 'front' : s.view, front ? 0 : s.angle, keepPose, holdOrbit);
+        nav.fit(fittedBoxes, kind, front ? 'front' : s.view, front ? 0 : s.angle, keepPose, holdOrbit, isolationChanged && !s.hideHints && !front);
       }
       scopeKey = nextKey;
       viewKey = nextView;
@@ -1241,7 +1281,7 @@ export default function AnatomyScene(props: Props) {
         latest.current.onInventoryRange?.(range[0], range[1], range[2]);
       }
       renderer.render(scene, camera);
-      if (moving || spinning || (!grab && amount !== requested)) requestDraw();
+      if (moving || spinning || returnTime || isolateTime || (!grab && amount !== requested)) requestDraw();
     }
     const observer = new ResizeObserver(requestDraw);
     observer.observe(el);

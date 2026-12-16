@@ -399,6 +399,7 @@ function shade(items, w, h, samples) {
 
 const framing = {
   thorax: { yaw: 11, pitch: 3 },
+  lungs: { yaw: 11, pitch: 3 },
   heart: { yaw: -18, pitch: 9, roll: -9 },
   brain: { yaw: 66, pitch: 22, roll: 3 },
   abdomen: { yaw: 13, pitch: 11 },

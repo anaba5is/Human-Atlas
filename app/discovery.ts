@@ -232,6 +232,16 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
         : 'Heart, diaphragm and lung branches. Lung surfaces are absent.',
     },
     {
+      id: 'lungs',
+      title: female ? 'Lungs and airways' : 'Lung branches',
+      elements: female
+        ? pick('HRA:lungs', 'HRA:tracheobronchial_tree')
+        : pick('FMA7309', 'FMA7310', 'FMA7394', 'FMA7395', 'FMA7396'),
+      description: female
+        ? 'Move either lung as an organ or separate its segments with Part.'
+        : 'Airways and vessels only. Use the female reference for lung surfaces.',
+    },
+    {
       id: 'heart',
       title: 'Heart',
       elements: heart,

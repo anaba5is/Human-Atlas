@@ -201,7 +201,9 @@ export function SeparationDock({
   restore: () => void;
 }) {
   const open = !!scene.dissection && scene.explode !== 1;
-  const bySystem = systems > 1 && scene.spreadBy === 'system';
+  const grouped = scene.lungView ? 'Lungs' : 'Systems';
+  const canGroup = scene.lungView || systems > 1;
+  const bySystem = canGroup && scene.spreadBy === 'system';
   const grabScope = scene.grabScope ?? 'organ';
   const percent = Math.min(100, Math.round((scene.explode / EXPLORE_END) * 100));
   const moved = Object.keys(scene.offsets ?? {}).length;
@@ -211,12 +213,12 @@ export function SeparationDock({
         <div className="spread-options float" aria-label="Dissection controls">
           <div className="spread-method">
             <button
-              title={systems > 1 ? 'Move entire systems together' : 'Only one system is visible'}
+              title={scene.lungView ? 'Separate intact lungs from the central airways' : systems > 1 ? 'Move entire systems together' : 'Only one system is visible'}
               aria-pressed={bySystem}
-              disabled={systems < 2}
+              disabled={!canGroup}
               onClick={() => update({ spreadBy: 'system' })}
             >
-              Systems
+              {grouped}
             </button>
             <button
               title="Separate individual structures"
@@ -289,13 +291,13 @@ export function SeparationDock({
         </button>
         <button
           className="layout-choice"
-          title={systems > 1 ? 'Separate systems in 3D space (2)' : 'Only one system is visible'}
+          title={scene.lungView ? 'Separate intact lungs (2)' : systems > 1 ? 'Separate systems in 3D space (2)' : 'Only one system is visible'}
           aria-pressed={!!open && bySystem}
-          disabled={!available || systems < 2}
+          disabled={!available || !canGroup}
           onClick={() => change(0.35, 'system')}
         >
           <Layers3 />
-          <span>Systems</span>
+          <span>{grouped}</span>
         </button>
         <div className="spacing">
           <input

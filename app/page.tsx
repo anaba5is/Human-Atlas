@@ -379,6 +379,7 @@ export default function Home() {
   const changeSex = (next: Sex) => {
     if (next === sex) return;
     pendingRegion.current = bones ? undefined : regionId;
+    if (scene.dissection) requestedLayout.current = scene.spreadBy === 'part' ? 'parts' : 'explode';
     setBoneMode(false);
     setFilter(emptyFilter);
     setChosen(null);
@@ -412,6 +413,7 @@ export default function Home() {
     if (bones) url.searchParams.set('model', 'bonehub');
     else url.searchParams.delete('model');
     if (inventory) url.searchParams.set('layout', 'inventory');
+    else if (scene.dissection && scene.spreadBy === 'part') url.searchParams.set('layout', 'parts');
     else if (scene.dissection) url.searchParams.set('layout', 'explode');
     else url.searchParams.delete('layout');
     if (regionId || inventory || scene.dissection || url.searchParams.has('body'))
@@ -419,7 +421,7 @@ export default function Home() {
     if (regionId) url.searchParams.set('region', regionId);
     else url.searchParams.delete('region');
     if (url.href !== location.href) history.replaceState(null, '', url);
-  }, [sex, regionId, atlas, !!run, inventory, bones, scene.dissection]);
+  }, [sex, regionId, atlas, !!run, inventory, bones, scene.dissection, scene.spreadBy]);
   function changeLayout(value: number, sliding = false, spreadBy?: 'system' | 'part') {
     if (run) return;
     if (value === 1 || inventory) setChosen(null);
@@ -504,6 +506,7 @@ export default function Home() {
       dissection: false,
       moveParts: false,
       only: outside ? undefined : s.only,
+      lungView: !outside && s.lungView,
       selected: c.elements,
       isolate,
       focus: undefined,
@@ -515,7 +518,7 @@ export default function Home() {
   const selectExactPart = (id: string) => {
     const p = parts.get(id);
     if (!p) return;
-    if ((scene.dissection || scene.explode > 0) && !scene.isolate) {
+    if (scene.dissection || scene.explode > 0) {
       setChosen({ id: p.conceptId, name: p.name, elements: [id] });
       setScene((s) => ({ ...s, selected: [id], rotate: false }));
       return;
@@ -565,6 +568,7 @@ export default function Home() {
       selected: [],
       isolate: false,
       only: undefined,
+      lungView: false,
       focus: undefined,
       rotate: false,
       explode: 0,
@@ -598,6 +602,7 @@ export default function Home() {
         isolate: false,
         focus: undefined,
         only: undefined,
+        lungView: false,
         rotate: false,
       }));
     }
@@ -642,6 +647,9 @@ export default function Home() {
             >
           )[r.id]
         : undefined,
+      ...(s.dissection ? { dissection: true, moveParts: true, explode: s.explode,
+        spreadBy: s.spreadBy, grabScope: s.grabScope } : {}),
+      lungView: r.id === 'lungs' && sex === 'female',
       only: r.elements,
       focus: r.focus,
       reset: s.reset + 1,
@@ -1403,6 +1411,19 @@ export default function Home() {
             Systems and Parts separate anatomy in 3D space. Drag a part away to see its original position, or
             click it to hold it still while its neighbors move. Use Body to reassemble the view.
           </p>
+          {!bones && (
+            <>
+              <h3>Missing a structure?</h3>
+              <p>Regions show selected structures. Return to Whole body and check the system eyes
+                and hidden parts. Reproductive anatomy starts hidden on both models.</p>
+              <p>The male reference shows bronchial and vascular branches without lung surfaces.
+                The female reference includes lung segments but lacks a stomach and diaphragm.
+                Neither reference supplies a complete peripheral nerve network.</p>
+              <a className="source-route" href="?body=female&region=lungs&layout=explode">Move the lungs · Female</a>
+              <a className="source-route" href="?body=male&region=thorax&layout=explode">Explore the diaphragm · Male</a>
+              <a className="source-route" href="?body=male&region=abdomen&layout=explode">Explore the stomach · Male</a>
+            </>
+          )}
           <h3>{source.dataset}</h3>
           <p>{source.summary}</p>
           <p>{source.limits}</p>
