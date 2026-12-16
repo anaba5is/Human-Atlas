@@ -1,0 +1,3271 @@
+{
+ "generated": "2026-12-16",
+ "models": {
+  "male": {
+   "file": "atlas.json",
+   "source": "BodyParts3D",
+   "parts": 2262,
+   "triangles": 2310717,
+   "sourceTriangles": 6681030,
+   "provenance": {
+    "native": 1993,
+    "mirrored": 241,
+    "registered": 28
+   },
+   "provenanceTriangles": {
+    "native": 1975620,
+    "mirrored": 312648,
+    "registered": 22449
+   },
+   "systems": {
+    "skeletal": 296,
+    "sensory": 45,
+    "nervous": 139,
+    "connective": 40,
+    "muscular": 402,
+    "arterial": 639,
+    "cardiac": 23,
+    "endocrine": 5,
+    "venous": 404,
+    "digestive": 97,
+    "respiratory": 146,
+    "lymphatic": 3,
+    "integumentary": 5,
+    "reproductive": 12,
+    "urinary": 6
+   },
+   "coverage": [
+    {
+     "region": "Thorax: wall",
+     "structure": "Sternum",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Body of sternum",
+      "Manubrium"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Ribs",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 24,
+     "examples": [
+      "Left tenth rib",
+      "Left eleventh rib",
+      "Left twelfth rib"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Costal cartilages",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 14,
+     "examples": [
+      "Left first costal cartilage",
+      "Left second costal cartilage",
+      "Left third costal cartilage"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Thoracic vertebrae",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 23,
+     "examples": [
+      "Tenth thoracic vertebra",
+      "Eleventh thoracic vertebra",
+      "Twelfth thoracic vertebra"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Pectoralis major",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 6,
+     "examples": [
+      "Abdominal part of right pectoralis major",
+      "Abdominal part of left pectoralis major",
+      "Clavicular part of right pectoralis major"
+     ],
+     "tiers": [
+      "native",
+      "mirrored"
+     ]
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Pectoralis minor",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Right pectoralis minor",
+      "Left pectoralis minor"
+     ],
+     "tiers": [
+      "native",
+      "mirrored"
+     ]
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Serratus anterior",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Right serratus anterior",
+      "Left serratus anterior"
+     ],
+     "tiers": [
+      "native",
+      "mirrored"
+     ]
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Intercostal muscles",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 6,
+     "examples": [
+      "external intercostal muscle",
+      "External intercostal muscle",
+      "innermost intercostal muscle"
+     ],
+     "tiers": [
+      "native",
+      "mirrored"
+     ]
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Transversus thoracis",
+     "priority": "medium",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Right transversus thoracis",
+      "Left transversus thoracis"
+     ],
+     "tiers": [
+      "native",
+      "mirrored"
+     ]
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Diaphragm",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Diaphragm"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Internal thoracic artery",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Right internal thoracic artery",
+      "Left internal thoracic artery"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Posterior intercostal arteries",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 6,
+     "examples": [
+      "Right first posterior intercostal artery",
+      "Right second posterior intercostal artery",
+      "Posterior intercostal arteries"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Intercostal nerves",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Breast / mammary gland",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Parietal pleura",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Visceral pleura",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Lung (whole organ)",
+     "priority": "critical",
+     "status": "grouped",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Lung lobes",
+     "priority": "critical",
+     "status": "grouped",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Bronchopulmonary segments",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 20,
+     "examples": [
+      "Left lingula superior bronchopulmonary segment",
+      "Left posterior bronchopulmonary segment",
+      "Left anterior bronchopulmonary segment"
+     ],
+     "tiers": [
+      "registered"
+     ]
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Trachea",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Trachea"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Main bronchi",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left main bronchus",
+      "Right main bronchus proper"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Segmental bronchi",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 98,
+     "examples": [
+      "Inferior lingular bronchial tree",
+      "Left medial basal segmental bronchial tree",
+      "Left anterior segmental bronchial tree"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Pulmonary arteries",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left pulmonary artery",
+      "Right pulmonary artery"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Pulmonary veins",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 7,
+     "examples": [
+      "Left superior pulmonary vein",
+      "Left inferior pulmonary vein",
+      "Right superior pulmonary vein"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Fibrous pericardium",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Transverse / oblique pericardial sinus",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Atria",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 4,
+     "examples": [
+      "Cavity of right atrium",
+      "Cavity of left atrium",
+      "Wall of left atrium"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Ventricles",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 18,
+     "examples": [
+      "Anterolateral head of lateral papillary muscle of left ventricle",
+      "Anterior papillary muscle of right ventricle",
+      "Cavity of left ventricle"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Cardiac valves",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 11,
+     "examples": [
+      "Left anterior cusp of pulmonary valve",
+      "Anterior leaflet of mitral valve",
+      "Anterior leaflet of tricuspid valve"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Papillary muscles",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 5,
+     "examples": [
+      "Anterolateral head of lateral papillary muscle of left ventricle",
+      "Anterior papillary muscle of right ventricle",
+      "Lateral papillary muscle of left ventricle"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Interventricular septum",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Right coronary artery",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 27,
+     "examples": [
+      "Marginal branch of right coronary artery",
+      "First anterior ventricular branch of right coronary artery",
+      "Posterior interventricular branch of right coronary artery"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Left anterior descending artery",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 21,
+     "examples": [
+      "Trunk of anterior interventricular branch of left coronary artery",
+      "First right anterior branch of anterior interventricular branch of left coronary artery",
+      "Diagonal branch of anterior descending branch of left coronary artery"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Circumflex artery",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 6,
+     "examples": [
+      "Circumflex branch of left coronary artery"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Coronary sinus",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Coronary sinus"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Conduction system (SA/AV node)",
+     "priority": "medium",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Ascending aorta",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Ascending aorta"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Arch of aorta",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Arch of aorta",
+      "Bronchial branch of arch of aorta"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Descending thoracic aorta",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 3,
+     "examples": [
+      "Descending thoracic aorta",
+      "Descending aorta",
+      "Set of oesophageal branches of thoracic aorta"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Pulmonary trunk",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Pulmonary trunk"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Superior vena cava",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Superior vena cava"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Inferior vena cava",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Inferior vena cava"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Brachiocephalic veins",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left brachiocephalic vein",
+      "Right brachiocephalic vein"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Brachiocephalic trunk",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Brachiocephalic artery"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Ligamentum arteriosum",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Azygos vein",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Azygos vein"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Hemiazygos veins",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Accessory hemiazygos vein",
+      "Hemiazygos vein"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Esophagus",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Esophagus"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Thymus",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left lobe of thymus",
+      "Right lobe of thymus"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Thoracic duct",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Mediastinal lymph nodes",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: nerves",
+     "structure": "Vagus nerve",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: nerves",
+     "structure": "Recurrent laryngeal nerves",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: nerves",
+     "structure": "Phrenic nerves",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: nerves",
+     "structure": "Sympathetic trunk",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: nerves",
+     "structure": "Splanchnic nerves",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: nerves",
+     "structure": "Cardiac plexus",
+     "priority": "medium",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: nerves",
+     "structure": "Spinal cord (thoracic)",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Central canal of spinal cord"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Other regions",
+     "structure": "Brachial plexus",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Median / ulnar / radial nerves",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Lumbosacral plexus",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Sciatic / femoral nerves",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Cranial nerves (any)",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 10,
+     "examples": [
+      "Inferior branch of left oculomotor nerve",
+      "Left infratrochlear nerve",
+      "Superior branch of left oculomotor nerve"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Other regions",
+     "structure": "Rectus abdominis",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Internal oblique",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Transversus abdominis",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Inguinal ligament / canal",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Peritoneum / greater omentum",
+     "priority": "high",
+     "status": "grouped",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Lymph nodes (any)",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Cisterna chyli",
+     "priority": "medium",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Joint ligaments (any)",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 18,
+     "examples": [
+      "Check ligament of left lateral rectus",
+      "Check ligament of left medial rectus",
+      "Suspensory ligament of left lens"
+     ],
+     "tiers": [
+      "native",
+      "mirrored"
+     ]
+    },
+    {
+     "region": "Other regions",
+     "structure": "Thyroid gland",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Thyroid gland"
+     ],
+     "tiers": [
+      "registered"
+     ]
+    }
+   ],
+   "geometry": {
+    "parts": 2262,
+    "closed": 1992,
+    "open": 31,
+    "nonManifold": 242,
+    "inconsistentWinding": 0,
+    "inverted": 0,
+    "withFragments": 229,
+    "degenerateTriangles": 3411,
+    "tinyTriangleBudget": 5
+   },
+   "worstParts": [
+    {
+     "id": "FJ3396",
+     "name": "Mesentery of small intestine",
+     "system": "digestive",
+     "tier": "native",
+     "triangles": 25172,
+     "components": 213,
+     "fragments": 212,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 201,
+     "inconsistentWinding": 0,
+     "degenerate": 768,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 1035.0520143604333
+    },
+    {
+     "id": "FJ1338",
+     "name": "Right corona ciliaris",
+     "system": "sensory",
+     "tier": "native",
+     "triangles": 11788,
+     "components": 44,
+     "fragments": 34,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 72,
+     "inconsistentWinding": 0,
+     "degenerate": 152,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 5.907230651087861
+    },
+    {
+     "id": "FJ1287",
+     "name": "Left corona ciliaris",
+     "system": "sensory",
+     "tier": "native",
+     "triangles": 10150,
+     "components": 45,
+     "fragments": 35,
+     "boundaryEdges": 3,
+     "nonManifoldEdges": 42,
+     "inconsistentWinding": 0,
+     "degenerate": 255,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 5.617740742231491
+    },
+    {
+     "id": "FJ2812",
+     "name": "Eyebrow",
+     "system": "integumentary",
+     "tier": "native",
+     "triangles": 6174,
+     "components": 167,
+     "fragments": 165,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 35,
+     "inconsistentWinding": 0,
+     "degenerate": 80,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 14.720009345748348
+    },
+    {
+     "id": "FJ1451M",
+     "name": "External intercostal muscle",
+     "system": "muscular",
+     "tier": "mirrored",
+     "triangles": 26534,
+     "components": 56,
+     "fragments": 46,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 34,
+     "inconsistentWinding": 0,
+     "degenerate": 16,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 1014.8574341607859
+    },
+    {
+     "id": "FJ1454",
+     "name": "innermost intercostal muscle",
+     "system": "muscular",
+     "tier": "native",
+     "triangles": 21278,
+     "components": 16,
+     "fragments": 8,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 34,
+     "inconsistentWinding": 0,
+     "degenerate": 4,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 797.4360555328387
+    },
+    {
+     "id": "FJ1451",
+     "name": "external intercostal muscle",
+     "system": "muscular",
+     "tier": "native",
+     "triangles": 26416,
+     "components": 56,
+     "fragments": 46,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 32,
+     "inconsistentWinding": 0,
+     "degenerate": 24,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 1014.8582649930536
+    },
+    {
+     "id": "FIT:lung-13",
+     "name": "Right hilum",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 1423,
+     "components": 3,
+     "fragments": 0,
+     "boundaryEdges": 113,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 77.81060759369257
+    },
+    {
+     "id": "FIT:lung-02",
+     "name": "Left lingula superior bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 857,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 111,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 185.3746852342888
+    },
+    {
+     "id": "FJ1454M",
+     "name": "Innermost intercostal muscle",
+     "system": "muscular",
+     "tier": "mirrored",
+     "triangles": 21206,
+     "components": 16,
+     "fragments": 8,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 25,
+     "inconsistentWinding": 0,
+     "degenerate": 4,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 797.078235158317
+    },
+    {
+     "id": "FIT:lung-00",
+     "name": "Left hilum",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 1362,
+     "components": 2,
+     "fragments": 0,
+     "boundaryEdges": 86,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 77.00185657694634
+    },
+    {
+     "id": "FJ1371",
+     "name": "Suspensory ligament of right lens",
+     "system": "sensory",
+     "tier": "native",
+     "triangles": 2484,
+     "components": 4,
+     "fragments": 3,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 21,
+     "inconsistentWinding": 0,
+     "degenerate": 66,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 4.251616195940936
+    },
+    {
+     "id": "FIT:lung-04",
+     "name": "Left anterior bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 714,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 78,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 185.99155340456912
+    },
+    {
+     "id": "FIT:lung-19",
+     "name": "Right lateral basal bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 448,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 78,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 99.3194674537282
+    },
+    {
+     "id": "FJ2791",
+     "name": "Right aryepiglotticus",
+     "system": "muscular",
+     "tier": "native",
+     "triangles": 2066,
+     "components": 13,
+     "fragments": 11,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 19,
+     "inconsistentWinding": 0,
+     "degenerate": 78,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 1.1955026924210381
+    },
+    {
+     "id": "FIT:lung-18",
+     "name": "Right anterior basal bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 986,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 74,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 133.10825014711082
+    },
+    {
+     "id": "FJ2787",
+     "name": "Left vocal ligament",
+     "system": "connective",
+     "tier": "native",
+     "triangles": 1116,
+     "components": 3,
+     "fragments": 2,
+     "boundaryEdges": 3,
+     "nonManifoldEdges": 17,
+     "inconsistentWinding": 0,
+     "degenerate": 157,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 0.32611727526401185
+    },
+    {
+     "id": "FJ1455M",
+     "name": "Internal intercostal muscle",
+     "system": "muscular",
+     "tier": "mirrored",
+     "triangles": 19898,
+     "components": 14,
+     "fragments": 5,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 17,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 863.5145193291037
+    },
+    {
+     "id": "FIT:lung-08",
+     "name": "Left anterior basal bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 302,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 68,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 84.35643287443354
+    },
+    {
+     "id": "FIT:lung-21",
+     "name": "Right posterior basal bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 583,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 67,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 145.61491052005965
+    },
+    {
+     "id": "FIT:lung-14",
+     "name": "Right lateral bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 954,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 66,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 134.350637715671
+    },
+    {
+     "id": "FIT:lung-24",
+     "name": "Right posterior bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 782,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 66,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 185.08472708581084
+    },
+    {
+     "id": "FIT:lung-06",
+     "name": "Left lingula inferior bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 949,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 65,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 148.32017885688984
+    },
+    {
+     "id": "FIT:lung-09",
+     "name": "Left lateral basal bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 225,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 65,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 77.12201655731917
+    },
+    {
+     "id": "FJ1455",
+     "name": "internal intercostal muscle",
+     "system": "muscular",
+     "tier": "native",
+     "triangles": 19942,
+     "components": 14,
+     "fragments": 5,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 16,
+     "inconsistentWinding": 0,
+     "degenerate": 2,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 863.2477553346561
+    },
+    {
+     "id": "FJ2569",
+     "name": "Taenia mesocolica",
+     "system": "digestive",
+     "tier": "native",
+     "triangles": 5260,
+     "components": 30,
+     "fragments": 29,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 16,
+     "inconsistentWinding": 0,
+     "degenerate": 74,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 103.32518899493623
+    },
+    {
+     "id": "FIT:lung-12",
+     "name": "Left superior bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 1026,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 62,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 187.2890640905582
+    },
+    {
+     "id": "FJ2749",
+     "name": "Pharyngeal raphe",
+     "system": "connective",
+     "tier": "native",
+     "triangles": 4006,
+     "components": 5,
+     "fragments": 3,
+     "boundaryEdges": 1,
+     "nonManifoldEdges": 15,
+     "inconsistentWinding": 0,
+     "degenerate": 17,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 12.425515899717643
+    },
+    {
+     "id": "FIT:lung-11",
+     "name": "Left posterior basal bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 800,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 60,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 176.94650139283763
+    },
+    {
+     "id": "FIT:lung-22",
+     "name": "Right superior bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 894,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 60,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 190.37314904709623
+    },
+    {
+     "id": "FIT:lung-10",
+     "name": "Left medial basal bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 371,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 57,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 88.47988683927638
+    },
+    {
+     "id": "FJ2774",
+     "name": "Left aryepiglotticus",
+     "system": "muscular",
+     "tier": "native",
+     "triangles": 2602,
+     "components": 6,
+     "fragments": 5,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 14,
+     "inconsistentWinding": 0,
+     "degenerate": 50,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 1.1973209964134939
+    },
+    {
+     "id": "FIT:lung-25",
+     "name": "Right anterior bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 1196,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 56,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 227.91923658774357
+    },
+    {
+     "id": "FIT:lung-20",
+     "name": "Right medial basal bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 268,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 54,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 38.56380894062774
+    },
+    {
+     "id": "FIT:lung-15",
+     "name": "Right medial bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 1406,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 52,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 207.02536515876787
+    },
+    {
+     "id": "FIT:lung-03",
+     "name": "Left posterior bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 448,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 50,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 125.16544652983913
+    },
+    {
+     "id": "FIT:lung-05",
+     "name": "Left apical bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 408,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 48,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 89.72389401338312
+    },
+    {
+     "id": "FIT:lung-01",
+     "name": "Left hilum upper",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 618,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 46,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 39.236596638130116
+    },
+    {
+     "id": "FJ1383",
+     "name": "First lumbrical of right foot",
+     "system": "muscular",
+     "tier": "native",
+     "triangles": 474,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 11,
+     "inconsistentWinding": 0,
+     "degenerate": 2,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 12.522874312263896
+    },
+    {
+     "id": "FIT:lung-17",
+     "name": "Right hilum lower",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 833,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 41,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 47.243622093547444
+    }
+   ],
+   "thoracicFit": {
+    "label": "HuBMAP fitted lung, male v1.4",
+    "method": "lung: 2 mm voxel flood fill of the union surface; segment: highest generalized winding number; every second vertex",
+    "lungVolumeLitres": 3.99,
+    "surfaces": 27,
+    "trees": 20,
+    "sampledVertices": 8767,
+    "insideLung": 0.9023611269533478,
+    "insideOwnSegment": 0.7134709706855252,
+    "claimedByMultipleSegments": 0.0015968974563704802,
+    "outsideDistanceMm": {
+     "median": 7.3,
+     "p90": 19.1,
+     "max": 23.5
+    },
+    "perTree": [
+     {
+      "tree": "Right medial basal segmental bronchial tree",
+      "segment": "right medial basal",
+      "meshes": 2,
+      "sampled": 121,
+      "insideLung": 0.01652892561983471,
+      "insideOwnSegment": 0,
+      "mostlyIn": null
+     },
+     {
+      "tree": "Left anterior basal segmental bronchial tree",
+      "segment": "left anterior basal",
+      "meshes": 3,
+      "sampled": 219,
+      "insideLung": 0.8493150684931506,
+      "insideOwnSegment": 0.0776255707762557,
+      "mostlyIn": "left medial basal"
+     },
+     {
+      "tree": "Left medial basal segmental bronchial tree",
+      "segment": "left medial basal",
+      "meshes": 2,
+      "sampled": 141,
+      "insideLung": 0.7092198581560284,
+      "insideOwnSegment": 0.24822695035460993,
+      "mostlyIn": "left anterior basal"
+     },
+     {
+      "tree": "Superior lingular bronchial tree",
+      "segment": "left lingula superior",
+      "meshes": 4,
+      "sampled": 249,
+      "insideLung": 1,
+      "insideOwnSegment": 0.26104417670682734,
+      "mostlyIn": "left anterior"
+     },
+     {
+      "tree": "Left lateral basal segmental bronchial tree",
+      "segment": "left lateral basal",
+      "meshes": 4,
+      "sampled": 243,
+      "insideLung": 0.5102880658436214,
+      "insideOwnSegment": 0.2962962962962963,
+      "mostlyIn": null
+     },
+     {
+      "tree": "Inferior lingular bronchial tree",
+      "segment": "left lingula inferior",
+      "meshes": 2,
+      "sampled": 200,
+      "insideLung": 0.765,
+      "insideOwnSegment": 0.32,
+      "mostlyIn": "left lingula superior"
+     },
+     {
+      "tree": "Right posterior basal segmental bronchial tree",
+      "segment": "right posterior basal",
+      "meshes": 6,
+      "sampled": 608,
+      "insideLung": 0.7467105263157895,
+      "insideOwnSegment": 0.39144736842105265,
+      "mostlyIn": "right lateral basal"
+     },
+     {
+      "tree": "Right apical segmental bronchial tree",
+      "segment": "right apical",
+      "meshes": 8,
+      "sampled": 711,
+      "insideLung": 0.9760900140646976,
+      "insideOwnSegment": 0.4289732770745429,
+      "mostlyIn": "right posterior"
+     },
+     {
+      "tree": "Right lateral basal segmental bronchial tree",
+      "segment": "right lateral basal",
+      "meshes": 4,
+      "sampled": 409,
+      "insideLung": 0.5770171149144254,
+      "insideOwnSegment": 0.4743276283618582,
+      "mostlyIn": null
+     },
+     {
+      "tree": "Right anterior basal segmental bronchial tree",
+      "segment": "right anterior basal",
+      "meshes": 3,
+      "sampled": 313,
+      "insideLung": 0.8977635782747604,
+      "insideOwnSegment": 0.7859424920127795,
+      "mostlyIn": null
+     },
+     {
+      "tree": "Left posterior basal segmental bronchial tree",
+      "segment": "left posterior basal",
+      "meshes": 6,
+      "sampled": 346,
+      "insideLung": 0.9826589595375722,
+      "insideOwnSegment": 0.8034682080924855,
+      "mostlyIn": null
+     },
+     {
+      "tree": "Lateral segmental bronchial tree",
+      "segment": "right lateral",
+      "meshes": 4,
+      "sampled": 580,
+      "insideLung": 0.9534482758620689,
+      "insideOwnSegment": 0.8155172413793104,
+      "mostlyIn": null
+     },
+     {
+      "tree": "Left apical segmental bronchial tree",
+      "segment": "left apical",
+      "meshes": 6,
+      "sampled": 363,
+      "insideLung": 1,
+      "insideOwnSegment": 0.8347107438016529,
+      "mostlyIn": null
+     },
+     {
+      "tree": "Left superior segmental bronchial tree",
+      "segment": "left superior",
+      "meshes": 7,
+      "sampled": 400,
+      "insideLung": 0.9275,
+      "insideOwnSegment": 0.8625,
+      "mostlyIn": null
+     },
+     {
+      "tree": "Right superior segmental bronchial tree",
+      "segment": "right superior",
+      "meshes": 9,
+      "sampled": 1088,
+      "insideLung": 0.9908088235294118,
+      "insideOwnSegment": 0.8658088235294118,
+      "mostlyIn": null
+     },
+     {
+      "tree": "Left posterior segmental bronchial tree",
+      "segment": "left posterior",
+      "meshes": 3,
+      "sampled": 156,
+      "insideLung": 1,
+      "insideOwnSegment": 0.9102564102564102,
+      "mostlyIn": null
+     },
+     {
+      "tree": "Medial segmental bronchial tree",
+      "segment": "right medial",
+      "meshes": 4,
+      "sampled": 540,
+      "insideLung": 0.9666666666666667,
+      "insideOwnSegment": 0.9296296296296296,
+      "mostlyIn": null
+     },
+     {
+      "tree": "Right posterior segmental bronchial tree",
+      "segment": "right posterior",
+      "meshes": 6,
+      "sampled": 669,
+      "insideLung": 0.9790732436472347,
+      "insideOwnSegment": 0.9730941704035875,
+      "mostlyIn": null
+     },
+     {
+      "tree": "Right anterior segmental bronchial tree",
+      "segment": "right anterior",
+      "meshes": 7,
+      "sampled": 856,
+      "insideLung": 0.9801401869158879,
+      "insideOwnSegment": 0.9742990654205608,
+      "mostlyIn": null
+     },
+     {
+      "tree": "Left anterior segmental bronchial tree",
+      "segment": "left anterior",
+      "meshes": 8,
+      "sampled": 555,
+      "insideLung": 1,
+      "insideOwnSegment": 0.9891891891891892,
+      "mostlyIn": null
+     }
+    ]
+   }
+  },
+  "female": {
+   "file": "atlas-female.json",
+   "source": "https://lod.humanatlas.io/ref-organ/united-female/v1.10",
+   "parts": 1226,
+   "triangles": 2798840,
+   "sourceTriangles": 7786935,
+   "provenance": {
+    "native": 964,
+    "approximate": 181,
+    "registered": 81
+   },
+   "provenanceTriangles": {
+    "native": 2307566,
+    "approximate": 181606,
+    "registered": 309668
+   },
+   "systems": {
+    "integumentary": 20,
+    "sensory": 46,
+    "nervous": 33,
+    "brain": 283,
+    "muscular": 17,
+    "pregnancy": 8,
+    "reproductive": 38,
+    "digestive": 86,
+    "urinary": 87,
+    "cardiac": 14,
+    "arterial": 53,
+    "venous": 57,
+    "respiratory": 70,
+    "lymphatic": 14,
+    "skeletal": 65,
+    "connective": 76,
+    "borrowed": 180,
+    "donor-muscle": 76,
+    "endocrine": 3
+   },
+   "coverage": [
+    {
+     "region": "Thorax: wall",
+     "structure": "Sternum",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Sternum",
+      "Manubrium"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Ribs",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 24,
+     "examples": [
+      "Left tenth rib",
+      "Left eleventh rib",
+      "Left twelfth rib"
+     ],
+     "tiers": [
+      "approximate"
+     ]
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Costal cartilages",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 14,
+     "examples": [
+      "Left first costal cartilage",
+      "Left second costal cartilage",
+      "Left third costal cartilage"
+     ],
+     "tiers": [
+      "approximate"
+     ]
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Thoracic vertebrae",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 36,
+     "examples": [
+      "Thoracic vertebra 1",
+      "Thoracic vertebra 2",
+      "Thoracic vertebra 3"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Pectoralis major",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Pectoralis minor",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Serratus anterior",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Intercostal muscles",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Transversus thoracis",
+     "priority": "medium",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Diaphragm",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 3,
+     "examples": [
+      "Diaphragmatic surface of liver",
+      "Diaphragmatic surface of spleen",
+      "Diaphragm"
+     ],
+     "tiers": [
+      "native",
+      "approximate"
+     ]
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Internal thoracic artery",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Posterior intercostal arteries",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Intercostal nerves",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: wall",
+     "structure": "Breast / mammary gland",
+     "priority": "high",
+     "status": "grouped",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Parietal pleura",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Visceral pleura",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Lung (whole organ)",
+     "priority": "critical",
+     "status": "grouped",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Lung lobes",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Bronchopulmonary segments",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 20,
+     "examples": [
+      "Lingula superior bronchopulmonary segment",
+      "Left anterior bronchopulmonary segment",
+      "Left apical bronchopulmonary segment"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Trachea",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Trachea"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Main bronchi",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 4,
+     "examples": [
+      "Right main bronchus",
+      "Cartilage of main bronchus (right)",
+      "Left main bronchus"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Segmental bronchi",
+     "priority": "high",
+     "status": "grouped",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Pulmonary arteries",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Pulmonary artery (left)",
+      "Pulmonary artery (right)"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: pleura and lungs",
+     "structure": "Pulmonary veins",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 4,
+     "examples": [
+      "Pulmonary vein superior (left)",
+      "Pulmonary vein inferior (right)",
+      "Pulmonary vein superior (right)"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Fibrous pericardium",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Transverse / oblique pericardial sinus",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Atria",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 5,
+     "examples": [
+      "Atrium of lateral ventricle (left)",
+      "Atrium of lateral ventricle (right)",
+      "Left cardiac atrium"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Ventricles",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 3,
+     "examples": [
+      "Left ventricle",
+      "Right ventricle",
+      "Posterior vein of left ventricle"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Cardiac valves",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 4,
+     "examples": [
+      "Aortic valve",
+      "Pulmonary valve",
+      "Mitral valve"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Papillary muscles",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 5,
+     "examples": [
+      "Papillary muscle of heart anterior",
+      "Papillary muscle of heart anterolateral",
+      "Papillary muscle of heart medial"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Interventricular septum",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Interventricular septum"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Right coronary artery",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Right coronary artery"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Left anterior descending artery",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left anterior descending artery",
+      "Diagonal branch of left anterior descending artery"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Circumflex artery",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left circumflex artery",
+      "Left posterior descending branch of circumflex branch of left coronary artery"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Coronary sinus",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Coronary sinus"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: heart and pericardium",
+     "structure": "Conduction system (SA/AV node)",
+     "priority": "medium",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Ascending aorta",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Ascending aorta"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Arch of aorta",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Aortic arch"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Descending thoracic aorta",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Descending aorta a",
+      "Descending aorta b"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Pulmonary trunk",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Pulmonary trunk"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Superior vena cava",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Superior vena cava"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Inferior vena cava",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Inferior vena cava a",
+      "Inferior vena cava b"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Brachiocephalic veins",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Brachiocephalic trunk",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Brachiocephalic artery b",
+      "Brachiocephalic artery a"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Ligamentum arteriosum",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Azygos vein",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Hemiazygos veins",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Esophagus",
+     "priority": "critical",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Esophagus"
+     ],
+     "tiers": [
+      "registered"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Thymus",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Thymus lobe (left)",
+      "Thymus lobe (right)"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Thoracic duct",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: mediastinum",
+     "structure": "Mediastinal lymph nodes",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: nerves",
+     "structure": "Vagus nerve",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: nerves",
+     "structure": "Recurrent laryngeal nerves",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: nerves",
+     "structure": "Phrenic nerves",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: nerves",
+     "structure": "Sympathetic trunk",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: nerves",
+     "structure": "Splanchnic nerves",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: nerves",
+     "structure": "Cardiac plexus",
+     "priority": "medium",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Thorax: nerves",
+     "structure": "Spinal cord (thoracic)",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 29,
+     "examples": [
+      "C 1 segment of cervical spinal cord",
+      "C 2 segment of cervical spinal cord",
+      "C 3 segment of cervical spinal cord"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Other regions",
+     "structure": "Brachial plexus",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Median / ulnar / radial nerves",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Lumbosacral plexus",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Sciatic / femoral nerves",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Cranial nerves (any)",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Rectus abdominis",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Internal oblique",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Transversus abdominis",
+     "priority": "critical",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Inguinal ligament / canal",
+     "priority": "high",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Peritoneum / greater omentum",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Omentum"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Other regions",
+     "structure": "Lymph nodes (any)",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 6,
+     "examples": [
+      "Capsule of lymph node",
+      "Follicles of lymph node",
+      "Efferent lymph node"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Other regions",
+     "structure": "Cisterna chyli",
+     "priority": "medium",
+     "status": "missing",
+     "meshes": 0,
+     "examples": [],
+     "tiers": []
+    },
+    {
+     "region": "Other regions",
+     "structure": "Joint ligaments (any)",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 31,
+     "examples": [
+      "Suspensory ligaments (left)",
+      "Suspensory ligaments (right)",
+      "Suspensory ligament of lens (right)"
+     ],
+     "tiers": [
+      "native"
+     ]
+    },
+    {
+     "region": "Other regions",
+     "structure": "Thyroid gland",
+     "priority": "high",
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Thyroid gland"
+     ],
+     "tiers": [
+      "registered"
+     ]
+    }
+   ],
+   "geometry": {
+    "parts": 1226,
+    "closed": 732,
+    "open": 465,
+    "nonManifold": 49,
+    "inconsistentWinding": 4,
+    "inverted": 2,
+    "withFragments": 39,
+    "degenerateTriangles": 596,
+    "tinyTriangleBudget": 23
+   },
+   "worstParts": [
+    {
+     "id": "HRAF0457",
+     "name": "Gingiva of lower jaw",
+     "system": "digestive",
+     "tier": "native",
+     "triangles": 162563,
+     "components": 92,
+     "fragments": 91,
+     "boundaryEdges": 42,
+     "nonManifoldEdges": 2127,
+     "inconsistentWinding": 0,
+     "degenerate": 428,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 169.59753664043888
+    },
+    {
+     "id": "HRAF0822",
+     "name": "Blood vasculature of lymph node",
+     "system": "lymphatic",
+     "tier": "native",
+     "triangles": 64127,
+     "components": 14,
+     "fragments": 13,
+     "boundaryEdges": 133,
+     "nonManifoldEdges": 802,
+     "inconsistentWinding": 2,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 10.239894495082002
+    },
+    {
+     "id": "HRAF0459",
+     "name": "Dorsal tongue",
+     "system": "digestive",
+     "tier": "native",
+     "triangles": 24261,
+     "components": 2,
+     "fragments": 0,
+     "boundaryEdges": 1573,
+     "nonManifoldEdges": 1,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 59.14280451279262
+    },
+    {
+     "id": "HRAF0463",
+     "name": "Hard palate",
+     "system": "digestive",
+     "tier": "native",
+     "triangles": 14621,
+     "components": 9,
+     "fragments": 4,
+     "boundaryEdges": 1199,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 39.770249016601035
+    },
+    {
+     "id": "HRAF0460",
+     "name": "Ventral tongue",
+     "system": "digestive",
+     "tier": "native",
+     "triangles": 11477,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 792,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 1,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 23.773644294082754
+    },
+    {
+     "id": "HRAF0007",
+     "name": "Areola (left)",
+     "system": "integumentary",
+     "tier": "native",
+     "triangles": 5232,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 766,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 9.108874828733777
+    },
+    {
+     "id": "HRAF0015",
+     "name": "Areola (right)",
+     "system": "integumentary",
+     "tier": "native",
+     "triangles": 5232,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 748,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 9.109895411893824
+    },
+    {
+     "id": "HRAF0456",
+     "name": "Ginviva of upper jaw",
+     "system": "digestive",
+     "tier": "native",
+     "triangles": 14220,
+     "components": 2,
+     "fragments": 1,
+     "boundaryEdges": 706,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 39.43364079673878
+    },
+    {
+     "id": "HRAF0794",
+     "name": "Cartilage of lobar bronchus (right)",
+     "system": "respiratory",
+     "tier": "native",
+     "triangles": 6426,
+     "components": 14,
+     "fragments": 6,
+     "boundaryEdges": 664,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 35.18680026638973
+    },
+    {
+     "id": "HRAF0061",
+     "name": "Suspensory ligament of lens (left)",
+     "system": "sensory",
+     "tier": "native",
+     "triangles": 2297,
+     "components": 321,
+     "fragments": 321,
+     "boundaryEdges": 263,
+     "nonManifoldEdges": 81,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 1.3219474136155418
+    },
+    {
+     "id": "HRAF0030",
+     "name": "Suspensory ligament of lens (right)",
+     "system": "sensory",
+     "tier": "native",
+     "triangles": 2296,
+     "components": 321,
+     "fragments": 321,
+     "boundaryEdges": 269,
+     "nonManifoldEdges": 77,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 1.3205888528904528
+    },
+    {
+     "id": "HRAF0013",
+     "name": "Areolar tubercles (right)",
+     "system": "integumentary",
+     "tier": "native",
+     "triangles": 1016,
+     "components": 22,
+     "fragments": 1,
+     "boundaryEdges": 564,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 1.3486734212220168
+    },
+    {
+     "id": "HRAF0005",
+     "name": "Areolar tubercles (left)",
+     "system": "integumentary",
+     "tier": "native",
+     "triangles": 1016,
+     "components": 22,
+     "fragments": 1,
+     "boundaryEdges": 558,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 1.347764698276778
+    },
+    {
+     "id": "HRAF0461",
+     "name": "Fungiform papillae",
+     "system": "digestive",
+     "tier": "native",
+     "triangles": 397,
+     "components": 42,
+     "fragments": 8,
+     "boundaryEdges": 479,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 0.5866561509048793
+    },
+    {
+     "id": "HRAF0010",
+     "name": "Main lactiferous sinuses (left)",
+     "system": "integumentary",
+     "tier": "native",
+     "triangles": 3402,
+     "components": 15,
+     "fragments": 0,
+     "boundaryEdges": 452,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 6.266657730314855
+    },
+    {
+     "id": "HRAF0016",
+     "name": "Main lactiferous sinuses (right)",
+     "system": "integumentary",
+     "tier": "native",
+     "triangles": 3434,
+     "components": 15,
+     "fragments": 0,
+     "boundaryEdges": 450,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 6.269106320256394
+    },
+    {
+     "id": "HRAF0780",
+     "name": "Cartilage of lobar bronchus (left)",
+     "system": "respiratory",
+     "tier": "native",
+     "triangles": 4698,
+     "components": 13,
+     "fragments": 1,
+     "boundaryEdges": 416,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 27.75804537347231
+    },
+    {
+     "id": "HRAF0464",
+     "name": "Mucosa of soft palate",
+     "system": "digestive",
+     "tier": "native",
+     "triangles": 34949,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 399,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 90.6413248147625
+    },
+    {
+     "id": "HRAF0795",
+     "name": "Cartilage of tertiary bronchus (right)",
+     "system": "respiratory",
+     "tier": "native",
+     "triangles": 23271,
+     "components": 135,
+     "fragments": 124,
+     "boundaryEdges": 361,
+     "nonManifoldEdges": 9,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 80.86042488104192
+    },
+    {
+     "id": "HRAF0458",
+     "name": "Posterior part of tongue",
+     "system": "digestive",
+     "tier": "native",
+     "triangles": 24419,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 386,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 5,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 54.11845870154613
+    },
+    {
+     "id": "HRAF0009",
+     "name": "Main lactiferous ducts (left)",
+     "system": "integumentary",
+     "tier": "native",
+     "triangles": 7645,
+     "components": 30,
+     "fragments": 15,
+     "boundaryEdges": 329,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 34.03011885032227
+    },
+    {
+     "id": "HRAF0017",
+     "name": "Main lactiferous ducts (right)",
+     "system": "integumentary",
+     "tier": "native",
+     "triangles": 7624,
+     "components": 30,
+     "fragments": 15,
+     "boundaryEdges": 316,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 34.02729414592353
+    },
+    {
+     "id": "HRAF0462",
+     "name": "Circumvallate papillae",
+     "system": "digestive",
+     "tier": "native",
+     "triangles": 357,
+     "components": 13,
+     "fragments": 0,
+     "boundaryEdges": 315,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 0.8981164011206716
+    },
+    {
+     "id": "HRAF0611",
+     "name": "Fundus of urinary bladder base",
+     "system": "urinary",
+     "tier": "native",
+     "triangles": 5614,
+     "components": 2,
+     "fragments": 0,
+     "boundaryEdges": 308,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 72.27162375706017
+    },
+    {
+     "id": "HRAF0008",
+     "name": "Mammary lobes (left)",
+     "system": "integumentary",
+     "tier": "native",
+     "triangles": 18064,
+     "components": 15,
+     "fragments": 0,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 76,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 175.94888293828006
+    },
+    {
+     "id": "HRAF0018",
+     "name": "Mammary lobes (right)",
+     "system": "integumentary",
+     "tier": "native",
+     "triangles": 18108,
+     "components": 15,
+     "fragments": 0,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 74,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 175.86753998611914
+    },
+    {
+     "id": "HRAF0729",
+     "name": "Aortic arch",
+     "system": "arterial",
+     "tier": "native",
+     "triangles": 2042,
+     "components": 2,
+     "fragments": 0,
+     "boundaryEdges": 286,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 90.3228818999425
+    },
+    {
+     "id": "HRAF0377",
+     "name": "Fifth lumbar spinal cord segment",
+     "system": "nervous",
+     "tier": "native",
+     "triangles": 2201,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 273,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 1.3639750087593352
+    },
+    {
+     "id": "HRAF0118",
+     "name": "White matter of forebrain (left)",
+     "system": "brain",
+     "tier": "native",
+     "triangles": 23336,
+     "components": 8,
+     "fragments": 7,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 68,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 946.5340563767558
+    },
+    {
+     "id": "HRAF0616",
+     "name": "Left cardiac atrium",
+     "system": "cardiac",
+     "tier": "native",
+     "triangles": 3408,
+     "components": 2,
+     "fragments": 0,
+     "boundaryEdges": 270,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 174.7495857585313
+    },
+    {
+     "id": "HRAF0251",
+     "name": "White matter of forebrain (right)",
+     "system": "brain",
+     "tier": "native",
+     "triangles": 23286,
+     "components": 8,
+     "fragments": 7,
+     "boundaryEdges": 0,
+     "nonManifoldEdges": 67,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 947.100159651038
+    },
+    {
+     "id": "HRAF0374",
+     "name": "Second lumbar spinal cord segment",
+     "system": "nervous",
+     "tier": "native",
+     "triangles": 2196,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 264,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 2.8246331794514465
+    },
+    {
+     "id": "HRAF0628",
+     "name": "Tricuspid valve",
+     "system": "cardiac",
+     "tier": "native",
+     "triangles": 2521,
+     "components": 2,
+     "fragments": 0,
+     "boundaryEdges": 255,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 43.816751211253795
+    },
+    {
+     "id": "HRAF0378",
+     "name": "First sacral spinal cord segment",
+     "system": "nervous",
+     "tier": "native",
+     "triangles": 2179,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 249,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 1.2375176747231147
+    },
+    {
+     "id": "HRAF0379",
+     "name": "Second sacral spinal cord segment",
+     "system": "nervous",
+     "tier": "native",
+     "triangles": 2216,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 248,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 0.9307315414823237
+    },
+    {
+     "id": "HRAF0375",
+     "name": "Third lumbar spinal cord segment",
+     "system": "nervous",
+     "tier": "native",
+     "triangles": 2161,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 245,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 2.834956624791061
+    },
+    {
+     "id": "HRAF0376",
+     "name": "Fourth lumbar spinal cord segment",
+     "system": "nervous",
+     "tier": "native",
+     "triangles": 2163,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 245,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 2.166450331142767
+    },
+    {
+     "id": "HRAF0380",
+     "name": "Third sacral spinal cord segment",
+     "system": "nervous",
+     "tier": "native",
+     "triangles": 2193,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 229,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 0.8192400553054804
+    },
+    {
+     "id": "HRAF0354",
+     "name": "C 2 segment of cervical spinal cord",
+     "system": "nervous",
+     "tier": "native",
+     "triangles": 2206,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 226,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 3.2140268421346905
+    },
+    {
+     "id": "HRAF0914",
+     "name": "Articular cartilage of knee (right)",
+     "system": "connective",
+     "tier": "native",
+     "triangles": 288,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 226,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 17.13800659681105
+    }
+   ]
+  }
+ }
+}

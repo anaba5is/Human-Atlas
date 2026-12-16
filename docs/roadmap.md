@@ -1,6 +1,8 @@
 # Anatomy Studio Roadmap
 
-[Course map](course-map.md) · [Attribution](../public/ATTRIBUTION.md)
+[Course map](course-map.md) · [Model quality plan](model-quality-plan.md) · [Anatomy audit](anatomy-audit.md) · [Attribution](../public/ATTRIBUTION.md)
+
+> Current priority: anatomical model quality, starting with the thorax. See the [model quality plan](model-quality-plan.md).
 
 ## North Star
 
