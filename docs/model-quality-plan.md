@@ -23,8 +23,8 @@ Every milestone is measured by [anatomy-audit.md](anatomy-audit.md). `npm test` 
 | # | Milestone | Exit criterion | Status |
 | --- | --- | --- | --- |
 | 1 | Coverage, provenance and geometry audit | Audit runs in `npm test`; baseline committed | Done |
-| 2 | Provenance tier in the inspector | Every structure shows native, mirrored, registered or approximate | Next |
-| 3 | Refit the male lung to its own airways | Segmental trees ≥ 98% inside the lung and ≥ 90% inside the named segment | Next |
+| 2 | Provenance tier in the inspector | Every structure shows native, mirrored, registered or approximate | Done |
+| 3 | Refit the male lung to its own airways | Segmental trees ≥ 98% inside the lung and ≥ 90% inside the named segment | Done |
 | 4 | Thoracic membranes and nerves | Pleura, pericardium, phrenic, vagus, recurrent laryngeal nerves, sympathetic trunk and thoracic duct present in the male body | Blocked on source and license decision |
 | 5 | Layered thoracic dissection | Skin → pectorals → ribs and intercostals → parietal pleura → lungs → pericardium → heart and great vessels → posterior mediastinum | After 4 |
 | 6 | Regional high-detail geometry | Isolated-structure view loads a higher-resolution source; whole body keeps the current budget | Needs source survey |
@@ -35,7 +35,7 @@ Every milestone is measured by [anatomy-audit.md](anatomy-audit.md). `npm test` 
 
 ## Milestone notes
 
-**3. Lung refit.** The airways, pulmonary vessels and heart come from one BodyParts3D specimen; the lung surfaces come from another donor in a different breathing state. Fitting the lung to the airways keeps the same-specimen relationships intact. Plan: use the segmental tree centroids and the hilum as landmarks, fit per lobe with a smooth (thin-plate) deformation, then re-run the audit. Pulmonary arteries and veins should be checked the same way once the airways pass.
+**3. Lung refit.** The airways, pulmonary vessels and heart come from one BodyParts3D specimen; the lung surfaces come from another donor in a different breathing state. Fitting the lung to the airways keeps the same-specimen relationships intact. Done via `scripts/refit-male-lungs.py` (smooth per-lung regularized Gaussian RBF deformation driven by volumetric segment centroids and generalized winding-number gradients, with welded-graph displacement smoothing, midline separation, and exact male skin containment). Before -> after measurements in `docs/anatomy-audit.md`: segmental trees inside the lung 90.2% -> 99.6% (outside distance median / p90 / max: 7.3 / 19.1 / 23.5 mm -> 2.9 / 6.2 / 8.5 mm), inside their named segment 71.3% -> 92.3% (right medial basal 0.0% -> 81.8%, left anterior basal 7.8% -> 57.1%, superior lingular 26.1% -> 88.0%, inferior lingular 32.0% -> 73.0%), fitted lung volume 3.99 L -> 4.07 L, skin containment 0 vertices outside skin (0.000 mm), and zero mesh geometry regressions (open meshes 31, non-manifold 242, inconsistent winding 0, inverted 0, degenerate triangles 3,411). Pulmonary arteries and veins can be checked the same way next.
 
 **4. Sources.** Candidates, in order: Z-Anatomy (CC BY-SA 4.0; pleura, pericardium, peripheral nerves, plexuses, lymphatics, fascia), HuBMAP Human Reference Atlas updates (CC BY 4.0), TotalSegmentator labels (Apache 2.0 model; dataset licenses vary per collection). Z-Anatomy is itself derived from BodyParts3D, which should make its thoracic structures register closely to the male body. Share-alike data must stay separable from MIT code and CC BY data, with notices in `public/ATTRIBUTION.md`. Verify each asset's license before import.
 

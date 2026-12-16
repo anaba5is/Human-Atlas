@@ -395,3 +395,43 @@ export const described = (name:string) => entryFor(name)!==undefined;
 export function explanation(name:string,system:SystemId,sex:Sex='male'){
  return entryFor(name) ?? SYSTEM_NOTES[sex][system] ?? SYSTEMS.find(s=>s.id===system)?.description ?? '';
 }
+
+export type ProvenanceTier = 'native' | 'mirrored' | 'registered' | 'approximate';
+
+const PROVENANCE_ORDER: ProvenanceTier[] = ['native', 'mirrored', 'registered', 'approximate'];
+
+const PROVENANCE_META: Record<ProvenanceTier, { label: string; detail: string }> = {
+ native: { label: 'Native', detail: 'Same specimen as reference body' },
+ mirrored: { label: 'Mirrored', detail: 'Source-published mirror of contralateral mesh' },
+ registered: { label: 'Registered', detail: 'Different same-sex donor aligned to this body' },
+ approximate: { label: 'Approximate', detail: 'Cross-sex donor or landmark alignment' },
+};
+
+export function provenanceOf(sex: Sex | undefined, id: string): ProvenanceTier {
+ if (sex === 'female') {
+  if (id === 'FIT:diaphragm' || id.startsWith('BM')) return 'approximate';
+  if (id.startsWith('FIT:') || id.startsWith('VHF')) return 'registered';
+  return 'native';
+ }
+ if (id.startsWith('FIT:')) return 'registered';
+ if (/^FJ\d+M$/.test(id)) return 'mirrored';
+ return 'native';
+}
+
+export function provenanceLabel(
+ sex: Sex | undefined,
+ ids: string[],
+ isBoneHub = false,
+): { label: string; detail: string } {
+ if (isBoneHub) {
+  return { label: 'Native', detail: 'Visible Human Female CT scan, original pose' };
+ }
+ const seen = new Set(ids.map((id) => provenanceOf(sex, id)));
+ const tiers = PROVENANCE_ORDER.filter((t) => seen.has(t));
+ if (tiers.length === 0) return PROVENANCE_META.native;
+ if (tiers.length === 1) return PROVENANCE_META[tiers[0]];
+ return {
+  label: `Mixed (${tiers.join(', ')})`,
+  detail: 'Combines multiple provenance tiers across included parts',
+ };
+}

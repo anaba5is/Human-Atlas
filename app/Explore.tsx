@@ -34,6 +34,7 @@ import {
   edition,
   described,
   explanation,
+  provenanceLabel,
 } from './anatomy';
 import { displayName, searchAtlas } from './discovery';
 
@@ -444,7 +445,13 @@ export function Details({
   }, [concept, atlas]);
   const first = parts[0];
   if (!first) return null;
-  const source = atlas.version === boneSource.dataset ? boneSource : edition(atlas.sex ?? 'male');
+  const isBoneHub = atlas.version === boneSource.dataset;
+  const source = isBoneHub ? boneSource : edition(atlas.sex ?? 'male');
+  const prov = provenanceLabel(
+    atlas.sex,
+    parts.map((p) => p.id),
+    isBoneHub,
+  );
   const syss = new Set(parts.map((m) => m.system));
   const id = first.system;
   const donor = parts.find((p) => p.fittedSource)?.fittedSource;
@@ -462,7 +469,7 @@ export function Details({
       : syss.has('donor-muscle')
         ? 'Donor leg muscles · Andreassen et al.'
         : source.dataset;
-  const note = atlas.version === boneSource.dataset ? boneNote(concept.name) : undefined;
+  const note = isBoneHub ? boneNote(concept.name) : undefined;
   const card = medicalCard(concept.name);
   const description =
     note?.text ??
@@ -547,6 +554,8 @@ export function Details({
           <dd dir="ltr">{concept.id}</dd>
           <dt>{'Source'}</dt>
           <dd>{actual}</dd>
+          <dt>{'Provenance'}</dt>
+          <dd title={prov.detail}>{prov.label}</dd>
         </dl>
         {parts.length > 1 && (
           <details className="members">
