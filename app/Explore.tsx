@@ -41,6 +41,7 @@ import { displayName, searchAtlas } from './discovery';
 import { Close, IconButton, Modal, SystemGlyph } from './controls';
 import { boneSource } from './osteology';
 import type { Region } from './studio';
+import { THORAX_LAYERS } from './thorax-layers';
 
 type LayerProps = {
   atlas: Atlas;
@@ -53,6 +54,8 @@ type LayerProps = {
   activeRegion?: string;
   lungLayer: NonNullable<SceneState['lungLayer']>;
   setLungLayer: (layer: NonNullable<SceneState['lungLayer']>) => void;
+  thoraxDepth?: number;
+  setThoraxDepth: (depth?: number) => void;
   collapsed: boolean;
   setSex: (s: Sex) => void;
   toggle: (id: SystemId, solo: boolean) => void;
@@ -80,6 +83,8 @@ export function Layers({
   activeRegion,
   lungLayer,
   setLungLayer,
+  thoraxDepth,
+  setThoraxDepth,
   collapsed,
   setSex,
   toggle,
@@ -237,19 +242,77 @@ export function Layers({
           <div className="system-list" ref={list} tabIndex={0} aria-label={regionTab ? 'Regions' : 'Systems'}>
             {regionTab
               ? regions.map((r) => (
-                  <button
-                    key={r.id}
-                    className="region-row"
-                    aria-pressed={activeRegion === r.id}
-                    onClick={() => setRegion(r)}
-                  >
-                    <img src={`./plates/${sex}-${r.id}.png`} alt="" loading="lazy" />
-                    <span>
-                      <strong>{r.title}</strong>
-                      <small>{r.description}</small>
-                    </span>
-                    <ChevronRight />
-                  </button>
+                  <div key={r.id}>
+                    <button
+                      className="region-row"
+                      aria-pressed={activeRegion === r.id}
+                      onClick={() => setRegion(r)}
+                    >
+                      <img src={`./plates/${sex}-${r.id}.png`} alt="" loading="lazy" />
+                      <span>
+                        <strong>{r.title}</strong>
+                        <small>{r.description}</small>
+                      </span>
+                      <ChevronRight />
+                    </button>
+                    {!bones && sex === 'male' && activeRegion === 'thorax' && r.id === 'thorax' && (
+                      <div className="thorax-peel" role="group" aria-label="Thoracic layers">
+                        <div className="thorax-peel-head">
+                          <span>Thoracic layers</span>
+                          <button
+                            type="button"
+                            className="thorax-peel-name"
+                            title="Advance to next thoracic layer"
+                            onClick={() =>
+                              setThoraxDepth(
+                                thoraxDepth === undefined ? 0 : (thoraxDepth + 1) % THORAX_LAYERS.length,
+                              )
+                            }
+                          >
+                            {thoraxDepth !== undefined
+                              ? `${thoraxDepth + 1}/${THORAX_LAYERS.length} ${THORAX_LAYERS[thoraxDepth].title}`
+                              : `0/${THORAX_LAYERS.length} Default`}
+                          </button>
+                        </div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={THORAX_LAYERS.length - 1}
+                          step={1}
+                          value={thoraxDepth ?? 0}
+                          aria-label="Thoracic dissection depth"
+                          aria-valuetext={
+                            thoraxDepth !== undefined
+                              ? `${thoraxDepth + 1} of ${THORAX_LAYERS.length}, ${THORAX_LAYERS[thoraxDepth].title}`
+                              : 'Default thorax view'
+                          }
+                          onChange={(e) => setThoraxDepth(Number(e.currentTarget.value))}
+                        />
+                        <div className="thorax-peel-actions">
+                          <button
+                            type="button"
+                            disabled={thoraxDepth === THORAX_LAYERS.length - 1}
+                            onClick={() =>
+                              setThoraxDepth(
+                                thoraxDepth === undefined
+                                  ? 0
+                                  : Math.min(THORAX_LAYERS.length - 1, thoraxDepth + 1),
+                              )
+                            }
+                          >
+                            Peel deeper
+                          </button>
+                          <button
+                            type="button"
+                            disabled={thoraxDepth === undefined}
+                            onClick={() => setThoraxDepth(undefined)}
+                          >
+                            Restore
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 ))
               : SYSTEMS.map(({ id }) => {
                   const count = counts.get(id);

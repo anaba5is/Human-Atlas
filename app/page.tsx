@@ -86,6 +86,7 @@ import AnatomyScene from './scene';
 import { Compare, parseComparePreset, type ComparePresetId } from './Compare';
 import { boneSource, boneRegions } from './osteology';
 import { cubeRotation } from './scene-math';
+import { THORAX_LAYERS, thoraxLayerElements } from './thorax-layers';
 
 const urlParams = new URLSearchParams(location.search);
 const startMaleOnly =
@@ -165,6 +166,7 @@ export default function Home() {
   const [chosen, setChosen] = useState<Concept | null>(null);
   const [inspect, setInspect] = useState('');
   const [regionId, setRegionId] = useState<string>();
+  const [thoraxDepth, setThoraxDepth] = useState<number | undefined>(undefined);
   const [regionTab, setRegionTab] = useState(false);
   const [presetId, setPresetId] = useState('default');
   const [pins, setPins] = useState<Record<Sex, Concept[]>>(() => readLocal('pins', { male: [], female: [] }));
@@ -394,6 +396,7 @@ export default function Home() {
     setChosen(null);
     setHidden([]);
     setRegionId(undefined);
+    setThoraxDepth(undefined);
     setPresetId('default');
   };
   const clear = () => {
@@ -405,6 +408,7 @@ export default function Home() {
     setBoneMode(value);
     setRegionTab(value);
     setRegionId(undefined);
+    setThoraxDepth(undefined);
     setPresetId('default');
     pendingRegion.current = undefined;
     setFilter(emptyFilter);
@@ -422,6 +426,7 @@ export default function Home() {
     setChosen(null);
     setHidden([]);
     setRegionId(undefined);
+    setThoraxDepth(undefined);
     setPresetId('default');
     setScene(initial(next));
     setSex(next);
@@ -538,6 +543,7 @@ export default function Home() {
     const outside = !!scene.only && c.elements.some((id) => !scene.only!.includes(id));
     if (outside) {
       setRegionId(undefined);
+      setThoraxDepth(undefined);
       setHidden([]);
       setPresetId('default');
     } else if (isolate) setHidden((old) => old.filter((id) => !c.elements.includes(id)));
@@ -597,6 +603,7 @@ export default function Home() {
   const applyLayers = (ids: SystemId[], preset: string) => {
     setChosen(null);
     setRegionId(undefined);
+    setThoraxDepth(undefined);
     setHidden(preset === 'native' ? (atlas?.parts.filter((p) => p.fittedSource).map((p) => p.id) ?? []) : []);
     setPresetId(preset);
     setScene((s) => ({
@@ -631,6 +638,7 @@ export default function Home() {
           return;
         }
         setChosen(null);
+        setThoraxDepth(undefined);
         setScene((s) => ({ ...s, only: withinRegion, selected: [], isolate: false, focus: region.elements }));
         return;
       }
@@ -676,6 +684,7 @@ export default function Home() {
     setChosen(null);
     setHidden([]);
     setRegionId(r.id);
+    setThoraxDepth(undefined);
     setPresetId('region');
     setScene((s) => ({
       ...initial(sex),
@@ -702,6 +711,33 @@ export default function Home() {
       only: r.elements,
       focus: r.focus,
       reset: s.reset + 1,
+    }));
+  };
+  const setThoraxLayer = (depth?: number) => {
+    if (!atlas || bones || sex !== 'male' || regionId !== 'thorax') return;
+    setChosen(null);
+    setHidden([]);
+    if (depth === undefined) {
+      const thoraxRegion = regions.find((r) => r.id === 'thorax');
+      setThoraxDepth(undefined);
+      setScene((s) => ({
+        ...s,
+        only: thoraxRegion?.elements ?? s.only,
+        selected: [],
+        isolate: false,
+        focus: thoraxRegion?.focus,
+      }));
+      return;
+    }
+    const clamped = Math.max(0, Math.min(THORAX_LAYERS.length - 1, Math.round(depth)));
+    const nextElements = thoraxLayerElements(atlas, clamped);
+    setThoraxDepth(clamped);
+    setScene((s) => ({
+      ...s,
+      only: nextElements,
+      selected: [],
+      isolate: false,
+      focus: undefined,
     }));
   };
   const hideChosen = () => {
@@ -1121,6 +1157,8 @@ export default function Home() {
               reset: s.reset + 1,
             }));
           }}
+          thoraxDepth={thoraxDepth}
+          setThoraxDepth={setThoraxLayer}
           collapsed={!showLayers}
           skinOpacity={scene.skinOpacity ?? 0.12}
           setSkinOpacity={(value) => setScene((s) => ({ ...s, skinOpacity: value }))}

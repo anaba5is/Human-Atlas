@@ -10,10 +10,10 @@ This audit measures the shipped geometry. It finds coverage gaps, mixed sources 
 | --- | --- | ---: | ---: |
 | native | Same specimen as the reference body | 1,993 | 964 |
 | mirrored | Source-published mirror of the contralateral mesh | 241 | 0 |
-| registered | Different same-sex specimen aligned onto this body | 47 | 81 |
+| registered | Different same-sex specimen aligned onto this body | 87 | 81 |
 | approximate | Cross-sex donor or landmark-only alignment | 0 | 181 |
 
-Native geometry carries 84.4% of male triangles and 82.4% of female triangles.
+Native geometry carries 83.0% of male triangles and 82.4% of female triangles.
 
 Male lymphatic meshes: 11. Female muscular meshes: 17, of which most are registered or approximate donors.
 
@@ -108,11 +108,11 @@ Male lymphatic meshes: 11. Female muscular meshes: 17, of which most are registe
 
 | Structure | Priority | Male | Female | Male example |
 | --- | --- | --- | --- | --- |
-| Brachial plexus | critical | missing | missing |  |
-| Median / ulnar / radial nerves | critical | missing | missing |  |
-| Lumbosacral plexus | critical | missing | missing |  |
-| Sciatic / femoral nerves | critical | missing | missing |  |
-| Cranial nerves (any) | high | mesh (10) | missing | Inferior branch of left oculomotor nerve |
+| Brachial plexus | critical | mesh (2, registered) | missing | Left brachial plexus |
+| Median / ulnar / radial nerves | critical | mesh (6, registered) | missing | Left median nerve |
+| Lumbosacral plexus | critical | grouped | missing |  |
+| Sciatic / femoral nerves | critical | mesh (4, registered) | missing | Left sciatic nerve |
+| Cranial nerves (any) | high | mesh (20, native/registered) | missing | Inferior branch of left oculomotor nerve |
 | Rectus abdominis | critical | missing | missing |  |
 | Internal oblique | critical | missing | missing |  |
 | Transversus abdominis | critical | missing | missing |  |
@@ -123,9 +123,9 @@ Male lymphatic meshes: 11. Female muscular meshes: 17, of which most are registe
 | Joint ligaments (any) | high | mesh (18) | mesh (31) | Check ligament of left lateral rectus |
 | Thyroid gland | high | mesh (1, registered) | mesh (1, registered) | Thyroid gland |
 
-Of 72 checklist structures, the male model has 48 with meshes, 3 grouped and 21 missing. The female model has 33, 3 and 36.
+Of 72 checklist structures, the male model has 51 with meshes, 4 grouped and 17 missing. The female model has 33, 3 and 36.
 
-**Missing from both bodies:** Visceral pleura (high), Fibrous pericardium (critical), Transverse / oblique pericardial sinus (high), Conduction system (SA/AV node) (medium), Ligamentum arteriosum (high), Thoracic duct (critical), Recurrent laryngeal nerves (critical), Phrenic nerves (critical), Splanchnic nerves (high), Cardiac plexus (medium), Brachial plexus (critical), Median / ulnar / radial nerves (critical), Lumbosacral plexus (critical), Sciatic / femoral nerves (critical), Rectus abdominis (critical), Internal oblique (critical), Transversus abdominis (critical), Inguinal ligament / canal (high), Cisterna chyli (medium).
+**Missing from both bodies:** Visceral pleura (high), Fibrous pericardium (critical), Transverse / oblique pericardial sinus (high), Conduction system (SA/AV node) (medium), Ligamentum arteriosum (high), Thoracic duct (critical), Recurrent laryngeal nerves (critical), Phrenic nerves (critical), Splanchnic nerves (high), Cardiac plexus (medium), Rectus abdominis (critical), Internal oblique (critical), Transversus abdominis (critical), Inguinal ligament / canal (high), Cisterna chyli (medium).
 
 ## Mesh geometry
 
@@ -133,19 +133,19 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 
 | Check | Male | Female |
 | --- | ---: | ---: |
-| Meshes | 2,281 | 1,226 |
-| Closed, manifold surfaces | 2,011 | 732 |
+| Meshes | 2,321 | 1,226 |
+| Closed, manifold surfaces | 2,051 | 732 |
 | Meshes with holes (boundary edges) | 31 | 465 |
 | Meshes with non-manifold edges | 242 | 49 |
 | Meshes with inconsistent face winding | 0 | 4 |
 | Closed meshes with inverted normals | 0 | 2 |
-| Meshes with small detached fragments | 232 | 39 |
+| Meshes with small detached fragments | 242 | 39 |
 | Degenerate triangles | 3,411 | 596 |
 | Meshes under 60 triangles | 5 | 23 |
 
 Detached fragments include structures that are legitimately multi-part, such as intercostal muscles in separate spaces. Holes and non-manifold edges are the actionable defects; holes in the HuBMAP lung segments are walls stored once and shared with a neighbor.
 
-Triangle budget: male 2,340,181 of 6,681,030 source triangles (65.0% removed); female 2,798,840 of 7,786,935 (64.1% removed). The male source is already BodyParts3D's 99% reduction set.
+Triangle budget: male 2,380,893 of 6,681,030 source triangles (64.4% removed); female 2,798,840 of 7,786,935 (64.1% removed). The male source is already BodyParts3D's 99% reduction set.
 
 ### Male: largest topology defects
 
