@@ -53,6 +53,12 @@ export const defaultVisible = (sex:Sex):SystemId[] => {const off=edition(sex).hi
 export type View = 'three-quarter'|'front'|'back'|'side'|'superior'|'inferior';
 export type CameraCommand = 'in'|'out'|'fit'|'left'|'right'|'up'|'down';
 export interface SceneState {
+ spreadBy?: 'system'|'part';
+ dissection?: boolean;
+ moveHistory?: {id:string;previous?:[number,number,number]}[];
+ moveParts?: boolean;
+ offsets?: Record<string,[number,number,number]>;
+ anchor?: string[];
  inspectorOpen?: boolean;
  explode: number;
  visible: SystemId[];

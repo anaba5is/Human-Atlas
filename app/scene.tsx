@@ -13,7 +13,7 @@ import {
 import { fitFemaleChunk } from './female-fit';
 import { decodeModelResponse } from './model-download';
 import { PointerTap } from './pointer-tap';
-import { Navigation, type Insets } from './scene-math';
+import { Navigation, partDrag, type Insets } from './scene-math';
 import { SYSTEMS, type Atlas, type SceneState, type SystemId } from './anatomy';
 import { displayName } from './discovery';
 
@@ -22,6 +22,7 @@ interface Props {
   state: SceneState;
   framing?: Insets;
   onSelect: (id: string) => void;
+  onMovePart?: (id: string, offset: [number, number, number]) => void;
   onDirection?: (x: number, y: number, z: number) => void;
   onInventoryRange?: (first: number, last: number, total: number) => void;
   onProgress: (n: number) => void;
@@ -42,6 +43,99 @@ const palette: Partial<Record<SystemId, string>> = {
 const neutral = new T.Color('#aba69d');
 const selectedColor = new T.Color('#009c8d');
 const emptyInsets: Insets = { left: 0, right: 0, top: 0, bottom: 0 };
+
+// Original positions are references only. These objects never enter the
+// raycaster, so the learner can reach anatomy behind a displaced structure.
+function dissectionGuides(scene: T.Scene, capacity: number) {
+  const positions = new T.BufferAttribute(new Float32Array(capacity * 6), 3);
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position', positions);
+  const line = new T.LineSegments(
+    geometry,
+    new T.LineBasicMaterial({
+      color: 0x26887b,
+      transparent: true,
+      opacity: 0.68,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+  );
+  const points = new T.Points(
+    geometry,
+    new T.PointsMaterial({
+      color: 0x198273,
+      size: 5,
+      sizeAttenuation: false,
+      transparent: true,
+      opacity: 0.88,
+      depthWrite: false,
+      depthTest: false,
+      toneMapped: false,
+    }),
+  );
+  points.material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <clipping_planes_fragment>',
+      '#include <clipping_planes_fragment>\nif (distance(gl_PointCoord,vec2(.5))>.5) discard;',
+    );
+  };
+  const placeholder = new T.BufferGeometry();
+  const ghost = new T.Mesh(
+    placeholder,
+    new T.MeshBasicMaterial({
+      color: 0x3d9f91,
+      transparent: true,
+      opacity: 0.23,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+  );
+  line.visible = points.visible = ghost.visible = false;
+  line.frustumCulled = points.frustumCulled = false;
+  ghost.renderOrder = 3;
+  line.renderOrder = 4;
+  points.renderOrder = 5;
+  scene.add(ghost, line, points);
+  let n = 0;
+  return {
+    start() {
+      n = 0;
+      ghost.visible = false;
+    },
+    link(origin: T.Vector3, current: T.Vector3, source?: T.Mesh) {
+      if (origin.distanceToSquared(current) < 1e-10) return;
+      positions.setXYZ(n++, origin.x, origin.y, origin.z);
+      positions.setXYZ(n++, current.x, current.y, current.z);
+      if (source) {
+        ghost.geometry = source.geometry;
+        ghost.visible = true;
+      }
+    },
+    finish() {
+      geometry.setDrawRange(0, n);
+      line.visible = points.visible = n > 0;
+      if (n) positions.needsUpdate = true;
+    },
+    dispose() {
+      geometry.dispose();
+      placeholder.dispose();
+      ghost.material.dispose();
+      line.material.dispose();
+      points.material.dispose();
+    },
+  };
+}
+
+function moveEnabled(state: SceneState) {
+  return (
+    !state.isolate &&
+    !state.hideHints &&
+    !state.pan &&
+    state.explode <= EXPLORE_END &&
+    (state.moveParts ?? (state.dissection || state.explode > 0))
+  );
+}
 
 // The anatomy remains WebGL geometry. Only visible captions and tile outlines
 // are attached to the DOM, even in an atlas of several thousand pieces.
@@ -339,6 +433,7 @@ export default function AnatomyScene(props: Props) {
     scene.add(key, rim, shadow);
 
     const { parts } = atlas;
+    const guides = dissectionGuides(scene, parts.length);
     const width = T.MathUtils.ceilPowerOfTwo(parts.length);
     const data = new Float32Array(width * 4);
     const selectedData = new Uint8Array(width * 4);
@@ -455,19 +550,31 @@ export default function AnatomyScene(props: Props) {
     let amount = 0,
       hasSolid = false,
       visibleIndices: number[] = [];
+    type Grab = {
+      pointer: number;
+      index: number;
+      translate: ReturnType<typeof partDrag>;
+      offset: T.Vector3;
+      snap: number;
+      moved: boolean;
+    };
+    let grab: Grab | undefined;
+    let dragDirty = false;
+    const guideEnd = new T.Vector3();
     const delta = new T.Vector3();
     function updateParts(s: SceneState) {
       const only = s.only ? new Set(s.only) : null;
       const hidden = new Set(s.hidden);
       const selection = new Set(s.selected);
       const systems = new Set(s.visible);
+      const active = grab?.moved ? grab.index : undefined;
       visibleIndices = [];
       parts.forEach((p, i) => {
         const shown = s.isolate
           ? selection.has(p.id)
           : !hidden.has(p.id) && (only ? only.has(p.id) : selection.has(p.id) || systems.has(p.system));
         data[i * 4 + 3] = shown ? 1 : 0;
-        selectedData[i * 4] = shown && selection.has(p.id) ? 255 : 0;
+        selectedData[i * 4] = shown && (active === undefined ? selection.has(p.id) : i === active) ? 255 : 0;
         selectedData[i * 4 + 1] = 255;
         if (shown) visibleIndices.push(i);
       });
@@ -478,11 +585,17 @@ export default function AnatomyScene(props: Props) {
           .map((i) => translated[i]),
       );
       const members = visibleIndices.join(',');
-      membersChanged = amount > 0 && members !== spreadKey;
+      const groupMode = s.spreadBy ?? (s.only ? 'part' : 'system');
+      const grouping = [members, groupMode, s.anchor?.join(',')].join(':');
+      membersChanged = amount > 0 && grouping !== spreadKey;
       if (membersChanged) {
-        const shifts = separation(visibleIndices.map((i) => parts[i]));
+        const shifts = separation(
+          visibleIndices.map((i) => parts[i]),
+          groupMode,
+          s.anchor,
+        );
         visibleIndices.forEach((i, j) => spread[i].fromArray(shifts[j]));
-        spreadKey = members;
+        spreadKey = grouping;
       }
       if (amount > EXPLORE_END) {
         const browsing = amount === 1 && !overview;
@@ -521,16 +634,31 @@ export default function AnatomyScene(props: Props) {
             : T.MathUtils.lerp(T.MathUtils.clamp(alpha, 0, 1), 0.94, fraction);
         }
       }
-      const showHidden = s.focus?.length && !s.hideHints && !s.monochrome && !s.isolate && amount === 0;
+      const showHidden =
+        s.focus?.length &&
+        !s.hideHints &&
+        !s.monochrome &&
+        !s.isolate &&
+        amount === 0 &&
+        active === undefined &&
+        !s.dissection;
       for (const batch of batches) {
         batch.mesh.visible = batch.indices.some((i) => data[i * 4 + 3] === 1);
         batch.mask.visible = batch.hatch.visible =
           !!showHidden && batch.indices.some((i) => selectedData[i * 4] > 0);
       }
+      const dissecting = !s.isolate && !s.hideHints && amount <= EXPLORE_END;
+      const recent = s.moveHistory?.at(-1)?.id;
+      const lastMoved = recent && s.offsets?.[recent] ? indexById.get(recent) : undefined;
+      const primary = active ?? indexById.get(s.selected[0]) ?? lastMoved;
+      guides.start();
       for (const i of visibleIndices) {
         const cell = collection?.cells.get(parts[i].id);
         const scale = cell ? T.MathUtils.lerp(1, cell.scale, fraction) : 1;
         delta.copy(spread[i]).multiplyScalar(i === skinIndex ? 0 : Math.min(1, amount / EXPLORE_END));
+        const saved = dissecting ? s.offsets?.[parts[i].id] : undefined;
+        if (active === i && grab) delta.add(grab.offset);
+        else if (saved) delta.add(guideEnd.fromArray(saved));
         if (cell) {
           // A single uniform scale preserves each part's proportions. The GPU,
           // bounds and raycasters all use exactly this affine transform.
@@ -545,13 +673,18 @@ export default function AnatomyScene(props: Props) {
         translated[i].min.copy(bounds[i].min).multiplyScalar(scale).add(delta);
         translated[i].max.copy(bounds[i].max).multiplyScalar(scale).add(delta);
         const picker = pickers[i];
-        if (picker) {
+        if (picker && (!picker.position.equals(delta) || picker.scale.x !== scale)) {
           picker.position.copy(delta);
           picker.scale.setScalar(scale);
           picker.updateMatrix();
           picker.updateMatrixWorld(true);
         }
+        if (dissecting && (saved || i === primary || (selection.size <= 4 && selection.has(parts[i].id)))) {
+          guides.link(centers[i], guideEnd.copy(centers[i]).add(delta), i === primary ? picker : undefined);
+          if (saved || active === i) nav.include(translated[i]);
+        }
       }
+      guides.finish();
       shadow.visible =
         !s.isolate &&
         !s.only &&
@@ -635,7 +768,8 @@ export default function AnatomyScene(props: Props) {
       window.clearTimeout(hoverTimer);
       hover.hidden = true;
       board.hover();
-      if (canvas.style.cursor === 'pointer') canvas.style.cursor = '';
+      if (canvas.style.cursor === 'pointer' || (canvas.style.cursor === 'move' && !latest.current.state.pan))
+        canvas.style.cursor = '';
     }
     function position(e: MouseEvent) {
       const rect = canvas.getBoundingClientRect();
@@ -657,6 +791,7 @@ export default function AnatomyScene(props: Props) {
           if (disposed || current.hideHints || current.rotate || touches.size) return;
           const hit = currentCell ?? pick(x, y, 12);
           if (!hit) return;
+          if (!currentCell) canvas.style.cursor = moveEnabled(current) ? 'move' : 'pointer';
           hover.textContent = displayName(parts[hit.index].name, 'en');
           hover.hidden = false;
           hover.style.left = Math.max(8, Math.min(x + 14, w - hover.offsetWidth - 8)) + 'px';
@@ -673,6 +808,28 @@ export default function AnatomyScene(props: Props) {
     let dragging = false,
       panMode = false;
     let pinch: ReturnType<Navigation['beginPinch']> | undefined;
+    function releasePart(commit = false) {
+      const held = grab;
+      grab = undefined;
+      if (!held?.moved) return;
+      dragDirty = true;
+      if (commit) {
+        const { x, y, z } = held.offset;
+        latest.current.onMovePart?.(
+          parts[held.index].id,
+          held.offset.length() < held.snap ? [0, 0, 0] : [x, y, z],
+        );
+      }
+      requestDraw();
+    }
+    function movePart(current: T.Vector2) {
+      if (!grab) return;
+      const area = nav.viewport;
+      const x = T.MathUtils.clamp(current.x, area.x - area.width / 2 + 6, area.x + area.width / 2 - 6);
+      const y = T.MathUtils.clamp(current.y, area.y - area.height / 2 + 6, area.y + area.height / 2 - 6);
+      grab.offset = grab.translate(x - dragStart.x, y - dragStart.y);
+      grab.moved = dragDirty = true;
+    }
     function syncPointers() {
       pinch = undefined;
       if (touches.size === 2) {
@@ -695,7 +852,24 @@ export default function AnatomyScene(props: Props) {
       const start = position(e);
       if (touches.size === 0) {
         panMode = !!(e.button || e.shiftKey || e.ctrlKey || e.metaKey || latest.current.state.pan);
-      }
+        const { state, onMovePart } = latest.current;
+        if (!panMode && onMovePart && moveEnabled(state) && amount <= EXPLORE_END) {
+          const hit = pick(start.x, start.y);
+          if (hit) {
+            nav.hold();
+            const offset = new T.Vector3().fromArray(state.offsets?.[parts[hit.index].id] ?? [0, 0, 0]);
+            const translate = partDrag(camera, w, h, hit.point, offset);
+            grab = {
+              pointer: e.pointerId,
+              index: hit.index,
+              translate,
+              offset,
+              moved: false,
+              snap: translate(5, 0).distanceTo(offset),
+            };
+          }
+        }
+      } else releasePart(); // A second finger starts a pinch and cancels the provisional move.
       touches.set(e.pointerId, start);
       syncPointers();
       canvas.style.cursor = panMode ? 'move' : 'grabbing';
@@ -719,7 +893,8 @@ export default function AnatomyScene(props: Props) {
       } else if (touches.size === 1) {
         if (!dragging && current.distanceTo(dragStart) <= (e.pointerType === 'touch' ? 12 : 5)) return;
         dragging = true;
-        if (panMode || amount > 0.8) nav.pan(dx, dy);
+        if (grab?.pointer === e.pointerId) movePart(current);
+        else if (panMode || amount > 0.8) nav.pan(dx, dy);
         else nav.rotate(dx, dy);
       }
       previous.copy(current);
@@ -727,6 +902,10 @@ export default function AnatomyScene(props: Props) {
     }
     function up(e: PointerEvent) {
       const isTap = tap.up(e.pointerId, e.clientX, e.clientY);
+      if (grab?.pointer === e.pointerId) {
+        if (!isTap && moveEnabled(latest.current.state)) movePart(position(e));
+        releasePart(!isTap && moveEnabled(latest.current.state));
+      }
       touches.delete(e.pointerId);
       syncPointers();
       requestDraw();
@@ -737,6 +916,7 @@ export default function AnatomyScene(props: Props) {
     }
     function cancel(e: PointerEvent) {
       if (!touches.delete(e.pointerId)) return;
+      if (grab?.pointer === e.pointerId) releasePart();
       tap.cancel(e.pointerId);
       syncPointers();
       requestDraw();
@@ -747,6 +927,7 @@ export default function AnatomyScene(props: Props) {
     function wheel(e: WheelEvent) {
       if (!e.deltaY && !e.deltaX) return;
       e.preventDefault();
+      if (grab) return;
       hideHover();
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? nav.viewport.height : 1;
       if (amount === 1 && !e.ctrlKey && !e.metaKey) {
@@ -813,7 +994,8 @@ export default function AnatomyScene(props: Props) {
       const command = s.command?.key !== commandKey ? s.command?.type : undefined;
       commandKey = s.command?.key;
       const requested = s.isolate || s.hideHints ? 0 : T.MathUtils.clamp(s.explode, 0, 1);
-      const wasMoving = amount !== requested;
+      if (grab && !moveEnabled(s)) releasePart();
+      const wasMoving = !grab && amount !== requested;
       const previousAmount = amount;
       if (wasMoving) {
         amount = T.MathUtils.damp(amount, requested, requested === 1 ? 17 : 13, dt);
@@ -837,13 +1019,18 @@ export default function AnatomyScene(props: Props) {
         lastParts?.isolate !== s.isolate ||
         lastParts?.monochrome !== s.monochrome ||
         lastParts?.skinOpacity !== s.skinOpacity ||
+        lastParts?.spreadBy !== s.spreadBy ||
+        lastParts?.anchor !== s.anchor ||
+        lastParts?.dissection !== s.dissection ||
+        lastParts?.offsets !== s.offsets ||
         lastParts?.focus !== s.focus ||
         lastParts?.hideHints !== s.hideHints;
       if (!inventory || locating) overview = false;
       if (fitAll) overview = true;
       inventoryChanged = membersChanged = false;
-      if (partsChanged || wasMoving || (reframe && amount > 0) || fitAll || locating) {
+      if (partsChanged || wasMoving || (reframe && amount > 0) || fitAll || locating || dragDirty) {
         updateParts(s);
+        dragDirty = false;
         hideHover();
       }
       if (s.hideHints && !hover.hidden) hideHover();
@@ -854,9 +1041,10 @@ export default function AnatomyScene(props: Props) {
       // collection. Only membership, an explicit fit, or a viewport change can.
       const focus = s.isolate ? s.selected : s.focus?.length ? s.focus : s.only;
       const focused = !s.hideHints && !s.isolate && !!s.focus?.length && !!s.selected.length;
+      const separated = amount > 0 || (s.dissection && !s.isolate && !s.hideHints);
       const kind = inventory
         ? 'inventory'
-        : amount > 0
+        : separated
           ? 'separated'
           : focused
             ? 'context'
@@ -866,7 +1054,7 @@ export default function AnatomyScene(props: Props) {
                 ? 'context'
                 : 'body';
       const targetKey =
-        amount > 0 || (s.only && !s.isolate && !s.hideHints && !focused) ? 'region' : focus?.join(',');
+        separated || (s.only && !s.isolate && !s.hideHints && !focused) ? 'region' : focus?.join(',');
       const nextView = [s.view, s.angle, s.reset].join(':');
       const nextKey = [kind, nextView, targetKey].join(':');
       const newScope = nextKey !== scopeKey || command === 'fit';
@@ -941,7 +1129,7 @@ export default function AnatomyScene(props: Props) {
         latest.current.onInventoryRange?.(range[0], range[1], range[2]);
       }
       renderer.render(scene, camera);
-      if (moving || spinning || amount !== requested) requestDraw();
+      if (moving || spinning || (!grab && amount !== requested)) requestDraw();
     }
     const observer = new ResizeObserver(requestDraw);
     observer.observe(el);
@@ -962,6 +1150,7 @@ export default function AnatomyScene(props: Props) {
       shadow.geometry.dispose();
       shadow.material.map?.dispose();
       shadow.material.dispose();
+      guides.dispose();
       board.remove();
       environment.dispose();
       selectionTexture.dispose();

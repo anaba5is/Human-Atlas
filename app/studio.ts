@@ -68,6 +68,7 @@ export type StudyRecord = {
   lastStudy?: number;
   lastTest?: number;
   round?: number;
+  total?:number;
 };
 export type RecordsByLesson = Record<string, StudyRecord>;
 export function begin(
@@ -116,6 +117,7 @@ export function recordSession(old: StudyRecord | undefined, run: Session, now = 
     record.lastTest = now;
     if (!retry) {
       record.score = order.length - record.misses.length;
+      record.total=order.length;
       record.best = Math.max(record.best ?? 0, record.score);
       record.attempts = (record.attempts ?? 0) + 1;
       record.round = lesson.round;

@@ -9,6 +9,26 @@ const clamp = MathUtils.clamp;
 const limit = radians(79);
 const pose = (): Pose => ({ center: new Vector3(), distance: 1, yaw: 0, pitch: 0 });
 
+/** A grab moves in a plane through the actual surface hit, parallel to the
+ * screen. Off-center panel framing and tilted views require no special case. */
+export function partDrag(
+  camera: PerspectiveCamera,
+  width: number,
+  height: number,
+  hit: Vector3,
+  initial: Vector3,
+) {
+  const depth = hit.clone().sub(camera.position).dot(camera.getWorldDirection(new Vector3()));
+  const projection = camera.projectionMatrix.elements;
+  const right = new Vector3()
+    .setFromMatrixColumn(camera.matrixWorld, 0)
+    .multiplyScalar((2 * depth) / (width * projection[0]));
+  const down = new Vector3()
+    .setFromMatrixColumn(camera.matrixWorld, 1)
+    .multiplyScalar((-2 * depth) / (height * projection[5]));
+  return (dx: number, dy: number) => initial.clone().addScaledVector(right, dx).addScaledVector(down, dy);
+}
+
 // The model uses Y up. The CSS cube uses Y down.
 export function cubeRotation(x: number, y: number, z: number) {
   return { pitch: -Math.asin(clamp(y, -1, 1)), yaw: -Math.atan2(x, z) };
@@ -73,6 +93,7 @@ export class Navigation {
   private shiftY = 0;
   private speed = 16;
   private initialized = false;
+  private manualScale = false;
   private kind: Scope = 'body';
   private itemSize = 0;
   private home = 1;
@@ -100,15 +121,30 @@ export class Navigation {
     this.visible = boxes;
   }
 
+  // Stop residual orbit/zoom damping so the point under the finger is fixed.
+  hold() {
+    this.goal.center.copy(this.current.center);
+    this.goal.yaw = this.current.yaw;
+    this.goal.pitch = this.current.pitch;
+    this.goal.distance = this.current.distance;
+  }
+
+  include(box: Box3) {
+    this.bounds.union(box);
+  }
+
   fit(boxes: readonly Box3[], kind: Scope, view: View, angle?: number, keepPose = false, keepOrbit = false) {
     if (!boxes.length) return;
     const goal = this.goal;
     const relative = goal.distance / this.fitted;
+    const fromGrid = this.kind === 'inventory';
+    const preserveScale = keepPose || (keepOrbit && this.manualScale);
+    if (!keepOrbit && !keepPose) this.manualScale = false;
     this.kind = kind;
     this.bounds.makeEmpty();
     for (const box of boxes) this.bounds.union(box);
     this.bounds.getCenter(this.center);
-    if (!keepPose) goal.center.copy(this.center);
+    if (!preserveScale) goal.center.copy(this.center);
     if (!keepPose && !keepOrbit) {
       const yaw =
         angle ?? { front: 0, 'three-quarter': 23, side: 90, back: 180, superior: 0, inferior: 0 }[view];
@@ -132,9 +168,9 @@ export class Navigation {
         (0.24 * this.frame.focal) / Math.min(this.frame.width, this.frame.height),
       );
     }
-    goal.distance = this.fitted * (keepPose ? clamp(relative, 0.01, 3) : 1);
+    goal.distance = this.fitted * (preserveScale ? clamp(relative, 0.001, 3) : 1);
     this.speed = 13;
-    if (!this.initialized) {
+    if (!this.initialized || fromGrid) {
       this.initialized = true;
       this.step(0, true);
     }
@@ -191,8 +227,7 @@ export class Navigation {
       entered ||
       mode === 'fit' ||
       mode === 'browse' ||
-      (mode === 'locate' &&
-        goal.center.distanceTo(this.current.center) > ((this.home * frame.height) / frame.focal) * 1.5)
+      goal.center.distanceTo(this.current.center) > ((this.home * frame.height) / frame.focal) * 1.5
     )
       this.step(0, true);
   }
@@ -247,6 +282,7 @@ export class Navigation {
   }
 
   pan(dx: number, dy: number) {
+    this.manualScale = this.kind !== 'inventory';
     const { right, up } = axes(this.goal);
     const scale = this.goal.distance / this.frame.focal;
     this.goal.center.addScaledVector(right, -dx * scale).addScaledVector(up, dy * scale);
@@ -284,6 +320,7 @@ export class Navigation {
     const depth = distance + origin.dot(front) - anchor.dot(front);
     const initial = Math.max(4, span);
     return (nextX: number, nextY: number, nextSpan: number) => {
+      this.manualScale = this.kind !== 'inventory';
       const goal = this.goal;
       goal.yaw = yaw;
       goal.pitch = pitch;
@@ -301,6 +338,7 @@ export class Navigation {
   }
 
   zoom(factor: number, x?: number, y?: number, point?: Vector3) {
+    this.manualScale = this.kind !== 'inventory';
     const goal = this.goal;
     const next = this.zoomLimit(goal.distance * factor);
     if (next === goal.distance) return;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Box3, Vector3, Euler } from 'three';
-import { Navigation, cubeRotation } from '../app/scene-math.ts';
+import { Navigation, cubeRotation, partDrag } from '../app/scene-math.ts';
 import { CELL, createExplosionLayout, inventoryAt } from '../app/explosion-layout.ts';
 
 const frames = [
@@ -47,6 +47,55 @@ function settle(nav) {
 }
 
 let fits = 0;
+let drags = 0;
+for (const frame of frames) {
+  const [w, h] = frame;
+  const scope = new Box3(new Vector3(-0.18, 0.76, -0.13), new Vector3(0.25, 1.2, 0.15));
+  for (const view of ['front', 'side', 'back', 'three-quarter', 'superior', 'inferior']) {
+    const nav = new Navigation();
+    nav.resize(...frame);
+    nav.fit([scope], 'separated', view);
+    nav.zoom(0.68);
+    settle(nav);
+    const camera = nav.camera;
+    const look = camera.getWorldDirection(new Vector3());
+    const target = scope.getCenter(new Vector3());
+    const startDistance = camera.position.distanceTo(target);
+    for (const depth of [-0.07, 0, 0.07]) {
+      const hit = target.clone().addScaledVector(look, depth);
+      const base = new Vector3(0.014, 0.022, -0.015);
+      const drag = partDrag(camera, w, h, hit, base);
+      const [startX, startY] = screenPoint(camera, hit, frame);
+      for (const [dx, dy] of [
+        [33, -15],
+        [-33, 15],
+        [0, 0],
+        [12, 40],
+      ]) {
+        const delta = drag(dx, dy).sub(base);
+        assert(Math.abs(look.dot(delta)) < 1e-8, 'Drag changed depth');
+        const [x, y] = screenPoint(camera, hit.clone().add(delta), frame);
+        assert(Math.hypot(x - startX - dx, y - startY - dy) < 1e-6, 'Part slipped away from pointer');
+        drags++;
+      }
+      assert.deepEqual(drag(0, 0), base, 'Repeated drags accumulated a displacement');
+    }
+    nav.fit([scope], 'separated', view, undefined, false, true);
+    settle(nav);
+    assert(Math.abs(camera.position.distanceTo(target) - startDistance) < 1e-7, 'Spread reset manual zoom');
+    nav.rotate(85, 12);
+    nav.step(0.01);
+    nav.hold();
+    const frozen = camera.position.clone();
+    settle(nav);
+    assert(frozen.distanceTo(camera.position) < 1e-8, 'Camera continued moving during a grab');
+    const turned = camera.getWorldDirection(new Vector3());
+    nav.fit([scope], 'separated', 'front', undefined, false, true);
+    settle(nav);
+    assert(turned.distanceTo(camera.getWorldDirection(new Vector3())) < 1e-6, 'Spread reset manual orbit');
+  }
+}
+console.log('Verified ' + drags + ' part drags at near and far surfaces, including camera stability.');
 for (const file of ['atlas.json', 'atlas-female.json']) {
   const { parts } = JSON.parse(readFileSync(new URL('../public/models/' + file, import.meta.url)));
   const boxes = parts.map((p) => new Box3(...p.bounds.map((a) => new Vector3().fromArray(a))));

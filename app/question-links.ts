@@ -1,0 +1,61 @@
+// One-based review steps in the original question order. Use the source
+// question index for retries and mixed rounds, never the displayed ordinal.
+// Model reviews show a valid target. Renal step 4 isolates one collecting
+// branch and highlights an example of the ten acceptable minor calyces.
+export const reviewMap: Record<string, number[]> = {
+  'thoracic-map': [2, 4, 3, 2, 5],
+  'spinal-column': [2, 2, 5, 3, 1],
+  'rotator-cuff': [3, 4, 5, 4, 4],
+  'wrist-hand': [2, 1, 4, 3, 5],
+  'hip-thigh': [1, 2, 4, 3, 5],
+  'knee-stability': [4, 5, 2, 3, 2],
+  'bronchial-tree': [1, 2, 3, 3, 4],
+  'cardiac-flow': [1, 5, 4, 4, 5],
+  'lung-roots': [2, 3, 4, 5, 1],
+  'pancreatic-relations': [2, 5, 2, 4, 5],
+  'mesenteric-supply': [1, 3, 3, 4, 5],
+  'renal-drainage': [2, 2, 4, 5, 5],
+  'pelvic-relations': [2, 1, 3, 4, 5],
+  'male-pelvic-organs': [2, 4, 1, 3, 2],
+  'csf-pathways': [2, 3, 5, 4, 5],
+  'orbital-motility': [2, 3, 4, 5, 4],
+  'larynx-neck': [3, 1, 2, 4, 5],
+};
+
+// Each prompt draws on the corresponding lab and its linked course reading.
+export const connections: Record<string, string> = {
+  'thoracic-map':
+    'In a right pneumothorax, trace a path from a rib to the lung surface and infer where air separates the two pleural layers.',
+  'spinal-column':
+    'On a scan showing loss of disc height, compare adjacent intervertebral foramina to explain how an exiting nerve can lose space.',
+  'rotator-cuff':
+    'After a fracture at the surgical neck of the humerus, use the axillary nerve’s course to predict which shoulder movements could weaken together.',
+  'wrist-hand':
+    'If the index fingertip and the skin over the thumb base are both numb, explain why compression may lie proximal to the carpal tunnel.',
+  'hip-thigh':
+    'When the right side of the pelvis drops as the left foot bears weight, identify the muscles that normally keep the pelvis level.',
+  'knee-stability':
+    'If a direct blow drives the upper tibia backward, trace the ligament that normally resists that shift from its tibial attachment to the femur.',
+  'bronchial-tree':
+    'Move an imagined mucus plug from a segmental bronchus to its parent lobar bronchus and predict which additional territories lose their direct air supply.',
+  'cardiac-flow':
+    'Trace pressure backward from a narrowed mitral valve to the lung capillaries to explain why a person might become short of breath during exertion.',
+  'lung-roots':
+    'On an isolated lung, use the cardiac notch and the projection below it to work out which side of the chest it occupied.',
+  'pancreatic-relations':
+    'Compare equally sized masses in the pancreatic head and tail to explain which is more likely to obstruct bile flow and cause jaundice.',
+  'mesenteric-supply':
+    'Trace a route around a blocked colic branch, then explain why that route may offer less protection when blood flow falls in both mesenteric arteries.',
+  'renal-drainage':
+    'If a stone blocks one major calyx, trace the smaller cups that drain into it and predict which spaces could enlarge upstream.',
+  'pelvic-relations':
+    'Follow the ureter from the pelvic wall to the bladder to explain why surgery near the uterine artery can affect urine drainage.',
+  'male-pelvic-organs':
+    'Trace urine from the bladder neck through the prostate to explain how an enlarging gland can weaken the urinary stream.',
+  'csf-pathways':
+    'If only the left lateral ventricle is enlarged, explain why a blocked left interventricular foramen could spare the right lateral ventricle.',
+  'orbital-motility':
+    'Compare looking down and in with looking down and out to distinguish superior oblique weakness from inferior rectus weakness.',
+  'larynx-neck':
+    'Trace the left recurrent laryngeal nerve from the aortic arch to the vocal folds to explain how a problem in the chest can cause hoarseness.',
+};

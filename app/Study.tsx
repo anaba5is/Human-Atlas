@@ -1,3 +1,4 @@
+import { connections } from './question-links';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -14,7 +15,8 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { PRACTICALS, type Practical } from './practicals';
+import type { Practical } from './practicals';
+import { chapterFor, labNumber, orderedLabs, ordinal, reviewIndex } from './curriculum';
 import { Close } from './controls';
 import { begin, sourceLesson, mixedSet, type Session } from './studio';
 
@@ -39,6 +41,8 @@ export function Study({
   answer,
   onClose,
   onLibrary,
+  maleOnly,
+  onReview,
   inspect,
   unselect,
   ready,
@@ -47,14 +51,25 @@ export function Study({
   transition: (s: Session) => void;
   answer: (index: number) => void;
   onClose: () => void;
-  onLibrary: () => void;
+  onLibrary: (target?: string) => void;
+  maleOnly: boolean;
+  onReview: (index?: number) => void;
   inspect: string;
   unselect: () => void;
   ready: boolean;
 }) {
   const { lesson, phase, index, order, attempts } = run;
   const referenced = sourceLesson(run);
-  const nextUnit = lesson.modules ? undefined : PRACTICALS[PRACTICALS.indexOf(lesson) + 1];
+  const path = orderedLabs.filter((u) => !maleOnly || u.sex === 'male');
+  const block = chapterFor(referenced.id);
+  const nextUnit = lesson.modules ? undefined : path[path.indexOf(lesson) + 1];
+  const nextBlock = chapterFor(nextUnit?.id);
+  const newBlock = nextBlock?.id !== block?.id;
+  const [reviewing, setReviewing] = useState(false);
+  const reviewText = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (reviewing) reviewText.current?.scrollIntoView({ block: 'nearest' });
+  }, [reviewing]);
   const scroll = useRef<HTMLDivElement>(null);
   const result = useRef<HTMLDivElement>(null);
   const selection = useRef<HTMLButtonElement>(null);
@@ -66,10 +81,18 @@ export function Study({
   const count = isLearn ? lesson.steps.length : order.length;
   const last = index === count - 1;
   const response = attempts[index];
+  const questionIndex = lesson.modules ? referenced.questions.indexOf(q) : order[index];
+  const stepIndex = isLearn || isResult ? 0 : reviewIndex(referenced, questionIndex);
+  const reviewStep = referenced.steps[stepIndex];
+  const review = () => {
+    onReview(reviewing ? undefined : stepIndex);
+    setReviewing(!reviewing);
+  };
   const missed = order.filter((_, i) => !attempts[i]?.ok);
   useEffect(() => {
     if (scroll.current) scroll.current.scrollTop = 0;
     setConfirm(false);
+    setReviewing(false);
   }, [lesson, phase, index]);
   useEffect(() => {
     if (response && !isResult) result.current?.scrollIntoView({ block: 'nearest' });
@@ -86,8 +109,8 @@ export function Study({
   return (
     <aside className="study reader panel" dir="ltr" lang="en" aria-label="Practical">
       <header className="panel-head">
-        <button className="back-link" onClick={onLibrary}>
-          <ChevronLeft /> All practicals
+        <button className="back-link" onClick={() => onLibrary()}>
+          <ChevronLeft /> Course outline
         </button>
         <Close label="Exit practical" onClick={onClose} />
       </header>
@@ -129,13 +152,20 @@ export function Study({
       </div>
       <div className="reader-scroll" ref={scroll}>
         <div aria-live="polite" className="study-heading">
-          <span className="category">{lesson.modules && !isResult ? referenced.region : lesson.title}</span>
+          <span className="category">
+            {lesson.modules
+              ? isResult
+                ? lesson.title
+                : referenced.region
+              : 'Lab ' + labNumber(lesson.id) + ' · ' + lesson.title}
+          </span>
           <h2>
             {isLearn ? step.title : isResult ? `${count - missed.length} of ${count} correct` : q.prompt}
           </h2>
         </div>
         {isLearn ? (
-          <div className="reading">
+          <div className="reading" key={index}>
+            {index === 0 && <p className="segment-intro">{lesson.summary}</p>}
             <p>{step.text}</p>
             {step.cue && (
               <div className="cue">
@@ -162,6 +192,19 @@ export function Study({
                 <b>Clinical connection</b>
                 <p>{step.clinical}</p>
               </div>
+            )}
+            {last && (
+              <div className="transfer">
+                <b>Before the practical</b>
+                <p>{connections[lesson.id]}</p>
+              </div>
+            )}
+            {block && (
+              <button className="lab-context" onClick={() => onLibrary(block.id)}>
+                <BookOpen />
+                Block {ordinal(block.index)} · {block.title}
+                <ChevronRight />
+              </button>
             )}
             <details className="learning-detail">
               <summary>
@@ -192,20 +235,39 @@ export function Study({
                 <strong>{lesson.questions[n].prompt}</strong>
                 {!attempts[i].ok && <p>Your answer · {attempts[i].label}</p>}
                 <p>{lesson.questions[n].explanation}</p>
-                {lesson.modules && (
-                  <button className="quiet" onClick={() => transition(begin(lesson.modules![n]))}>
-                    Study {lesson.modules[n].region}
-                    <ArrowRight />
-                  </button>
-                )}
+                <button
+                  className="review-step"
+                  onClick={() => {
+                    const parent = lesson.modules?.[n] ?? lesson;
+                    transition(
+                      begin(
+                        parent,
+                        'learn',
+                        reviewIndex(parent, parent.questions.indexOf(lesson.questions[n])),
+                      ),
+                    );
+                  }}
+                >
+                  <BookOpen />
+                  Revisit the demonstration
+                  <ArrowRight />
+                </button>
               </details>
             ))}
             {!lesson.modules && <Sources lesson={lesson} />}
+            {!lesson.modules && !nextUnit && (
+              <button className="next-unit" onClick={() => transition(begin(mixedSet(path), 'quiz'))}>
+                Cumulative practical <ArrowRight />
+              </button>
+            )}
             {nextUnit && (
-              <button className="next-unit" onClick={() => transition(begin(nextUnit))}>
+              <button
+                className="next-unit"
+                onClick={() => (newBlock ? onLibrary(nextBlock?.id) : transition(begin(nextUnit)))}
+              >
                 <span>
-                  <small>Next lesson</small>
-                  {nextUnit.title}
+                  <small>{newBlock ? 'Next block' : 'Next lab'}</small>
+                  {newBlock ? nextBlock?.title : nextUnit.title}
                 </span>
                 <ArrowRight />
               </button>
@@ -217,7 +279,9 @@ export function Study({
               <div className="cue pick-cue">
                 <MousePointer2 />
                 {response
-                  ? 'The correct target is highlighted.'
+                  ? reviewing
+                    ? 'Showing the teaching view.'
+                    : 'The correct target is highlighted.'
                   : 'Select your answer on the 3D model. Rotate or zoom to inspect it.'}
               </div>
             ) : (
@@ -252,6 +316,22 @@ export function Study({
                 {!response.ok && <p className="your-answer">Your answer · {response.label}</p>}
                 <b>{q.answer}</b>
                 <p>{q.explanation}</p>
+                {reviewStep && (
+                  <button className="review-step" aria-pressed={reviewing} onClick={review}>
+                    <BookOpen />
+                    {reviewing ? 'Return to answer' : 'Review in 3D · ' + reviewStep.title}
+                  </button>
+                )}
+                {reviewing && reviewStep && (
+                  <div ref={reviewText} className="lesson-review">
+                    <b>
+                      Step {stepIndex + 1} · {reviewStep.title}
+                    </b>
+                    <p>{reviewStep.text}</p>
+                    {reviewStep.cue && <p>{reviewStep.cue}</p>}
+                    {reviewStep.clinical && <p>{reviewStep.clinical}</p>}
+                  </div>
+                )}
               </div>
             )}
             {response && <Sources lesson={referenced} />}
@@ -289,7 +369,7 @@ export function Study({
               onClick={() =>
                 transition(
                   begin(
-                    lesson.modules && !missed.length ? mixedSet(PRACTICALS, (lesson.round ?? 0) + 1) : lesson,
+                    lesson.modules && !missed.length ? mixedSet(path, (lesson.round ?? 0) + 1) : lesson,
                     'quiz',
                     0,
                     missed.length ? missed : undefined,
@@ -304,8 +384,8 @@ export function Study({
                   ? 'New cumulative round'
                   : 'Retake practical'}
             </button>
-            <button className="quiet" onClick={onLibrary}>
-              All practicals
+            <button className="quiet" onClick={() => onLibrary()}>
+              Course outline
               <ChevronRight />
             </button>
           </>

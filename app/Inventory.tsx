@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Boxes,
+  Move,
+  Orbit,
+  Undo2,
+  RotateCcw,
   Box,
   ChevronDown,
   ChevronLeft,
@@ -10,7 +14,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { type Atlas, type Part, type SystemId, systemName, SYSTEMS } from './anatomy';
+import { type Atlas, type SceneState, type Part, type SystemId, systemName, SYSTEMS } from './anatomy';
 import { displayName, searchAtlas } from './discovery';
 import { SystemGlyph, IconButton } from './controls';
 import { inventoryOrder } from './explosion-layout';
@@ -179,62 +183,128 @@ export function Inventory({
 }
 
 export function SeparationDock({
-  amount,
+  scene,
   change,
+  slide,
   available,
+  systems,
+  update,
+  undo,
+  restore,
 }: {
-  amount: number;
+  scene: SceneState;
   change: (value: number) => void;
+  slide: (value: number) => void;
   available: boolean;
+  systems: number;
+  update: (s: Partial<SceneState>) => void;
+  undo: () => void;
+  restore: () => void;
 }) {
+  const open = scene.dissection && scene.explode !== 1;
+  const bySystem = systems > 1 && scene.spreadBy === 'system';
+  const percent = scene.explode === 1 ? 100 : Math.round((scene.explode / 0.65) * 99);
+  const moved = Object.keys(scene.offsets ?? {}).length;
   return (
-    <div className="separation float" aria-label="Anatomy layout">
-      <button
-        className="layout-choice"
-        title="Assemble (1)"
-        aria-pressed={amount === 0}
-        onClick={() => change(0)}
-      >
-        <Box />
-        <span>Body</span>
-      </button>
-      <button
-        className="layout-choice"
-        title="Spread the visible structures in 3D (2)"
-        aria-pressed={amount > 0 && amount < 1}
-        disabled={!available && amount !== 1}
-        onClick={() => change(0.48)}
-      >
-        <Boxes />
-        <span>Explode</span>
-      </button>
-      {amount !== 1 && (
+    <div className="dissection-tools">
+      {open && (
+        <div className="spread-options float" aria-label="Dissection controls">
+          <div className="spread-method">
+            <button
+              title={systems > 1 ? 'Move entire systems together' : 'Only one system is visible'}
+              aria-pressed={bySystem}
+              disabled={systems < 2}
+              onClick={() => update({ spreadBy: 'system' })}
+            >
+              Systems
+            </button>
+            <button
+              title="Separate individual structures"
+              aria-pressed={!bySystem}
+              onClick={() => update({ spreadBy: 'part' })}
+            >
+              Parts
+            </button>
+          </div>
+          <i />
+          <button
+            aria-pressed={!!scene.moveParts && !scene.pan}
+            title="Drag individual structures (M)"
+            onClick={() => update({ moveParts: true, pan: false, rotate: false })}
+          >
+            <Move />
+            Move
+          </button>
+          <button
+            aria-pressed={!scene.moveParts && !scene.pan}
+            title="Orbit even when dragging over a structure"
+            onClick={() => update({ moveParts: false, pan: false })}
+          >
+            <Orbit />
+            Orbit
+          </button>
+          <i />
+          <IconButton title="Undo last move (⌘/Ctrl Z)" disabled={!scene.moveHistory?.length} onClick={undo}>
+            <Undo2 />
+          </IconButton>
+          <button
+            className="restore-parts"
+            title="Return all moved parts and remove the anchor"
+            disabled={!moved && !scene.anchor?.length}
+            onClick={restore}
+          >
+            <RotateCcw />
+            Restore{moved ? ' ' + moved : ''}
+          </button>
+        </div>
+      )}
+      <div className="separation float" aria-label="Anatomy layout">
+        <button
+          className="layout-choice"
+          title="Reassemble and restore all parts (1)"
+          aria-pressed={!open && scene.explode === 0}
+          onClick={() => change(0)}
+        >
+          <Box />
+          <span>Body</span>
+        </button>
+        <button
+          className="layout-choice"
+          title="Spread structures and drag parts away (2)"
+          aria-pressed={!!open}
+          disabled={!available && scene.explode !== 1}
+          onClick={() => change(0.3)}
+        >
+          <Boxes />
+          <span>Explode</span>
+        </button>
         <div className="spacing">
           <input
             type="range"
             aria-label="Explode anatomy"
+            aria-valuetext={scene.explode === 1 ? 'Inventory' : percent + '% spread'}
             min="0"
             max="100"
-            value={Math.round((amount / 0.65) * 100)}
-            onChange={(e) => change(Number(e.target.value) * 0.0065)}
-            disabled={!available}
+            value={percent}
+            onChange={(e) => slide(Number(e.target.value))}
+            disabled={!available && scene.explode !== 1}
             style={{
-              background: `linear-gradient(to right,var(--ink) ${(amount / 0.65) * 100}%,var(--line-strong) ${(amount / 0.65) * 100}%)`,
+              background: `linear-gradient(to right,var(--ink) ${percent}%,var(--line-strong) ${percent}%)`,
             }}
           />
-          <output>{Math.round((amount / 0.65) * 100)}%</output>
+          <output>{percent}%</output>
         </div>
-      )}
-      <button
-        className="layout-choice"
-        title="Browse individual parts (3)"
-        aria-pressed={amount === 1}
-        disabled={!available && amount !== 1}
-        onClick={() => change(1)}
-      >
-        <Grid2x2 />
-        <span>Inventory</span>
-      </button>
+        <button
+          className="layout-choice"
+          title="Browse all visible structures (3)"
+          aria-pressed={scene.explode === 1}
+          disabled={!available && scene.explode !== 1}
+          onClick={() => change(1)}
+        >
+          <Grid2x2 />
+          <span>Inventory</span>
+        </button>
+      </div>
     </div>
   );
 }

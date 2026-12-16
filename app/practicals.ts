@@ -1,3 +1,13 @@
+import {
+  thoracicMap,
+  bronchialTree,
+  spinalColumn,
+  wristHand,
+  hipThigh,
+  larynxNeck,
+  malePelvis,
+} from './lessons/regions.ts';
+
 export type PracticalStep = {
   title: string;
   text: string;
@@ -54,13 +64,20 @@ const pulmonaryArteries = hra(726, 727, 728);
 const lungRoots = [...mainAirways, ...lobarBranches, ...pulmonaryArteries];
 const bifurcation = hra(775, 776, 778, 726, 727, 728);
 
-const chambers = hra(616, 617, 618, 619);
-const valves = hra(625, 626, 627, 628);
-const heart = [...chambers, ...valves, ...hra(615, 620, 621, 622, 623, 624)];
-const pulmonaryVeins = hra(702, 703, 704, 705);
-const cavalInflow = hra(714, 715); // SVC and the thoracic portion of the IVC
-const outflow = [...pulmonaryArteries, ...hra(729, 730)];
-const surface = [...heart, ...cavalInflow, ...outflow, ...pulmonaryVeins];
+const heart = hra(615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626, 627, 628);
+
+// The BP3D ventricles share a single wall mesh. Grade distinct cavity casts.
+// Bind the two mitral leaflets explicitly to avoid the source group's aortic cusps.
+const bp = (...ids: number[]) => ids.map((id) => 'FJ' + id);
+const chambers = bp(2422, 2423, 2424, 2425);
+const mitral = bp(2420, 2432);
+const aortic = bp(2426, 2431, 2435);
+const rightValves = bp(2421, 2433, 2436, 2417, 2427, 2434);
+const valves = [...mitral, ...aortic, ...rightValves];
+const pulmonaryVeins = bp(2925, 2933, 2944, 2950, 2955, 3020, 3040);
+const cavalInflow = bp(3645, 3441);
+const outflow = bp(2966, 2924, 3019, 3411, 3413);
+const cardiacCasts = [...chambers, ...cavalInflow, ...outflow, ...pulmonaryVeins];
 
 const lungPractical: Practical = {
   id: 'lung-roots',
@@ -200,40 +217,39 @@ const cardiacPractical: Practical = {
     'Predict the effects of valvular narrowing and backward flow.',
   ],
   minutes: 10,
-  sex: 'female',
-  summary:
-    'Read the heart from both surfaces, trace the four valves and work backward from a pressure change.',
+  sex: 'male',
+  summary: 'Use chamber casts to trace the four valves and work backward from a pressure change.',
   steps: [
     {
       title: 'Orient by the sternocostal surface',
-      text: 'The right ventricle forms most of the surface facing the sternum. The right atrium forms most of the right border. Follow the left ventricle down to the apex, which projects toward the patient’s left.',
+      text: 'Each cast shows the space blood fills. Blood crosses the tricuspid valve into the highlighted right ventricle, which forms most of the surface facing the sternum. The left ventricle forms the apex.',
       cue: 'Turn the heart toward the patient’s left. Watch the apex come into profile.',
-      only: [...surface, ...sternum],
-      highlight: hra(619),
+      only: [...cardiacCasts, ...bp(3290, 3178, 3153)],
+      highlight: bp(2423),
       angle: -9,
     },
     {
       title: 'Reconstruct the posterior base',
       text: 'From behind, the four pulmonary veins converge on the left atrium, which forms most of the base. The superior and inferior venae cavae enter the right atrium. The vessel colors distinguish veins from arteries regardless of oxygen content.',
       cue: 'Count the pulmonary veins. Trace one from each lung to the highlighted chamber.',
-      only: surface,
-      highlight: hra(616),
+      only: cardiacCasts,
+      highlight: bp(2425),
       angle: 178,
     },
     {
       title: 'Connect the right inlet to its outlet',
       text: 'The chamber walls are hidden. Blood enters the right ventricle through the tricuspid valve. During ejection it crosses the highlighted pulmonary valve into the pulmonary trunk, which divides toward the two lungs.',
       cue: 'Start at the fork of the pulmonary arteries and trace backward to the valve.',
-      only: [...hra(628, 626), ...pulmonaryArteries],
-      highlight: hra(626),
+      only: [...rightValves, ...bp(2966, 2924, 3019)],
+      highlight: bp(2417, 2427, 2434),
       angle: 15,
     },
     {
       title: 'Separate the two left-sided valves',
-      text: 'The mitral valve admits blood from the left atrium during ventricular filling. The adjacent aortic valve opens during ejection into the ascending aorta. Both atrioventricular valves are closed while the ventricles eject.',
+      text: 'During filling, the mitral valve admits blood from the left atrium. The aortic valve closes in diastole to prevent backflow. During ejection, the aortic and pulmonary valves open while both atrioventricular valves stay closed.',
       cue: 'Locate the highlighted mitral valve. Find the aortic valve by tracing the aorta back.',
-      only: [...valves, ...hra(730, 727)],
-      highlight: hra(627),
+      only: [...valves, ...bp(3413, 2966)],
+      highlight: mitral,
       angle: 24,
     },
     {
@@ -250,8 +266,8 @@ const cardiacPractical: Practical = {
   questions: [
     {
       prompt: 'A red blood cell has just crossed the tricuspid valve. Select the chamber it enters.',
-      only: surface,
-      correctIds: hra(619),
+      only: cardiacCasts,
+      correctIds: bp(2423),
       answer: 'Right ventricle',
       explanation:
         'The vena cava empties into the right atrium. The tricuspid valve leads to the right ventricle, whose anterior wall faces the sternum. The pulmonary valve is next.',
@@ -260,7 +276,7 @@ const cardiacPractical: Practical = {
     {
       prompt: 'Select the chamber immediately upstream of a stenotic mitral valve.',
       only: [...chambers, ...pulmonaryVeins, ...cavalInflow],
-      correctIds: hra(616),
+      correctIds: bp(2425),
       answer: 'Left atrium',
       explanation:
         'The left atrium receives pulmonary venous return at the base of the heart. A narrowed mitral valve impedes emptying from this chamber into the left ventricle.',
@@ -269,8 +285,8 @@ const cardiacPractical: Practical = {
     {
       prompt:
         'Select the valve that prevents blood from returning from the systemic arterial tree during diastole.',
-      only: [...valves, ...hra(727, 730)],
-      correctIds: hra(625),
+      only: [...valves, ...bp(3413, 2966)],
+      correctIds: aortic,
       answer: 'Aortic valve',
       explanation:
         'The ascending aorta begins at the aortic valve. When left ventricular pressure falls below aortic pressure, this semilunar valve closes.',
@@ -463,7 +479,7 @@ const kidneyPractical: Practical = {
     { title: 'MedlinePlus · UPJ obstruction', url: 'https://medlineplus.gov/ency/article/001267.htm' },
     {
       title: 'Frontiers in Pediatrics · Imaging of UPJ obstruction',
-      url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7526330/',
+      url: 'https://www.frontiersin.org/articles/10.3389/fped.2020.00546/full',
     },
   ],
 };
@@ -611,7 +627,6 @@ const pelvicPractical: Practical = {
 
 // BodyParts3D stores several midline brain structures as two halves and
 // represents both foramina of Monro with one mesh. Never grade a side of it.
-const bp = (...ids: number[]) => ids.map((id) => 'FJ' + id);
 const lateralVentricles = bp(1767, 1814);
 const csfPath = bp(1752, 1730, 1738, 1731);
 const ventricles = [...lateralVentricles, ...csfPath];
@@ -811,7 +826,7 @@ const orbitalPractical: Practical = {
     {
       title: 'Trace the superior oblique',
       text: 'The superior oblique tendon changes direction at a pulley near the superomedial orbit. Its pull intorts the eye and helps depress it in adduction. The trochlear nerve, cranial nerve IV, supplies this muscle.',
-      cue: 'Follow its bend toward the back of the globe. The pulley itself is omitted.',
+      cue: 'Compare superior oblique (IV) with lateral rectus (VI). Which movements could persist without nerve III? The pulley itself is omitted.',
       only: [...globe, ...obliques, ...hra(67, 390)],
       highlight: hra(393),
       angle: 56,
@@ -1141,7 +1156,7 @@ const kneePractical: Practical = {
     },
     {
       title: 'Reverse the direction of force',
-      text: 'The PCL runs from the posterior tibial attachment toward the lateral face of the medial femoral condyle. It checks posterior movement of the tibia. Both cruciates take their names from their tibial attachments.',
+      text: 'The PCL runs from the posterior tibia toward the lateral face of the medial femoral condyle. It checks backward movement of the tibia. If the foot is fixed, the equivalent motion is forward movement of the femur.',
       cue: 'Compare the crossed paths. With the foot planted, which direction of femoral motion also tensions the PCL?',
       only: [...cruciates, ...hra(910)],
       highlight: hra(906),
@@ -1261,7 +1276,7 @@ const pancreasPractical: Practical = {
     },
     {
       title: 'Use the duodenum as a landmark',
-      text: 'With the stomach removed, the duodenal loop frames the pancreatic head on the patient’s right. Follow the gland across its neck and body to the tail at the splenic hilum. The pancreas is one selectable surface.',
+      text: 'The duodenal loop frames the pancreatic head on the patient’s right. The pancreatic neck lies just anterior to the junction of veins forming the portal vein. Follow the body to the tail at the splenic hilum.',
       cue: 'Trace the gland from the duodenal curve to the point where it meets the spleen.',
       only: pancreaticBed,
       highlight: bp(1895),
@@ -1369,7 +1384,7 @@ const pancreasPractical: Practical = {
     },
     {
       title: 'Texas Tech · Pancreatic relations and the portal vein',
-      url: 'https://anatomy.ttuhscep.edu/gastrointestinal_system/duodenum_ans.html',
+      url: 'https://anatomy.ttuhscep.edu/gastrointestinal_system/duodenum_tables.html',
     },
     {
       title: 'Texas Tech · Stomach and lesser sac',
@@ -1406,7 +1421,7 @@ const colonPractical: Practical = {
   steps: [
     {
       title: 'Start at the ileocecal junction',
-      text: 'The terminal ileum enters the cecum near the start of the ascending colon. Follow the colon up to the right colic or hepatic flexure. The transverse colon then crosses to the left colic or splenic flexure.',
+      text: 'The terminal ileum enters the cecum, a blind pouch below the ascending colon. Follow the colon up to the right colic or hepatic flexure. The transverse colon then crosses to the left colic or splenic flexure.',
       cue: 'Find the appendix on the highlighted cecum. Trace both turns before rotating to the posterior view.',
       only: colon,
       highlight: hra(523),
@@ -1518,7 +1533,7 @@ const colonPractical: Practical = {
     },
     {
       title: 'Texas Tech · Intestinal anatomy tables',
-      url: 'https://anatomy.ttuhscep.edu/gastrointestinal_system/peritoneum_tables.html',
+      url: 'https://anatomy.ttuhscep.edu/schemes/peritoneum_tables.html',
     },
     {
       title: 'NCBI Bookshelf · Inferior mesenteric artery and collaterals',
@@ -1528,14 +1543,21 @@ const colonPractical: Practical = {
 };
 
 export const PRACTICALS: Practical[] = [
-  lungPractical,
+  thoracicMap,
+  spinalColumn,
+  cuffPractical,
+  wristHand,
+  hipThigh,
+  kneePractical,
+  bronchialTree,
   cardiacPractical,
+  lungPractical,
   pancreasPractical,
   colonPractical,
   kidneyPractical,
+  malePelvis,
   pelvicPractical,
-  cuffPractical,
-  kneePractical,
+  larynxNeck,
   csfPractical,
   orbitalPractical,
 ];

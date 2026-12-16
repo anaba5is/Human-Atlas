@@ -17,6 +17,7 @@ import {
   Minus,
   Moon,
   Mouse,
+  Move,
   Orbit,
   Pause,
   Plus,
@@ -28,6 +29,7 @@ import {
   Undo2,
   X,
 } from 'lucide-react';
+import { clearMoves, movePiece, holdSelection, undoMove, spread, type Offset } from './dissection';
 import { registerAtlasTools } from './agent-tools';
 import {
   type Atlas,
@@ -48,6 +50,7 @@ import { Details, Layers, SearchDialog } from './Explore';
 import { Study } from './Study';
 import { Library } from './Library';
 import { PRACTICALS } from './practicals';
+import { orderedLabs } from './curriculum';
 import {
   type Session,
   type RecordsByLesson,
@@ -69,9 +72,15 @@ import { boneSource, boneRegions } from './osteology';
 import { cubeRotation } from './scene-math';
 
 const urlParams = new URLSearchParams(location.search);
+const startMaleOnly =
+  urlParams.get('track') === 'male' ||
+  (!urlParams.has('practical') && urlParams.get('track') !== 'all' && readLocal('coreOnly', true));
 const firstLesson =
   urlParams.get('practical') === 'mixed'
-    ? mixedSet(PRACTICALS, Number(urlParams.get('round')))
+    ? mixedSet(
+        orderedLabs.filter((l) => !startMaleOnly || l.sex === 'male'),
+        Number(urlParams.get('round')),
+      )
     : PRACTICALS.find((l) => l.id === urlParams.get('practical'));
 const startingRun = firstLesson
   ? begin(
@@ -91,6 +100,23 @@ type Overlay = 'search' | 'library' | 'info' | null;
 const cache = new Map<string, Atlas>();
 
 export default function Home() {
+  const [maleOnly, setMaleOnly] = useState(startMaleOnly);
+  const [courseSelection, setCourseSelection] = useState<string | undefined>(
+    urlParams.get('lab') ?? urlParams.get('block') ?? undefined,
+  );
+  function openCourse(id?: string) {
+    setCourseSelection(id);
+    setOverlay('library');
+  }
+  function setTrack(value: boolean) {
+    setMaleOnly(value);
+    writeLocal('coreOnly', value);
+    const url = new URL(location.href);
+    if (url.searchParams.has('course')) {
+      url.searchParams.set('track', value ? 'male' : 'all');
+      history.replaceState(null, '', url);
+    }
+  }
   const [sex, setSex] = useState<Sex>(startingSex);
   const [boneMode, setBoneMode] = useState(startBones);
 
@@ -125,8 +151,21 @@ export default function Home() {
   const rangeRef = useRef<HTMLSpanElement>(null);
   const [gridStart, setGridStart] = useState(0);
   const inventory = !run && scene.explode === 1;
+  const dissect = !run && !inventory && !scene.isolate && !!scene.dissection;
+  const labMove = run?.phase === 'learn' && !!scene.moveParts;
+  function toggleStudyMove() {
+    if (run?.phase !== 'learn') return;
+    setInspect('');
+    setScene((s) =>
+      s.moveParts
+        ? lessonScene(run, s.reset + 1)
+        : { ...s, hideHints: false, moveParts: true, pan: false, rotate: false },
+    );
+  }
+  const latestMove = scene.moveHistory?.at(-1)?.id;
+  const lastPart = latestMove && scene.offsets?.[latestMove] ? latestMove : undefined;
   const grid = inventory && !scene.isolate;
-  const requestedInventory = useRef(!firstLesson && urlParams.get('layout') === 'inventory');
+  const requestedLayout = useRef(!firstLesson ? urlParams.get('layout') : null);
   const updateRange = (first: number, last: number, total: number) => {
     if (first > 0) setGridStart(Math.floor((first - 1) / 60));
     if (rangeRef.current)
@@ -243,7 +282,7 @@ export default function Home() {
       observer.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [showLayers, detail, !!run, room, grid]);
+  }, [showLayers, detail, !!run, room, grid, dissect]);
   useEffect(() => {
     if (deferExplorer) return;
     const abort = new AbortController();
@@ -335,9 +374,10 @@ export default function Home() {
     }
   }, [atlas, regions, !!run]);
   useLayoutEffect(() => {
-    if (atlas && !run && requestedInventory.current) {
-      requestedInventory.current = false;
-      changeLayout(1);
+    if (atlas && !run && requestedLayout.current) {
+      const mode = requestedLayout.current;
+      requestedLayout.current = null;
+      if (mode === 'inventory' || mode === 'explode') changeLayout(mode === 'inventory' ? 1 : 0.3);
     }
   }, [atlas, !!run]);
   useEffect(() => {
@@ -346,28 +386,49 @@ export default function Home() {
     if (bones) url.searchParams.set('model', 'bonehub');
     else url.searchParams.delete('model');
     if (inventory) url.searchParams.set('layout', 'inventory');
+    else if (scene.dissection) url.searchParams.set('layout', 'explode');
     else url.searchParams.delete('layout');
-    if (regionId || inventory || url.searchParams.has('body')) url.searchParams.set('body', sex);
+    if (regionId || inventory || scene.dissection || url.searchParams.has('body'))
+      url.searchParams.set('body', sex);
     if (regionId) url.searchParams.set('region', regionId);
     else url.searchParams.delete('region');
     if (url.href !== location.href) history.replaceState(null, '', url);
-  }, [sex, regionId, atlas, !!run, inventory, bones]);
-  function changeLayout(value: number) {
+  }, [sex, regionId, atlas, !!run, inventory, bones, scene.dissection]);
+  function changeLayout(value: number, sliding = false) {
     if (run) return;
-    setChosen(null);
+    if (value === 1 || inventory) setChosen(null);
     if (value === 1) {
-      setFilter(emptyFilter);
+      if (!inventory) setFilter(emptyFilter);
       if (!room) setClosed(false);
     }
+    setScene((s) => spread(s, value, sliding && value === 0 && !!s.dissection));
+  }
+  function onMovePart(id: string, offset: Offset) {
+    if ((!run || run.phase === 'learn') && parts.has(id)) {
+      setScene((s) => movePiece(s, id, offset));
+      if (run) setInspect(displayName(parts.get(id)!.name));
+    }
+  }
+  function restoreOne(id: string) {
+    setScene((s) => movePiece(s, id, [0, 0, 0]));
+  }
+  function restoreAll() {
+    setScene((s) => ({ ...s, ...clearMoves }));
+  }
+  function frameSelected() {
+    if (!chosen || run) return;
     setScene((s) => ({
       ...s,
-      explode: value,
-      pan: value === 1,
-      rotate: false,
-      selected: [],
+      ...clearMoves,
+      moveParts: false,
+      dissection: false,
+      selected: chosen.elements,
+      pan: false,
+      focus: chosen.elements,
       isolate: false,
-      focus: undefined,
-      locate: undefined,
+      explode: 0,
+      rotate: false,
+      reset: s.reset + 1,
     }));
   }
   function applyFilter(value: PartFilter) {
@@ -401,6 +462,9 @@ export default function Home() {
     } else if (isolate) setHidden((old) => old.filter((id) => !c.elements.includes(id)));
     setScene((s) => ({
       ...s,
+      ...clearMoves,
+      dissection: false,
+      moveParts: false,
       only: outside ? undefined : s.only,
       selected: c.elements,
       isolate,
@@ -421,7 +485,7 @@ export default function Home() {
       }
       return;
     }
-    if (scene.explode > 0 && !scene.isolate) {
+    if ((scene.dissection || scene.explode > 0) && !scene.isolate) {
       setChosen({ id: p.conceptId, name: p.name, elements: [id] });
       setScene((s) => ({ ...s, selected: [id], rotate: false }));
       return;
@@ -440,6 +504,10 @@ export default function Home() {
     setPresetId(preset);
     setScene((s) => ({
       ...s,
+      ...clearMoves,
+      dissection: false,
+      moveParts: false,
+      pan: false,
       visible: ids,
       selected: [],
       isolate: false,
@@ -542,10 +610,24 @@ export default function Home() {
   };
   const setLink = (next: Session | null) => {
     const url = new URL(location.href);
-    for (const name of ['practical', 'step', 'quiz', 'region', 'body', 'layout', 'course', 'round', 'model'])
+    for (const name of [
+      'practical',
+      'step',
+      'quiz',
+      'region',
+      'body',
+      'layout',
+      'course',
+      'round',
+      'model',
+      'track',
+      'block',
+      'lab',
+    ])
       url.searchParams.delete(name);
     if (next) {
       url.searchParams.set('practical', next.lesson.id);
+      if (maleOnly && next.lesson.sex === 'male') url.searchParams.set('track', 'male');
       if (next.lesson.round != null) url.searchParams.set('round', String(next.lesson.round));
       if (next.phase === 'learn') url.searchParams.set('step', String(next.index + 1));
       else url.searchParams.set('quiz', '1');
@@ -562,8 +644,10 @@ export default function Home() {
     setLink(next);
     const { lesson, phase } = next;
     if (phase !== 'results') setScene(lessonScene(next, scene.reset + 1));
-    const record = recordSession(records[lesson.id], next);
-    const updated = { ...records, [lesson.id]: record };
+    const recordKey =
+      lesson.modules && lesson.modules.every((l) => l.sex === 'male') ? 'mixed-male' : lesson.id;
+    const record = recordSession(records[recordKey], next);
+    const updated = { ...records, [recordKey]: record };
     setRecords(updated);
     writeLocal('lessons', updated);
   };
@@ -604,6 +688,9 @@ export default function Home() {
       urlParams.delete('course');
       const url = new URL(location.href);
       url.searchParams.delete('course');
+      url.searchParams.delete('block');
+      url.searchParams.delete('track');
+      url.searchParams.delete('lab');
       history.replaceState(null, '', url);
     }
     setOverlay(null);
@@ -623,12 +710,32 @@ export default function Home() {
         setOverlay('search');
         return;
       }
+      if ((dissect || labMove) && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        setScene(undoMove);
+        return;
+      }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (run?.phase === 'learn' && e.key.toLowerCase() === 'm') {
+        toggleStudyMove();
+        return;
+      }
+      if (!run && !scene.isolate && !inventory && e.key.toLowerCase() === 'm') {
+        setScene((s) => ({
+          ...s,
+          moveParts: !s.moveParts || s.pan,
+          pan: false,
+          rotate: false,
+          dissection: true,
+        }));
+        return;
+      }
       if (e.key === 'Escape') {
         if (room && !closed) setClosed(true);
+        else if (labMove) toggleStudyMove();
         else if (run) leaveStudy();
         else if (chosen) clear();
-        else if (scene.explode > 0) changeLayout(0);
+        else if (scene.dissection || scene.explode > 0) changeLayout(0);
         else if (regionId) reset();
         return;
       }
@@ -639,7 +746,7 @@ export default function Home() {
       }
       if (!run && !scene.isolate && ['1', '2', '3'].includes(e.key)) {
         e.preventDefault();
-        changeLayout([0, 0.48, 1][Number(e.key) - 1]);
+        changeLayout([0, 0.3, 1][Number(e.key) - 1]);
         return;
       }
       if (run && ready && !e.repeat && !e.shiftKey && !(e.target instanceof HTMLButtonElement)) {
@@ -661,15 +768,7 @@ export default function Home() {
         return;
       }
       if (e.key === 'f' || e.key === 'F') {
-        if (chosen && !run)
-          setScene((s) => ({
-            ...s,
-            focus: chosen.elements,
-            explode: 0,
-            pan: false,
-            isolate: false,
-            reset: s.reset + 1,
-          }));
+        if (chosen && !run) frameSelected();
         else command('fit');
         return;
       }
@@ -709,7 +808,7 @@ export default function Home() {
 
   return (
     <main
-      className={`studio ${showLayers ? 'has-layers' : ''} ${detail ? 'has-detail' : ''} ${run ? 'is-studying' : ''} ${grid ? 'has-inventory' : ''}`}
+      className={`studio ${showLayers ? 'has-layers' : ''} ${detail ? 'has-detail' : ''} ${run ? 'is-studying' : ''} ${grid ? 'has-inventory' : ''} ${dissect ? 'dissecting' : ''}`}
     >
       <div className="stage-grain" aria-hidden="true" />
       <div ref={aperture} className="aperture" aria-hidden="true" />
@@ -722,6 +821,7 @@ export default function Home() {
           onDirection={syncCube}
           onInventoryRange={updateRange}
           onSelect={selectPart}
+          onMovePart={onMovePart}
           onProgress={setProgress}
           onError={setError}
         />
@@ -740,9 +840,9 @@ export default function Home() {
             <Compass />
             Explore
           </button>
-          <button aria-pressed={!!run} onClick={() => setOverlay('library')}>
+          <button aria-pressed={!!run} onClick={() => openCourse(run?.lesson.id)}>
             <GraduationCap />
-            Practicals
+            Course
           </button>
         </nav>
         <div className="top-actions">
@@ -928,17 +1028,9 @@ export default function Home() {
           pinned={pinned}
           pin={bookmark}
           hide={hideChosen}
-          focus={() =>
-            setScene((s) => ({
-              ...s,
-              pan: false,
-              focus: chosen.elements,
-              isolate: false,
-              explode: 0,
-              rotate: false,
-              reset: s.reset + 1,
-            }))
-          }
+          focus={frameSelected}
+          anchor={() => setScene(holdSelection)}
+          restorePart={() => restoreOne(chosen.elements[0])}
           isolate={() =>
             setScene((s) => ({
               ...s,
@@ -959,7 +1051,17 @@ export default function Home() {
           answer={grade}
           ready={ready && valid}
           onClose={leaveStudy}
-          onLibrary={() => setOverlay('library')}
+          maleOnly={maleOnly}
+          onLibrary={(id) => openCourse(id ?? run.lesson.id)}
+          onReview={(idx) => {
+            if (idx == null)
+              setScene({
+                ...lessonScene(run, scene.reset + 1),
+                selected: run.lesson.questions[run.order[run.index]].correctIds ?? [],
+                monochrome: false,
+              });
+            else setScene(lessonScene(begin(sourceLesson(run), 'learn', idx), scene.reset + 1));
+          }}
           inspect={inspect}
           unselect={() => {
             setInspect('');
@@ -967,9 +1069,29 @@ export default function Home() {
           }}
         />
       )}
+      {dissect && lastPart && parts.has(lastPart) && !scene.selected.includes(lastPart) && (
+        <div className="dissection-notice float">
+          <button title="Inspect moved part" onClick={() => selectPart(lastPart)}>
+            {displayName(parts.get(lastPart)!.name)}
+          </button>
+          <button onClick={() => restoreOne(lastPart)}>
+            <Undo2 />
+            Return part
+          </button>
+        </div>
+      )}
       <div className="stage-bottom">
         {!run && !scene.isolate && (
-          <SeparationDock amount={scene.explode} available={visible.length > 0} change={changeLayout} />
+          <SeparationDock
+            scene={scene}
+            change={changeLayout}
+            available={visible.length > 0}
+            systems={active.length}
+            update={(value) => setScene((s) => ({ ...s, ...value }))}
+            slide={(p) => changeLayout(p === 100 ? 1 : (p * 0.65) / 99, true)}
+            undo={() => setScene(undoMove)}
+            restore={restoreAll}
+          />
         )}
         {!run && !showLayers && hidden.length > 0 && (
           <button className="float restore-dock" onClick={() => setHidden([])}>
@@ -977,19 +1099,60 @@ export default function Home() {
             {'Restore hidden'} ({hidden.length})
           </button>
         )}
-        <div className="gestures">
-          <span>
-            <Orbit />
-            {scene.pan || grid ? 'Drag to pan' : 'Drag to orbit'}
-          </span>
-          <i />
-          <span>
-            <Mouse />
-            {grid ? 'Scroll to browse' : 'Scroll to zoom'}
-          </span>
-          <i />
-          <span>{grid ? 'Pinch or + / − to zoom' : 'Shift + drag to pan'}</span>
-        </div>
+        {run?.phase === 'learn' && (
+          <div className="lab-tools float">
+            <button aria-pressed={labMove} title="Move parts in this step (M)" onClick={toggleStudyMove}>
+              <Move />
+              {labMove ? 'Finish moving' : 'Move parts'}
+            </button>
+            {labMove ? (
+              <>
+                <span>Drag a structure or orbit on empty space</span>
+                <IconButton
+                  title="Undo move"
+                  disabled={!scene.moveHistory?.length}
+                  onClick={() => {
+                    setInspect('');
+                    setScene(undoMove);
+                  }}
+                >
+                  <Undo2 />
+                </IconButton>
+                <button title="Reset this step" onClick={reset}>
+                  <RotateCcw />
+                  Restore
+                </button>
+              </>
+            ) : (
+              <span>Drag to orbit · Scroll to zoom</span>
+            )}
+          </div>
+        )}
+        {run?.phase !== 'learn' && (
+          <div className="gestures">
+            <span>
+              <Orbit />
+              {scene.pan || grid
+                ? 'Drag to pan'
+                : dissect && scene.moveParts
+                  ? 'Drag a part to move it'
+                  : 'Drag to orbit'}
+            </span>
+            <i />
+            <span>
+              <Mouse />
+              {grid ? 'Scroll to browse' : 'Scroll to zoom'}
+            </span>
+            <i />
+            <span>
+              {grid
+                ? 'Pinch or + / − to zoom'
+                : dissect && scene.moveParts
+                  ? 'Drag background to orbit'
+                  : 'Shift + drag to pan'}
+            </span>
+          </div>
+        )}
       </div>
       {!run && !detail && (
         <button className="model-caption" onClick={() => setOverlay('info')}>
@@ -1040,7 +1203,14 @@ export default function Home() {
         </div>
       )}
       {overlay === 'library' && (
-        <Library current={run?.lesson.id} records={records} start={transition} onClose={closeOverlay} />
+        <Library
+          current={courseSelection}
+          records={records}
+          start={transition}
+          onClose={closeOverlay}
+          maleOnly={maleOnly}
+          onTrack={setTrack}
+        />
       )}
       {overlay === 'search' && atlas && (
         <SearchDialog
@@ -1068,6 +1238,7 @@ export default function Home() {
             {[
               ['Select a structure', 'Click or tap'],
               ['Body · Explode · Inventory', '1  ·  2  ·  3'],
+              ['Move parts · Undo move', 'M  ·  Cmd/Ctrl + Z'],
               ['Lessons · Multiple choice', 'Enter to advance · A to D'],
               ['Inventory', 'Scroll to browse, pinch to zoom'],
               ['Orbit', 'Drag or arrow keys'],
@@ -1091,6 +1262,10 @@ export default function Home() {
             {
               'Striped teal shows the focused structure behind other layers. Use Isolate for an unobstructed view.'
             }
+          </p>
+          <p>
+            Explode separates systems or individual pieces. Drag a part away to see its original position, or
+            click it to hold it still while its neighbors move. Use Body to reassemble the view.
           </p>
           <h3>{source.dataset}</h3>
           <p>{source.summary}</p>

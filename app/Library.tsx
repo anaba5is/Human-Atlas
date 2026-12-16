@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
-  Check,
   ChevronRight,
   Clock3,
   GraduationCap,
@@ -10,84 +9,119 @@ import {
   RotateCcw,
   Search,
   Shuffle,
+  ArrowUpRight,
+  Layers3,
+  Check,
+  ChevronDown,
 } from 'lucide-react';
-import { PRACTICALS } from './practicals';
+import { connections } from './question-links';
 import { Close, Modal } from './controls';
 import { begin, mixedSet, type Session, type RecordsByLesson } from './studio';
+import { chapterFor, chapters, orderedLabs, labNumber, ordinal, resumePoint } from './curriculum';
 
-type Filter = 'all' | 'review' | 'open';
-const position = (n: number) => String(n + 1).padStart(2, '0');
-const totalMinutes = PRACTICALS.reduce((sum, u) => sum + u.minutes, 0);
-const totalChecks = PRACTICALS.reduce((sum, u) => sum + u.questions.length, 0);
-
+type Filter = 'all' | 'open' | 'review';
 export function Library({
   current,
   records,
   start,
   onClose,
+  maleOnly,
+  onTrack,
 }: {
+  maleOnly: boolean;
+  onTrack: (value: boolean) => void;
   current?: string;
   records: RecordsByLesson;
   start: (s: Session) => void;
   onClose: () => void;
 }) {
-  const recent = PRACTICALS.slice().sort(
-    (a, b) => (records[b.id]?.lastStudy ?? 0) - (records[a.id]?.lastStudy ?? 0),
-  );
-  const first =
-    recent.find((u) => records[u.id]?.step != null && records[u.id]?.score == null) ??
-    PRACTICALS.find((u) => records[u.id]?.score == null) ??
-    PRACTICALS[0];
-  const [selected, setSelected] = useState(current || first.id);
+  const initial = chapterFor(current) ? current! : resumePoint(records, maleOnly);
+  const [selected, setSelected] = useState(initial);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [small, setSmall] = useState(false);
-  const detail = useRef<HTMLDivElement>(null);
+  const scroll = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const completed = PRACTICALS.filter((unit) => records[unit.id]?.score != null);
-  const due = PRACTICALS.filter((unit) => records[unit.id]?.misses?.length);
-  const group =
-    filter === 'review'
-      ? due
-      : filter === 'open'
-        ? PRACTICALS.filter((u) => records[u.id]?.score == null)
-        : PRACTICALS;
-  const available = group.filter((u) =>
-    [u.title, u.region, u.summary, ...u.objectives, ...u.steps.map((s) => s.title)]
-      .join(' ')
-      .toLowerCase()
-      .includes(query.toLowerCase().trim()),
-  );
-  const unit = available.find((u) => u.id === selected) ?? available[0];
-  const status = records[unit?.id] ?? {};
-  const step = status.read ? 0 : (status.step ?? 0);
-  const choose = (id: string) => {
-    setSelected(id);
+  const path = orderedLabs.filter((l) => !maleOnly || l.sex === 'male');
+  const completed = path.filter((u) => records[u.id]?.score != null);
+  const due = path.filter((u) => records[u.id]?.misses?.length);
+  const needle = query.toLowerCase().trim();
+  const choices = chapters
+    .map((b) => {
+      const blockMatch = [b.title, b.summary, ...b.systems, ...b.sections.flatMap((s) => [s.title, s.text])]
+        .join(' ')
+        .toLowerCase()
+        .includes(needle);
+      return {
+        ...b,
+        labs: b.labs.filter((u) => {
+          if (maleOnly && u.sex !== 'male') return false;
+          if (filter === 'review' && !records[u.id]?.misses?.length) return false;
+          if (filter === 'open' && records[u.id]?.score != null) return false;
+          return (
+            blockMatch ||
+            [u.title, u.region, u.summary, ...u.objectives, ...u.steps.flatMap((s) => [s.title, s.text])]
+              .join(' ')
+              .toLowerCase()
+              .includes(needle)
+          );
+        }),
+      };
+    })
+    .filter((b) => b.labs.length);
+  const shown = choices.find((b) => b.id === selected || b.labs.some((l) => l.id === selected)) ?? choices[0];
+  const block = chapters.find((b) => b.id === shown?.id);
+  const lab =
+    shown?.labs.find((l) => l.id === selected) ?? (filter !== 'all' || needle ? shown?.labs[0] : undefined);
+  const lead = lab ?? shown?.labs[0];
+  const status = records[lead?.id ?? ''] ?? {};
+  const results = records[maleOnly ? 'mixed-male' : 'mixed'];
+  const startAt = status.read ? 0 : (status.step ?? 0);
+  const nextLab = shown?.labs.find((l) => records[l.id]?.score == null) ?? lead;
+  const choose = (key: string) => {
+    setSelected(key);
     setSmall(true);
+    const link = new URL(location.href);
+    if (link.searchParams.has('course')) {
+      const chapter = chapterFor(key);
+      if (chapter) link.searchParams.set('block', chapter.id);
+      if (chapter?.id === key) link.searchParams.delete('lab');
+      else link.searchParams.set('lab', key);
+      history.replaceState(null, '', link);
+    }
   };
-  const openMixed = () => start(begin(mixedSet(PRACTICALS, (records.mixed?.round ?? -1) + 1), 'quiz'));
+  const openMixed = () =>
+    start(begin(mixedSet(path, (records[maleOnly ? 'mixed-male' : 'mixed']?.round ?? -1) + 1), 'quiz'));
   useEffect(() => {
-    if (detail.current) detail.current.scrollTop = 0;
-  }, [unit]);
+    if (scroll.current) scroll.current.scrollTop = 0;
+  }, [block?.id, lab?.id]);
   useEffect(() => {
-    list.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
-  }, [unit, filter]);
+    list.current?.querySelector('[aria-current=page]')?.scrollIntoView({ block: 'nearest' });
+  }, [block?.id, lab?.id, filter]);
+  const goToReading = () => {
+    if (block) {
+      setFilter('all');
+      setQuery('');
+      choose(block.id);
+    }
+  };
   return (
-    <Modal label="Anatomy practicals" kind="course-dialog" onClose={onClose}>
+    <Modal label="Gross anatomy course" kind="course-dialog" onClose={onClose}>
       <div className="course-bar">
         <div className="course-brand">
           <GraduationCap />
           <strong>Gross anatomy</strong>
           <span>
-            {PRACTICALS.length} lessons · {totalMinutes} min · {totalChecks} questions
+            {chapters.length} blocks · {path.length} labs · {path.reduce((n, l) => n + l.questions.length, 0)}{' '}
+            questions
           </span>
         </div>
         <div className="course-status">
           <span>
-            {completed.length} / {PRACTICALS.length} tested
+            {completed.length} / {path.length} tested
           </span>
           <div>
-            {PRACTICALS.map((u) => (
+            {path.map((u) => (
               <i key={u.id} data-done={records[u.id]?.score != null} />
             ))}
           </div>
@@ -101,16 +135,24 @@ export function Library({
             <input
               type="search"
               value={query}
-              placeholder="Find a lesson or topic"
+              placeholder="Find a system or topic"
               aria-label="Search curriculum"
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
+          <div className="track-select">
+            <button aria-pressed={!maleOnly} onClick={() => onTrack(false)}>
+              All labs
+            </button>
+            <button aria-pressed={maleOnly} onClick={() => onTrack(true)}>
+              Male labs
+            </button>
+          </div>
           <div className="course-filters">
             {(
               [
-                ['all', 'All', PRACTICALS.length],
-                ['open', 'Untested', PRACTICALS.length - completed.length],
+                ['all', 'Course', chapters.length],
+                ['open', 'Untested', path.length - completed.length],
                 ['review', 'Missed', due.length],
               ] as const
             ).map(([id, label, count]) => (
@@ -120,44 +162,72 @@ export function Library({
             ))}
           </div>
           <div className="syllabus" ref={list}>
-            {available.map((lesson) => {
-              const r = records[lesson.id];
-              return (
+            {choices.map((b) => (
+              <div key={b.id} className={'course-group ' + (b.id === block?.id ? 'current-block' : '')}>
                 <button
-                  key={lesson.id}
-                  aria-label={lesson.title}
-                  aria-pressed={lesson === unit}
-                  onClick={() => choose(lesson.id)}
+                  className="block-link"
+                  aria-current={block?.id === b.id && !lab ? 'page' : undefined}
+                  aria-expanded={b.id === block?.id || !!needle || filter !== 'all'}
+                  onClick={() => {
+                    setFilter('all');
+                    setQuery('');
+                    choose(b.id);
+                  }}
                 >
-                  <img alt="" src={`./plates/${lesson.id}.png`} />
+                  <span className="block-ordinal">{ordinal(b.index)}</span>
                   <span>
+                    {b.title}
                     <small>
-                      {position(PRACTICALS.indexOf(lesson))} · {lesson.region}
+                      {b.labs.length} {b.labs.length === 1 ? 'lab' : 'labs'} ·{' '}
+                      {b.systems.slice(0, 2).join(' / ')}
                     </small>
-                    {lesson.title}
                   </span>
-                  {r?.score != null ? (
-                    <b className={r.misses?.length ? 'miss' : 'passed'}>
-                      {r.score}/{lesson.questions.length}
-                    </b>
-                  ) : r?.step ? (
-                    <b>
-                      {r.step + 1}/{lesson.steps.length}
-                    </b>
+                  {b.labs.every((l) => records[l.id]?.score != null) ? (
+                    <Check className="good" />
+                  ) : b.id === block?.id ? (
+                    <ChevronDown />
                   ) : (
                     <ChevronRight />
                   )}
                 </button>
-              );
-            })}
-            {!available.length && (
+                {(b.id === block?.id || !!needle || filter !== 'all') &&
+                  b.labs.map((u) => {
+                    const r = records[u.id];
+                    return (
+                      <button
+                        key={u.id}
+                        className="lab-link"
+                        aria-label={u.title}
+                        aria-current={lab?.id === u.id ? 'page' : undefined}
+                        onClick={() => choose(u.id)}
+                      >
+                        <img alt="" src={`./plates/${u.id}.png`} />
+                        <span>
+                          <small>
+                            Lab {labNumber(u.id)} · {u.sex === 'male' ? 'Male' : 'Female'} · {u.minutes} min
+                          </small>
+                          {u.title}
+                        </span>
+                        {r?.score != null ? (
+                          <b className={r.misses?.length ? 'miss' : 'passed'}>
+                            {r.score}/{u.questions.length}
+                          </b>
+                        ) : (
+                          <ChevronRight />
+                        )}
+                      </button>
+                    );
+                  })}
+              </div>
+            ))}
+            {!choices.length && (
               <div className="no-lessons">
                 <p>
                   {query
                     ? 'No matching lessons.'
                     : filter === 'review'
                       ? 'No missed questions to review.'
-                      : 'Every unit has been tested.'}
+                      : 'Every lab has been tested.'}
                 </p>
                 <button
                   className="quiet"
@@ -166,7 +236,7 @@ export function Library({
                     setQuery('');
                   }}
                 >
-                  Show all lessons
+                  Return to course
                 </button>
               </div>
             )}
@@ -176,97 +246,177 @@ export function Library({
             <span>
               Cumulative practical
               <small>
-                {records.mixed?.score != null
-                  ? `Last score ${records.mixed.score}/${PRACTICALS.length} · New round`
-                  : 'One question from every lesson'}
+                {results?.score != null && results?.total === path.length
+                  ? `Last score ${results.score}/${path.length} · New round`
+                  : 'One question from every lab'}
               </small>
             </span>
             <ArrowRight />
           </button>
         </aside>
-        {unit ? (
+        {block && lead && nextLab ? (
           <section className="unit" aria-label="Lesson overview">
             <button className="back-to-course" onClick={() => setSmall(false)}>
-              ‹ Lesson list
+              ‹ Course contents
             </button>
-            <div ref={detail} className="unit-scroll">
-              <div className="unit-image">
-                <div>PLATE {position(PRACTICALS.indexOf(unit))}</div>
-                <img src={`./plates/${unit.id}.png`} alt={unit.region + ' anatomy'} />
-                <span>{unit.sex === 'female' ? 'Human Reference Atlas · Female' : 'BodyParts3D · Male'}</span>
-              </div>
-              <div className="unit-copy">
-                <div className="unit-meta">
-                  <span>{unit.region}</span>
-                  <Clock3 />
-                  {unit.minutes} min
-                  <BookOpen />
-                  {unit.steps.length} steps
-                  <ListChecks />
-                  {unit.questions.length} checks
-                </div>
-                <h2>{unit.title}</h2>
-                <p>{unit.summary}</p>
-                <div className="objectives">
-                  {unit.objectives.map((o) => (
-                    <div key={o}>
-                      <Check />
-                      {o}
+            <div ref={scroll} className="unit-scroll">
+              {lab ? (
+                <>
+                  <div className="unit-image">
+                    <div>LAB {labNumber(lab.id)}</div>
+                    <img src={`./plates/${lab.id}.png`} alt={lab.region + ' anatomy'} />
+                    <span>
+                      {lab.sex === 'female' ? 'Human Reference Atlas · Female' : 'BodyParts3D · Male'}
+                    </span>
+                  </div>
+                  <div className="unit-copy">
+                    <button className="chapter-return" onClick={goToReading}>
+                      <BookOpen />
+                      Block {ordinal(block.index)} · {block.title}
+                      <ChevronRight />
+                    </button>
+                    <h2>{lab.title}</h2>
+                    <p>{lab.summary}</p>
+                    <div className="objectives">
+                      {lab.objectives.map((o) => (
+                        <div key={o}>
+                          <Check />
+                          {o}
+                        </div>
+                      ))}
                     </div>
+                    <div className="case-scenario">
+                      <strong>Clinical question</strong>
+                      <p>{connections[lab.id]}</p>
+                    </div>
+                    <h3 className="lab-route">Dissection sequence</h3>
+                    <ol className="step-links">
+                      {lab.steps.map((s, i) => (
+                        <li key={s.title}>
+                          <button onClick={() => start(begin(lab, 'learn', i))}>
+                            <span>{ordinal(i)}</span>
+                            {s.title}
+                            <ArrowRight />
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                    <div className="unit-meta">
+                      <Clock3 />
+                      {lab.minutes} min <ListChecks />
+                      {lab.questions.length} questions
+                    </div>
+                    <References sources={lab.sources} />
+                  </div>
+                </>
+              ) : (
+                <article className="chapter-reading">
+                  <div className="chapter-opener">
+                    <div>
+                      <div className="overline">
+                        Block {ordinal(block.index)} ·{' '}
+                        {Math.max(
+                          1,
+                          Math.ceil(
+                            block.sections.reduce((sum, s) => sum + s.text.split(' ').length, 0) / 185,
+                          ),
+                        )}{' '}
+                        min read
+                      </div>
+                      <h2>{block.title}</h2>
+                      <p>{block.summary}</p>
+                    </div>
+                    <img alt="" src={`./plates/${lead.id}.png`} />
+                  </div>
+                  <div className="chapter-systems">{block.systems.join('  ·  ')}</div>
+                  {block.sections.map((section) => (
+                    <section key={section.title}>
+                      <h3>{section.title}</h3>
+                      <p>{section.text}</p>
+                    </section>
                   ))}
-                </div>
-                <details className="course-ref">
-                  <summary>
-                    {unit.sources.length} reading references <ChevronRight />
-                  </summary>
-                  {unit.sources.map((s) => (
-                    <a href={s.url} key={s.url} target="_blank" rel="noreferrer">
-                      {s.title} ↗
-                    </a>
-                  ))}
-                </details>
-              </div>
-            </div>
-            <div className="unit-actions">
-              {status.score != null && (
-                <div className="unit-score">
-                  <span>
-                    Last full score{' '}
-                    <b>
-                      {status.score}/{unit.questions.length}
-                    </b>{' '}
-                    · Best {status.best ?? status.score}/{unit.questions.length}
-                  </span>
-                  {!!status.misses?.length && (
-                    <button onClick={() => start(begin(unit, 'quiz', 0, status.misses))}>
-                      <RotateCcw /> Retry {status.misses.length} missed
+                  <References sources={block.sources} />
+                  <div className="block-practice">
+                    <h3>Apply it in 3D</h3>
+                    {shown?.labs.map((u) => (
+                      <button key={u.id} onClick={() => choose(u.id)}>
+                        <Layers3 />
+                        {u.title}
+                        <ArrowRight />
+                      </button>
+                    ))}
+                  </div>
+                  {chapters[block.index + 1] && (
+                    <button className="next-reading" onClick={() => choose(chapters[block.index + 1].id)}>
+                      Next reading · {chapters[block.index + 1].title}
+                      <ArrowRight />
                     </button>
                   )}
+                </article>
+              )}
+            </div>
+            <div className="unit-actions">
+              {lab ? (
+                <>
+                  {status.score != null && (
+                    <div className="unit-score">
+                      <span>
+                        Last score{' '}
+                        <b>
+                          {status.score}/{lab.questions.length}
+                        </b>{' '}
+                        · Best {status.best ?? status.score}/{lab.questions.length}
+                      </span>
+                      {!!status.misses?.length && (
+                        <button onClick={() => start(begin(lab, 'quiz', 0, status.misses))}>
+                          <RotateCcw /> Retry {status.misses.length} missed
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  <div>
+                    <button className="primary" onClick={() => start(begin(lab, 'learn', startAt))}>
+                      {startAt > 0
+                        ? 'Resume at step ' + (startAt + 1)
+                        : status.read
+                          ? 'Revisit lab'
+                          : 'Start lab'}
+                      <ArrowRight />
+                    </button>
+                    {startAt > 0 && (
+                      <button
+                        title="Restart lab"
+                        aria-label="Restart lab"
+                        className="outline"
+                        onClick={() => start(begin(lab))}
+                      >
+                        <RotateCcw />
+                      </button>
+                    )}
+                    <button className="outline" onClick={() => start(begin(lab, 'quiz'))}>
+                      {status.score != null ? 'Retake practical' : 'Test yourself'}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="reading-actions">
+                  <span>
+                    <small>Next in this block</small>
+                    {nextLab.title}
+                  </span>
+                  <button
+                    className="primary"
+                    onClick={() =>
+                      start(
+                        begin(nextLab, 'learn', records[nextLab.id]?.read ? 0 : records[nextLab.id]?.step),
+                      )
+                    }
+                  >
+                    Open lab {labNumber(nextLab.id)}
+                    <ArrowRight />
+                  </button>
                 </div>
               )}
-              <div>
-                <button className="primary" onClick={() => start(begin(unit, 'learn', step))}>
-                  {step > 0
-                    ? 'Resume at step ' + (step + 1)
-                    : status.read
-                      ? 'Revisit lesson'
-                      : 'Start lesson'}
-                  <ArrowRight />
-                </button>
-                {step > 0 && (
-                  <button
-                    title="Restart lesson"
-                    aria-label="Restart lesson"
-                    className="outline"
-                    onClick={() => start(begin(unit))}
-                  >
-                    <RotateCcw />
-                  </button>
-                )}
-                <button className="outline" onClick={() => start(begin(unit, 'quiz'))}>
-                  {status.score != null ? 'Retake practical' : 'Test yourself'}
-                </button>
-              </div>
             </div>
           </section>
         ) : (
@@ -280,9 +430,29 @@ export function Library({
         )}
       </div>
       <div className="course-note">
-        Scores stay in this browser. Lessons draw on U.S. medical school learning objectives and have not been
-        independently reviewed by faculty.
+        <a
+          href="https://github.com/anaba5is/Human-Atlas/blob/main/docs/course-map.md"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Course map &amp; scope ↗
+        </a>{' '}
+        · Independent U.S. anatomy study guide. Not faculty-reviewed. Progress stays in this browser.
       </div>
     </Modal>
+  );
+}
+
+function References({ sources }: { sources: { title: string; url: string }[] }) {
+  return (
+    <div className="reading-references">
+      <h3>Further reading</h3>
+      {sources.map((s) => (
+        <a key={s.url} href={s.url} target="_blank" rel="noreferrer">
+          {s.title}
+          <ArrowUpRight />
+        </a>
+      ))}
+    </div>
   );
 }

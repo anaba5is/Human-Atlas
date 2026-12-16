@@ -82,24 +82,78 @@ export function inventoryAt(layout: Inventory, x: number, y: number) {
   return layout.order[row * layout.columns + col];
 }
 
-/** Separate about the visible anatomy's own center, not a whole-body origin.
- * No rotation or rescaling occurs here. A small smooth outward bias frees
- * tightly clustered structures while retaining patient-side orientation. */
-export function separation(parts: readonly Part[]) {
-  const min = [Infinity, Infinity, Infinity],
-    max = [-Infinity, -Infinity, -Infinity];
+// Donor muscle and skeletal supplements should travel with the tissue they
+// complete. Their original IDs and material colors are retained in the viewer.
+const family = (p: Part) =>
+  p.system === 'borrowed' ? 'skeletal' : p.system === 'donor-muscle' ? 'muscular' : p.system;
+
+function extent(parts: readonly Part[]) {
+  const lo = [Infinity, Infinity, Infinity],
+    hi = [-Infinity, -Infinity, -Infinity];
   for (const p of parts)
     for (let a = 0; a < 3; a++) {
-      min[a] = Math.min(min[a], p.bounds[0][a]);
-      max[a] = Math.max(max[a], p.bounds[1][a]);
+      lo[a] = Math.min(lo[a], p.bounds[0][a]);
+      hi[a] = Math.max(hi[a], p.bounds[1][a]);
     }
-  const origin = min.map((x, a) => (x + max[a]) / 2);
-  const span = min.map((x, a) => Math.max(1e-6, max[a] - x));
+  return {
+    center: lo.map((x, a) => (x + hi[a]) / 2),
+    span: lo.map((x, a) => Math.max(1e-6, hi[a] - x)),
+  };
+}
+
+/** Rigid translations only. Systems open around a fixed core, preserving
+ * the branches of a vessel and the positions of structures within a layer.
+ * For one layer, separate the individual pieces around the chosen anatomy. */
+export function separation(
+  parts: readonly Part[],
+  mode: 'system' | 'part' = 'part',
+  anchor: readonly string[] = [],
+) {
+  if (!parts.length) return [];
+  const ids = new Set(anchor);
+  const fixed = parts.filter((p) => ids.has(p.id));
+  const { center, span } = extent(parts);
+  const systems = new Set(parts.map(family));
+  if (mode === 'system' && systems.size > 1) {
+    const stationary = new Set(fixed.map(family));
+    if (!stationary.size) {
+      const priority = ['skeletal', 'cardiac', 'nervous', 'respiratory', 'digestive'];
+      const core = [...systems].sort(
+        (a, b) =>
+          (priority.indexOf(a) < 0 ? 99 : priority.indexOf(a)) -
+            (priority.indexOf(b) < 0 ? 99 : priority.indexOf(b)) || a.localeCompare(b),
+      )[0];
+      stationary.add(core);
+    }
+    // Keep the largest systems on opposite sides of the body. Use the
+    // remaining space in front and behind it, as in the original atlas.
+    const order = ['muscular', 'arterial', 'nervous', 'venous', 'respiratory', 'digestive', 'cardiac'];
+    const rank = (key: string) => (order.includes(key) ? order.indexOf(key) : 99);
+    const moving = [...systems]
+      .filter((key) => !stationary.has(key))
+      .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+    const radius = Math.max(span[0] * 0.88, span[1] * 0.42, span[2] * 0.8);
+    const vectors = new Map(
+      moving.map((key, i) => {
+        const slots = Math.ceil(moving.length / 2);
+        const angle = Math.PI * (i % 2) + (Math.PI * Math.floor(i / 2)) / slots;
+        const depth = Math.sin(angle);
+        return [key, [radius * Math.cos(angle), radius * 0.11 * depth, radius * 0.88 * depth]];
+      }),
+    );
+    return parts.map((p) => vectors.get(family(p)) ?? [0, 0, 0]);
+  }
+  const origin = fixed.length ? extent(fixed).center : center;
   return parts.map((p) =>
-    origin.map((mid, a) => {
-      const d = (p.bounds[0][a] + p.bounds[1][a]) / 2 - mid;
-      const strength = a === 1 && span[1] > 1.6 * span[0] ? 0.42 : 0.9;
-      return strength * (d + 0.085 * span[a] * Math.tanh((6 * d) / span[a]));
-    }),
+    ids.has(p.id)
+      ? [0, 0, 0]
+      : origin.map((mid, a) => {
+          const d = (p.bounds[0][a] + p.bounds[1][a]) / 2 - mid;
+          // Use a smooth, monotonic bias near the center to reveal crowded
+          // structures without reversing sides or scattering the spinal levels.
+          const tall = a === 1 && span[1] > 1.6 * span[0];
+          const gain = tall ? 0.42 : 1.14;
+          return gain * (d + span[a] * (tall ? 0.045 : 0.16) * Math.tanh((10 * d) / span[a]));
+        }),
   );
 }

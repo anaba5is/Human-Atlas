@@ -55,6 +55,50 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
       }
     }
   const shifts = separation(atlas.parts);
+  // Anatomical systems move as intact rigid groups. Supplemental bones and
+  // muscles must travel with the tissue they complete.
+  const family = (p) =>
+    p.system === 'borrowed' ? 'skeletal' : p.system === 'donor-muscle' ? 'muscular' : p.system;
+  const reference = new Map();
+  const grouped = separation(atlas.parts, 'system');
+  for (const [i, p] of atlas.parts.entries()) {
+    const group = family(p);
+    assert(grouped[i].every(Number.isFinite));
+    if (!reference.has(group)) reference.set(group, grouped[i]);
+    assert.deepEqual(grouped[i], reference.get(group), group + ' scattered during a system spread');
+  }
+  assert.deepEqual(reference.get('skeletal'), [0, 0, 0]);
+  assert.equal(new Set([...reference.values()].map((v) => v.join(','))).size, reference.size);
+  const fixed = atlas.parts
+    .filter((p) => p.system === 'cardiac')
+    .slice(0, 2)
+    .map((p) => p.id);
+  assert.equal(fixed.length, 2);
+  for (const mode of ['system', 'part']) {
+    const held = separation(atlas.parts, mode, fixed);
+    assert(
+      held.some((v) => Math.hypot(...v) > 0.01),
+      'Nothing opened around the reference',
+    );
+    for (const [i, p] of atlas.parts.entries()) {
+      if (fixed.includes(p.id) || (mode === 'system' && p.system === 'cardiac')) {
+        assert.deepEqual(held[i], [0, 0, 0], 'Anchor moved: ' + p.id);
+      }
+    }
+  }
+  for (const group of groups.slice(1)) {
+    assert.deepEqual(separation(group, 'system'), separation(group, 'part'), 'Single-system fallback failed');
+  }
+  // Filtering a region must not move the origin to a whole-body coordinate.
+  const local = atlas.parts.filter((p) => p.system === 'cardiac');
+  const moved = local.map((p) => ({ ...p, bounds: p.bounds.map((c) => c.map((v) => v + 10)) }));
+  const localOffsets = separation(local, 'part', fixed);
+  for (const [i, v] of separation(moved, 'part', fixed).entries()) {
+    assert(
+      v.every((n, a) => Math.abs(n - localOffsets[i][a]) < 1e-10),
+      'Spread depends on world origin',
+    );
+  }
   for (const axis of [0, 1, 2]) {
     // Exploding cannot swap anatomical sides or reverse neighboring levels.
     const sorted = atlas.parts

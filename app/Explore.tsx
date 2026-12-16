@@ -1,3 +1,4 @@
+import { held } from './dissection';
 import { boneNote } from './bone-notes';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -401,6 +402,8 @@ export function Details({
   onClose,
   onSelect,
   focus,
+  anchor,
+  restorePart,
   isolate,
   hide,
   pinned,
@@ -413,6 +416,8 @@ export function Details({
   onClose: () => void;
   onSelect: (id: string) => void;
   focus: () => void;
+  anchor: () => void;
+  restorePart: () => void;
   isolate: () => void;
   hide: () => void;
   pinned: boolean;
@@ -484,6 +489,19 @@ export function Details({
         </a>
       </div>
       <div className="detail-actions">
+        {scene.dissection && !scene.isolate && (
+          <div className="actions-row dissection-actions">
+            <button className="outline" onClick={anchor} aria-pressed={held(scene)}>
+              {held(scene) ? 'Release anchor' : 'Hold in place'}
+            </button>
+            {scene.offsets?.[first.id] && (
+              <button className="outline" onClick={restorePart}>
+                <Undo2 />
+                Return part
+              </button>
+            )}
+          </div>
+        )}
         <button className="primary" onClick={isolate}>
           {scene.isolate ? <Layers3 /> : <Box />}
           {scene.isolate

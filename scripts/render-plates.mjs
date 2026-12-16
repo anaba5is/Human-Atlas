@@ -52,7 +52,7 @@ const palette = {
   muscular: 0xbc685c,
   urinary: 0xb35643,
 };
-function pigment(part) {
+function pigment(part, cover) {
   const n = Number(part.id.replace('HRAF', ''));
   const label = part.name.toLowerCase();
   if (n === 26) return 0xeee6da;
@@ -68,6 +68,23 @@ function pigment(part) {
   if (part.id === 'FJ1500') return 0xb45845;
   if (part.id === 'FJ1508') return 0x9d4236;
   if (part.id === 'FJ1507') return 0xc98866;
+  // Small explorer thumbnails retain their original system palette.
+  if (cover) {
+    if (part.id === 'FJ1471') return 0x6f9b98;
+    if (part.id === 'FJ3131') return 0xb45743;
+    if (part.id === 'FJ1434') return 0xd58e5b;
+    if (part.id === 'FJ1419') return 0xc77255;
+    if (part.id === 'FJ1420') return 0xa9463e;
+    if (part.id === 'FJ1433') return 0xb84f41;
+    if (part.id === 'FJ2808') return 0x8ea8a6;
+    if (part.id === 'FJ2769') return 0x617f85;
+    if (part.id === 'FJ2770') return 0xc57869;
+    if (part.id === 'FJ3139') return 0xa26464;
+    if (/seminal vesicle/.test(label)) return 0x9b7454;
+    if (/deferent duct|urethra/.test(label)) return 0xd3ad65;
+    if (/intervertebral disk/.test(label)) return 0x849e9f;
+    if (/bronchial tree/.test(label)) return 0xb47852;
+  }
   if (n === 406 || n === 407) return 0xb16d68;
   if (n >= 408 && n <= 415) return 0xc44c4b;
   if (n >= 423 && n <= 426) return 0xe6bb89;
@@ -118,6 +135,7 @@ function project(
   width,
   height,
   { yaw = 0, pitch = 0, roll = 0, fill = 0.9, kidney = false, lower = -Infinity, upper = Infinity },
+  cover,
 ) {
   const rotate = basis(yaw, pitch, roll);
   const visible = new Set(ids);
@@ -156,7 +174,7 @@ function project(
         z0 = Math.min(z, z0);
         z1 = Math.max(z, z1);
       }
-      const color = pigment(p);
+      const color = pigment(p, cover);
       return {
         v,
         indices,
@@ -396,7 +414,7 @@ for (const sex of ['female', 'male']) {
   const render = (name, ids, pose, cover = false) => {
     if (selected.length && !selected.includes(name)) return;
     const [w, h, ss] = cover ? [640, 460, 3] : [180, 180, 4];
-    const items = project(atlas, files, ids, w * ss, h * ss, pose);
+    const items = project(atlas, files, ids, w * ss, h * ss, pose, cover);
     writePNG(name, w, h, shade(items, w * ss, h * ss, ss));
     console.log(name, items.length, 'meshes');
   };
@@ -407,12 +425,6 @@ for (const sex of ['female', 'male']) {
       'lung-roots',
       pick((n) => (n >= 739 && n <= 765) || (n >= 773 && n <= 808)),
       { yaw: -16, pitch: 10, roll: 0, fill: 0.86 },
-      true,
-    );
-    render(
-      'cardiac-flow',
-      [...regions.find((r) => r.id === 'heart').elements, ...pick((n) => [733, 735, 738].includes(n))],
-      { yaw: 12, pitch: 18, roll: 0, fill: 0.86 },
       true,
     );
     render(
@@ -452,6 +464,53 @@ for (const sex of ['female', 'male']) {
     );
   } else {
     const bp = (...ids) => ids.map((id) => 'FJ' + id);
+    const serial = (start, end) =>
+      atlas.parts
+        .filter((p) => /^FJ\d+$/.test(p.id) && +p.id.slice(2) >= start && +p.id.slice(2) <= end)
+        .map((p) => p.id);
+    const cardiac = regions.find((r) => r.id === 'heart').elements;
+    render(
+      'thoracic-map',
+      [
+        ...bp(3131, 3178, 3153, 3290, 3330, 3331, 3332, 3334, 3336, 3338, 3340, 3342, 3344, 3346, 3347, 3348),
+        ...cardiac,
+        ...serial(3154, 3177).filter((id) => atlas.parts.find((p) => p.id === id).name.includes('thoracic')),
+      ],
+      { yaw: 29, pitch: 8, roll: -4, fill: 0.87 },
+      true,
+    );
+    render('bronchial-tree', serial(2441, 2541), { yaw: -14, pitch: 8, roll: -4, fill: 0.86 }, true);
+    render(
+      'spinal-column',
+      [...serial(3154, 3177), ...serial(3203, 3224), ...bp(3393)],
+      { yaw: -64, pitch: 16, roll: -32, fill: 0.89 },
+      true,
+    );
+    render(
+      'wrist-hand',
+      bp(3349, 3391, 3361, 3367, 3374, 3382, 3383, 3388, 3389, 3390, 3350, 3352, 3354, 3356, 3358, 1471),
+      { yaw: -16, pitch: 21, roll: 23, upper: 0.943, fill: 0.86 },
+      true,
+    );
+    render(
+      'hip-thigh',
+      bp(3152, 3365, 1418, 1419, 1420, 1428, 1433, 1434, 1441, 1442, 1443, 1401, 1402, 1403),
+      { yaw: -54, pitch: 18, roll: -29, lower: 0.484, fill: 0.88 },
+      true,
+    );
+    render(
+      'larynx-neck',
+      bp(2769, 2770, 2772, 2775, 2792, 2808, 2781, 2782, 2783, 2799, 2800, 2801, 2789, 2790),
+      { yaw: 32, pitch: 22, roll: 5, fill: 0.83 },
+      true,
+    );
+    render(
+      'male-pelvic-organs',
+      bp(3149, 3139, 3137, 3143, 3148, 2571, 3135, 3140),
+      { yaw: 58, pitch: 15, roll: 3, lower: 0.82, fill: 0.86 },
+      true,
+    );
+    render('cardiac-flow', cardiac, { yaw: 15, pitch: 14, roll: -6, lower: 1.244, fill: 0.85 }, true);
     render(
       'csf-pathways',
       bp(1730, 1731, 1738, 1752, 1767, 1814, 1770, 1775, 1769, 1781),
