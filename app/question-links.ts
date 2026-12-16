@@ -19,6 +19,7 @@ export const reviewMap: Record<string, number[]> = {
   'coronary-circulation': [1, 2, 5, 4, 4],
   'lung-roots': [2, 3, 4, 5, 1],
   'posterior-mediastinum': [2, 4, 5, 3, 2],
+  'inguinal-abdominal-wall': [1, 2, 5, 4, 3],
   'pancreatic-relations': [2, 5, 2, 4, 5],
   'mesenteric-supply': [1, 3, 3, 4, 5],
   'retroperitoneum-aorta': [1, 3, 5, 3, 4],
@@ -66,6 +67,8 @@ export const connections: Record<string, string> = {
     'On an isolated lung, use the cardiac notch and the projection below it to work out which side of the chest it occupied.',
   'posterior-mediastinum':
     'Trace venous blood from the lower body when the inferior vena cava is obstructed to explain how the azygos and hemiazygos veins restore return to the heart.',
+  'inguinal-abdominal-wall':
+    'Use the inferior epigastric vessels and the inguinal ligament to separate a direct inguinal hernia inside Hesselbach triangle from an indirect inguinal hernia entering the deep ring or a femoral hernia below the ligament.',
   'pancreatic-relations':
     'Compare equally sized masses in the pancreatic head and tail to explain which is more likely to obstruct bile flow and cause jaundice.',
   'mesenteric-supply':

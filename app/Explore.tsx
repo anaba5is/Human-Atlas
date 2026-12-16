@@ -1,7 +1,7 @@
 import { held } from './dissection';
 import { boneNote } from './bone-notes';
 import { medicalCard } from './medical-notes';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   ArrowUpRight,
   ArrowUpLeft,
@@ -40,6 +40,7 @@ import { displayName, searchAtlas } from './discovery';
 
 import { Close, IconButton, Modal, SystemGlyph } from './controls';
 import { boneSource } from './osteology';
+import { getHdStatus, subscribeHdStatus } from './scene';
 import type { Region } from './studio';
 import { THORAX_LAYERS } from './thorax-layers';
 
@@ -506,8 +507,11 @@ export function Details({
     const lookup = new Map(atlas.parts.map((p) => [p.id, p]));
     return concept.elements.map((id) => lookup.get(id)!).filter(Boolean);
   }, [concept, atlas]);
+  const hd = useSyncExternalStore(subscribeHdStatus, getHdStatus, getHdStatus);
   const first = parts[0];
   if (!first) return null;
+  const hdActive =
+    scene.isolate && hd.active && parts.some((p) => hd.partIds.includes(p.id));
   const isBoneHub = atlas.version === boneSource.dataset;
   const source = isBoneHub ? boneSource : edition(atlas.sex ?? 'male');
   const prov = provenanceLabel(
@@ -622,7 +626,24 @@ export function Details({
           <dt>{'Source'}</dt>
           <dd>{actual}</dd>
           <dt>{'Provenance'}</dt>
-          <dd title={prov.detail}>{prov.label}</dd>
+          <dd title={prov.detail}>
+            {prov.label}
+            {hdActive && (
+              <span
+                className="hd-tag"
+                title={`High-detail isolated mesh (${hd.hdTris.toLocaleString('en-US')} triangles vs ${hd.baseTris.toLocaleString('en-US')} whole-body)`}
+                style={{
+                  marginLeft: '0.45em',
+                  fontSize: '0.75em',
+                  letterSpacing: '0.04em',
+                  opacity: 0.62,
+                  fontWeight: 500,
+                }}
+              >
+                HD
+              </span>
+            )}
+          </dd>
         </dl>
         {parts.length > 1 && (
           <details className="members">

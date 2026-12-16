@@ -2658,6 +2658,112 @@ const CARDS: Record<string, MedicalCard> = {
     clinical:
       'Lower motor neuron CN XII injury (e.g., carotid endarterectomy or medial medullary syndrome) causes ipsilateral tongue atrophy, fasciculations, and deviation of the protruded tongue toward the side of the lesion ("licks the lesion").',
   },
+  'inguinal ligament': {
+    summary:
+      'Fibrous band formed by the rolled, thickened inferior border of the external oblique aponeurosis spanning the groin.',
+    attachments:
+      'Runs obliquely from the anterior superior iliac spine (ASIS) laterally to the pubic tubercle medially; its medial reflection forms the lacunar ligament and pectineal (Cooper) ligament.',
+    function:
+      'Forms the floor of the inguinal canal, the inferior boundary of Hesselbach triangle, and the superior border of the femoral triangle covering the iliopsoas, femoral nerve, and femoral vessels.',
+    clinical:
+      'Key clinical landmark separating inguinal hernias (protruding above and medial to the pubic tubercle) from femoral hernias (protruding below and lateral to the pubic tubercle through the femoral ring).',
+  },
+  'linea alba': {
+    summary:
+      'Vertical fibrous midline raphe formed by the interlacing aponeuroses of the right and left external oblique, internal oblique, and transversus abdominis muscles.',
+    attachments:
+      'Extends from the xiphoid process superiorly to the pubic symphysis inferiorly, separating the right and left rectus abdominis sheaths and enclosing the umbilicus.',
+    bloodSupply: 'Relatively avascular midline plane supplied sparsely by small perforating branches of the superior and inferior epigastric arteries.',
+    function: 'Stabilizes the anterior abdominal wall, anchors the rectus sheaths, and resists lateral tension during trunk flexion.',
+    clinical:
+      'Because it is nearly avascular and devoid of major nerves, a midline laparotomy through the linea alba minimizes bleeding and denervation. Separation of the rectus muscles stretches the linea alba (diastasis recti), and midline defects cause epigastric or umbilical hernias.',
+  },
+  pyramidalis: {
+    summary:
+      'Small triangular muscle lying inside the inferior anterior rectus sheath directly anterior to the lower rectus abdominis.',
+    attachments:
+      'Origin: anterior body of the pubis and pubic symphysis. Insertion: inferior portion of the linea alba (absent unilaterally or bilaterally in ~20% of people).',
+    innervation: 'Subcostal nerve (T12).',
+    bloodSupply: 'Inferior epigastric artery.',
+    function: 'Tenses the inferior linea alba.',
+    clinical:
+      'Surgeons use the apex of pyramidalis as a reliable midline landmark to locate the linea alba accurately during Pfannenstiel (low transverse) pelvic incisions.',
+  },
+  'greater omentum': {
+    summary:
+      'Large four-layered peritoneal apron rich in adipose tissue and lymphoid aggregates hanging from the stomach over the small intestine.',
+    attachments:
+      'Descends from the greater curvature of the stomach and proximal duodenum, folds back on itself, and fuses with the anterior surface of the transverse colon and transverse mesocolon.',
+    bloodSupply: 'Right and left gastroepiploic (gastroomental) arteries coursing along the greater curvature between its anterior two layers.',
+    function: 'Stores fat, insulates abdominal viscera, and migrates toward sites of intraperitoneal inflammation or perforation ("policeman of the abdomen") to wall off infection.',
+    clinical:
+      'Frequently involved by peritoneal carcinomatosis ("omental caking") in advanced ovarian or gastric cancer, and routinely harvested as a vascularized pedicle flap in reconstructive surgery.',
+  },
+  'lesser omentum': {
+    summary:
+      'Double-layered peritoneal sheet extending from the lesser curvature of the stomach and proximal duodenum to the visceral surface of the liver.',
+    attachments:
+      'Composed of the thin hepatogastric ligament medially and the thickened hepatoduodenal ligament at its free right margin, forming the anterior boundary of the epiploic foramen (of Winslow).',
+    bloodSupply: 'Right and left gastric arteries along the lesser curvature; encloses the portal triad (portal vein, hepatic artery proper, common bile duct) within the hepatoduodenal ligament.',
+    function: 'Suspends the stomach and proximal duodenum from the liver and conducts the hepatic vessels, bile duct, and gastric neurovascular bundles.',
+    clinical:
+      'In the Pringle maneuver during hepatic trauma, clamping the free edge of the lesser omentum (hepatoduodenal ligament) temporarily halts portal vein and hepatic artery inflow; persistent hemorrhage points to hepatic vein or IVC injury.',
+  },
+  mesocolon: {
+    summary:
+      'Double-layered peritoneal fold that suspends intraperitoneal segments of the colon (chiefly the transverse and sigmoid colon) from the posterior abdominal wall.',
+    attachments:
+      'The transverse mesocolon attaches posteriorly across the head and body of the pancreas and anterior duodenum, dividing the peritoneal cavity into supracolic and infracolic compartments.',
+    bloodSupply: 'Middle colic artery (from SMA) and marginal artery of Drummond within the transverse mesocolon; sigmoid arteries (from IMA) within the sigmoid mesocolon.',
+    function: 'Suspends mobile colonic segments while carrying their arteries, veins, lymphatics, and autonomic nerves.',
+    clinical:
+      'The root of the transverse mesocolon guides the spread of fluid and pancreatic inflammation between compartments, and serves as a surgical window for retrocolic gastrojejunostomy.',
+  },
+  'para-aortic lymph nodes': {
+    summary:
+      'Deep retroperitoneal lymph node chain flanking the abdominal aorta and inferior vena cava (also termed lateral aortic or lumbar nodes).',
+    attachments:
+      'Aligned along the anterior and lateral walls of the abdominal aorta from the aortic bifurcation (L4) up to the diaphragmatic hiatus (T12), draining into the lumbar trunks and cisterna chyli.',
+    function: 'Filter lymph from the retroperitoneal organs (kidneys, adrenals), gonads (testes and ovaries), uterine fundus, and lower pelvic/iliac chains.',
+    clinical:
+      'Because the testes and ovaries originate in the lumbar retroperitoneum and retain their embryonic lymphatic drainage, testicular and ovarian cancers metastasize first to para-aortic nodes rather than inguinal nodes.',
+  },
+  'mesenteric lymph nodes': {
+    summary:
+      'Extensive group of 100 to 200 lymph nodes arranged in three tiers within the mesentery of the small intestine and mesocolon along the superior and inferior mesenteric vessels.',
+    attachments:
+      'Distributed from juxtaintestinal nodes near the bowel wall through intermediate arcade nodes to central superior and inferior mesenteric nodes at the aortic origins.',
+    function: 'Drain lymph and lipid-rich chyle (chylomicrons) from the jejunum, ileum, and colon into the intestinal trunk and cisterna chyli.',
+    clinical:
+      'Enlarged mesenteric nodes cause mesenteric lymphadenitis (which can mimic acute appendicitis in children) and represent the primary nodal staging basin for colorectal and small-bowel carcinomas.',
+  },
+  'common iliac lymph nodes': {
+    summary:
+      'Paired retroperitoneal lymph node groups arranged around the common iliac arteries and veins along the pelvic brim.',
+    attachments:
+      'Receive efferent lymphatics from the external and internal iliac lymph nodes and drain superiorly into the para-aortic (lumbar) lymph nodes.',
+    function: 'Serve as the major convergence station relaying pelvic and lower-extremity lymph toward the para-aortic chain.',
+    clinical:
+      'Metastatic involvement of common iliac nodes represents advanced regional nodal spread in cervical, endometrial, bladder, and prostate cancers.',
+  },
+  'external iliac lymph nodes': {
+    summary:
+      'Paired pelvic lymph node chains situated along the external iliac artery and vein just superior to the inguinal ligament along the pelvic brim.',
+    attachments:
+      'Receive lymph from the deep inguinal nodes, superior bladder, anterior abdominal wall below the umbilicus, and parts of the cervix and prostate; drain upward to common iliac nodes.',
+    function: 'Relay lymph from the deep lower limb, anterior pelvic viscera, and lower abdominal wall toward the common iliac chain.',
+    clinical:
+      'Primary pelvic nodal drainage basin sampled during staging lymphadenectomy for prostate, bladder, and cervical carcinomas.',
+  },
+  'inguinal lymph nodes': {
+    summary:
+      'Superficial and deep lymph node groups in the femoral triangle just inferior to the inguinal ligament.',
+    attachments:
+      'Superficial nodes form a T-shaped group below the inguinal ligament and along the great saphenous vein; deep nodes (including Cloquet node in the femoral canal) lie medial to the femoral vein.',
+    function: 'Drain the lower limb, gluteal region, anterior abdominal wall below the umbilicus, perineum, external genitalia (scrotum, vulva, distal vagina), and anal canal below the pectinate line.',
+    clinical:
+      'Superficial inguinal lymphadenopathy signals lower-extremity infection, sexually transmitted infections, or metastasis from squamous cell carcinoma of the distal anal canal, vulva, penis, or scrotum (unlike testicular cancer, which bypasses to para-aortic nodes).',
+  },
 };
 
 const ALIASES: Record<string, string> = {
@@ -2801,6 +2907,15 @@ const ALIASES: Record<string, string> = {
   'common peroneal nerve': 'common fibular nerve',
   'deep peroneal nerve': 'deep fibular nerve',
   'superficial peroneal nerve': 'superficial fibular nerve',
+  'abdominal para-aortic lymph nodes': 'para-aortic lymph nodes',
+  'aortic lymph nodes': 'para-aortic lymph nodes',
+  'lumbar lymph nodes': 'para-aortic lymph nodes',
+  'transverse mesocolon': 'mesocolon',
+  'sigmoid mesocolon': 'mesocolon',
+  'superficial inguinal lymph nodes': 'inguinal lymph nodes',
+  'deep inguinal lymph nodes': 'inguinal lymph nodes',
+  'poupart ligament': 'inguinal ligament',
+  'hepatoduodenal ligament': 'lesser omentum',
 };
 
 const ORDINAL_RIB =

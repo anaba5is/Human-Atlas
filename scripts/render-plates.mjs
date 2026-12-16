@@ -92,6 +92,11 @@ function pigment(part, cover) {
     if (part.id === 'FIT:lung-02' || part.id === 'FIT:lung-06') return 0xdc917c;
     if (/^FIT:lung-(08|09|10|11|12|18|19|20|21|22)$/.test(part.id)) return 0xc07871;
     if (part.id.startsWith('ZA:nerve-')) return 0xd8a83e;
+    if (part.id === 'ZA:abd-linea-alba') return 0xe3d6c0;
+    if (part.id.startsWith('ZA:abd-inguinal-ligament-')) return 0xdcc59e;
+    if (part.id.startsWith('ZA:abd-internal-oblique-')) return 0xae594e;
+    if (part.id.startsWith('ZA:abd-transversus-abdominis-')) return 0xa04d43;
+    if (part.id.startsWith('ZA:abd-pyramidalis-')) return 0xc77568;
   }
   if (n === 406 || n === 407) return 0xb16d68;
   if (n >= 408 && n <= 415) return 0xc44c4b;
@@ -666,6 +671,21 @@ for (const sex of ['female', 'male']) {
         ...bp(3152, 3393, 3365, 3387, 3366),
       ],
       { yaw: -22, pitch: 8, roll: 0, fill: 0.87 },
+      true,
+    );
+    render(
+      'inguinal-abdominal-wall',
+      [
+        'ZA:abd-rectus-abdominis-r',
+        'ZA:abd-rectus-abdominis-l',
+        'ZA:abd-linea-alba',
+        'ZA:abd-pyramidalis-r',
+        'ZA:abd-pyramidalis-l',
+        'ZA:abd-inguinal-ligament-r',
+        'ZA:abd-inguinal-ligament-l',
+        ...bp(3152, 3288, 3567, 3466, 3604, 3511, 2143, 2074),
+      ],
+      { yaw: 14, pitch: 8, roll: 0, lower: 0.81, fill: 0.88 },
       true,
     );
   }

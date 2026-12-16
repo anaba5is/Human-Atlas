@@ -272,9 +272,19 @@ export const BLOCKS: CourseBlock[] = [
     title: 'Gut, liver and kidneys',
     summary:
       'Use the peritoneum to organize the organs, then distinguish digestive ducts, portal drainage, arterial supply and urine flow.',
-    systems: ['Digestive', 'Portal circulation', 'Urinary', 'Endocrine'],
-    lessons: ['pancreatic-relations', 'mesenteric-supply', 'retroperitoneum-aorta', 'renal-drainage'],
+    systems: ['Abdominal wall', 'Digestive', 'Portal circulation', 'Urinary', 'Endocrine'],
+    lessons: [
+      'inguinal-abdominal-wall',
+      'pancreatic-relations',
+      'mesenteric-supply',
+      'retroperitoneum-aorta',
+      'renal-drainage',
+    ],
     sections: [
+      {
+        title: 'Map the abdominal wall layers and Hesselbach triangle',
+        text: 'Three crisscrossing flat muscles reinforce the anterolateral wall: external oblique, internal oblique and transversus abdominis, with segmental nerves traveling between the inner two layers. Medially, the rectus abdominis sits inside the rectus sheath beside the linea alba. Inferiorly, the rolled external oblique aponeurosis forms the inguinal ligament from the ASIS to the pubic tubercle. Hesselbach triangle lies medial to the inferior epigastric vessels (direct hernia), while the deep inguinal ring lies lateral to them (indirect hernia).',
+      },
       {
         title: 'Use the peritoneum to predict mobility',
         text: 'Recall the two layers of serosa around a lung. In the abdomen, parietal peritoneum lines the wall and visceral peritoneum covers much of the gut. Where a double layer suspends bowel from the posterior wall, it forms a mesentery carrying blood vessels, lymphatics and nerves. The jejunum and ileum hang from a mobile mesentery. The kidneys, most of the duodenum and most of the pancreas lie behind the peritoneum, a position called retroperitoneal.',

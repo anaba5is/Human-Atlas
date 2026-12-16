@@ -112,6 +112,9 @@ const targets = new Map([
   ['Right hip bone', [/^Right hip bone$/, 1]],
   ['Right femur', [/^Right femur$/, 1]],
   ['Right tibia', [/^Right tibia$/, 1]],
+  ['Left internal abdominal oblique', [/^Left internal abdominal oblique$/, 1]],
+  ['Rectus abdominis', [/^(Left|Right) rectus abdominis$/, 2]],
+  ['Lesser omentum', [/^Lesser omentum$/, 1]],
 ]);
 
 function getMesh(id) {

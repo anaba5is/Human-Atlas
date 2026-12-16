@@ -20,6 +20,69 @@ import { SYSTEMS, type Atlas, type Part, type SceneState, type SystemId } from '
 import { displayName } from './discovery';
 import { resolveGroup } from './dissection';
 
+export interface HdStatus {
+  active: boolean;
+  partIds: string[];
+  hdTris: number;
+  baseTris: number;
+}
+
+interface HdEntry {
+  file: string;
+  verts: number;
+  tris: number;
+  baseTris: number;
+  sourceTris: number;
+  bytes: number;
+  gzipBytes: number;
+  positions: number;
+  normals: number;
+  indices: number;
+  indexType: 'u16' | 'u32';
+}
+
+type HdIndex = Record<string, HdEntry>;
+
+const EMPTY_HD_STATUS: HdStatus = { active: false, partIds: [], hdTris: 0, baseTris: 0 };
+const HD_CAPACITY = 32;
+let hdStatus: HdStatus = EMPTY_HD_STATUS;
+const hdListeners = new Set<() => void>();
+let hdIndexPromise: Promise<HdIndex> | null = null;
+
+export function subscribeHdStatus(listener: () => void): () => void {
+  hdListeners.add(listener);
+  return () => {
+    hdListeners.delete(listener);
+  };
+}
+
+export function getHdStatus(): HdStatus {
+  return hdStatus;
+}
+
+function setHdStatus(next: HdStatus) {
+  if (
+    hdStatus.active === next.active &&
+    hdStatus.hdTris === next.hdTris &&
+    hdStatus.baseTris === next.baseTris &&
+    hdStatus.partIds.length === next.partIds.length &&
+    hdStatus.partIds.every((id, idx) => id === next.partIds[idx])
+  ) {
+    return;
+  }
+  hdStatus = next;
+  for (const listener of hdListeners) listener();
+}
+
+function loadHdIndex(): Promise<HdIndex> {
+  if (!hdIndexPromise) {
+    hdIndexPromise = fetch('./models/hd/index.json')
+      .then((res) => (res.ok ? (res.json() as Promise<HdIndex>) : {}))
+      .catch(() => ({}));
+  }
+  return hdIndexPromise;
+}
+
 interface Props {
   atlas: Atlas;
   state: SceneState;
@@ -486,7 +549,7 @@ export default function AnatomyScene(props: Props) {
 
     const { parts } = atlas;
     const guides = dissectionGuides(scene, parts.length);
-    const width = T.MathUtils.ceilPowerOfTwo(parts.length);
+    const width = T.MathUtils.ceilPowerOfTwo(parts.length + HD_CAPACITY);
     const data = new Float32Array(width * 4);
     const selectedData = new Uint8Array(width * 4);
     const partTexture = new T.DataTexture(data, width, 1, T.RGBAFormat, T.FloatType);
@@ -512,6 +575,13 @@ export default function AnatomyScene(props: Props) {
     const batches: { indices: number[]; mesh: T.Mesh; mask: T.Mesh; hatch: T.Mesh }[] = [];
     const pickingMaterial = new T.MeshBasicMaterial({ side: T.DoubleSide });
     const pickers: (T.Mesh | undefined)[] = [];
+    const basePickerGeoms: (T.BufferGeometry | undefined)[] = [];
+    const hdEntries = new Map<
+      string,
+      { slot: number; mesh: T.Mesh; geometry: T.BufferGeometry; meta: HdEntry }
+    >();
+    const hdLoading = new Set<string>();
+    let nextHdSlot = 0;
     const bounds = parts.map(
       (p) => new T.Box3(new T.Vector3().fromArray(p.bounds[0]), new T.Vector3().fromArray(p.bounds[1])),
     );
@@ -536,6 +606,66 @@ export default function AnatomyScene(props: Props) {
       if (!disposed && !frame) frame = requestAnimationFrame(draw);
     }
     redraw.current = requestDraw;
+
+    function ensureHdForSelection(s: SceneState) {
+      if (
+        atlas.sex !== 'male' ||
+        !s.isolate ||
+        s.hideHints ||
+        !s.selected.length ||
+        s.selected.length > 8 ||
+        typeof DecompressionStream === 'undefined'
+      ) {
+        return;
+      }
+      const wanted = s.selected.filter((id) => !hdEntries.has(id) && !hdLoading.has(id));
+      if (!wanted.length) return;
+      void loadHdIndex().then((index) => {
+        if (disposed || latest.current.atlas !== atlas) return;
+        for (const id of wanted) {
+          const meta = index[id];
+          const partIdx = indexById.get(id);
+          if (!meta || partIdx === undefined || hdEntries.has(id) || hdLoading.has(id)) continue;
+          if (nextHdSlot >= HD_CAPACITY) break;
+          const slot = nextHdSlot++;
+          hdLoading.add(id);
+          void fetch(`./models/hd/${meta.file}`, { signal })
+            .then((response) => decodeModelResponse(response, meta.bytes, true))
+            .then((buffer) => {
+              hdLoading.delete(id);
+              if (disposed || latest.current.atlas !== atlas) return;
+              const hdIndex = parts.length + slot;
+              const g = new T.BufferGeometry();
+              g.setAttribute(
+                'position',
+                new T.BufferAttribute(new Float32Array(buffer, meta.positions, meta.verts * 3), 3),
+              );
+              g.setAttribute(
+                'normal',
+                new T.BufferAttribute(new Int16Array(buffer, meta.normals, meta.verts * 3), 3, true),
+              );
+              g.setAttribute('partIndex', new T.BufferAttribute(new Float32Array(meta.verts).fill(hdIndex), 1));
+              const indexArr =
+                meta.indexType === 'u16'
+                  ? new Uint16Array(buffer, meta.indices, meta.tris * 3)
+                  : new Uint32Array(buffer, meta.indices, meta.tris * 3);
+              g.setIndex(new T.BufferAttribute(indexArr, 1));
+              g.boundingBox = bounds[partIdx].clone();
+              g.computeBoundingSphere();
+              const mesh = new T.Mesh(g, materials.get(materialKey(parts[partIdx])));
+              mesh.frustumCulled = false;
+              mesh.visible = false;
+              scene.add(mesh);
+              hdEntries.set(id, { slot, mesh, geometry: g, meta });
+              lastParts = undefined;
+              requestDraw();
+            })
+            .catch(() => {
+              hdLoading.delete(id);
+            });
+        }
+      });
+    }
 
     let lastParts: SceneState | undefined;
     async function loadChunk(ci: number) {
@@ -565,6 +695,7 @@ export default function AnatomyScene(props: Props) {
         const picker = new T.Mesh(g, pickingMaterial);
         picker.matrixAutoUpdate = false;
         pickers[i] = picker;
+        basePickerGeoms[i] = g;
         geometries.push(g);
         const bucket = materialKey(p);
         const group = groups.get(bucket) ?? [];
@@ -798,6 +929,50 @@ export default function AnatomyScene(props: Props) {
         }
       }
       guides.finish();
+      ensureHdForSelection(s);
+      for (const [id, entry] of hdEntries) {
+        entry.mesh.visible = false;
+        data[(parts.length + entry.slot) * 4 + 3] = 0;
+        const partIdx = indexById.get(id);
+        if (partIdx !== undefined && pickers[partIdx] && basePickerGeoms[partIdx]) {
+          pickers[partIdx]!.geometry = basePickerGeoms[partIdx]!;
+        }
+      }
+      const activeHdIds: string[] = [];
+      let activeHdTris = 0;
+      let activeBaseTris = 0;
+      if (atlas.sex === 'male' && s.isolate && !s.hideHints && s.selected.length > 0 && s.selected.length <= 8) {
+        for (const id of s.selected) {
+          const entry = hdEntries.get(id);
+          const partIdx = indexById.get(id);
+          if (!entry || partIdx === undefined || data[partIdx * 4 + 3] <= 0) continue;
+          const hdIdx = parts.length + entry.slot;
+          data[hdIdx * 4] = data[partIdx * 4];
+          data[hdIdx * 4 + 1] = data[partIdx * 4 + 1];
+          data[hdIdx * 4 + 2] = data[partIdx * 4 + 2];
+          data[hdIdx * 4 + 3] = data[partIdx * 4 + 3];
+          selectedData[hdIdx * 4] = selectedData[partIdx * 4];
+          selectedData[hdIdx * 4 + 1] = selectedData[partIdx * 4 + 1];
+          selectedData[hdIdx * 4 + 2] = selectedData[partIdx * 4 + 2];
+          selectedData[hdIdx * 4 + 3] = selectedData[partIdx * 4 + 3];
+          data[partIdx * 4 + 3] = 0;
+          entry.mesh.visible = true;
+          if (pickers[partIdx]) pickers[partIdx]!.geometry = entry.geometry;
+          activeHdIds.push(id);
+          activeHdTris += entry.meta.tris;
+          activeBaseTris += entry.meta.baseTris;
+        }
+        if (activeHdIds.length) {
+          for (const batch of batches) {
+            batch.mesh.visible = batch.indices.some((i) => data[i * 4 + 3] > 0);
+          }
+        }
+      }
+      setHdStatus(
+        activeHdIds.length
+          ? { active: true, partIds: activeHdIds, hdTris: activeHdTris, baseTris: activeBaseTris }
+          : EMPTY_HD_STATUS,
+      );
       const shouldClip = !!s.clip && amount <= EXPLORE_END && !s.hideHints && visibleIndices.length > 0;
       clipBounds.makeEmpty();
       if (shouldClip && s.clip) {
@@ -1367,6 +1542,9 @@ export default function AnatomyScene(props: Props) {
       hideHover();
       hover.remove();
       for (const geometry of geometries) geometry.dispose();
+      for (const entry of hdEntries.values()) entry.geometry.dispose();
+      hdEntries.clear();
+      setHdStatus(EMPTY_HD_STATUS);
       for (const material of materials.values()) material.dispose();
       maskMaterial.dispose();
       hatchMaterial.dispose();

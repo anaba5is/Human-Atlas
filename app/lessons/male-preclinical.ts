@@ -1004,3 +1004,214 @@ export const lowerLimbNerves: Practical = {
     reference('NCBI Bookshelf · Anatomy of the sciatic nerve', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK482431/'),
   ],
 };
+
+// 8. Abdominal wall, inguinal canal and peritoneal reflections (Z-Anatomy + BodyParts3D Male)
+const abdPelvisBones = bp(3152, 3288);
+const abdLayersScene = [
+  ...abdPelvisBones,
+  'FJ1452',
+  'ZA:abd-internal-oblique-l',
+  'ZA:abd-transversus-abdominis-l',
+  'ZA:abd-rectus-abdominis-r',
+  'ZA:abd-rectus-abdominis-l',
+  'ZA:abd-linea-alba',
+];
+const rectusSheathScene = [
+  ...abdPelvisBones,
+  'ZA:abd-rectus-abdominis-r',
+  'ZA:abd-rectus-abdominis-l',
+  'ZA:abd-pyramidalis-r',
+  'ZA:abd-pyramidalis-l',
+  'ZA:abd-linea-alba',
+  'FJ3604',
+  'FJ3511',
+  'FJ3567',
+  'FJ3466',
+];
+const inguinalCanalScene = [
+  ...abdPelvisBones,
+  'ZA:abd-inguinal-ligament-r',
+  'ZA:abd-inguinal-ligament-l',
+  'FJ3567',
+  'FJ3568',
+  'FJ3466',
+  'FJ3484',
+  'FJ2143',
+  'FJ2144',
+  'FJ2074',
+  'FJ2102',
+  'FJ3140',
+  'FJ3135',
+  'ZA:nerve-femoral-r',
+  'ZA:nerve-femoral-l',
+];
+const hesselbachScene = [
+  ...abdPelvisBones,
+  'ZA:abd-rectus-abdominis-r',
+  'ZA:abd-rectus-abdominis-l',
+  'ZA:abd-linea-alba',
+  'ZA:abd-inguinal-ligament-r',
+  'ZA:abd-inguinal-ligament-l',
+  'FJ3604',
+  'FJ3605',
+  'FJ3511',
+  'FJ3512',
+  'FJ3567',
+  'FJ3466',
+  'FJ3140',
+  'FJ3135',
+];
+const peritoneumScene = [
+  'FJ2564',
+  'FJ2572',
+  'FJ2573',
+  'FJ2816',
+  'FJ2817',
+  'FJ1853',
+  'FJ3081',
+  'FJ3079',
+  'ZA:abd-greater-omentum',
+  'ZA:abd-lesser-omentum',
+  'ZA:abd-mesocolon',
+];
+
+export const inguinalAbdominalWall: Practical = {
+  id: 'inguinal-abdominal-wall',
+  title: 'Abdominal wall, inguinal canal and peritoneum',
+  region: 'Abdomen',
+  minutes: 10,
+  sex: 'male',
+  summary:
+    'Peel the three flat abdominal wall layers to the neurovascular plane, orient the rectus sheath and arcuate line, map Hesselbach triangle for inguinal hernias and trace peritoneal reflections.',
+  objectives: [
+    'Trace the three flat abdominal wall muscles and identify the neurovascular plane targeted by a transversus abdominis plane (TAP) block.',
+    'Explain how the rectus sheath changes at the arcuate line and why inferior epigastric rupture causes a midline-confined hematoma.',
+    'Use Hesselbach triangle and the inguinal ligament to distinguish direct inguinal, indirect inguinal and femoral hernias, and apply the Pringle maneuver to the lesser omentum.',
+  ],
+  steps: [
+    {
+      title: 'Peel the three flat layers to the TAP neurovascular plane',
+      text: 'The anterolateral abdominal wall consists of three flat muscular sheets with crisscrossing fibers for strength: external oblique (superficial, fibers running inferomedially like hands in pockets, shown on the right), highlighted internal oblique (middle, fibers running superomedially, exposed on the left) and highlighted transversus abdominis (deepest, horizontal fibers). The thoracoabdominal (T7-T11), subcostal (T12) and ilioinguinal/iliohypogastric (L1) nerves travel in the fascial plane between internal oblique and transversus abdominis.',
+      cue: 'Compare the intact right external oblique with the deeper highlighted left internal oblique and transversus abdominis.',
+      clinical:
+        'A transversus abdominis plane (TAP) block injects local anesthetic between the internal oblique and transversus abdominis under ultrasound guidance to anesthetize the anterior abdominal wall after laparotomy or cesarean delivery.',
+      only: abdLayersScene,
+      highlight: ['ZA:abd-internal-oblique-l', 'ZA:abd-transversus-abdominis-l'],
+      angle: 20,
+    },
+    {
+      title: 'Orient rectus abdominis, linea alba and the arcuate line',
+      text: 'The highlighted paired rectus abdominis muscles run vertically from the pubic crest to the xiphoid and 5th-7th costal cartilages, joined at the midline by the highlighted fibrous linea alba (with small pyramidalis muscles tensing it inferiorly). Above the arcuate line (midway between umbilicus and pubis), aponeuroses split to enclose rectus abdominis anteriorly and posteriorly; below the arcuate line, all three aponeuroses pass anterior to rectus abdominis, leaving only transversalis fascia posteriorly.',
+      cue: 'Trace the highlighted rectus abdominis muscles flanking the linea alba, and note the inferior epigastric arteries ascending behind their lower thirds.',
+      clinical:
+        'Rupture of the inferior epigastric artery below the arcuate line produces a rectus sheath hematoma that remains confined to one side by the linea alba and stays palpable when the patient tenses the abdominal wall (positive Fothergill sign), though blood can track posteriorly into the preperitoneal space of Retzius.',
+      only: rectusSheathScene,
+      highlight: ['ZA:abd-rectus-abdominis-r', 'ZA:abd-rectus-abdominis-l', 'ZA:abd-linea-alba'],
+      angle: 0,
+    },
+    {
+      title: 'Anchor the inguinal ligament and femoral canal',
+      text: 'The highlighted inguinal ligament is the rolled, thickened inferior edge of the external oblique aponeurosis stretching from the anterior superior iliac spine (ASIS) to the pubic tubercle. It forms the floor of the inguinal canal, which transmits the spermatic cord (including the deferent duct) from the deep inguinal ring (in transversalis fascia) to the superficial inguinal ring (in external oblique aponeurosis). Immediately inferior to the ligament, the external iliac vessels become the femoral artery and vein.',
+      cue: 'Trace the highlighted inguinal ligaments above the external iliac vessels continuing into the thigh as the femoral vessels beside the femoral nerve.',
+      clinical:
+        'Inguinal hernias emerge superior and medial to the pubic tubercle above the inguinal ligament, whereas femoral hernias protrude inferior and lateral to the pubic tubercle through the femoral ring medial to the femoral vein, carrying a high risk of incarceration and strangulation.',
+      only: inguinalCanalScene,
+      highlight: ['ZA:abd-inguinal-ligament-r', 'ZA:abd-inguinal-ligament-l'],
+      focus: ['ZA:abd-inguinal-ligament-r', 'ZA:abd-inguinal-ligament-l', 'FJ3567', 'FJ3466', 'FJ2143', 'FJ2074'],
+      angle: 0,
+    },
+    {
+      title: 'Map Hesselbach triangle and the inferior epigastric vessels',
+      text: 'Hesselbach (inguinal) triangle is bounded medially by the lateral border of rectus abdominis, superolaterally by the highlighted inferior epigastric vessels and inferiorly by the highlighted inguinal ligament. The deferent duct hooks laterally around the inferior epigastric vessels to enter the deep inguinal ring.',
+      cue: 'Rotate slightly behind the lower abdominal wall to trace the highlighted inferior epigastric vessels separating the medial triangle from the lateral deep ring.',
+      clinical:
+        'Direct inguinal hernias protrude directly through weak transversalis fascia inside Hesselbach triangle, medial to the inferior epigastric vessels (acquired, typically in older men). Indirect inguinal hernias enter the deep ring lateral to the inferior epigastric vessels through a patent processus vaginalis (congenital) and can descend into the scrotum.',
+      only: hesselbachScene,
+      highlight: ['FJ3604', 'FJ3511', 'ZA:abd-inguinal-ligament-r', 'ZA:abd-inguinal-ligament-l'],
+      focus: ['FJ3604', 'FJ3511', 'ZA:abd-inguinal-ligament-r', 'ZA:abd-inguinal-ligament-l'],
+      angle: 0,
+    },
+    {
+      title: 'Trace the greater omentum, lesser omentum and mesocolon',
+      text: 'Double-layered peritoneal reflections suspend gut organs and carry their vessels. The highlighted greater omentum hangs like a four-layered fatty apron from the greater curvature of the stomach to the transverse colon (carrying gastroepiploic vessels). The highlighted lesser omentum links the lesser curvature and proximal duodenum to the liver, its free right border forming the hepatoduodenal ligament enclosing the portal triad (portal vein, hepatic artery proper, common bile duct). The highlighted transverse mesocolon suspends the transverse colon.',
+      cue: 'Compare the broad anterior greater omentum below the stomach with the smaller lesser omentum bridging the stomach and liver.',
+      clinical:
+        'During hepatic trauma with massive bleeding, the Pringle maneuver compresses the free edge of the lesser omentum (hepatoduodenal ligament) through the epiploic foramen of Winslow to temporarily occlude the hepatic artery proper and portal vein. Persistent bleeding after clamping points to hepatic vein or IVC injury.',
+      only: peritoneumScene,
+      highlight: ['ZA:abd-greater-omentum', 'ZA:abd-lesser-omentum', 'ZA:abd-mesocolon'],
+      angle: 15,
+    },
+  ],
+  questions: [
+    {
+      prompt:
+        'Select the middle flat abdominal wall muscle exposed on the left side, whose deep fascial plane with transversus abdominis carries the thoracoabdominal nerves targeted in a TAP block.',
+      only: abdLayersScene,
+      focus: ['ZA:abd-internal-oblique-l'],
+      correctIds: ['ZA:abd-internal-oblique-l'],
+      answer: 'Left internal abdominal oblique',
+      angle: 35,
+      explanation:
+        'Internal oblique sits between external oblique and transversus abdominis. The segmental abdominal wall nerves (T7-L1) course in the plane immediately deep to internal oblique and superficial to transversus abdominis.',
+    },
+    {
+      prompt:
+        'Select either vertical midline abdominal wall muscle enclosed by the rectus sheath, where inferior epigastric artery rupture below the arcuate line causes a hematoma bounded medially by the linea alba.',
+      only: rectusSheathScene,
+      focus: ['ZA:abd-rectus-abdominis-r', 'ZA:abd-rectus-abdominis-l'],
+      correctIds: ['ZA:abd-rectus-abdominis-r', 'ZA:abd-rectus-abdominis-l'],
+      answer: 'Rectus abdominis',
+      angle: 0,
+      explanation:
+        'Rectus abdominis sits inside the rectus sheath on either side of the linea alba. Below the arcuate line, the posterior sheath disappears, leaving only transversalis fascia behind the muscle and inferior epigastric vessels.',
+    },
+    {
+      prompt:
+        'Select the double-layered peritoneal fold linking the lesser curvature of the stomach to the liver, whose free right edge (hepatoduodenal ligament) is compressed during the Pringle maneuver to halt hepatic portal and arterial bleeding.',
+      only: peritoneumScene,
+      focus: ['ZA:abd-lesser-omentum'],
+      correctIds: ['ZA:abd-lesser-omentum'],
+      answer: 'Lesser omentum',
+      angle: 15,
+      explanation:
+        'The lesser omentum spans the lesser curvature of the stomach and liver; its free right margin (hepatoduodenal ligament) encloses the portal vein, hepatic artery proper and common bile duct.',
+    },
+    choice(
+      'A 66-year-old man with chronic obstructive pulmonary disease and persistent cough develops a reducible right groin bulge that protrudes through the abdominal wall medial to the inferior epigastric vessels and does not descend into the scrotum. Which diagnosis and mechanism best explain this finding?',
+      hesselbachScene,
+      0,
+      [
+        'Direct inguinal hernia due to acquired weakness of transversalis fascia in Hesselbach triangle',
+        'Indirect inguinal hernia due to a congenital patent processus vaginalis',
+        'Femoral hernia protruding inferior to the inguinal ligament through the femoral ring',
+        'Spigelian hernia protruding along the semilunar line lateral to rectus abdominis',
+      ],
+      0,
+      'A hernia protruding medial to the inferior epigastric vessels exits through Hesselbach triangle (bounded by rectus abdominis, inferior epigastric vessels and inguinal ligament) due to acquired transversalis fascia weakness, defining a direct inguinal hernia.',
+      ['FJ3604', 'ZA:abd-inguinal-ligament-r', 'ZA:abd-rectus-abdominis-r'],
+    ),
+    choice(
+      'A 58-year-old multiparous woman presents with acute right groin pain and a tender, non-reducible mass located inferior and lateral to the pubic tubercle, below the inguinal ligament and medial to the femoral pulse. Herniation through which opening explains this presentation?',
+      inguinalCanalScene,
+      0,
+      [
+        'Deep inguinal ring lateral to the inferior epigastric vessels',
+        'Superficial inguinal ring superior and medial to the pubic tubercle',
+        'Femoral ring into the femoral canal medial to the femoral vein',
+        'Obturator canal beneath the superior pubic ramus',
+      ],
+      2,
+      'A femoral hernia protrudes inferior to the inguinal ligament (inferior and lateral to the pubic tubercle) through the rigid femoral ring medial to the femoral vein, creating a high risk of incarceration and bowel strangulation.',
+      ['ZA:abd-inguinal-ligament-r', 'FJ2143', 'FJ2144'],
+    ),
+  ],
+  sources: [
+    reference(
+      'Michigan Medicine · Anterior abdominal wall and inguinal region',
+      michigan +
+        'sequence-5-gastrointestinal/abdominal-wall-peritoneum-and-intestines/abdominal-wall-peritoneum-and-intestines-written-learning-objectives',
+    ),
+    reference('Texas Tech · Abdominal wall and inguinal canal', texas + 'schemes/peritoneum_tables.html'),
+    reference('NCBI Bookshelf · Anatomy of the inguinal canal', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK470204/'),
+  ],
+};

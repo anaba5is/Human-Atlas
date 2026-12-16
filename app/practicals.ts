@@ -16,6 +16,7 @@ import {
   maleLungLobes,
   brachialPlexusNerves,
   lowerLimbNerves,
+  inguinalAbdominalWall,
 } from './lessons/male-preclinical.ts';
 
 export type PracticalStep = {
@@ -1569,6 +1570,7 @@ export const PRACTICALS: Practical[] = [
   coronaryCirculation,
   lungPractical,
   posteriorMediastinum,
+  inguinalAbdominalWall,
   pancreasPractical,
   colonPractical,
   retroperitoneumAorta,
