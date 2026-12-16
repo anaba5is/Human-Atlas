@@ -8,7 +8,13 @@ import {
   malePelvis,
 } from './lessons/regions.ts';
 import { coronaryCirculation, posteriorMediastinum, cerebralArteries } from './lessons/preclinical.ts';
-import { forearmElbow, legAnkleFoot, retroperitoneumAorta } from './lessons/male-preclinical.ts';
+import {
+  forearmElbow,
+  legAnkleFoot,
+  retroperitoneumAorta,
+  thyroidNeck,
+  maleLungLobes,
+} from './lessons/male-preclinical.ts';
 
 export type PracticalStep = {
   title: string;
@@ -1554,6 +1560,7 @@ export const PRACTICALS: Practical[] = [
   kneePractical,
   legAnkleFoot,
   bronchialTree,
+  maleLungLobes,
   cardiacPractical,
   coronaryCirculation,
   lungPractical,
@@ -1565,6 +1572,7 @@ export const PRACTICALS: Practical[] = [
   malePelvis,
   pelvicPractical,
   larynxNeck,
+  thyroidNeck,
   csfPractical,
   cerebralArteries,
   orbitalPractical,

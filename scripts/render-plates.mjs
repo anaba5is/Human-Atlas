@@ -86,6 +86,11 @@ function pigment(part, cover) {
     if (/bronchial tree/.test(label)) return 0xb47852;
     if (/^FJ(1439|1410|1409|1440)$/.test(part.id)) return 0xbc685c;
     if (/adrenal gland/.test(label)) return 0xd9a85e;
+    if (part.id === 'FIT:thyroid-male') return 0xc76961;
+    if (part.id === 'FJ2789') return 0xd9b98c;
+    if (part.id === 'FIT:lung-14' || part.id === 'FIT:lung-15') return 0xdc917c;
+    if (part.id === 'FIT:lung-02' || part.id === 'FIT:lung-06') return 0xdc917c;
+    if (/^FIT:lung-(08|09|10|11|12|18|19|20|21|22)$/.test(part.id)) return 0xc07871;
   }
   if (n === 406 || n === 407) return 0xb16d68;
   if (n >= 408 && n <= 415) return 0xc44c4b;
@@ -592,6 +597,43 @@ for (const sex of ['female', 'male']) {
       'retroperitoneum-aorta',
       bp(1932, 3421, 1928, 3442, 3659, 2038, 2046, 3477, 3577, 3145, 3147, 3129, 3130),
       { yaw: 14, pitch: 10, roll: 0, fill: 0.86 },
+      true,
+    );
+    render(
+      'thyroid-neck',
+      [
+        'FIT:thyroid-male',
+        ...bp(2541, 2808, 2769, 2789, 2772, 2209, 2210, 3483, 3564, 3485, 3585),
+      ],
+      { yaw: 14, pitch: 8, roll: 0, lower: 1.41, upper: 1.63, fill: 0.86 },
+      true,
+    );
+    render(
+      'male-lung-lobes',
+      [
+        'FIT:lung-02',
+        'FIT:lung-03',
+        'FIT:lung-04',
+        'FIT:lung-05',
+        'FIT:lung-06',
+        'FIT:lung-08',
+        'FIT:lung-09',
+        'FIT:lung-10',
+        'FIT:lung-11',
+        'FIT:lung-12',
+        'FIT:lung-14',
+        'FIT:lung-15',
+        'FIT:lung-18',
+        'FIT:lung-19',
+        'FIT:lung-20',
+        'FIT:lung-21',
+        'FIT:lung-22',
+        'FIT:lung-23',
+        'FIT:lung-24',
+        'FIT:lung-25',
+        ...bp(2541, 2539, 2450),
+      ],
+      { yaw: -14, pitch: 10, roll: 0, fill: 0.86 },
       true,
     );
   }

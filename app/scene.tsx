@@ -16,7 +16,7 @@ import { fitFemaleChunk } from './female-fit';
 import { decodeModelResponse } from './model-download';
 import { PointerTap } from './pointer-tap';
 import { Navigation, partDrag, type Insets } from './scene-math';
-import { SYSTEMS, type Atlas, type SceneState, type SystemId } from './anatomy';
+import { SYSTEMS, type Atlas, type Part, type SceneState, type SystemId } from './anatomy';
 import { displayName } from './discovery';
 import { resolveGroup } from './dissection';
 
@@ -33,8 +33,48 @@ interface Props {
   onError: (s: string) => void;
 }
 
-const palette: Partial<Record<SystemId, string>> = {
-  skeletal: '#eee0c1',
+type MaterialId = SystemId | 'cartilage';
+
+const CARTILAGE_SYSTEMS = new Set<SystemId>(['skeletal', 'borrowed', 'connective', 'respiratory']);
+const CARTILAGE_PATTERN = /cartilage|intervertebral dis[ck]|menisc|symphysis|nucleus pulposus/i;
+
+function isCartilage(part: Part): boolean {
+  return CARTILAGE_SYSTEMS.has(part.system) && CARTILAGE_PATTERN.test(part.name);
+}
+
+function materialKey(part: Part): MaterialId {
+  return isCartilage(part) ? 'cartilage' : part.system;
+}
+
+interface PbrProfile {
+  roughness: number;
+  envMapIntensity: number;
+}
+
+const DEFAULT_PBR: PbrProfile = { roughness: 0.62, envMapIntensity: 0.42 };
+const PBR_PROFILES: Partial<Record<MaterialId, PbrProfile>> = {
+  skeletal: { roughness: 0.72, envMapIntensity: 0.34 },
+  borrowed: { roughness: 0.72, envMapIntensity: 0.34 },
+  cartilage: { roughness: 0.38, envMapIntensity: 0.58 },
+  muscular: { roughness: 0.54, envMapIntensity: 0.45 },
+  'donor-muscle': { roughness: 0.54, envMapIntensity: 0.45 },
+  cardiac: { roughness: 0.36, envMapIntensity: 0.62 },
+  digestive: { roughness: 0.36, envMapIntensity: 0.62 },
+  urinary: { roughness: 0.36, envMapIntensity: 0.62 },
+  respiratory: { roughness: 0.36, envMapIntensity: 0.62 },
+  endocrine: { roughness: 0.36, envMapIntensity: 0.62 },
+  reproductive: { roughness: 0.36, envMapIntensity: 0.62 },
+  lymphatic: { roughness: 0.36, envMapIntensity: 0.62 },
+  arterial: { roughness: 0.32, envMapIntensity: 0.68 },
+  venous: { roughness: 0.32, envMapIntensity: 0.68 },
+  nervous: { roughness: 0.42, envMapIntensity: 0.52 },
+  brain: { roughness: 0.42, envMapIntensity: 0.52 },
+  connective: { roughness: 0.58, envMapIntensity: 0.42 },
+};
+
+const palette: Partial<Record<MaterialId, string>> = {
+  skeletal: '#efe2c4',
+  cartilage: '#8eb0c2',
   muscular: '#a64336',
   cardiac: '#a63432',
   arterial: '#bd3a31',
@@ -249,13 +289,14 @@ function contactShadow() {
   return mesh;
 }
 
-function makeMaterial(id: SystemId, color: string, partState: T.DataTexture, selectionState: T.DataTexture) {
+function makeMaterial(id: MaterialId, color: string, partState: T.DataTexture, selectionState: T.DataTexture) {
   const skin = id === 'integumentary';
+  const { roughness, envMapIntensity } = PBR_PROFILES[id] ?? DEFAULT_PBR;
   const material = new T.MeshStandardMaterial({
     color: palette[id] ?? color,
-    roughness: 0.62,
+    roughness,
     metalness: 0,
-    envMapIntensity: 0.42,
+    envMapIntensity,
     side: T.DoubleSide,
     transparent: skin,
     opacity: skin ? 0.09 : 1,
@@ -447,12 +488,15 @@ export default function AnatomyScene(props: Props) {
     const selectedData = new Uint8Array(width * 4);
     const partTexture = new T.DataTexture(data, width, 1, T.RGBAFormat, T.FloatType);
     const selectionTexture = new T.DataTexture(selectedData, width, 1);
-    const materials = new Map(
-      SYSTEMS.map((system) => [
-        system.id,
-        makeMaterial(system.id, system.color, partTexture, selectionTexture),
-      ]),
-    );
+    const materials = new Map<MaterialId, T.MeshStandardMaterial>([
+      ...SYSTEMS.map(
+        (system): [MaterialId, T.MeshStandardMaterial] => [
+          system.id,
+          makeMaterial(system.id, system.color, partTexture, selectionTexture),
+        ],
+      ),
+      ['cartilage', makeMaterial('cartilage', '#8eb0c2', partTexture, selectionTexture)],
+    ]);
     const normalColors = new Map([...materials].map(([id, m]) => [id, m.color.clone()]));
     const clipPlane = new T.Plane(new T.Vector3(0, -1, 0), 0);
     const clipPlanes = [clipPlane];
@@ -499,7 +543,7 @@ export default function AnatomyScene(props: Props) {
       const buffer = await decodeModelResponse(response, chunk.bytes, compressed);
       if (disposed || latest.current.atlas !== atlas) return;
       if (atlas.sex === 'female') fitFemaleChunk(atlas, ci, buffer);
-      const groups = new Map<SystemId, number[]>();
+      const groups = new Map<MaterialId, number[]>();
       parts.forEach((p, i) => {
         if (p.chunk !== ci) return;
         const g = new T.BufferGeometry();
@@ -519,18 +563,19 @@ export default function AnatomyScene(props: Props) {
         picker.matrixAutoUpdate = false;
         pickers[i] = picker;
         geometries.push(g);
-        const group = groups.get(p.system) ?? [];
+        const bucket = materialKey(p);
+        const group = groups.get(bucket) ?? [];
         group.push(i);
-        groups.set(p.system, group);
+        groups.set(bucket, group);
       });
-      for (const [system, indices] of groups) {
+      for (const [bucket, indices] of groups) {
         const geometry = mergeGeometries(
           indices.map((i) => pickers[i]!.geometry),
           false,
         );
         if (!geometry) throw new Error('Could not assemble anatomy geometry.');
         geometries.push(geometry);
-        const mesh = new T.Mesh(geometry, materials.get(system));
+        const mesh = new T.Mesh(geometry, materials.get(bucket));
         const mask = new T.Mesh(geometry, maskMaterial),
           hatch = new T.Mesh(geometry, hatchMaterial);
         mask.renderOrder = 1;

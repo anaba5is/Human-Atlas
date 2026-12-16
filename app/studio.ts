@@ -146,21 +146,180 @@ export function recordSession(old: StudyRecord | undefined, run: Session, now = 
   return record;
 }
 
-export function lessonScene(run: Session, reset: number): SceneState {
+const RECALL_ARTICLES = new Set(['the', 'a', 'an', 'of']);
+const RECALL_QUALIFIERS = new Set([
+  'bone',
+  'muscle',
+  'ligament',
+  'artery',
+  'vein',
+  'cartilage',
+  'gland',
+  'valve',
+  'vertebra',
+]);
+const RECALL_DIRECTIONAL = new Set([
+  'left',
+  'right',
+  'anterior',
+  'posterior',
+  'superior',
+  'inferior',
+  'medial',
+  'lateral',
+  'upper',
+  'lower',
+  'middle',
+  'main',
+  'proximal',
+  'distal',
+]);
+const RECALL_SPELLING: Record<string, string> = {
+  oesophagus: 'esophagus',
+  caecum: 'cecum',
+  coeliac: 'celiac',
+  calix: 'calyx',
+  calyces: 'calyx',
+  calices: 'calyx',
+  '1st': 'first',
+  '2nd': 'second',
+  '3rd': 'third',
+  '4th': 'fourth',
+  '12th': 'twelfth',
+};
+const RECALL_SYNONYMS: readonly (readonly string[])[] = [
+  ['inferior vena cava', 'ivc'],
+  ['superior vena cava', 'svc'],
+  ['left anterior descending', 'left anterior descending artery', 'lad', 'anterior interventricular artery'],
+  ['left circumflex', 'left circumflex artery', 'lcx', 'lcx artery', 'circumflex artery'],
+  ['right coronary artery', 'rca'],
+  ['left coronary artery', 'lca', 'left main coronary artery', 'lmca'],
+  ['anterior cruciate ligament', 'acl'],
+  ['posterior cruciate ligament', 'pcl'],
+  ['medial collateral ligament', 'mcl', 'tibial collateral ligament'],
+  ['lateral collateral ligament', 'lcl', 'fibular collateral ligament'],
+  ['anterior cerebral artery', 'aca'],
+  ['middle cerebral artery', 'mca'],
+  ['left middle cerebral artery', 'lmca', 'left mca', 'l mca'],
+  ['right middle cerebral artery', 'rmca', 'right mca', 'r mca'],
+  ['posterior cerebral artery', 'pca'],
+  ['anterior communicating artery', 'acom', 'acomm', 'acoma'],
+  ['posterior communicating artery', 'pcom', 'pcomm', 'pcoma'],
+  ['superior mesenteric artery', 'sma'],
+  ['inferior mesenteric artery', 'ima'],
+  ['superior mesenteric vein', 'smv'],
+  ['atlas', 'c1', 'c1 vertebra', 'first cervical vertebra'],
+  ['axis', 'c2', 'c2 vertebra', 'second cervical vertebra'],
+  ['twelfth thoracic vertebra', 't12', 't12 vertebra'],
+  ['right middle lobe', 'rml'],
+  ['lingula of the left upper lobe', 'lingula', 'left lingula', 'lingula of left lung'],
+  ['right pulmonary artery', 'rpa'],
+  ['left pulmonary artery', 'lpa'],
+  ['left main bronchus', 'left primary bronchus', 'lmb'],
+  ['right main bronchus', 'right primary bronchus', 'rmb'],
+  ['right ventricle', 'rv'],
+  ['left ventricle', 'lv'],
+  ['right atrium', 'ra'],
+  ['left atrium', 'la'],
+  ['flexor retinaculum', 'transverse carpal ligament'],
+  ['adrenal gland', 'suprarenal gland', 'adrenal', 'suprarenal'],
+  ['celiac trunk', 'celiac artery', 'celiac axis'],
+  ['left renal vein', 'lrv'],
+  ['urinary bladder', 'bladder'],
+  ['cervix', 'uterine cervix', 'cervix uteri'],
+  ['manubrium', 'manubrium of sternum', 'manubrium sterni'],
+  ['diaphragm', 'thoracic diaphragm'],
+  ['renal columns', 'columns of bertin', 'bertin columns'],
+  ['right flexor carpi ulnaris', 'right fcu', 'fcu'],
+  ['aortic valve', 'aortic semilunar valve'],
+  ['gluteus maximus', 'glute max'],
+  ['gluteus medius', 'glute med'],
+];
+
+function normalizeRecallTokens(value: string): string[] {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter((token) => token.length > 0 && !RECALL_ARTICLES.has(token))
+    .map((token) => RECALL_SPELLING[token] ?? token);
+}
+
+function singularizeLast(tokens: string[]): string[] {
+  if (!tokens.length) return tokens;
+  const last = tokens[tokens.length - 1];
+  if (last.length > 3 && last.endsWith('s') && !last.endsWith('us') && !last.endsWith('is')) {
+    return [...tokens.slice(0, -1), last.slice(0, -1)];
+  }
+  return tokens;
+}
+
+function splitTrailingQualifier(tokens: string[]): { stem: string[]; qualifier?: string } {
+  if (tokens.length > 1 && RECALL_QUALIFIERS.has(tokens[tokens.length - 1])) {
+    const stem = tokens.slice(0, -1);
+    if (stem.some((t) => !RECALL_DIRECTIONAL.has(t))) {
+      return { stem, qualifier: tokens[tokens.length - 1] };
+    }
+  }
+  return { stem: tokens };
+}
+
+function recallTokensMatch(a: string[], b: string[]): boolean {
+  if (!a.length || !b.length) return false;
+  if (a.join(' ') === b.join(' ')) return true;
+  if (singularizeLast(a).join(' ') === singularizeLast(b).join(' ')) return true;
+  const sa = splitTrailingQualifier(a);
+  const sb = splitTrailingQualifier(b);
+  if (sa.qualifier && sb.qualifier && sa.qualifier !== sb.qualifier) return false;
+  return (
+    sa.stem.join(' ') === sb.stem.join(' ') ||
+    singularizeLast(sa.stem).join(' ') === singularizeLast(sb.stem).join(' ')
+  );
+}
+
+export function matchRecallAnswer(typed: string, answer: string, aliases?: string[]): boolean {
+  const typedTokens = normalizeRecallTokens(typed);
+  if (!typedTokens.length) return false;
+  const baseTargets = [answer, ...(aliases ?? [])].map(normalizeRecallTokens).filter((t) => t.length > 0);
+  const expanded: string[][] = [...baseTargets];
+  for (const group of RECALL_SYNONYMS) {
+    const groupTokens = group.map(normalizeRecallTokens);
+    if (baseTargets.some((target) => groupTokens.some((member) => recallTokensMatch(target, member)))) {
+      expanded.push(...groupTokens);
+    }
+  }
+  return expanded.some((candidate) => recallTokensMatch(typedTokens, candidate));
+}
+
+export type LessonSceneOptions = {
+  recallMode?: boolean;
+  randomizeAngle?: boolean;
+};
+
+export function reviewAngleShift(run: Session): number {
+  if (run.phase !== 'quiz' || (!run.retry && !run.lesson.modules)) return 0;
+  const seed = (run.lesson.round ?? 1) + run.index + (run.retry ? 1 : 0);
+  return seed % 2 === 0 ? 28 : -28;
+}
+
+export function lessonScene(run: Session, reset: number, options?: LessonSceneOptions): SceneState {
   const { phase, lesson, index, order } = run;
   const step = phase === 'learn' ? lesson.steps[index] : null;
   const question = lesson.questions[order[index]];
   const target = step ?? question;
+  const is3dQuiz = !step && !!question.correctIds?.length;
+  const angleShift = options?.randomizeAngle ? reviewAngleShift(run) : 0;
   return {
     ...initial(sourceLesson(run).sex),
     view: 'front',
     only: target.only,
     focus: target.focus ?? target.only,
-    angle: target.angle ?? 0,
-    selected: step?.highlight ?? [],
+    angle: (target.angle ?? 0) + angleShift,
+    selected: step ? step.highlight : is3dQuiz && options?.recallMode ? question.correctIds! : [],
     reset,
     hideHints: true,
-    monochrome: !step && !!question.correctIds?.length,
+    monochrome: is3dQuiz,
   };
 }
 export function verifiedScene(lesson: Practical, atlas: Atlas) {

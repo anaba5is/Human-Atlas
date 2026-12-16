@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Crosshair,
+  Keyboard,
   MousePointer2,
   RotateCcw,
   X,
@@ -46,6 +47,9 @@ export function Study({
   inspect,
   unselect,
   ready,
+  recallMode,
+  onRecallMode,
+  answerRecall,
 }: {
   run: Session;
   transition: (s: Session) => void;
@@ -57,6 +61,9 @@ export function Study({
   inspect: string;
   unselect: () => void;
   ready: boolean;
+  recallMode: boolean;
+  onRecallMode: (value: boolean) => void;
+  answerRecall: (typed: string) => void;
 }) {
   const { lesson, phase, index, order, attempts } = run;
   const referenced = sourceLesson(run);
@@ -73,7 +80,9 @@ export function Study({
   const scroll = useRef<HTMLDivElement>(null);
   const result = useRef<HTMLDivElement>(null);
   const selection = useRef<HTMLButtonElement>(null);
+  const recallInputRef = useRef<HTMLInputElement>(null);
   const [confirm, setConfirm] = useState(false);
+  const [recallInput, setRecallInput] = useState('');
   const isLearn = phase === 'learn',
     isResult = phase === 'results';
   const step = lesson.steps[index];
@@ -93,7 +102,14 @@ export function Study({
     if (scroll.current) scroll.current.scrollTop = 0;
     setConfirm(false);
     setReviewing(false);
+    setRecallInput('');
   }, [lesson, phase, index]);
+  useEffect(() => {
+    setRecallInput('');
+    if (phase === 'quiz' && !response && !!q?.correctIds?.length && recallMode && ready) {
+      recallInputRef.current?.focus();
+    }
+  }, [lesson, phase, index, recallMode, ready, response, q]);
   useEffect(() => {
     if (response && !isResult) result.current?.scrollIntoView({ block: 'nearest' });
   }, [response, isResult]);
@@ -292,14 +308,71 @@ export function Study({
         ) : (
           <>
             {q.correctIds?.length ? (
-              <div className="cue pick-cue">
-                <MousePointer2 />
-                {response
-                  ? reviewing
-                    ? 'Showing the teaching view.'
-                    : 'The correct target is highlighted.'
-                  : 'Select your answer on the 3D model. Rotate or zoom to inspect it.'}
-              </div>
+              <>
+                {!response && (
+                  <div className="recall-toggle" role="group" aria-label="Answer mode">
+                    <button
+                      type="button"
+                      aria-pressed={!recallMode}
+                      disabled={!ready}
+                      onClick={() => onRecallMode(false)}
+                    >
+                      <MousePointer2 />
+                      Click in 3D
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={recallMode}
+                      disabled={!ready}
+                      onClick={() => onRecallMode(true)}
+                    >
+                      <Keyboard />
+                      Type name
+                    </button>
+                  </div>
+                )}
+                {!response && recallMode ? (
+                  <form
+                    className="recall-form"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!ready || !recallInput.trim()) return;
+                      answerRecall(recallInput);
+                    }}
+                  >
+                    <div className="cue pick-cue">
+                      <Crosshair />
+                      The target structure is highlighted in teal. Name it below.
+                    </div>
+                    <div className="recall-input-row">
+                      <input
+                        ref={recallInputRef}
+                        type="text"
+                        value={recallInput}
+                        onChange={(e) => setRecallInput(e.target.value)}
+                        placeholder="Type the highlighted structure..."
+                        aria-label="Structure name"
+                        autoComplete="off"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        disabled={!ready}
+                      />
+                      <button className="primary" type="submit" disabled={!ready || !recallInput.trim()}>
+                        Check
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <div className="cue pick-cue">
+                    <MousePointer2 />
+                    {response
+                      ? reviewing
+                        ? 'Showing the teaching view.'
+                        : 'The correct target is highlighted.'
+                      : 'Select your answer on the 3D model. Rotate or zoom to inspect it.'}
+                  </div>
+                )}
+              </>
             ) : (
               <div className="options">
                 {q.options?.map((choice, i) => (

@@ -12,6 +12,7 @@ export const reviewMap: Record<string, number[]> = {
   'knee-stability': [4, 5, 2, 3, 2],
   'leg-ankle-foot': [1, 4, 4, 3, 2],
   'bronchial-tree': [1, 2, 3, 3, 4],
+  'male-lung-lobes': [2, 3, 5, 4, 2],
   'cardiac-flow': [1, 5, 4, 4, 5],
   'coronary-circulation': [1, 2, 5, 4, 4],
   'lung-roots': [2, 3, 4, 5, 1],
@@ -26,6 +27,7 @@ export const reviewMap: Record<string, number[]> = {
   'cerebral-arteries': [3, 2, 4, 4, 5],
   'orbital-motility': [2, 3, 4, 5, 4],
   'larynx-neck': [3, 1, 2, 4, 5],
+  'thyroid-neck': [1, 2, 3, 4, 4],
 };
 
 // Each prompt draws on the corresponding lab and its linked course reading.
@@ -48,6 +50,8 @@ export const connections: Record<string, string> = {
     'Trace the common fibular nerve around the fibular neck into its deep and superficial branches to explain why a single injury causes both foot drop and lost eversion.',
   'bronchial-tree':
     'Move an imagined mucus plug from a segmental bronchus to its parent lobar bronchus and predict which additional territories lose their direct air supply.',
+  'male-lung-lobes':
+    'Compare the horizontal and oblique fissures on the right with the single oblique fissure and lingula on the left to explain why right middle lobe and lingular consolidations obscure opposite heart borders.',
   'cardiac-flow':
     'Trace pressure backward from a narrowed mitral valve to the lung capillaries to explain why a person might become short of breath during exertion.',
   'coronary-circulation':
@@ -76,4 +80,6 @@ export const connections: Record<string, string> = {
     'Compare looking down and in with looking down and out to distinguish superior oblique weakness from inferior rectus weakness.',
   'larynx-neck':
     'Trace the left recurrent laryngeal nerve from the aortic arch to the vocal folds to explain how a problem in the chest can cause hoarseness.',
+  'thyroid-neck':
+    'Follow the inferior thyroid artery behind the common carotid to the lower thyroid pole to explain why thyroidectomy puts both the recurrent laryngeal nerve and parathyroid glands at risk.',
 };

@@ -304,6 +304,48 @@ const CARDS: Record<string, MedicalCard> = {
     clinical:
       'Thoracentesis is performed along the superior border of a rib (typically 7th–9th ICS, midaxillary/posterior axillary line) to avoid the neurovascular bundle (VAN) in the costal groove.',
   },
+  'costal cartilage': {
+    summary:
+      'Bars of hyaline cartilage connecting the anterior ends of ribs 1–7 directly to the sternum (true ribs) and ribs 8–10 indirectly via the costal margin (false ribs).',
+    attachments:
+      'Articulate laterally with anterior rib shafts at costochondral junctions and medially with sternal costal notches (ribs 1–7) or adjacent cartilages (ribs 8–10).',
+    bloodSupply: 'Perichondrial branches of the internal thoracic and intercostal arteries.',
+    function: 'Adds elastic compliance to the anterior thoracic cage so the rib cage can expand during inspiration without fracturing.',
+    clinical:
+      'The 2nd costal cartilage articulates at the sternal angle (angle of Louis, T4–T5), the key surface landmark for counting intercostal spaces. Inflammation of the costochondral or costosternal junctions causes localized anterior chest pain (costochondritis; Tietze syndrome when accompanied by visible swelling).',
+  },
+  'bronchopulmonary segment': {
+    summary:
+      'Pyramidal, anatomically and functionally independent subdivision of a lung lobe (10 on the right, 8–10 on the left) separated from neighbors by thin connective-tissue septa.',
+    attachments:
+      'Each segment is supplied centrally by a single tertiary (segmental) bronchus and accompanying branch of the pulmonary artery; pulmonary veins run peripherally in the intersegmental planes.',
+    innervation: 'Pulmonary plexus autonomic fibers traveling along the segmental bronchus and vessels.',
+    bloodSupply: 'Central segmental branch of the pulmonary artery and bronchial artery; drained by intersegmental tributaries of the pulmonary veins.',
+    function: 'Serves as the smallest surgically resectable functional unit of lung parenchyma with its own dedicated airway and arterial supply.',
+    clinical:
+      'Because intersegmental pulmonary veins mark the boundaries between segments, thoracic surgeons can resect a diseased bronchopulmonary segment (segmentectomy) while preserving adjacent healthy lung tissue. Supine aspiration classically targets the superior segment of the right lower lobe.',
+  },
+  lingula: {
+    summary:
+      'Tongue-like inferior projection of the left upper lobe composed of superior and inferior lingular bronchopulmonary segments, representing the left-sided homologue of the right middle lobe.',
+    attachments:
+      'Projects anteroinferiorly below the cardiac notch of the left lung, resting directly against the left border of the heart anterior to the oblique fissure.',
+    innervation: 'Left pulmonary plexus.',
+    bloodSupply: 'Lingular branches of the left pulmonary artery; drained by the left superior pulmonary vein.',
+    function: 'Contributes anterior lower-zone gas exchange in the left upper lobe alongside the cardiac border.',
+    clinical:
+      'Consolidation or pneumonia of the lingula obliterates the left heart border on a PA chest radiograph (classic left-sided silhouette sign), analogous to right middle lobe pneumonia obscuring the right heart border.',
+  },
+  'hilum of lung': {
+    summary:
+      'Wedge-shaped depression on the mediastinal surface of each lung where the pulmonary root enters and exits, surrounded by the pleural reflection (pulmonary sleeve and ligament).',
+    attachments:
+      'Transmits the main bronchus, pulmonary artery, superior and inferior pulmonary veins, bronchial vessels, pulmonary autonomic plexus, and hilar lymph nodes.',
+    bloodSupply: 'Bronchial arteries and pulmonary vessels passing through the root.',
+    function: 'Serves as the vascular, airway, neural, and lymphatic gateway between the mediastinum and lung parenchyma.',
+    clinical:
+      'Root orientation differs by side: on the right, the eparterial bronchus lies posterior and superior to the pulmonary artery (RALS: Right Anterior, Left Superior for the pulmonary artery); pulmonary veins lie most anterior and inferior bilaterally. Hilar lymphadenopathy is a hallmark of sarcoidosis, tuberculosis, and bronchogenic carcinoma.',
+  },
 
   // ── Spine & Back ────────────────────────────────────────────────────────────
   atlas: {
@@ -1472,6 +1514,57 @@ const CARDS: Record<string, MedicalCard> = {
     clinical:
       'Fracture of the hyoid bone is a classic forensic finding in manual strangulation.',
   },
+  'thyroid gland': {
+    summary:
+      'Butterfly-shaped endocrine gland in the anterior neck (C5–T1) composed of right and left lateral lobes joined across the midline by an isthmus overlying tracheal rings 2–4.',
+    attachments:
+      'Enclosed in pretracheal fascia (investing the trachea so the gland elevates during swallowing); flanked laterally by the carotid sheaths, covered anteriorly by infrahyoid strap muscles, and closely related posteriorly to the parathyroid glands and recurrent laryngeal nerves in the tracheoesophageal grooves.',
+    innervation: 'Vasomotor sympathetic fibers from the superior, middle, and inferior cervical ganglia (secretion is regulated humorally by TSH).',
+    bloodSupply:
+      'Superior thyroid artery (from external carotid) and inferior thyroid artery (from thyrocervical trunk of subclavian); drained by superior, middle (to IJV), and inferior (to brachiocephalic) thyroid veins.',
+    function: 'Synthesizes and secretes thyroid hormones (T₃, T₄) regulating basal metabolic rate and calcitonin from parafollicular C cells.',
+    clinical:
+      'Thyroidectomy risks injury to the recurrent laryngeal nerve near the inferior thyroid artery (unilateral hoarseness; bilateral inspiratory stridor), the external branch of the superior laryngeal nerve near the superior thyroid artery (loss of high vocal pitch), and the posterior parathyroid glands (acute hypocalcemia). Remnants of descent from the foramen cecum form a midline thyroglossal duct cyst that elevates with swallowing or tongue protrusion.',
+  },
+  'inferior thyroid artery': {
+    summary:
+      'Major branch of the thyrocervical trunk (from the first part of the subclavian artery) that ascends medially behind the carotid sheath to supply the inferior pole of the thyroid gland.',
+    attachments:
+      'Arches superomedially posterior to the common carotid artery and internal jugular vein before dividing near the lower thyroid pole, where it crosses intimately with the recurrent laryngeal nerve.',
+    bloodSupply: 'Supplies the inferior thyroid lobes, all four parathyroid glands (primary supply), cervical trachea, esophagus, and inferior larynx (via inferior laryngeal artery).',
+    function: 'Provides the chief arterial supply to the inferior thyroid gland and parathyroid glands.',
+    clinical:
+      'Because the recurrent laryngeal nerve passes immediately posterior to, anterior to, or between terminal branches of the inferior thyroid artery, surgeons identify the nerve before ligating the vessel close to the thyroid capsule to avoid vocal fold paralysis and parathyroid devascularization.',
+  },
+  'median cricothyroid ligament': {
+    summary:
+      'Thickened anterior midline portion of the conus elasticus spanning between the inferior border of the thyroid cartilage and the superior border of the anterior cricoid arch.',
+    attachments:
+      'Anchored superiorly to the thyroid cartilage, inferiorly to the cricoid cartilage, and flanked laterally by the cricothyroid muscles; lies immediately subcutaneous beneath the cervical fascia.',
+    bloodSupply: 'Small cricothyroid arterial anastomosis (from superior thyroid arteries) running along its upper margin.',
+    function: 'Stabilizes the anterior larynx and bridges the thyroid and cricoid cartilages.',
+    clinical:
+      'Primary anatomical landmark for emergent surgical cricothyrotomy in "can’t intubate, can’t ventilate" upper airway obstruction; incising the lower half of the membrane avoids the cricothyroid vessels superiorly and the thyroid isthmus inferiorly.',
+  },
+  'common carotid artery': {
+    summary:
+      'Major paired arterial trunk ascending within the carotid sheath medial to the internal jugular vein and anterior to the vagus nerve (CN X), bifurcating at C4 (upper border of the thyroid cartilage).',
+    attachments:
+      'Right arises from the brachiocephalic trunk; left arises directly from the aortic arch. Gives no branches in the neck before dividing into internal and external carotid arteries.',
+    innervation: 'Carotid sinus baroreceptors (CN IX) and carotid body chemoreceptors (CN IX) sit at the bifurcation.',
+    function: 'Delivers high-pressure arterial blood to the brain (via ICA) and head, face, and neck (via ECA).',
+    clinical:
+      'Carotid pulse is palpated along the anterior border of sternocleidomastoid at the level of the thyroid cartilage. Atherosclerotic stenosis at the bifurcation causes bruits and embolic TIA/stroke; carotid sinus massage stimulates CN IX baroreceptors to slow AV nodal conduction in SVT.',
+  },
+  'internal jugular vein': {
+    summary:
+      'Principal deep venous conduit of the head and neck beginning at the jugular foramen (continuing the sigmoid sinus) and descending inside the carotid sheath lateral to the carotid artery.',
+    attachments:
+      'Joins the subclavian vein behind the sternoclavicular joint to form the brachiocephalic vein; enclosed in the carotid sheath lateral to the common/internal carotid artery and anterolateral to the vagus nerve.',
+    function: 'Drains venous blood from the cranial cavity, face, and anterior neck (including superior and middle thyroid veins) to the superior vena cava.',
+    clinical:
+      'Right internal jugular vein is a primary site for central venous catheterization (entered between the sternal and clavicular heads of sternocleidomastoid, just lateral to the carotid pulse) because it offers a straight path to the SVC. Visible pulsations reflect right atrial pressure (jugular venous pressure, JVP).',
+  },
   'lateral rectus': {
     summary:
       'Extraocular muscle coursing along the lateral orbital wall to abduct the eyeball.',
@@ -1738,6 +1831,16 @@ const ALIASES: Record<string, string> = {
   'posterior cricoarytenoid muscle': 'posterior cricoarytenoid',
   'cricothyroid muscle': 'cricothyroid',
   'hyoid': 'hyoid bone',
+  thyroid: 'thyroid gland',
+  'cricothyroid membrane': 'median cricothyroid ligament',
+  'cricothyroid ligament': 'median cricothyroid ligament',
+  ijv: 'internal jugular vein',
+  'pulmonary hilum': 'hilum of lung',
+  'lung hilum': 'hilum of lung',
+  hilum: 'hilum of lung',
+  'lingula of lung': 'lingula',
+  'lingula of left lung': 'lingula',
+  'lingula of the left upper lobe': 'lingula',
   'mesencephalon': 'midbrain',
   'midbrain tegmentum': 'midbrain',
   'cerebellar hemisphere': 'cerebellum',
@@ -1839,6 +1942,10 @@ export function medicalCard(name: string): MedicalCard | undefined {
   if (norm === 'superior pulmonary vein' || norm === 'inferior pulmonary vein') {
     return CARDS['pulmonary vein'];
   }
+  if (norm.endsWith('costal cartilage')) return CARDS['costal cartilage'];
+  if (norm.includes('lingula') && norm.includes('bronchopulmonary segment')) return CARDS['lingula'];
+  if (norm.endsWith('bronchopulmonary segment')) return CARDS['bronchopulmonary segment'];
+  if (/^hilum(?:\s+(?:upper|middle|lower))?$/.test(norm)) return CARDS['hilum of lung'];
 
   return undefined;
 }

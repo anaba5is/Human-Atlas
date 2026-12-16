@@ -207,7 +207,14 @@ export const BLOCKS: CourseBlock[] = [
     summary:
       'Trace air and blood through the chest, then work backward from a narrowed valve to the vessels under pressure.',
     systems: ['Respiratory', 'Cardiovascular', 'Lymphatic'],
-    lessons: ['bronchial-tree', 'cardiac-flow', 'coronary-circulation', 'lung-roots', 'posterior-mediastinum'],
+    lessons: [
+      'bronchial-tree',
+      'male-lung-lobes',
+      'cardiac-flow',
+      'coronary-circulation',
+      'lung-roots',
+      'posterior-mediastinum',
+    ],
     sections: [
       {
         title: 'Follow air from trachea to alveolus',
@@ -380,7 +387,7 @@ export const BLOCKS: CourseBlock[] = [
     summary:
       'Follow the airway, cerebrospinal fluid and cranial nerves through the narrow passages of the head and neck.',
     systems: ['Airway', 'Cranial nerves', 'Central nervous system', 'Vision'],
-    lessons: ['larynx-neck', 'csf-pathways', 'cerebral-arteries', 'orbital-motility'],
+    lessons: ['larynx-neck', 'thyroid-neck', 'csf-pathways', 'cerebral-arteries', 'orbital-motility'],
     sections: [
       {
         title: 'Build a transverse map of the neck',

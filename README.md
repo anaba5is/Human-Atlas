@@ -19,9 +19,9 @@ Open [the atlas](http://127.0.0.1:3016/) or start with the [female thorax](http:
 
 Start with [Orientation and body cavities](https://anaba5is.github.io/Human-Atlas/?course=1&track=male&block=foundations). Each of the eight blocks starts with a short reading, then a sequence of guided 3D labs and practicals. The [course map](docs/course-map.md) explains prerequisites, sources, model limitations and further study. The order draws on US medical school objectives and is independent of any individual school.
 
-- [Male labs](https://anaba5is.github.io/Human-Atlas/?course=1&track=male) is the default course route. It spans all eight blocks with 16 labs and 80 questions.
-- [All labs](https://anaba5is.github.io/Human-Atlas/?course=1&track=all) adds seven complementary HRA female labs. The full sequence has 42 short readings, 115 guided steps, 69 model selections and 46 applied clinical questions.
-- [Cumulative practical](https://anaba5is.github.io/Human-Atlas/?practical=mixed&quiz=1&track=male) covers one question per lab. Five rounds cover every question. Built-in spaced review schedules missed and completed labs for review, and you can export or restore local progress as JSON. During feedback, choose **Review in 3D** to revisit the relevant teaching step without losing the current result.
+- [Male labs](https://anaba5is.github.io/Human-Atlas/?course=1&track=male) is the default course route. It spans all eight blocks with 18 labs and 90 questions.
+- [All labs](https://anaba5is.github.io/Human-Atlas/?course=1&track=all) adds seven complementary HRA female labs. The full sequence has 42 short readings, 125 guided steps, 75 model selections and 50 applied clinical questions.
+- [Cumulative practical](https://anaba5is.github.io/Human-Atlas/?practical=mixed&quiz=1&track=male) covers one question per lab with rotated review camera angles. Five rounds cover every question. Switch 3D spotters between **Click in 3D** and **Type name** (reverse free-recall). Built-in spaced review schedules missed and completed labs for review, and you can export or restore local progress as JSON. During feedback, choose **Review in 3D** to revisit the relevant teaching step without losing the current result.
 
 | Block | Lab | Model | Estimated time |
 | --- | --- | --- | --- |
@@ -37,7 +37,8 @@ Start with [Orientation and body cavities](https://anaba5is.github.io/Human-Atla
 | Lungs, heart and circulation | [10 · Cardiac inflow and outflow](https://anaba5is.github.io/Human-Atlas/?practical=cardiac-flow) | male | 10 min |
 | Lungs, heart and circulation | [11 · Coronary circulation and ischemic territories](https://anaba5is.github.io/Human-Atlas/?practical=coronary-circulation) | female | 10 min |
 | Lungs, heart and circulation | [12 · Lobes, fissures and lung roots](https://anaba5is.github.io/Human-Atlas/?practical=lung-roots) | female | 9 min |
-| Lungs, heart and circulation | [13 · Diaphragmatic hiatuses and posterior mediastinum](https://anaba5is.github.io/Human-Atlas/?practical=posterior-mediastinum) | male | 9 min |
+| Lungs, heart and circulation | [13 · Lung lobes, fissures and bronchopulmonary segments](https://anaba5is.github.io/Human-Atlas/?practical=male-lung-lobes) | male | 9 min |
+| Lungs, heart and circulation | [14 · Diaphragmatic hiatuses and posterior mediastinum](https://anaba5is.github.io/Human-Atlas/?practical=posterior-mediastinum) | male | 9 min |
 | Gut, liver and kidneys | [14 · Pancreas and the portal confluence](https://anaba5is.github.io/Human-Atlas/?practical=pancreatic-relations) | male | 10 min |
 | Gut, liver and kidneys | [15 · Abdominal aorta, kidneys and retroperitoneal relations](https://anaba5is.github.io/Human-Atlas/?practical=retroperitoneum-aorta) | male | 10 min |
 | Gut, liver and kidneys | [16 · Colonic blood supply and border zones](https://anaba5is.github.io/Human-Atlas/?practical=mesenteric-supply) | female | 10 min |
@@ -45,9 +46,10 @@ Start with [Orientation and body cavities](https://anaba5is.github.io/Human-Atla
 | Pelvis and perineum | [18 · Bladder, prostate and seminal tract](https://anaba5is.github.io/Human-Atlas/?practical=male-pelvic-organs) | male | 9 min |
 | Pelvis and perineum | [19 · Pelvic spaces and the adnexa](https://anaba5is.github.io/Human-Atlas/?practical=pelvic-relations) | female | 10 min |
 | Head, neck and brain | [20 · Larynx and anterior neck](https://anaba5is.github.io/Human-Atlas/?practical=larynx-neck) | male | 9 min |
-| Head, neck and brain | [21 · Ventricles and CSF flow](https://anaba5is.github.io/Human-Atlas/?practical=csf-pathways) | male | 10 min |
-| Head, neck and brain | [22 · Circle of Willis and stroke territories](https://anaba5is.github.io/Human-Atlas/?practical=cerebral-arteries) | male | 10 min |
-| Head, neck and brain | [23 · Eye movements and cranial nerves](https://anaba5is.github.io/Human-Atlas/?practical=orbital-motility) | female | 9 min |
+| Head, neck and brain | [22 · Thyroid, carotid sheath and anterior neck](https://anaba5is.github.io/Human-Atlas/?practical=thyroid-neck) | male | 9 min |
+| Head, neck and brain | [23 · Ventricles and CSF flow](https://anaba5is.github.io/Human-Atlas/?practical=csf-pathways) | male | 10 min |
+| Head, neck and brain | [24 · Circle of Willis and stroke territories](https://anaba5is.github.io/Human-Atlas/?practical=cerebral-arteries) | male | 10 min |
+| Head, neck and brain | [25 · Eye movements and cranial nerves](https://anaba5is.github.io/Human-Atlas/?practical=orbital-motility) | female | 9 min |
 
 Tap a part during a guided step to inspect it. Clear the selected label to return to the teaching highlight. The first answer counts. Retry missed questions from the results screen. Bookmarks, last lesson positions and scores stay in local browser storage for the current origin. A shared study link identifies a lesson step or starts a fresh practical.
 

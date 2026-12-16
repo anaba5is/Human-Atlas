@@ -24,6 +24,7 @@ Bring an independent science graduate to **U.S. preclinical medical school gross
 - **Structured medical inspector (`app/medical-notes.ts`):** 164 high-yield preclinical cards (**Function, Attachments/Relations, Innervation + Spinal Levels, Blood Supply, Clinical Correlate**) integrated directly into `Details`.
 - **Built-in spaced review & active-recall lesson UX:** `streak` + `nextReview` (`[1, 3, 7, 14, 30]` days), `Review` filter + `Due` badges, JSON progress Backup/Restore, **"Try in 3D"** prompts, and final-step **Self-check** checklists. *(External Anki/plugin integrations remain deferred.)*
 - **3-axis WebGL `Slice` clipping plane & UX/data fixes:** Axial/Coronal/Sagittal slicing with clipped raycasting; `Focus` preserves `Isolate`; eye icons sync during `Isolate`; 5 misclassified male leg muscles fixed to `muscular` in `app/discovery.ts`.
+- **Per-tissue PBR rendering & distinct bone vs. hyaline-cartilage coloring:** Batched cartilage structures (costal cartilages, intervertebral discs, menisci, symphyses, and laryngeal/tracheal cartilages) render in cool blue-slate hyaline cartilage (`#8eb0c2`) with smoother sheen against warm matte ivory cortical bone (`#efe2c4`), alongside tissue-specific roughness and environment reflection profiles for muscle, moist viscera, vascular walls, neural tissue, and connective tissue.
 
 ---
 
@@ -58,6 +59,10 @@ Prioritized for maximum M1 / USMLE Step 1 readiness using current + near-term ge
 
 ### 4. Paired 2D Cross-Sectional Radiology
 - Sync open-licensed 2D **axial CT/MRI slices** alongside the 3D `Slice` clipping plane so learners map 3D organs directly to clinical radiology orientation (patient-right on viewer-left, vertebral level landmarks).
+
+### 5. Side-by-Side Comparison View (Male vs. Female Synchronized Orbit)
+- Split-screen dual-canvas mode with synchronized camera orbit, zoom, system toggles, and regional presets so learners can inspect male and female anatomy simultaneously.
+- High preclinical yield for **skeletal dimorphism** (pelvic inlet shape, subpubic angle, greater sciatic notch, sacral curvature, and ribcage proportions) as well as **regional organ comparison** (pelvic viscera, larynx, and thorax).
 
 ---
 

@@ -420,3 +420,283 @@ export const retroperitoneumAorta: Practical = {
     reference('NCBI Bookshelf · Anatomy of the abdominal aorta', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK534242/'),
   ],
 };
+
+// 4. Thyroid, carotid sheath and anterior neck (CT-derived Male Thyroid + BodyParts3D Male)
+const thyroidGland = ['FIT:thyroid-male'];
+const neckAirway = bp(2541, 2808, 2769, 2789, 2772);
+const commonCarotids = bp(3483, 3564);
+const internalJugulars = bp(3485, 3585);
+const inferiorThyroids = bp(2209, 2210);
+const sternohyoids = bp(1574, 1596);
+const neckCore = [...thyroidGland, ...neckAirway];
+const neckCarotidSheath = [...neckCore, ...commonCarotids, ...internalJugulars];
+const neckArterialBed = [...neckCore, ...commonCarotids, ...inferiorThyroids];
+const neckWithStraps = [...neckCore, ...sternohyoids];
+
+export const thyroidNeck: Practical = {
+  id: 'thyroid-neck',
+  title: 'Thyroid, carotid sheath and anterior neck',
+  region: 'Head and neck',
+  minutes: 9,
+  sex: 'male',
+  summary:
+    'Anchor the thyroid gland over tracheal rings 2–4, locate the cricothyroid membrane for emergent airway access and orient the carotid sheath and inferior thyroid arteries.',
+  objectives: [
+    'Relate the thyroid isthmus and lateral lobes to the cricoid cartilage, tracheal rings 2–4 and overlying strap muscles.',
+    'Locate the median cricothyroid ligament between the thyroid and cricoid cartilages as the landmark for emergent cricothyrotomy.',
+    'Organize the carotid sheath vessels and explain why thyroidectomy threatens the recurrent laryngeal nerve and parathyroid glands.',
+  ],
+  steps: [
+    {
+      title: 'Anchor the thyroid gland over tracheal rings 2–4',
+      text: 'The highlighted butterfly-shaped thyroid gland spans C5–T1 in the anterior neck. Its narrow midline isthmus bridges tracheal rings 2–4 immediately inferior to the cricoid cartilage, while its right and left lobes hug the anterolateral trachea and lower larynx. Because pretracheal fascia invests both the trachea and thyroid, the gland elevates during swallowing.',
+      cue: 'Trace the highlighted thyroid isthmus below the cricoid arch and compare both lateral lobes flanking the trachea.',
+      clinical:
+        'A midline neck mass that elevates with swallowing or tongue protrusion suggests a thyroglossal duct cyst—a persistent tract along the thyroid’s embryonic descent from the foramen cecum of the tongue.',
+      only: neckCore,
+      highlight: thyroidGland,
+      angle: 0,
+    },
+    {
+      title: 'Locate the cricothyroid membrane for airway access',
+      text: 'Immediately above the cricoid arch and below the inferior border of the thyroid cartilage lies the highlighted median cricothyroid ligament (cricothyroid membrane). Sitting just beneath the skin and superficial cervical fascia, it provides the fastest, most avascular entry into the subglottic airway—safely superior to the vascular thyroid isthmus.',
+      cue: 'Find the laryngeal prominence of the thyroid cartilage, drop down to the cricoid arch and inspect the highlighted gap between them.',
+      clinical:
+        'In a "can’t intubate, can’t ventilate" upper airway emergency, an emergent cricothyrotomy pierces the lower half of the median cricothyroid ligament to bypass glottic obstruction while avoiding the small cricothyroid arteries superiorly and the thyroid isthmus inferiorly.',
+      only: neckCore,
+      highlight: bp(2789),
+      focus: bp(2808, 2769, 2789),
+      angle: 12,
+    },
+    {
+      title: 'Map the carotid sheath laterally and medially',
+      text: 'Flanking the thyroid lobes on each side, the carotid sheath bundles three structures: the highlighted internal jugular vein laterally, the common carotid artery medially and the vagus nerve (CN X) posteriorly between them. At C4 (upper border of the thyroid cartilage), each common carotid bifurcates into the internal and external carotid arteries.',
+      cue: 'Compare the lateral highlighted internal jugular veins with the medial common carotid arteries hugging the thyroid lobes.',
+      clinical:
+        'For central venous cannulation, clinicians palpate the common carotid pulse medially and advance the needle just lateral to it into the internal jugular vein (preferring the right IJV for its straight path to the superior vena cava).',
+      only: neckCarotidSheath,
+      highlight: internalJugulars,
+      focus: [...thyroidGland, ...commonCarotids, ...internalJugulars, ...bp(2808, 2769)],
+      angle: 15,
+    },
+    {
+      title: 'Trace the inferior thyroid artery near the RLN',
+      text: 'The thyroid has a rich dual arterial supply: the superior thyroid artery (from the external carotid) approaches the upper pole alongside the external branch of the superior laryngeal nerve, while the highlighted inferior thyroid artery (from the thyrocervical trunk of the subclavian) arches behind the common carotid to reach the posterior inferior pole.',
+      cue: 'Rotate posteriorly to follow both highlighted inferior thyroid arteries curving medially behind the common carotid arteries toward the lower thyroid poles.',
+      clinical:
+        'Near the inferior thyroid pole, the recurrent laryngeal nerve ascends in the tracheoesophageal groove in intimate contact with the inferior thyroid artery, and the four parathyroid glands rest on the posterior thyroid capsule. Ligation here risks vocal fold paralysis (hoarseness or bilateral stridor) and acute hypocalcemia.',
+      only: neckArterialBed,
+      highlight: inferiorThyroids,
+      focus: inferiorThyroids,
+      angle: 155,
+    },
+    {
+      title: 'Orient the strap muscles and hyoid bone',
+      text: 'Superficial to the thyroid gland, the paired infrahyoid (strap) muscles—represented here by the highlighted sternohyoid muscles—run vertically from the manubrium to the U-shaped hyoid bone at C3. Innervated by the ansa cervicalis (C1–C3), they depress and stabilize the hyoid and larynx during swallowing and speech.',
+      cue: 'Trace the highlighted sternohyoid bands downward from the hyoid bone over the anterior surface of the thyroid gland.',
+      only: neckWithStraps,
+      highlight: sternohyoids,
+      angle: -20,
+    },
+  ],
+  questions: [
+    {
+      prompt:
+        'Select the bilobed endocrine gland whose midline isthmus straddles tracheal rings 2–4 immediately inferior to the cricoid cartilage.',
+      only: neckCore,
+      focus: [...thyroidGland, ...bp(2808, 2769)],
+      correctIds: thyroidGland,
+      answer: 'Thyroid gland',
+      angle: 15,
+      explanation:
+        'The thyroid gland wraps around the anterolateral trachea from C5 to T1, with its isthmus crossing tracheal rings 2–4 directly below the cricoid cartilage.',
+    },
+    {
+      prompt:
+        'Select the midline laryngeal membrane between the thyroid and cricoid cartilages incised during an emergent surgical cricothyrotomy.',
+      only: neckCore,
+      focus: bp(2789),
+      correctIds: bp(2789),
+      answer: 'Median cricothyroid ligament',
+      angle: 0,
+      explanation:
+        'The median cricothyroid ligament spans the subcutaneous gap between the thyroid cartilage superiorly and the cricoid arch inferiorly, offering rapid airway access above the thyroid isthmus.',
+    },
+    {
+      prompt:
+        'Select either lateral venous vessel of the carotid sheath, positioned lateral to the common carotid artery and cannulated for central venous access.',
+      only: neckCarotidSheath,
+      focus: internalJugulars,
+      correctIds: internalJugulars,
+      answer: 'Internal jugular vein',
+      angle: -15,
+      explanation:
+        'Inside the carotid sheath, the internal jugular vein sits lateral to the common carotid artery (with the vagus nerve posteriorly between them), making it accessible just lateral to the carotid pulse.',
+    },
+    choice(
+      'Immediately after a total thyroidectomy for papillary thyroid carcinoma, a 45-year-old woman develops a breathy, hoarse voice with unilateral vocal fold paralysis on laryngoscopy. Injury to which nerve during ligation of the inferior thyroid artery best explains this complication?',
+      neckArterialBed,
+      155,
+      [
+        'External branch of the superior laryngeal nerve',
+        'Recurrent laryngeal nerve',
+        'Hypoglossal nerve (CN XII)',
+        'Ansa cervicalis',
+      ],
+      1,
+      'The recurrent laryngeal nerve ascends in the tracheoesophageal groove directly alongside the terminal branches of the inferior thyroid artery and innervates all intrinsic laryngeal muscles except cricothyroid.',
+      [...thyroidGland, ...inferiorThyroids, ...bp(2541)],
+    ),
+    choice(
+      'Thirty-six hours after total thyroidectomy, a patient develops perioral tingling, carpopedal spasm during blood pressure cuff inflation (Trousseau sign) and a prolonged QT interval. Inadvertent devascularization of which structures on the posterior thyroid capsule accounts for these findings?',
+      neckArterialBed,
+      165,
+      ['Carotid bodies', 'Cervical sympathetic chain', 'Parathyroid glands', 'Submandibular glands'],
+      2,
+      'The four parathyroid glands lie along the posterior surface of the thyroid lobes and depend primarily on the inferior thyroid arteries; surgical trauma or devascularization causes acute hypoparathyroidism and hypocalcemia.',
+      [...thyroidGland, ...inferiorThyroids, ...bp(2541)],
+    ),
+  ],
+  sources: [
+    reference('Texas Tech · Anterior neck, thyroid and carotid sheath', texas + 'nervous_system/deepneck_tables.html'),
+    reference('OpenStax · The thyroid gland', openstax + '17-4-the-thyroid-gland'),
+    reference('NCBI Bookshelf · Anatomy of the thyroid gland', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK470452/'),
+  ],
+};
+
+// 5. Lung lobes, fissures and bronchopulmonary segments (HuBMAP Fitted Male Lungs)
+// Separate parenchymal bronchopulmonary segments from hilar meshes (FIT:lung-00,
+// 01, 07, 13, 16, 17, 26) so hilar pieces never mask airways or count as lobe taps.
+const maleRightUpper = ['FIT:lung-23', 'FIT:lung-24', 'FIT:lung-25'];
+const maleRightMiddle = ['FIT:lung-14', 'FIT:lung-15'];
+const maleRightLower = ['FIT:lung-22', 'FIT:lung-18', 'FIT:lung-19', 'FIT:lung-20', 'FIT:lung-21'];
+const maleRightLung = [...maleRightUpper, ...maleRightMiddle, ...maleRightLower];
+const maleLeftUpperProper = ['FIT:lung-05', 'FIT:lung-03', 'FIT:lung-04'];
+const maleLeftLingula = ['FIT:lung-02', 'FIT:lung-06'];
+const maleLeftLower = ['FIT:lung-12', 'FIT:lung-08', 'FIT:lung-09', 'FIT:lung-10', 'FIT:lung-11'];
+const maleLeftLung = [...maleLeftUpperProper, ...maleLeftLingula, ...maleLeftLower];
+const maleCentralAirways = bp(2541, 2539, 2450);
+const maleSternum = bp(3290, 3178, 3153);
+const maleBothLungs = [...maleRightLung, ...maleLeftLung, ...maleCentralAirways];
+
+export const maleLungLobes: Practical = {
+  id: 'male-lung-lobes',
+  title: 'Lung lobes, fissures and bronchopulmonary segments',
+  region: 'Thorax',
+  minutes: 9,
+  sex: 'male',
+  summary:
+    'Contrast right three-lobed and left two-lobed male lung anatomy, isolate the right middle lobe and lingula and map bronchopulmonary segments for aspiration and surgical resection.',
+  objectives: [
+    'Distinguish the three lobes and two fissures of the right lung from the two lobes, cardiac notch and lingula of the left lung.',
+    'Explain the pyramidal architecture of a bronchopulmonary segment with central bronchus/artery and intersegmental pulmonary veins.',
+    'Localize posture-dependent aspiration pneumonia and radiographic silhouette signs to specific lobes and segments.',
+  ],
+  steps: [
+    {
+      title: 'Compare right three-lobed and left two-lobed lungs',
+      text: 'The two lungs are asymmetric to accommodate the heart tilting leftward. The highlighted right lung is shorter, broader and divided by both a horizontal and an oblique fissure into upper, middle and lower lobes. The left lung has only an oblique fissure dividing it into upper and lower lobes, with an anterior cardiac notch indenting its upper lobe.',
+      cue: 'Compare the anterior contour of the highlighted right lung with the cardiac notch indented into the left lung beside the sternum.',
+      only: [...maleBothLungs, ...maleSternum],
+      highlight: maleRightLung,
+      angle: 0,
+    },
+    {
+      title: 'Isolate the right middle lobe between its fissures',
+      text: 'The highlighted right middle lobe forms an anterior wedge bounded superiorly by the horizontal fissure (near the 4th costal cartilage) and posteroinferiorly by the oblique fissure. It consists of two bronchopulmonary segments—lateral and medial—and sits directly adjacent to the right border of the heart.',
+      cue: 'Rotate anterolaterally to trace the highlighted medial and lateral segments wedged beneath the right upper lobe.',
+      clinical:
+        'Consolidation of the right middle lobe obliterates the sharp right heart border on a PA chest radiograph (classic right-sided silhouette sign), whereas right lower lobe pneumonia spares the right heart border and blurs the right hemidiaphragm instead.',
+      only: [...maleRightLung, ...maleSternum],
+      highlight: maleRightMiddle,
+      angle: -55,
+    },
+    {
+      title: 'Locate the cardiac notch and lingula on the left',
+      text: 'Instead of a separate middle lobe, the left upper lobe projects anteroinferiorly below the cardiac notch as the highlighted lingula, composed of superior and inferior lingular segments. Lying immediately anterior to the oblique fissure against the left ventricular border, the lingula is the functional homologue of the right middle lobe.',
+      cue: 'Inspect the highlighted superior and inferior lingular segments curving forward below the left cardiac notch.',
+      clinical:
+        'Pneumonia or atelectasis in the lingula obscures the left heart border on a PA chest radiograph, mirroring the right middle lobe silhouette sign on the opposite side.',
+      only: [...maleLeftLung, ...maleSternum],
+      highlight: maleLeftLingula,
+      angle: 45,
+    },
+    {
+      title: 'Map a bronchopulmonary segment as a surgical unit',
+      text: 'Each lung lobe is subdivided into pyramid-shaped bronchopulmonary segments (10 on the right, 8–10 on the left) separated by thin connective-tissue septa. Each segment—such as the highlighted superior segment of the right lower lobe—receives its own central segmental bronchus and pulmonary artery branch, while pulmonary veins course peripherally in the intersegmental planes.',
+      cue: 'Rotate posteriorly to see how the highlighted superior segment caps the apex of the right lower lobe behind the oblique fissure.',
+      clinical:
+        'Because intersegmental pulmonary veins delineate the surgical boundary between adjacent segments, thoracic surgeons can resect a single diseased bronchopulmonary segment (segmentectomy) without compromising blood flow or ventilation to neighboring segments.',
+      only: [...maleRightLung, ...maleCentralAirways],
+      highlight: ['FIT:lung-22'],
+      angle: -145,
+    },
+    {
+      title: 'Localize aspiration by gravity and patient posture',
+      text: 'Because the right main bronchus is wider, shorter and more vertical than the left, aspirated material enters the right lung preferentially. Patient posture determines which highlighted segment receives the bolus: in a supine patient, gravity directs aspirate into the superior segment of the right lower lobe (or posterior segment of the right upper lobe), whereas in an upright patient it settles in the posterior basal segment of the right lower lobe.',
+      cue: 'Compare the upper highlighted superior segment with the dependent posterior basal segment at the bottom of the right lower lobe.',
+      clinical:
+        'An abscess or infiltrate in the superior segment of the right lower lobe in a bedridden or intoxicated patient is a classic USMLE Step 1 clue for supine aspiration pneumonia.',
+      only: maleBothLungs,
+      highlight: ['FIT:lung-22', 'FIT:lung-21'],
+      angle: -155,
+    },
+  ],
+  questions: [
+    {
+      prompt:
+        'Select either bronchopulmonary segment of the right middle lobe, wedged anteriorly between the horizontal and oblique fissures.',
+      only: [...maleRightLung, ...maleSternum],
+      correctIds: maleRightMiddle,
+      answer: 'Right middle lobe segments',
+      angle: -50,
+      explanation:
+        'The right middle lobe consists of the medial and lateral bronchopulmonary segments bounded superiorly by the horizontal fissure and inferiorly by the oblique fissure.',
+    },
+    {
+      prompt:
+        'Select either segment of the tongue-like projection of the left upper lobe that borders the cardiac notch and blurs the left heart border when consolidated.',
+      only: [...maleLeftLung, ...maleSternum],
+      correctIds: maleLeftLingula,
+      answer: 'Left lingula',
+      angle: 50,
+      explanation:
+        'The superior and inferior lingular segments form the lingula of the left upper lobe, lying below the cardiac notch anterior to the oblique fissure.',
+    },
+    {
+      prompt:
+        'Select the highest posterior bronchopulmonary segment of the right lower lobe, the classic dependent site for aspiration pneumonia in a supine patient.',
+      only: [...maleRightLung, ...maleCentralAirways],
+      correctIds: ['FIT:lung-22'],
+      answer: 'Right superior segment of lower lobe',
+      angle: -145,
+      explanation:
+        'The superior segment caps the posterior aspect of the right lower lobe directly behind the right main bronchus, making it the most gravity-dependent airway target when lying flat on the back.',
+    },
+    choice(
+      'During a surgical segmentectomy for a localized pulmonary lesion, the thoracic surgeon follows the connective-tissue septa between adjacent bronchopulmonary segments to preserve neighboring lung tissue. Which vessels travel within these intersegmental planes as anatomical landmarks?',
+      [...maleRightLung, ...maleCentralAirways],
+      -145,
+      ['Segmental pulmonary arteries', 'Intersegmental pulmonary veins', 'Segmental bronchi', 'Bronchial arteries'],
+      1,
+      'Within each bronchopulmonary segment, the segmental bronchus and pulmonary artery branch travel centrally, whereas tributaries of the pulmonary veins run peripherally in the intersegmental septa between segments.',
+    ),
+    choice(
+      'A 58-year-old man presents with fever, productive cough and right-sided crackles. His PA chest radiograph shows a dense opacity that completely obliterates the right heart border while leaving the right hemidiaphragm sharp. Consolidation of which lobe best explains this silhouette sign?',
+      [...maleRightLung, ...maleSternum],
+      -55,
+      ['Right upper lobe', 'Right middle lobe', 'Right lower lobe', 'Left lingula'],
+      1,
+      'The medial segment of the right middle lobe sits directly against the right atrium; consolidation there effaces the right heart border (silhouette sign) while sparing the posterior diaphragm.',
+    ),
+  ],
+  sources: [
+    reference(
+      'Michigan Medicine · Lungs and the ventilation pathway',
+      michigan +
+        'sequence-2-cardiology/pulmonary-anatomy-pleura-lungs-posterior-mediastinum/lungs-and-ventilation-pathway-written-learning-objectives',
+    ),
+    reference('Texas Tech · Lungs, pleura and lung roots', texas + 'cardiovascular_system/sup_med_ans.html'),
+    reference('NCBI Bookshelf · Bronchopulmonary segments', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK470197/'),
+  ],
+};

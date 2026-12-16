@@ -100,6 +100,12 @@ const targets = new Map([
   ['Celiac trunk', [/^Celiac trunk$/, 1]],
   ['Left renal vein', [/^Left renal vein$/, 1]],
   ['Adrenal gland', [/^(Left|Right) adrenal gland$/, 2]],
+  ['Thyroid gland', [/^Thyroid gland$/, 1]],
+  ['Median cricothyroid ligament', [/^Median cricothyroid ligament$/, 1]],
+  ['Internal jugular vein', [/^(Left|Right) internal jugular vein$/, 2]],
+  ['Right middle lobe segments', [/^Right (medial|lateral) bronchopulmonary segment$/, 2]],
+  ['Left lingula', [/^Left lingula (superior|inferior) bronchopulmonary segment$/, 2]],
+  ['Right superior segment of lower lobe', [/^Right superior bronchopulmonary segment$/, 1]],
 ]);
 
 function getMesh(id) {

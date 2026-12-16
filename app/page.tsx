@@ -71,6 +71,7 @@ import {
   begin,
   initial,
   lessonScene,
+  matchRecallAnswer,
   sourceLesson,
   mixedSet,
   recordSession,
@@ -151,8 +152,9 @@ export default function Home() {
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
   const [scene, setScene] = useState<SceneState>(() =>
-    startingRun ? lessonScene(startingRun, 0) : initial(sex),
+    startingRun ? lessonScene(startingRun, 0, { randomizeAngle: true }) : initial(sex),
   );
+  const [recallMode, setRecallMode] = useState(false);
   const [chosen, setChosen] = useState<Concept | null>(null);
   const [inspect, setInspect] = useState('');
   const [regionId, setRegionId] = useState<string>();
@@ -555,7 +557,7 @@ export default function Home() {
     const p = parts.get(id);
     if (!p) return;
     if (run) {
-      if (run.phase === 'quiz') grade(id);
+      if (run.phase === 'quiz' && !recallMode) grade(id);
       if (run.phase === 'learn') {
         setInspect(displayName(p.name, 'en'));
         setScene((s) => ({ ...s, selected: [id], rotate: false }));
@@ -738,7 +740,7 @@ export default function Home() {
     setCopied(false);
     setLink(next);
     const { lesson, phase } = next;
-    if (phase !== 'results') setScene(lessonScene(next, scene.reset + 1));
+    if (phase !== 'results') setScene(lessonScene(next, scene.reset + 1, { recallMode, randomizeAngle: true }));
     const recordKey =
       lesson.modules && lesson.modules.every((l) => l.sex === 'male') ? 'mixed-male' : lesson.id;
     const record = recordSession(records[recordKey], next);
@@ -753,6 +755,20 @@ export default function Home() {
     setInspect('');
     setOverlay(null);
   };
+  const toggleRecallMode = (next: boolean) => {
+    setRecallMode(next);
+    if (run && run.phase === 'quiz' && !run.attempts[run.index]) {
+      const q = run.lesson.questions[run.order[run.index]];
+      if (q.correctIds?.length) {
+        setScene((s) => ({
+          ...s,
+          selected: next ? q.correctIds! : [],
+          monochrome: true,
+          hideHints: true,
+        }));
+      }
+    }
+  };
   const grade = (value: number | string) => {
     if (!run || !ready || !valid || run.phase !== 'quiz' || run.attempts[run.index]) return;
     const q = run.lesson.questions[run.order[run.index]];
@@ -763,6 +779,16 @@ export default function Home() {
       ? displayName(parts.get(value)?.name ?? 'Structure', 'en')
       : (q.options?.[value] ?? 'Revealed');
     setRun({ ...run, attempts: [...run.attempts, { ok, label, option: tap ? undefined : value }] });
+    setScene((s) => ({ ...s, selected: q.correctIds ?? [], monochrome: false, rotate: false }));
+  };
+  const gradeRecall = (typed: string) => {
+    if (!run || !ready || !valid || run.phase !== 'quiz' || run.attempts[run.index]) return;
+    const trimmed = typed.trim();
+    if (!trimmed) return;
+    const q = run.lesson.questions[run.order[run.index]];
+    if (!q.correctIds?.length) return;
+    const ok = matchRecallAnswer(trimmed, q.answer);
+    setRun({ ...run, attempts: [...run.attempts, { ok, label: trimmed }] });
     setScene((s) => ({ ...s, selected: q.correctIds ?? [], monochrome: false, rotate: false }));
   };
   const share = async () => {
@@ -1176,7 +1202,7 @@ export default function Home() {
           onReview={(idx) => {
             if (idx == null)
               setScene({
-                ...lessonScene(run, scene.reset + 1),
+                ...lessonScene(run, scene.reset + 1, { randomizeAngle: true }),
                 selected: run.lesson.questions[run.order[run.index]].correctIds ?? [],
                 monochrome: false,
               });
@@ -1187,6 +1213,9 @@ export default function Home() {
             setInspect('');
             setScene((s) => ({ ...s, selected: run.lesson.steps[run.index].highlight }));
           }}
+          recallMode={recallMode}
+          onRecallMode={toggleRecallMode}
+          answerRecall={gradeRecall}
         />
       )}
       {dissect && lastPart && parts.has(lastPart) && !scene.selected.includes(lastPart) && (
