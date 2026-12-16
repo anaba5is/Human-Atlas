@@ -64,7 +64,7 @@ This version adapts [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atl
 
 The illustrations in `public/plates` are orthographic renderings of the credited BodyParts3D and HuBMAP Human Reference Atlas meshes. The renderer in `scripts/render-plates.mjs` uses custom lighting and colors, selects subsets of each region, omits the eyes from the brain thumbnails and sections the right HRA kidney to expose its collecting system. The female upper-limb thumbnail shows the fitted BodyParts3D male bones described above.
 
-Guided lessons and questions use BodyParts3D or native HRA meshes as indicated in each unit. Written educational sources are linked in each lesson, with the complete list in `app/practicals.ts`. No medical school, publisher or data provider has endorsed this adaptation.
+Guided lessons and questions use BodyParts3D or native HRA meshes as indicated in each unit. The block readings link to sources in `app/course-content.ts`. Lab references are defined in `app/practicals.ts` and `app/lessons/regions.ts`. No medical school, publisher or data provider has endorsed this adaptation.
 
 The interface bundles [Geist](./licenses/Geist-OFL.txt) and [Newsreader](./licenses/Newsreader-OFL.txt) through Fontsource under the SIL Open Font License 1.1.
 

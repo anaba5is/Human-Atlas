@@ -4,6 +4,10 @@ A browser-based 3D anatomy explorer with movable structures and a guided gross a
 
 [Open Human Atlas](https://anaba5is.github.io/Human-Atlas/) · [Start the course](https://anaba5is.github.io/Human-Atlas/?course=1&track=male&block=foundations) · [Try dissection](https://anaba5is.github.io/Human-Atlas/?body=male&region=thorax&layout=explode)
 
+## Review and development
+
+The [Gemini review prompt](docs/gemini-review.md) invites an independent assessment of how well the atlas teaches anatomy. It includes an optional request to implement a change. The [project handoff](GEMINI.md) maps the code, validation commands and study workflows. The [course map](docs/course-map.md) explains the learning sequence, references and gaps in coverage.
+
 ## Run locally
 
 Use Node.js 22.13 or newer. The model files are included. No account or API key is required.
@@ -104,7 +108,7 @@ The rotation, though, is settled once for the whole import, from the centres of 
 
 The two women turn out to be nearly the same size — fitted scales run 0.98 to 1.01 — and the shared bones agree to within 17 to 36 mm depending on the group. The check that matters is anatomical rather than numerical: in this body, gluteus medius ends 7 mm below the top of the pelvis and gluteus maximus 30 mm below, against 6 mm and 36 mm in the donor.
 
-There is no equivalent open female source for the upper limb, so the arms carry bone only. No muscle is taken from the male body: muscle carries the build of the person it came from far too plainly for that to be honest.
+The female composite currently lacks upper-limb muscles. Its fitted upper-limb bones come from BodyParts3D. The separate [female CT skeleton](#female-skeletal-anatomy) provides a second way to study these bones in their original pose.
 
 ### Bones from the male body
 
@@ -128,7 +132,7 @@ Scale alone still leaves a limb in the donor's pose, and the two bodies do not s
 
 A bone turns as one rigid piece, about the centre of its rounded joint end, so the humeral head stays seated in the shoulder while the shaft swings out. Every anchor lands within 25 mm of its counterpart, and the result is checkable against the body surface: the brain sits wholly inside the borrowed cranium, the heart and lungs inside the borrowed ribcage, the foot bones inside the skin of the foot to within about a centimetre.
 
-These remain a different person's bones, and a man's. They stand in for shape and position, and carry none of the skeletal differences between the sexes outside the pelvis, which is this body's own. Drop the system once a complete female source exists.
+The fitted bones support spatial orientation. Their shape reflects the male source, so they cannot establish female bone morphology. The pelvis comes from the female HRA reference. See the [composite adjustments](public/ATTRIBUTION.md#composite-geometry-adjustments) for the additional fitting applied in this fork.
 
 ## Rebuilding the data
 
@@ -181,5 +185,6 @@ Anatomical data is separately licensed **CC BY 4.0**, which requires that attrib
 - **BodyParts3D**, © The Database Center for Life Science — the male body.
 - **Human Reference Atlas**, HuBMAP, by Kristen Browne and Heidi Schlehlein, built on the Visible Human Project of the U.S. National Library of Medicine — the female body.
 - **Andreassen et al. (2023)**, University of Denver — the female lower-limb muscles.
+- **BoneHub Educational Atlas**, Alavi and Asseln (2026) and Andreassen et al. (2023) — the separate [Visible Human Female CT skeleton](public/ATTRIBUTION.md#visible-human-female-skeleton).
 
 Third-party dependencies retain their own licences.
