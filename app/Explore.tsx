@@ -50,6 +50,8 @@ type LayerProps = {
   systems: SystemId[];
   regions: Region[];
   activeRegion?: string;
+  lungLayer: NonNullable<SceneState['lungLayer']>;
+  setLungLayer: (layer: NonNullable<SceneState['lungLayer']>) => void;
   collapsed: boolean;
   setSex: (s: Sex) => void;
   toggle: (id: SystemId, solo: boolean) => void;
@@ -75,6 +77,8 @@ export function Layers({
   systems,
   regions,
   activeRegion,
+  lungLayer,
+  setLungLayer,
   collapsed,
   setSex,
   toggle,
@@ -174,11 +178,11 @@ export function Layers({
                   onChange={(e) => preset(e.target.value)}
                 >
                   <option value="default">{sex === 'female' ? 'Composite model' : 'Default layers'}</option>
-                  <option value="all">{sex === 'female' ? 'All native systems' : 'All systems'}</option>
+                  <option value="all">All systems</option>
                   <option value="organs">{'Internal organs'}</option>
                   <option value="skeleton">{'Skeleton'}</option>
                   <option value="vascular">{'Blood vessels'}</option>
-                  {sex === 'female' && <option value="native">Native only</option>}
+                  <option value="native">Native only</option>
                   {selectedPreset === 'custom' && (
                     <option disabled value="custom">
                       {'Custom layers'}
@@ -271,19 +275,25 @@ export function Layers({
           </div>
         </>
       )}
-      {!bones && (sex === 'male' || activeRegion === 'lungs' || activeRegion === 'abdomen' || activeRegion === 'thorax') && (
-        <a className="source-route" href={sex === 'male'
-          ? '?body=female&region=lungs&layout=explode'
-          : activeRegion === 'lungs'
-            ? '?body=male&region=lungs&layout=explode'
-            : activeRegion === 'abdomen'
-              ? '?body=male&region=abdomen&layout=explode'
-              : '?body=male&region=thorax&layout=explode'}>
-          <span>{sex === 'male' ? 'Lung surfaces · Female' : activeRegion === 'lungs'
-            ? 'Lung branches · Male' : activeRegion === 'abdomen'
-              ? 'Stomach · Male' : 'Diaphragm · Male'}</span>
-          <ChevronRight size={15} />
-        </a>
+      {!bones && activeRegion === 'lungs' && (
+        <div className="organ-shortcuts" role="group" aria-label="Lung layers">
+          {(['Surfaces', 'Branches', 'Both'] as const).map((layer) => (
+            <button key={layer} aria-pressed={layer === lungLayer} onClick={() => setLungLayer(layer)}>
+              {layer}
+            </button>
+          ))}
+        </div>
+      )}
+      {!bones && !regionTab && activeRegion !== 'lungs' && (
+        <div className="organ-shortcuts" role="group" aria-label="Organ views">
+          {regions
+            .filter((r) => r.id === 'lungs' || r.id === 'stomach')
+            .map((r) => (
+              <button key={r.id} onClick={() => setRegion(r)} aria-pressed={activeRegion === r.id}>
+                {r.id === 'lungs' ? 'Lungs' : 'Stomach'} <ChevronRight size={13} />
+              </button>
+            ))}
+        </div>
       )}
       <footer className="layer-foot">
         {hidden ? (
@@ -448,11 +458,21 @@ export function Details({
   const source = atlas.version === boneSource.dataset ? boneSource : edition(atlas.sex ?? 'male');
   const syss = new Set(parts.map((m) => m.system));
   const id = first.system;
-  const actual = syss.has('borrowed')
-    ? 'Fitted bones · BodyParts3D'
-    : syss.has('donor-muscle')
-      ? 'Donor leg muscles · Andreassen et al.'
-      : source.dataset;
+  const donor = parts.find((p) => p.fittedSource)?.fittedSource;
+  const donorName =
+    donor === 'CT'
+      ? 'TotalSegmentator CT'
+      : donor === 'HRA'
+        ? 'HuBMAP · Visible Human Male'
+        : 'BodyParts3D · Male';
+  const mixed = donor && parts.some((p) => !p.fittedSource);
+  const actual = donor
+    ? (mixed ? source.dataset + ' + ' : '') + donorName
+    : syss.has('borrowed')
+      ? 'Fitted bones · BodyParts3D'
+      : syss.has('donor-muscle')
+        ? 'Donor leg muscles · Andreassen et al.'
+        : source.dataset;
   const note = atlas.version === boneSource.dataset ? boneNote(concept.name) : undefined;
   const card = medicalCard(concept.name);
   const description =
@@ -473,12 +493,14 @@ export function Details({
       </div>
       <div className="reader-scroll">
         <h2>{displayName(concept.name)}</h2>
-        {atlas.sex === 'male' && /lung|pulmonary|bronch/i.test(concept.name) && (
-          <a className="source-route" href="?body=female&region=lungs&layout=explode">
-            Explore lung surfaces on the female model <ChevronRight size={15} />
-          </a>
+        {donor && (
+          <div className="organ-origin">
+            <strong>
+              {mixed ? 'Includes fitted surfaces' : 'Fitted reference'} · {donorName}
+            </strong>
+            <span>Approximate placement from another donor.</span>
+          </div>
         )}
-
         {card ? (
           <>
             <p className="medical-summary">{card.summary}</p>
@@ -519,7 +541,9 @@ export function Details({
           </>
         ) : (
           <>
-            {description && !note && !described(concept.name) && <span className="category">Reference note</span>}
+            {description && !note && !described(concept.name) && (
+              <span className="category">Reference note</span>
+            )}
             {description && <p>{description}</p>}
           </>
         )}

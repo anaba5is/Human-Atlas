@@ -57,7 +57,12 @@ const femaleHeart = [
 const maleAbdomen = [
   'FMA7148',
   'FMA7197',
+  'FJ1858',
   'FMA7202',
+  'FMA9704',
+  'FMA9706',
+  'FMA14539',
+  'FMA14668',
   'FMA7198',
   'FMA7196',
   'FMA7203',
@@ -67,7 +72,7 @@ const maleAbdomen = [
   'FMA14541',
   'FMA14542',
 ];
-const malePelvis = ['FMA16580', 'FMA15900', 'FMA14544', 'FMA9600', 'FMA19667'];
+const malePelvis = ['FMA19386', 'FMA19234', 'FMA16580', 'FMA15900', 'FMA14544', 'FMA9600', 'FMA19667'];
 
 // Third, fourth and lateral ventricles, plus the interventricular foramen,
 // belong to the cerebral ventricular system. The source classed them as cardiac.
@@ -98,6 +103,9 @@ export function prepareAtlas(atlas: Atlas): Atlas {
     );
   } else {
     parts = parts.map((p): Part => {
+      // These meshes are solid liver segments, despite the venous-sounding
+      // names. Keep the vascular trees in their own circulation layers.
+      if (/^hepatovenous segment /i.test(p.name)) return { ...p, system: 'digestive' };
       if (cerebral.has(p.id)) return { ...p, system: 'nervous' };
       if (/papillary muscle of (left|right) ventricle$/i.test(p.name)) return { ...p, system: 'cardiac' };
       if (/levator scapulae$/i.test(p.name)) return { ...p, system: 'muscular' };
@@ -109,6 +117,21 @@ export function prepareAtlas(atlas: Atlas): Atlas {
     // https://anatomy.ttuhscep.edu/cardiovascular_system/heart.html
     // FMA7235 includes two aortic cusps. FMA7241 selects exactly the two
     // mitral leaflets. The atrial cavities and walls also have discrete IDs.
+    // Keep the original branches and add the matching HRA surface segments.
+    // Study packs omit the fitted chunk and therefore retain the native IDs only.
+    const surface = (first: number, last: number) =>
+      Array.from({ length: last - first + 1 }, (_, i) => 'FIT:lung-' + String(first + i).padStart(2, '0'));
+    for (const [key, start, end] of [
+      ['FMA7310', 0, 12],
+      ['FMA7309', 13, 26],
+      ['FMA7370', 1, 6],
+      ['FMA7371', 7, 12],
+      ['FMA7383', 14, 16],
+      ['FMA7337', 17, 22],
+      ['FMA7333', 23, 26],
+    ] as const)
+      replace([key], [key, ...surface(start, end)]);
+    replace(['FMA7197'], ['FMA7197', 'FJ1858']);
     replace(['FMA7235'], ['FMA7241']);
     replace(['FMA7096'], ['FJ2439', 'FJ2424']);
     replace(['FMA7097'], ['FJ2438', 'FJ2425']);
@@ -129,7 +152,16 @@ export function prepareAtlas(atlas: Atlas): Atlas {
     replace(['FMA9828', 'FMA79275'], inferior);
     replace(['FMA9839', 'FMA79278'], middle);
     replace(['FMA9840', 'FMA79277'], posterior);
-    const contents = [...mediastinum, 'FMA7309', 'FMA7310', 'FMA7394', 'FMA7395', 'FMA7396', 'FMA7131'];
+    const contents = [
+      'FIT:lungs',
+      ...mediastinum,
+      'FMA7309',
+      'FMA7310',
+      'FMA7394',
+      'FMA7395',
+      'FMA7396',
+      'FMA7131',
+    ];
     replace(['FMA79269', 'FMA85008'], contents);
     replace(['FMA9576'], [...contents, 'FMA7480', 'FMA9140', 'FMA13295']);
     // Source region labels otherwise return a few wall structures and omit
@@ -174,12 +206,16 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
     ? pick(
         ...heart,
         'HRA:lungs',
+        'HRA:thymus',
+        'FIT:diaphragm',
+        'FIT:esophagus',
         'HRA:tracheobronchial_tree',
         'HRA:sternum',
         ...atlas.parts.filter((p) => /^Thoracic vertebra \d+$/.test(p.name)).map((p) => p.id),
       )
     : pick(
         ...heart,
+        'FMA9607',
         'FMA7309',
         'FMA7310',
         'FMA7394',
@@ -190,10 +226,18 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
         'FMA13295',
         'FMA7131',
       );
-  const brain = female ? pick('HRA:brain', 'HRA:eyes') : pick('FMA50801', 'FMA54449', 'FMA54450');
+  const brain = female ? pick('HRA:brain', 'HRA:eyes') : pick('FMA50801', 'FMA54449', 'FMA54450', 'FMA13889');
   const abdomen = female
     ? pick(
         'HRA:liver',
+        'FIT:stomach',
+        'FIT:adrenals',
+        'HRA:renal_pelvis_ureter',
+        'HRA:common_bile_duct',
+        'HRA:cystic_duct',
+        'HRA:common_hepatic_duct',
+        'HRA:left_hepatic_duct',
+        'HRA:right_hepatic_duct',
         'HRA:gallbladder',
         'HRA:pancreas',
         'HRA:spleen',
@@ -227,19 +271,33 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
       id: 'thorax',
       title: 'Thorax',
       elements: thorax,
-      description: female
-        ? 'Heart, lungs and airways between the sternum and spine.'
-        : 'Heart, diaphragm and lung branches. Lung surfaces are absent.',
+      description: 'Heart, lungs, airways, esophagus, thymus and diaphragm.',
     },
     {
       id: 'lungs',
-      title: female ? 'Lungs and airways' : 'Lung branches',
+      title: 'Lungs and airways',
       elements: female
         ? pick('HRA:lungs', 'HRA:tracheobronchial_tree')
         : pick('FMA7309', 'FMA7310', 'FMA7394', 'FMA7395', 'FMA7396'),
       description: female
         ? 'Move either lung as an organ or separate its segments with Part.'
-        : 'Airways and vessels only. Use the female reference for lung surfaces.',
+        : 'Fitted male lung surfaces with the original bronchi and vessels.',
+    },
+    {
+      id: 'stomach',
+      title: 'Stomach and pancreas',
+      elements: female
+        ? pick('FIT:stomach', 'HRA:duodenum', 'HRA:pancreas', 'HRA:spleen')
+        : pick('FMA7148', 'FMA7206', 'FMA7198', 'FMA7196'),
+      description: 'Move the stomach to see the pancreas, duodenum and spleen.',
+    },
+    {
+      id: 'neck',
+      title: 'Thyroid and airway',
+      elements: female
+        ? pick('FIT:thyroid-female', 'HRA:larynx', 'HRA:trachea')
+        : pick('FIT:thyroid-male', 'FMA55099', 'FJ2769', 'FMA55130', 'FMA7394'),
+      description: 'Compare the fitted thyroid gland with the laryngeal cartilages and trachea.',
     },
     {
       id: 'heart',
@@ -257,9 +315,7 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
       id: 'abdomen',
       title: 'Abdomen',
       elements: abdomen,
-      description: female
-        ? 'Liver, kidneys and bowel. Stomach unavailable.'
-        : 'Stomach, kidneys and bowel with liver vessels and ducts.',
+      description: 'Stomach, liver, pancreas, bowel, kidneys and adrenal glands.',
     },
     {
       id: 'pelvis',
@@ -338,13 +394,6 @@ function englishName(name: string): string {
 export function displayName(name: string, _language: 'en' = 'en'): string {
   const result = englishName(name);
   const key = name.toLowerCase().trim();
-  if (
-    key === 'right lung' ||
-    key === 'left lung' ||
-    /^(upper|lower|middle) lobe of (right |left )?lung$/.test(key)
-  ) {
-    return result + ' (airways and vessels)';
-  }
   if (key.endsWith('mediastinum')) return result + ' (selected structures)';
   // HRAF0417 and HRAF0418 lie opposite the side labels in HRA v1.10.
   // Preserve the source labels and explicitly flag the discrepancy.
@@ -443,6 +492,8 @@ const synonyms = new Map<string, string[]>(
     'cervical vertebra 1': ['atlas', 'first cervical vertebra'],
     'cervical vertebra 2': ['axis', 'second cervical vertebra'],
     lungs: ['lung'],
+    'thyroid gland': ['thyroid'],
+    'adrenal glands': ['adrenals', 'suprarenal glands', 'adrenal gland'],
     'iliotibial tract': ['IT band', 'iliotibial band'],
     femur: ['thigh bone', 'thighbone'],
     patella: ['kneecap', 'knee cap'],
@@ -593,7 +644,7 @@ export function searchAtlas(raw: Atlas, query: string, language: 'en' = 'en', li
         ]
       : atlas.sex === 'female'
         ? ['heart', 'lungs', 'brain', 'kidney', 'liver', 'uterus', 'ovary', 'urinary bladder']
-        : ['heart', 'brain', 'diaphragm', 'trachea', 'liver', 'stomach', 'kidney', 'urinary bladder'];
+        : ['heart', 'lungs', 'brain', 'diaphragm', 'liver', 'stomach', 'kidney', 'thyroid gland'];
     return names
       .map((name) => atlas.concepts.find((c) => c.name.toLowerCase() === name))
       .filter((c): c is Concept => !!c)

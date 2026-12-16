@@ -201,8 +201,15 @@ export function SeparationDock({
   restore: () => void;
 }) {
   const open = !!scene.dissection && scene.explode !== 1;
-  const grouped = scene.lungView ? 'Lungs' : 'Systems';
-  const canGroup = scene.lungView || systems > 1;
+  const grouped = scene.regionLayout === 'lungs' ? 'Lungs' : scene.regionLayout ? 'Organs' : 'Systems';
+  const canGroup = !!scene.regionLayout || systems > 1;
+  const groupHint = !canGroup
+    ? 'Only one system is visible'
+    : grouped === 'Lungs'
+      ? 'Separate intact lungs from the central airways'
+      : grouped === 'Organs'
+        ? 'Separate intact organs in 3D'
+        : 'Separate systems in 3D';
   const bySystem = canGroup && scene.spreadBy === 'system';
   const grabScope = scene.grabScope ?? 'organ';
   const percent = Math.min(100, Math.round((scene.explode / EXPLORE_END) * 100));
@@ -213,7 +220,7 @@ export function SeparationDock({
         <div className="spread-options float" aria-label="Dissection controls">
           <div className="spread-method">
             <button
-              title={scene.lungView ? 'Separate intact lungs from the central airways' : systems > 1 ? 'Move entire systems together' : 'Only one system is visible'}
+              title={groupHint}
               aria-pressed={bySystem}
               disabled={!canGroup}
               onClick={() => update({ spreadBy: 'system' })}
@@ -291,7 +298,7 @@ export function SeparationDock({
         </button>
         <button
           className="layout-choice"
-          title={scene.lungView ? 'Separate intact lungs (2)' : systems > 1 ? 'Separate systems in 3D space (2)' : 'Only one system is visible'}
+          title={groupHint + ' (2)'}
           aria-pressed={!!open && bySystem}
           disabled={!available || !canGroup}
           onClick={() => change(0.35, 'system')}

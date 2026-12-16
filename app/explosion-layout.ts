@@ -101,13 +101,33 @@ function extent(parts: readonly Part[]) {
   };
 }
 
-/** Preserve each native HRA lung as a rigid unit, with the airway tree at rest. */
+/** Preserve each lung as a rigid unit, with the airway tree at rest. */
 export function lungSeparation(atlas: Atlas, parts: readonly Part[], anchor: readonly string[] = []) {
   if (!parts.length) return [];
   const offset = new Map<string, number>();
   const width = extent(parts).span[0];
-  for (const [id, direction] of [['HRA:left_lungs_L', 1], ['HRA:lungs_R', -1]] as const) {
-    const ids = atlas.concepts.find((c) => c.id === id)?.elements ?? [];
+  const sides =
+    atlas.sex === 'male'
+      ? ([
+          ['FMA7310', 1],
+          ['FMA7309', -1],
+        ] as const)
+      : ([
+          ['HRA:left_lungs_L', 1],
+          ['HRA:lungs_R', -1],
+        ] as const);
+  // With just the HRA bronchial tree visible, move the two distal trees
+  // independently and leave the main bronchi at the trachea.
+  const branchOnly =
+    atlas.sex === 'female' &&
+    !atlas.concepts.find((c) => c.id === 'HRA:lungs')?.elements.some((id) => parts.some((p) => p.id === id));
+  for (const [id, direction] of sides) {
+    const side = direction === 1 ? 'left' : 'right';
+    const ids = branchOnly
+      ? parts
+          .filter((p) => p.name.toLowerCase().includes(side) && !/main bronchus/i.test(p.name))
+          .map((p) => p.id)
+      : (atlas.concepts.find((c) => c.id === id)?.elements ?? []);
     if (ids.some((item) => anchor.includes(item))) continue;
     for (const item of ids) offset.set(item, direction * width * 0.55);
   }
@@ -169,4 +189,57 @@ export function separation(
           return gain * (d + span[a] * (tall ? 0.045 : 0.16) * Math.tanh((10 * d) / span[a]));
         }),
   );
+}
+
+/** Regional dissection. Keep all components of each organ together, including
+ * the collecting system. These offsets are for display only, in meters at
+ * full spread. The original coordinates always remain available at zero. */
+export function abdominalSeparation(atlas: Atlas, parts: readonly Part[], anchor: readonly string[] = []) {
+  const groups = new Map(atlas.concepts.map((c) => [c.id, c.elements]));
+  const shifts = new Map<string, number[]>();
+  const move = (offset: number[], ...names: string[]) => {
+    const ids = names.flatMap((name) => groups.get(name) ?? []);
+    const delta = ids.some((id) => anchor.includes(id)) ? [0, 0, 0] : offset;
+    for (const id of ids) shifts.set(id, delta);
+  };
+  move(
+    [-0.21, 0.04, 0.045],
+    'FMA7202',
+    'FMA9706',
+    'FMA14539',
+    'FMA14668',
+    'HRA:gallbladder',
+    'HRA:common_bile_duct',
+    'HRA:cystic_duct',
+    'HRA:common_hepatic_duct',
+    'HRA:left_hepatic_duct',
+    'HRA:right_hepatic_duct',
+  );
+  // Some BodyParts3D hepatic ducts are also members of the liver. Favor the drag group.
+  move([-0.24, 0.21, 0.01], 'FMA7197', 'HRA:liver');
+  move([0.1, 0.17, 0.08], 'FMA7148', 'FIT:stomach');
+  move([0.28, 0.075, -0.03], 'FMA7196', 'HRA:spleen');
+  move([0, -0.23, 0.02], 'FMA7201', 'HRA:colon');
+  move([0, -0.14, 0.01], 'FMA7200', 'HRA:small_intestine');
+  move([-0.045, 0, 0], 'FMA7206', 'HRA:duodenum');
+  move([0, 0, -0.015], 'FMA7198', 'HRA:pancreas');
+  move(
+    [0.21, -0.045, -0.08],
+    'FMA7205',
+    'FMA15572',
+    'FMA15630',
+    'HRA:left_kidney',
+    'HRA:renal_pelvis_ureter_L',
+    'FIT:adrenal-left',
+  );
+  move(
+    [-0.21, -0.045, -0.08],
+    'FMA7204',
+    'FMA15571',
+    'FMA15629',
+    'HRA:right_kidney',
+    'HRA:renal_pelvis_ureter_R',
+    'FIT:adrenal-right',
+  );
+  return parts.map((p) => shifts.get(p.id) ?? [0, 0, 0]);
 }

@@ -1,8 +1,8 @@
 # Regional gross anatomy course map
 
-Start with the [first reading](https://anaba5is.github.io/Human-Atlas/?course=1&track=all&block=foundations). Each block has five short readings followed by one to three model-based labs. Read the block once, then do one lab at a time. Before turning on a label, name the structure, give one relationship and predict what would change if its function were lost.
+Start with the [first reading](https://anaba5is.github.io/Human-Atlas/?course=1&track=all&block=foundations). Each block has short readings followed by one to five model-based labs. Read the block once, then do one lab at a time. Before turning on a label, name the structure, give one relationship and predict what would change if its function were lost.
 
-The **full course** includes 17 labs with 85 guided steps and 85 questions. Of these, 51 ask you to identify a structure on a model and 34 ask you to apply a concept. The listed lab times add up to 158 minutes before reading and review. The [male model track](https://anaba5is.github.io/Human-Atlas/?course=1&track=male) includes 11 labs across all eight blocks, totaling 103 minutes. The numbers below follow the full sequence.
+The **full course** includes 23 labs with 115 guided steps and 115 questions. Of these, 69 ask you to identify a structure on a model and 46 ask you to apply a concept. The listed lab times add up to 217 minutes before reading and review. The [male model track](https://anaba5is.github.io/Human-Atlas/?course=1&track=male) includes 16 labs across all eight blocks, totaling 152 minutes. The numbers below follow the full sequence.
 
 The teaching sequence draws on [Michigan Medicine’s first-year anatomy objectives](https://sites.google.com/a/umich.edu/bluelink/resources/learning-objectives) and Texas Tech’s regional laboratory materials. Each block links the model exercise to a written reference and distinguishes what you can identify in 3D from what you need to infer. The comparisons are educational. Each school sets its own requirements.
 
@@ -24,7 +24,7 @@ The teaching sequence draws on [Michigan Medicine’s first-year anatomy objecti
 
 ## 03 · [Shoulder to hand](https://anaba5is.github.io/Human-Atlas/?course=1&track=all&block=upper-limb)
 
-[Lab 03 · Rotator cuff and shoulder mechanics](https://anaba5is.github.io/Human-Atlas/?practical=rotator-cuff) · [Lab 04 · Wrist and carpal tunnel](https://anaba5is.github.io/Human-Atlas/?practical=wrist-hand)
+[Lab 03 · Rotator cuff and shoulder mechanics](https://anaba5is.github.io/Human-Atlas/?practical=rotator-cuff) · [Lab 04 · Elbow, forearm compartments and arterial supply](https://anaba5is.github.io/Human-Atlas/?practical=forearm-elbow) · [Lab 05 · Wrist and carpal tunnel](https://anaba5is.github.io/Human-Atlas/?practical=wrist-hand)
 
 **On the model** — Follow the cuff from scapula to humerus and relate each muscle’s position to rotation. At the wrist, use the thumb to find the radial side, then identify the carpal arch and its fibrous roof.
 
@@ -32,7 +32,7 @@ The teaching sequence draws on [Michigan Medicine’s first-year anatomy objecti
 
 ## 04 · [Hip to foot](https://anaba5is.github.io/Human-Atlas/?course=1&track=all&block=lower-limb)
 
-[Lab 05 · Hip stability and the thigh](https://anaba5is.github.io/Human-Atlas/?practical=hip-thigh) · [Lab 06 · Knee restraints and injury patterns](https://anaba5is.github.io/Human-Atlas/?practical=knee-stability)
+[Lab 06 · Hip stability and the thigh](https://anaba5is.github.io/Human-Atlas/?practical=hip-thigh) · [Lab 07 · Knee restraints and injury patterns](https://anaba5is.github.io/Human-Atlas/?practical=knee-stability) · [Lab 08 · Leg compartments, ankle mortise and pulses](https://anaba5is.github.io/Human-Atlas/?practical=leg-ankle-foot)
 
 **On the model** — Predict which side of the pelvis drops during single-leg stance, then follow muscles across the hip and knee. The female knee lab adds the meniscus, collateral restraints and the directions of tibial translation checked by the cruciate ligaments.
 
@@ -40,15 +40,15 @@ The teaching sequence draws on [Michigan Medicine’s first-year anatomy objecti
 
 ## 05 · [Lungs, heart and circulation](https://anaba5is.github.io/Human-Atlas/?course=1&track=all&block=thorax)
 
-[Lab 07 · Trachea and bronchial branching](https://anaba5is.github.io/Human-Atlas/?practical=bronchial-tree) · [Lab 08 · Cardiac inflow and outflow](https://anaba5is.github.io/Human-Atlas/?practical=cardiac-flow) · [Lab 09 · Lobes, fissures and lung roots](https://anaba5is.github.io/Human-Atlas/?practical=lung-roots)
+[Lab 09 · Trachea and bronchial branching](https://anaba5is.github.io/Human-Atlas/?practical=bronchial-tree) · [Lab 10 · Cardiac inflow and outflow](https://anaba5is.github.io/Human-Atlas/?practical=cardiac-flow) · [Lab 11 · Coronary circulation and ischemic territories](https://anaba5is.github.io/Human-Atlas/?practical=coronary-circulation) · [Lab 12 · Lobes, fissures and lung roots](https://anaba5is.github.io/Human-Atlas/?practical=lung-roots) · [Lab 13 · Diaphragmatic hiatuses and posterior mediastinum](https://anaba5is.github.io/Human-Atlas/?practical=posterior-mediastinum)
 
-**On the model** — Trace the trachea through successive bronchial branches, then follow inflow and outflow through the heart. The female lung lab adds the lobes and hilar relationships. The male reference shows branching airways and vessels where the female reference supplies lung surfaces.
+**On the model** — Trace the trachea through successive bronchial branches, then follow inflow and outflow through the heart. The female lung lab adds the lobes and hilar relationships. In Explore, both models have lung surfaces. The male bronchial lab isolates the native branches for clarity. See the [fitted organ notes](organ-sources.md) before comparing donor anatomy.
 
 **Use the reading** — Compare [Michigan Medicine’s ventilation pathway](https://sites.google.com/a/umich.edu/bluelink/curricula/m1-foundational-anatomy/sequence-2-cardiology/pulmonary-anatomy-pleura-lungs-posterior-mediastinum/lungs-and-ventilation-pathway-written-learning-objectives) with [NHLBI’s blood-flow sequence](https://www.nhlbi.nih.gov/health/heart/blood-flow). Follow the path from one pulmonary capillary to the left ventricle. Use [Texas Tech’s thoracic lymphatic tables](https://anatomy.ttuhscep.edu/anatomytables/lymph_thorax.html) to distinguish hilar nodes from vascular structures. Gas exchange, pressure curves and lymph drainage require additional diagrams and physiology.
 
 ## 06 · [Gut, liver and kidneys](https://anaba5is.github.io/Human-Atlas/?course=1&track=all&block=abdomen)
 
-[Lab 10 · Pancreas and the portal confluence](https://anaba5is.github.io/Human-Atlas/?practical=pancreatic-relations) · [Lab 11 · Colonic blood supply and border zones](https://anaba5is.github.io/Human-Atlas/?practical=mesenteric-supply) · [Lab 12 · From papilla to renal pelvis](https://anaba5is.github.io/Human-Atlas/?practical=renal-drainage)
+[Lab 14 · Pancreas and the portal confluence](https://anaba5is.github.io/Human-Atlas/?practical=pancreatic-relations) · [Lab 15 · Colonic blood supply and border zones](https://anaba5is.github.io/Human-Atlas/?practical=mesenteric-supply) · [Lab 16 · Abdominal aorta, kidneys and retroperitoneal relations](https://anaba5is.github.io/Human-Atlas/?practical=retroperitoneum-aorta) · [Lab 17 · From papilla to renal pelvis](https://anaba5is.github.io/Human-Atlas/?practical=renal-drainage)
 
 **On the model** — Locate the pancreas behind the stomach, then trace the portal confluence. The female bowel lab adds colonic arterial territories and potential border zones. The kidney lab follows one pyramid into the collecting system and down to the ureter.
 
@@ -56,7 +56,7 @@ The teaching sequence draws on [Michigan Medicine’s first-year anatomy objecti
 
 ## 07 · [Pelvis and perineum](https://anaba5is.github.io/Human-Atlas/?course=1&track=all&block=pelvis)
 
-[Lab 13 · Bladder, prostate and seminal tract](https://anaba5is.github.io/Human-Atlas/?practical=male-pelvic-organs) · [Lab 14 · Pelvic spaces and the adnexa](https://anaba5is.github.io/Human-Atlas/?practical=pelvic-relations)
+[Lab 18 · Bladder, prostate and seminal tract](https://anaba5is.github.io/Human-Atlas/?practical=male-pelvic-organs) · [Lab 19 · Pelvic spaces and the adnexa](https://anaba5is.github.io/Human-Atlas/?practical=pelvic-relations)
 
 **On the model** — Trace the male bladder outlet and the relationship of the ductus deferens to the ureter. Reuse the bladder and rectum as landmarks on the female reference to orient the uterus, ovaries and uterine tubes.
 
@@ -64,7 +64,7 @@ The teaching sequence draws on [Michigan Medicine’s first-year anatomy objecti
 
 ## 08 · [Head, neck and brain](https://anaba5is.github.io/Human-Atlas/?course=1&track=all&block=head-neck)
 
-[Lab 15 · Larynx and anterior neck](https://anaba5is.github.io/Human-Atlas/?practical=larynx-neck) · [Lab 16 · Ventricles and CSF flow](https://anaba5is.github.io/Human-Atlas/?practical=csf-pathways) · [Lab 17 · Eye movements and cranial nerves](https://anaba5is.github.io/Human-Atlas/?practical=orbital-motility)
+[Lab 20 · Larynx and anterior neck](https://anaba5is.github.io/Human-Atlas/?practical=larynx-neck) · [Lab 21 · Ventricles and CSF flow](https://anaba5is.github.io/Human-Atlas/?practical=csf-pathways) · [Lab 22 · Circle of Willis and stroke territories](https://anaba5is.github.io/Human-Atlas/?practical=cerebral-arteries) · [Lab 23 · Eye movements and cranial nerves](https://anaba5is.github.io/Human-Atlas/?practical=orbital-motility)
 
 **On the model** — Reconstruct the laryngeal framework, then trace cerebrospinal fluid through the ventricular spaces. The female orbital lab adds the muscles that move the eye and asks how eye position changes their vertical actions.
 
@@ -78,6 +78,6 @@ For a different view of the same anatomy, use [Michigan Medicine’s practice pr
 
 ## Verification and model limits
 
-The [block definitions](../app/course-content.ts) contain 44 distinct reading links. Each of the 17 [practicals](../app/practicals.ts) appears in exactly one block in the [course sequence](../app/curriculum.ts). The reference links were checked on December 16, 2026. The mapping identifies source support and model coverage. It does not establish faculty review or medical school credit.
+The [block definitions](../app/course-content.ts) contain 44 distinct reading links. Each of the 23 [practicals](../app/practicals.ts) appears in exactly one block in the [course sequence](../app/curriculum.ts). The reference links were checked on December 16, 2026. The mapping identifies source support and model coverage. It does not establish faculty review or medical school credit.
 
 The two body references have different coverage and poses. Use the [source and adaptation record](../public/ATTRIBUTION.md) when interpreting a fitted structure. The separate [BoneHub dataset](https://huggingface.co/datasets/BoneHub/visible-human-3d-models/blob/main/README.md) has incomplete elbow coverage, grouped phalanges and no costal cartilage. The course covers selected regional anatomy. Cadaveric dissection, clinical imaging, normal variation, histology, embryology and comprehensive organ physiology require additional instruction.

@@ -178,7 +178,8 @@ export default function Home() {
   }
   const latestEntry = scene.moveHistory?.at(-1);
   const lastMovedIds = latestEntry?.batch?.map((b) => b.id) ?? (latestEntry ? [latestEntry.id] : []);
-  const lastPart = latestEntry && lastMovedIds.some((id) => !!scene.offsets?.[id]) ? latestEntry.id : undefined;
+  const lastPart =
+    latestEntry && lastMovedIds.some((id) => !!scene.offsets?.[id]) ? latestEntry.id : undefined;
   const grid = inventory && !scene.isolate;
   const requestedLayout = useRef(!firstLesson ? urlParams.get('layout') : null);
   const updateRange = (first: number, last: number, total: number) => {
@@ -213,8 +214,21 @@ export default function Home() {
     [atlas, bones],
   );
   const region = regions.find((r) => r.id === regionId);
+  const lungSurfaces = useMemo(
+    () =>
+      new Set(atlas?.concepts.find((c) => c.id === (sex === 'male' ? 'FIT:lungs' : 'HRA:lungs'))?.elements),
+    [atlas, sex],
+  );
   const suppressed = useMemo(() => {
     if (run) return [];
+    if (scene.regionLayout === 'lungs' && scene.only && scene.lungLayer !== 'Both') {
+      const excluded = scene.only.filter((id) =>
+        scene.lungLayer === 'Branches'
+          ? lungSurfaces.has(id)
+          : !lungSurfaces.has(id) && !/trachea|carina|main bronchus/i.test(parts.get(id)?.name ?? ''),
+      );
+      return [...hidden, ...excluded];
+    }
     if (sex === 'female' && !scene.only) {
       const extras: string[] = [];
       if (scene.visible.includes('muscular') && scene.visible.includes('donor-muscle'))
@@ -223,7 +237,19 @@ export default function Home() {
       return [...hidden, ...extras.filter((id) => !scene.selected.includes(id))];
     }
     return hidden;
-  }, [hidden, scene.visible, scene.selected, scene.only, inventory, run, sex]);
+  }, [
+    hidden,
+    scene.visible,
+    scene.selected,
+    scene.only,
+    inventory,
+    run,
+    sex,
+    scene.regionLayout,
+    scene.lungLayer,
+    lungSurfaces,
+    parts,
+  ]);
   const inventoryParts = useMemo(() => {
     if (!inventory || !atlas) return [];
     const visibleSet = new Set(
@@ -506,7 +532,7 @@ export default function Home() {
       dissection: false,
       moveParts: false,
       only: outside ? undefined : s.only,
-      lungView: !outside && s.lungView,
+      regionLayout: outside ? undefined : s.regionLayout,
       selected: c.elements,
       isolate,
       focus: undefined,
@@ -556,7 +582,7 @@ export default function Home() {
   const applyLayers = (ids: SystemId[], preset: string) => {
     setChosen(null);
     setRegionId(undefined);
-    setHidden([]);
+    setHidden(preset === 'native' ? (atlas?.parts.filter((p) => p.fittedSource).map((p) => p.id) ?? []) : []);
     setPresetId(preset);
     setScene((s) => ({
       ...s,
@@ -568,7 +594,7 @@ export default function Home() {
       selected: [],
       isolate: false,
       only: undefined,
-      lungView: false,
+      regionLayout: undefined,
       focus: undefined,
       rotate: false,
       explode: 0,
@@ -602,7 +628,7 @@ export default function Home() {
         isolate: false,
         focus: undefined,
         only: undefined,
-        lungView: false,
+        regionLayout: undefined,
         rotate: false,
       }));
     }
@@ -647,9 +673,17 @@ export default function Home() {
             >
           )[r.id]
         : undefined,
-      ...(s.dissection ? { dissection: true, moveParts: true, explode: s.explode,
-        spreadBy: s.spreadBy, grabScope: s.grabScope } : {}),
-      lungView: r.id === 'lungs' && sex === 'female',
+      ...(s.dissection
+        ? {
+            dissection: true,
+            moveParts: true,
+            explode: s.explode,
+            spreadBy: s.spreadBy,
+            grabScope: s.grabScope,
+          }
+        : {}),
+      regionLayout: r.id === 'lungs' || r.id === 'stomach' || r.id === 'abdomen' ? r.id : undefined,
+      lungLayer: r.id === 'lungs' && sex === 'male' ? 'Surfaces' : 'Both',
       only: r.elements,
       focus: r.focus,
       reset: s.reset + 1,
@@ -973,6 +1007,18 @@ export default function Home() {
           systems={active}
           regions={regions}
           activeRegion={regionId}
+          lungLayer={scene.lungLayer ?? 'Both'}
+          setLungLayer={(lungLayer) => {
+            setChosen(null);
+            setScene((s) => ({
+              ...s,
+              lungLayer,
+              isolate: false,
+              selected: [],
+              focus: undefined,
+              reset: s.reset + 1,
+            }));
+          }}
           collapsed={!showLayers}
           skinOpacity={scene.skinOpacity ?? 0.12}
           setSkinOpacity={(value) => setScene((s) => ({ ...s, skinOpacity: value }))}
@@ -1414,14 +1460,22 @@ export default function Home() {
           {!bones && (
             <>
               <h3>Missing a structure?</h3>
-              <p>Regions show selected structures. Return to Whole body and check the system eyes
-                and hidden parts. Reproductive anatomy starts hidden on both models.</p>
-              <p>The male reference shows bronchial and vascular branches without lung surfaces.
-                The female reference includes lung segments but lacks a stomach and diaphragm.
-                Neither reference supplies a complete peripheral nerve network.</p>
-              <a className="source-route" href="?body=female&region=lungs&layout=explode">Move the lungs · Female</a>
-              <a className="source-route" href="?body=male&region=thorax&layout=explode">Explore the diaphragm · Male</a>
-              <a className="source-route" href="?body=male&region=abdomen&layout=explode">Explore the stomach · Male</a>
+              <p>
+                Regions show selected structures. Return to Whole body and check the system eyes and hidden
+                parts. Reproductive anatomy starts hidden on both models.
+              </p>
+              <p>
+                Both bodies include lungs and a stomach. Fitted organs come from additional donors. The male
+                model adds HuBMAP lung surfaces. Both thyroid glands and the female stomach, esophagus and
+                adrenal glands come from CT segmentations. The female diaphragm uses a fitted male reference.
+                These placements are approximate. Neither model has a complete peripheral nerve network.
+              </p>
+              <a className="source-route" href={`?body=${body}&region=lungs&layout=explode`}>
+                Move the lungs
+              </a>
+              <a className="source-route" href={`?body=${body}&region=abdomen&layout=explode`}>
+                Explore the abdomen
+              </a>
             </>
           )}
           <h3>{source.dataset}</h3>

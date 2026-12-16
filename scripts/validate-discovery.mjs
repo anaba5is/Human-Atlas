@@ -2,10 +2,23 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { displayName, getRegions, prepareAtlas, searchAtlas } from '../app/discovery.ts';
 
-import { lungSeparation } from '../app/explosion-layout.ts';
+import { abdominalSeparation, lungSeparation } from '../app/explosion-layout.ts';
 import { resolveGroup } from '../app/dissection.ts';
 
-const regionIds = ['thorax', 'lungs', 'heart', 'brain', 'abdomen', 'pelvis', 'upper-limb', 'lower-limb'];
+import { organs } from '../app/studio.ts';
+
+const regionIds = [
+  'thorax',
+  'lungs',
+  'stomach',
+  'neck',
+  'heart',
+  'brain',
+  'abdomen',
+  'pelvis',
+  'upper-limb',
+  'lower-limb',
+];
 const examples = [
   ['I.V.C.', 'Inferior vena cava'],
   ['svc', 'Superior vena cava'],
@@ -93,7 +106,7 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     ['RML', 'Right middle lobe of lung'],
     ['LLL', 'Left lower lobe of lung'],
   ]) {
-    assert.equal(displayName(find(query).name, 'en'), expected + (female ? '' : ' (airways and vessels)'));
+    assert.equal(displayName(find(query).name, 'en'), expected);
   }
   assert.equal(searchAtlas(raw, '  ', 'en', 3).length, 3);
   assert.deepEqual(searchAtlas(atlas, 'heart', 'en', 0), []);
@@ -113,6 +126,7 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
       'no source concept for ' + q,
     );
   }
+  assert.equal(find('thyroid').id, 'FIT:thyroid-' + atlas.sex);
   const mitral = find('mitral valve');
   const aortic = find('aortic valve');
   assert.ok(mitral.elements.every((id) => !aortic.elements.includes(id)));
@@ -123,7 +137,10 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   for (const part of atlas.parts) {
     const group = resolveGroup(atlas, part.id, 'organ', allVisible);
     assert.ok(group.ids.includes(part.id), part.name + ' missing from its own drag group');
-    assert.ok(group.ids.every((id) => allVisible.has(id)), part.name + ' group contains a missing mesh');
+    assert.ok(
+      group.ids.every((id) => allVisible.has(id)),
+      part.name + ' group contains a missing mesh',
+    );
   }
   const regions = getRegions(raw);
   assert.deepEqual(
@@ -149,6 +166,16 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
       regionId + ' needs ' + query,
     );
   };
+  for (const q of ['thyroid gland', 'thyroid cartilage', 'trachea']) includes('neck', q);
+  for (const q of ['stomach', 'pancreas', 'spleen', 'duodenum']) includes('stomach', q);
+  const gut = region('abdomen').elements.map((id) => parts.get(id));
+  const offsets = abdominalSeparation(atlas, gut);
+  for (const q of ['stomach', 'spleen', 'liver', 'pancreas', 'duodenum']) {
+    const ids = find(q).elements;
+    const shifts = gut.flatMap((p, i) => (ids.includes(p.id) ? [offsets[i]] : []));
+    assert.equal(shifts.length, ids.length, q);
+    assert.equal(new Set(shifts.map((s) => s.join())).size, 1, q + ' must stay together');
+  }
   for (const q of ['lungs', 'trachea']) includes('lungs', q);
   const lungGroups = ['left lung', 'right lung'].map((q) => find(q).elements);
   for (const ids of lungGroups) {
@@ -158,9 +185,15 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
       assert.deepEqual(resolveGroup(atlas, id, 'part').ids, [id]);
     }
   }
-  if (female) {
-    assert.equal(new Set(lungGroups.flat()).size, 27);
+  {
+    const surfaces = lungGroups.flat().filter((id) => female || id.startsWith('FIT:lung-'));
+    assert.equal(new Set(surfaces).size, 27);
+    assert.equal(lungGroups[0].filter((id) => surfaces.includes(id)).length, 13);
+    assert.equal(lungGroups[1].filter((id) => surfaces.includes(id)).length, 14);
     const elements = region('lungs').elements.map((id) => parts.get(id));
+    const branchParts = elements.filter((p) => !surfaces.includes(p.id));
+    const branchShifts = lungSeparation(atlas, branchParts);
+    assert.ok(branchShifts.some(([x]) => x < 0) && branchShifts.some(([x]) => x > 0));
     const shifts = lungSeparation(atlas, elements);
     const pinned = lungSeparation(atlas, elements, lungGroups[0]);
     for (const [i, part] of elements.entries()) {
@@ -200,9 +233,20 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     assert.equal(find('aorta').elements.length, 4);
     assert.ok(partNames(find('aorta')).every((n) => /aort/i.test(n)));
     for (const q of ['womb', 'ovary', 'pubis', 'ischium', 'sacrum', 'coccyx']) includes('pelvis', q);
-    assert.ok(!partNames(region('thorax')).some((n) => /^diaphragm$/i.test(n)));
-    assert.ok(searchAtlas(atlas, 'stomach', 'en').length === 0);
+    includes('thorax', 'diaphragm');
+    includes('abdomen', 'stomach');
+    includes('abdomen', 'adrenal glands');
+    assert.equal(find('stomach').id, 'FIT:stomach');
+    assert.equal(find('esophagus').id, 'FIT:esophagus');
   } else {
+    const liver = atlas.parts.filter((p) => /^hepatovenous segment /i.test(p.name));
+    assert.equal(liver.length, 9);
+    for (const p of liver) {
+      assert.equal(p.system, 'digestive');
+      assert.ok(find('liver').elements.includes(p.id));
+      assert.ok(region('abdomen').elements.includes(p.id));
+    }
+    for (const id of find('brain').elements) assert.ok(organs.includes(parts.get(id).system));
     assert.equal(find('FMA: 10951').id, 'FMA10951');
     assert.equal(find('FJ3131').name, 'diaphragm');
     assert.equal(find('right main bronchus').id, 'FMA7395');

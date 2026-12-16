@@ -9,6 +9,7 @@ import {
   inventoryAt,
   separation,
   lungSeparation,
+  abdominalSeparation,
   type Inventory,
 } from './explosion-layout';
 import { fitFemaleChunk } from './female-fit';
@@ -608,13 +609,16 @@ export default function AnatomyScene(props: Props) {
       );
       const members = visibleIndices.join(',');
       const groupMode = s.spreadBy ?? (s.only ? 'part' : 'system');
-      const grouping = [members, s.lungView, groupMode, s.anchor?.join(',')].join(':');
+      const grouping = [members, s.regionLayout, groupMode, s.anchor?.join(',')].join(':');
       membersChanged = amount > 0 && grouping !== spreadKey;
       if (membersChanged) {
         const included = visibleIndices.map((i) => parts[i]);
-        const shifts = s.lungView && groupMode === 'system'
-          ? lungSeparation(atlas, included, s.anchor)
-          : separation(included, groupMode, s.anchor);
+        const shifts =
+          s.regionLayout && groupMode === 'system'
+            ? s.regionLayout === 'lungs'
+              ? lungSeparation(atlas, included, s.anchor)
+              : abdominalSeparation(atlas, included, s.anchor)
+            : separation(included, groupMode, s.anchor);
         visibleIndices.forEach((i, j) => spread[i].fromArray(shifts[j]));
         spreadKey = grouping;
       }
@@ -676,11 +680,7 @@ export default function AnatomyScene(props: Props) {
       const movedCount = s.offsets ? Object.keys(s.offsets).length : 0;
       const historyHeads =
         movedCount > 12
-          ? new Set(
-              (s.moveHistory ?? [])
-                .map((h) => h.id)
-                .filter((id) => !!s.offsets?.[id]),
-            )
+          ? new Set((s.moveHistory ?? []).map((h) => h.id).filter((id) => !!s.offsets?.[id]))
           : undefined;
       guides.start();
       for (const i of visibleIndices) {
@@ -1149,8 +1149,10 @@ export default function AnatomyScene(props: Props) {
           returning.clear();
           for (const i of visibleIndices) {
             const id = parts[i].id;
-            if ((lastParts?.offsets?.[id] && !s.offsets?.[id]) ||
-                (isolationChanged && (s.isolate ? s.selected : lastParts?.selected)?.includes(id))) {
+            if (
+              (lastParts?.offsets?.[id] && !s.offsets?.[id]) ||
+              (isolationChanged && (s.isolate ? s.selected : lastParts?.selected)?.includes(id))
+            ) {
               returning.set(i, new T.Vector3().fromArray(data, i * 4));
             }
           }
@@ -1169,7 +1171,7 @@ export default function AnatomyScene(props: Props) {
         lastParts?.isolate !== s.isolate ||
         lastParts?.monochrome !== s.monochrome ||
         lastParts?.skinOpacity !== s.skinOpacity ||
-        lastParts?.lungView !== s.lungView ||
+        lastParts?.regionLayout !== s.regionLayout ||
         lastParts?.spreadBy !== s.spreadBy ||
         lastParts?.anchor !== s.anchor ||
         lastParts?.dissection !== s.dissection ||
@@ -1239,7 +1241,15 @@ export default function AnatomyScene(props: Props) {
           viewKey === nextView &&
           command !== 'fit' &&
           (wasMoving || amount > 0);
-        nav.fit(fittedBoxes, kind, front ? 'front' : s.view, front ? 0 : s.angle, keepPose, holdOrbit, isolationChanged && !s.hideHints && !front);
+        nav.fit(
+          fittedBoxes,
+          kind,
+          front ? 'front' : s.view,
+          front ? 0 : s.angle,
+          keepPose,
+          holdOrbit,
+          isolationChanged && !s.hideHints && !front,
+        );
       }
       scopeKey = nextKey;
       viewKey = nextView;

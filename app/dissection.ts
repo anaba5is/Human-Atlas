@@ -34,7 +34,8 @@ const ORGAN_CONCEPT_IDS = [
   'FMA12515', // left eyeball
   'FMA9607', // thymus
   'FMA7201', // large intestine
-  'FMA7200', // small intestine
+  'FMA7206', // duodenum
+  'FMA7200', // remaining small intestine
   'FMA14541', // cecum / large intestine
   'FMA14542', // appendix / small intestine
   // Female HRA
@@ -56,6 +57,7 @@ const ORGAN_CONCEPT_IDS = [
   'HRA:sternum',
   'HRA:pelvis',
   'HRA:colon',
+  'HRA:duodenum',
   'HRA:small_intestine',
 ] as const;
 

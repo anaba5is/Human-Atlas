@@ -55,7 +55,7 @@ Each lesson links to written references, including [Michigan Medicine BlueLink](
 
 ## Explore
 
-[Move the lungs](https://anaba5is.github.io/Human-Atlas/?body=female&region=lungs&layout=explode) in the female Human Reference Atlas. **Lungs** separates the two lungs around the airway tree. **Organ** lets you drag one intact lung. Switch to **Part** to move a single segment. **Return group** reverses a drag. **Body** closes the spread. The [male branch view](https://anaba5is.github.io/Human-Atlas/?body=male&region=lungs&layout=explode) shows bronchi and vessels without outer lung surfaces. A reference switch loads a separate model.
+Use the same body to explore the [lungs](https://anaba5is.github.io/Human-Atlas/?body=male&region=lungs&layout=explode), [stomach and pancreas](https://anaba5is.github.io/Human-Atlas/?body=male&region=stomach&layout=explode) or [thyroid](https://anaba5is.github.io/Human-Atlas/?body=male&region=neck). Both references include these regions. With **Lungs** selected, choose **Surfaces**, **Branches** or **Both**. In the abdomen, **Organs** separates the stomach from the liver while keeping the individual organs together. Choose **Body** to restore the assembled view.
 
 **Try the sternum exercise.** Open the [male thorax](https://anaba5is.github.io/Human-Atlas/?body=male&region=thorax&layout=explode), drag the sternum aside, and follow the line back to its original position. Drag empty space to orbit. Use **Return part** to put it back, **Cmd/Ctrl + Z** to undo a move, or **Body** to reassemble everything. **Systems** separates intact systems. **Parts** spreads individual structures. Select **Hold in place** to keep the target at its original position as the surrounding structures separate. In a teaching step, use **Move parts** to uncover a deeper structure. Tests always open in their prescribed view.
 
@@ -69,7 +69,7 @@ Each lesson links to written references, including [Michigan Medicine BlueLink](
 - Select a structure for more detail. **F** focuses it in context, with hatching where another layer obstructs it. **H** hides it. Use **Isolate** to remove the surroundings. **Esc** dismisses a panel.
 - The help menu includes appearance, shortcuts and model credits.
 
-The default female composite shows fitted bones and donor leg muscles with an adjustable body outline. Choose Native only for the original HRA structures. The male lung selections show the bronchial and vascular trees. The female reference supplies lung segments. Thin serous membranes are discussed from source diagrams and are not separately selectable.
+Both reference bodies include [supplemental organs](docs/organ-sources.md). The male model includes fitted HuBMAP male lung surfaces. Both thyroid glands and the female stomach, esophagus and adrenal glands are fitted from CT masks. The female diaphragm uses a male reference. Choose **Native only** under Systems for the original anatomy. The CT skeleton is separate. Thin serous membranes remain outside the selectable inventory.
 
 ## Female skeletal anatomy
 
@@ -85,12 +85,12 @@ The organ explorer includes two reference bodies. They come from separate resear
 
 | | Source | Structures | Named concepts | Systems | Triangles | Download |
 | --- | --- | --- | --- | --- | --- | --- |
-| Male | BodyParts3D 4.0 | 2,234 | 3,432 | 15 | 2,288,268 | ~34 MB |
-| Female | Human Reference Atlas v1.10 | 1,220 | 1,439 | 18 | 2,765,488 | ~37 MB |
+| Male | BodyParts3D 4.0 | 2,262 | 3,461 | 15 | 2,310,717 | ~34 MB |
+| Female | Human Reference Atlas v1.10 | 1,226 | 1,446 | 19 | 2,798,840 | ~37 MB |
 
 The **male** body is a whole-body reference covering every modeled system, from MRI and anatomical illustration.
 
-The **female** body is an assembly of body surface, brain, and selected organs, including female reproductive anatomy. It is far more detailed than the male body in some places — its brain arrives already divided into 283 individually selectable regions, and its kidney into 87 — and far thinner in others. Of its 1,220 structures, 964 are its own; the remaining 256 fill gaps its source does not model, and are described under [Filling the gaps](#filling-the-gaps).
+The **female** body is an assembly of body surface, brain, and selected organs, including female reproductive anatomy. It is far more detailed than the male body in some places — its brain arrives already divided into 283 individually selectable regions, and its kidney into 87 — and far thinner in others. Of its 1,226 structures, 964 are native. The remaining 262 fill gaps its source does not model, and are described under [Filling the gaps](#filling-the-gaps).
 
 Neither body represents every human structure or variation. Individual meshes are distinct from named concepts, which may group several meshes. This is an educational explorer, not a diagnostic or surgical tool.
 
@@ -101,6 +101,8 @@ Geometry is merged into batches and drawn with per-structure GPU textures contro
 Optional WebMCP tools expose anatomy search and inspection to compatible browsers. The visible interface works without them.
 
 ## Filling the gaps
+
+See [the supplement inventory and regeneration steps](docs/organ-sources.md) for the additional male and female organs. Run that step after rebuilding the base data.
 
 The HRA reference lacks most skull, rib and limb structures. The composite draws its fitted bones and lower limb muscles as two separately labeled systems. Use the Native only preset to hide these sources. The fit script in scripts/fit-female.py adjusts selected donor meshes. It keeps the native HRA geometry unchanged.
 
@@ -192,5 +194,6 @@ Anatomical data is separately licensed **CC BY 4.0**, which requires that attrib
 - **Human Reference Atlas**, HuBMAP, by Kristen Browne and Heidi Schlehlein, built on the Visible Human Project of the U.S. National Library of Medicine — the female body.
 - **Andreassen et al. (2023)**, University of Denver — the female lower-limb muscles.
 - **BoneHub Educational Atlas**, Alavi and Asseln (2026) and Andreassen et al. (2023) — the separate [Visible Human Female CT skeleton](public/ATTRIBUTION.md#visible-human-female-skeleton).
+- **HuBMAP male lung and TotalSegmentator CT Lite** — [fitted organ credits](public/ATTRIBUTION.md#fitted-organ-surfaces).
 
 Third-party dependencies retain their own licences.

@@ -399,6 +399,8 @@ function shade(items, w, h, samples) {
 
 const framing = {
   thorax: { yaw: 11, pitch: 3 },
+  neck: { yaw: 12, pitch: 0 },
+  stomach: { yaw: 14, pitch: 7 },
   lungs: { yaw: 11, pitch: 3 },
   heart: { yaw: -18, pitch: 9, roll: -9 },
   brain: { yaw: 66, pitch: 22, roll: 3 },
@@ -468,9 +470,10 @@ for (const sex of ['female', 'male']) {
     render(
       'coronary-circulation',
       pick((n) =>
-        [615, 616, 617, 618, 619, 730, 729, 727, 720, 717, 719, 718, 721, 722, 723, 724, 725, 706, 707, 708, 713].includes(
-          n,
-        ),
+        [
+          615, 616, 617, 618, 619, 730, 729, 727, 720, 717, 719, 718, 721, 722, 723, 724, 725, 706, 707, 708,
+          713,
+        ].includes(n),
       ),
       { yaw: 24, pitch: 12, roll: -6, fill: 0.86 },
       true,
@@ -596,11 +599,17 @@ for (const sex of ['female', 'male']) {
     // Keep eyes and extraocular muscles in the interactive region, but omit
     // them from the small brain thumbnail to avoid disconnected silhouettes.
     const ids =
-      region.id === 'brain'
-        ? region.elements.filter((id) =>
-            ['brain', 'nervous'].includes(atlas.parts.find((p) => p.id === id)?.system),
+      region.id === 'lungs' && sex === 'male'
+        ? region.elements.filter(
+            (id) =>
+              id.startsWith('FIT:lung-') ||
+              /trachea|main bronchus/i.test(atlas.parts.find((p) => p.id === id)?.name ?? ''),
           )
-        : region.elements;
+        : region.id === 'brain'
+          ? region.elements.filter((id) =>
+              ['brain', 'nervous'].includes(atlas.parts.find((p) => p.id === id)?.system),
+            )
+          : region.elements;
     // Shoulder abduction differs between the two reference poses.
     const pose =
       sex === 'female' && region.id === 'upper-limb' ? { yaw: 18, pitch: 12, roll: -5 } : framing[region.id];

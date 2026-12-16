@@ -851,3 +851,40 @@
 .source-route:hover { text-decoration: underline; }
 .source-route svg { flex: none; }
 .reader .source-route { margin: 10px 0; }
+
+.organ-shortcuts {
+  display: flex;
+  gap: 5px;
+  margin: 5px 12px;
+}
+.organ-shortcuts button {
+  flex: 1;
+  min-height: 32px;
+  font-size: 12px;
+  font-weight: 550;
+  border-radius: 8px;
+  color: var(--teal);
+  background: var(--mint);
+  gap: 5px;
+}
+.organ-shortcuts button:hover { background: var(--over); }
+.organ-origin {
+  display: grid;
+  margin: 8px 0 14px;
+  padding: 8px 11px;
+  gap: 3px;
+  color: var(--body);
+  border-left: 2px solid var(--teal);
+  background: var(--mint);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.organ-origin strong { color: var(--teal); }
+.organ-shortcuts[aria-label="Lung layers"] button {
+  background: var(--fill);
+  color: var(--body);
+}
+.organ-shortcuts[aria-label="Lung layers"] button[aria-pressed="true"] {
+  background: var(--teal);
+  color: var(--surface);
+}

@@ -8,9 +8,11 @@ Bring an independent science graduate to **U.S. preclinical medical school gross
 
 ---
 
-## Current Baseline (Shipped)
+## Current baseline
 
-- **Lung exploration and camera feedback.** The HRA lung region separates the two lungs around the airway tree, with independent drag and return. BodyParts3D retains its own branch view. Camera fits ease into position and isolated or returning structures briefly change color. Reduced motion uses immediate updates.
+- **Fitted organs.** Both bodies include lungs, stomach and thyroid. In the abdomen the grouped layout separates organs to reveal the stomach and pancreas. [Input sources and registration limits](organ-sources.md) describe which structures come from additional donors.
+
+- **Lung exploration and camera feedback.** The lung region on either reference separates the two lungs around the airway tree, with independent drag and return. BodyParts3D retains its own branch view. Camera fits ease into position and isolated or returning structures briefly change color. Reduced motion uses immediate updates.
 
 - **Laptop interaction feedback:** Sliding selection indicators for dissection, slice axes and course tracks, dock entry and search reveal. Reduced motion keeps changes immediate.
 
@@ -31,8 +33,8 @@ Every curriculum addition and UI feature must account for what is actually model
 
 | Dataset | Strengths | Verified Gaps |
 | --- | --- | --- |
-| **Male BodyParts3D 4.0** (2,234 structures) | Whole-body skeleton, muscles, vessels, airways, viscera, CNS | **0** peripheral limb/trunk nerves (CNS + orbital nerves only); **3** lymphatic parts (spleen + 2 thymus lobes); **no thyroid gland**; **no serous membranes** |
-| **Female HRA v1.10** (964 native / 1,220 composite) | High-detail brain (283 parts), kidney (87 parts), heart & coronaries, lung lobes/segments, female pelvis | Limited native muscles and skeleton (currently supplemented by fitted male bones + Visible Human Female lower-limb muscles) |
+| **Male BodyParts3D 4.0** (2,234 native / 2,262 composite) | Whole-body skeleton, muscles, vessels, airways, viscera, CNS | **0** peripheral limb/trunk nerves (CNS + orbital nerves only); **3** lymphatic parts (spleen + 2 thymus lobes); thyroid and lung surfaces require fitted geometry; **no serous membranes** |
+| **Female HRA v1.10** (964 native / 1,226 composite) | High-detail brain (283 parts), kidney (87 parts), heart & coronaries, lung lobes/segments, female pelvis | Limited native muscles and skeleton (currently supplemented by fitted male bones + Visible Human Female lower-limb muscles) |
 | **BoneHub CT Skeleton** (143 segments) | Native female CT osteology in original scan pose | Separate pose from HRA organs; incomplete elbow coverage; grouped phalanges; 6 labeled lumbar vertebrae; no costal cartilage |
 
 ---

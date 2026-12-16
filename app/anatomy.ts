@@ -21,23 +21,23 @@ export const SYSTEMS: {id:SystemId;name:string;color:string;description:string}[
  {id:'donor-muscle',name:'Leg muscles (donor)',color:'#a8776e',description:'The muscles of the hip, thigh, and lower leg, from a second woman: the Visible Human Female, segmented by Andreassen and colleagues. This reference body’s own source models almost no muscle, and these fill that gap. They are fitted to this body’s own hip bone, femur, patella, tibia, and fibula, but they are another person’s muscles and carry her build, not this one’s.'},
  {id:'connective',name:'Connective tissue',color:'#aec3bb',description:'Cartilage, ligaments, and other connective tissues support, connect, and separate structures. Their roles include stabilizing joints and distributing mechanical loads.'},
 ];
-export interface Part {id:string;name:string;conceptId:string;system:SystemId;chunk:number;positions:number;normals:number;indices:number;vertexCount:number;indexCount:number;bounds:[number[],number[]]}
+export interface Part {fittedSource?:'HRA'|'CT'|'BodyParts3D';id:string;name:string;conceptId:string;system:SystemId;chunk:number;positions:number;normals:number;indices:number;vertexCount:number;indexCount:number;bounds:[number[],number[]]}
 export interface Concept {id:string;name:string;elements:string[]}
 export interface Atlas {version:string;sex?:Sex;source?:string;scope?:string;parts:Part[];concepts:Concept[];chunks:{url:string;bytes:number;gzip?:string;gzipBytes?:number}[];triangles:number}
 /** Each reference body is a separate dataset with its own scope and credits. */
 export interface Edition {sex:Sex;label:string;caption:string;manifest:string;dataset:string;summary:string;limits:string;credit:string;licence:string;download:string;publication?:string;suggestions:string[];hidden:SystemId[]}
 export const EDITIONS:Edition[] = [
  {sex:'male',label:'Male',caption:'ADULT HUMAN · MALE',manifest:'./models/atlas.json',dataset:'BodyParts3D 4.0',
-  summary:'2,234 individual meshes and 3,432 named concepts from an adult male reference anatomy.',
+  summary:'2,234 original meshes plus fitted male lung surfaces from HuBMAP and a CT-derived male thyroid.',
   limits:'A whole-body reference covering every modeled system, built from MRI and anatomical illustration. Its reproductive structures start hidden; switch that system on to show them.',
   credit:'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.',
   licence:'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html',
   download:'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html',
   publication:'https://academic.oup.com/nar/article/37/suppl_1/D782/1000752',
-  suggestions:['heart','brain','liver','stomach','spleen','pancreas','urinary bladder','trachea'],
+  suggestions:['heart','lungs','liver','stomach','spleen','pancreas','urinary bladder','trachea'],
   hidden:['reproductive']},
  {sex:'female',label:'Female',caption:'ADULT HUMAN · FEMALE',manifest:'./models/atlas-female.json',dataset:'Human Reference Atlas female v1.10',
-  summary:'964 native structures from the Human Reference Atlas. The composite view adds 180 fitted bones from BodyParts3D and 76 lower-limb muscles from a second female donor.',
+  summary:'964 native structures from the Human Reference Atlas. The composite adds fitted bones, lower-limb muscles, five CT-derived organ meshes and a reference diaphragm.',
   limits:'The native model has partial skeletal and muscular coverage. Supplementary bones and leg muscles are aligned to this reference for spatial orientation. Choose Native only to hide both sets. Upper-limb muscles and some organs are absent. Pregnancy is a separate optional layer.',
   credit:'3D Reference Organ Set for Female v1.10 by Kristen Browne and Heidi Schlehlein, HuBMAP Human Reference Atlas, built on the Visible Human Dataset of the U.S. National Library of Medicine. Its leg muscles come from the Visible Human Female lower-extremity set of Andreassen and colleagues. Both are licensed under CC Attribution 4.0 International.',
   licence:'https://creativecommons.org/licenses/by/4.0/',
@@ -61,7 +61,8 @@ export type MoveHistoryEntry = {
 };
 export interface ClipPlane {axis:ClipAxis;position:number;flip?:boolean}
 export interface SceneState {
- lungView?: boolean;
+ regionLayout?: 'lungs'|'stomach'|'abdomen';
+ lungLayer?: 'Surfaces'|'Branches'|'Both';
  spreadBy?: 'system'|'part';
  grabScope?: GrabScope;
  dissection?: boolean;
