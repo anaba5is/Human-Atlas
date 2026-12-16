@@ -106,6 +106,12 @@ const targets = new Map([
   ['Right middle lobe segments', [/^Right (medial|lateral) bronchopulmonary segment$/, 2]],
   ['Left lingula', [/^Left lingula (superior|inferior) bronchopulmonary segment$/, 2]],
   ['Right superior segment of lower lobe', [/^Right superior bronchopulmonary segment$/, 1]],
+  ['Right clavicle', [/^Right clavicle$/, 1]],
+  ['Right humerus', [/^Right humerus$/, 1]],
+  ['Right scapula', [/^Right scapula$/, 1]],
+  ['Right hip bone', [/^Right hip bone$/, 1]],
+  ['Right femur', [/^Right femur$/, 1]],
+  ['Right tibia', [/^Right tibia$/, 1]],
 ]);
 
 function getMesh(id) {

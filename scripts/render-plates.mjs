@@ -91,6 +91,7 @@ function pigment(part, cover) {
     if (part.id === 'FIT:lung-14' || part.id === 'FIT:lung-15') return 0xdc917c;
     if (part.id === 'FIT:lung-02' || part.id === 'FIT:lung-06') return 0xdc917c;
     if (/^FIT:lung-(08|09|10|11|12|18|19|20|21|22)$/.test(part.id)) return 0xc07871;
+    if (part.id.startsWith('ZA:nerve-')) return 0xd8a83e;
   }
   if (n === 406 || n === 407) return 0xb16d68;
   if (n >= 408 && n <= 415) return 0xc44c4b;
@@ -634,6 +635,37 @@ for (const sex of ['female', 'male']) {
         ...bp(2541, 2539, 2450),
       ],
       { yaw: -14, pitch: 10, roll: 0, fill: 0.86 },
+      true,
+    );
+    render(
+      'brachial-plexus-nerves',
+      [
+        'ZA:nerve-brachial-plexus-r',
+        'ZA:nerve-axillary-r',
+        'ZA:nerve-musculocutaneous-r',
+        'ZA:nerve-radial-r',
+        'ZA:nerve-median-r',
+        'ZA:nerve-ulnar-r',
+        'ZA:nerve-long-thoracic-r',
+        'ZA:nerve-suprascapular-r',
+        ...bp(3362, 3384, 3368, 3349, 3391),
+      ],
+      { yaw: -18, pitch: 8, roll: 0, fill: 0.87 },
+      true,
+    );
+    render(
+      'lower-limb-nerves',
+      [
+        'ZA:nerve-sciatic-r',
+        'ZA:nerve-femoral-r',
+        'ZA:nerve-obturator-r',
+        'ZA:nerve-tibial-r',
+        'ZA:nerve-common-fibular-r',
+        'ZA:nerve-deep-fibular-r',
+        'ZA:nerve-superficial-fibular-r',
+        ...bp(3152, 3393, 3365, 3387, 3366),
+      ],
+      { yaw: -22, pitch: 8, roll: 0, fill: 0.87 },
       true,
     );
   }

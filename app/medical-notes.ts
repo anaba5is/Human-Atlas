@@ -2363,6 +2363,301 @@ const CARDS: Record<string, MedicalCard> = {
     clinical:
       'In the forearm, axial wrist load from a fall on an outstretched hand transfers from radius to ulna via the interosseous membrane (disrupted in Essex–Lopresti injuries). In the leg, rigid compartments bounded by the interosseous membrane predispose to acute compartment syndrome after tibial fracture.',
   },
+  // ── Thoracic Serosa, Autonomics, Lymphatics & Peripheral/Cranial Nerves ────
+  'parietal pleura': {
+    summary:
+      'Outer serous membrane lining the thoracic wall, mediastinum, and superior surface of the diaphragm, enclosing the pleural cavity around each lung.',
+    attachments:
+      'Subdivided into costal, mediastinal, diaphragmatic, and cervical (cupula) regions; reflects onto the lung at the pulmonary hilum as visceral pleura.',
+    innervation:
+      'Somatic sensory innervation: intercostal nerves (costal and peripheral diaphragmatic pleura) and phrenic nerve (C3-C5, mediastinal and central diaphragmatic pleura).',
+    bloodSupply: 'Intercostal, internal thoracic, and musculophrenic arteries.',
+    function:
+      'Secretes pleural fluid to reduce friction during respiration and maintains negative intrapleural pressure coupling lung expansion to chest wall movement.',
+    clinical:
+      'Unlike visceral pleura, parietal pleura is exquisitely sensitive to sharp, localized pleuritic pain (referred to the shoulder tip if central diaphragmatic pleura is irritated). Thoracentesis enters the costodiaphragmatic recess above the upper border of a rib.',
+  },
+  'vagus nerve': {
+    summary:
+      'Tenth cranial nerve (CN X) providing the major parasympathetic outflow to thoracic and abdominal viscera (to the splenic flexure) along with pharyngeal and laryngeal motor and sensory fibers.',
+    attachments:
+      'Exits the skull via the jugular foramen, descends in the carotid sheath between the internal jugular vein and carotid artery, passes posterior to the lung roots, and forms the anterior (left) and posterior (right) vagal trunks on the esophagus.',
+    innervation:
+      'Parasympathetic to heart, lungs, and foregut/midgut; branchial motor to pharynx, soft palate (except tensor veli palatini), and larynx; taste from epiglottis and visceral afferents from aortic arch/viscera.',
+    bloodSupply: 'Vasa nervorum from pharyngeal, carotid, bronchial, and esophageal arterial branches.',
+    function:
+      'Slows heart rate, promotes bronchoconstriction and GI peristalsis/secretion, and controls swallowing and phonation.',
+    clinical:
+      'Recurrent laryngeal branches loop under the right subclavian artery and left aortic arch; injury causes hoarseness or vocal fold paralysis. Unilateral vagal lesion causes uvular deviation away from the affected side and loss of the efferent gag reflex.',
+  },
+  'intercostal nerve': {
+    summary:
+      'Anterior (ventral) rami of thoracic spinal nerves T1-T11 running in the costal grooves between the internal and innermost intercostal muscles.',
+    attachments:
+      'Course inferior to the intercostal vein and artery (VAN superior to inferior) within the subcostal groove; T7-T11 continue anteriorly as thoracoabdominal nerves to the anterior abdominal wall.',
+    innervation:
+      'Motor to intercostal, subcostal, transversus thoracis, and anterolateral abdominal wall muscles; sensory to thoracic/abdominal skin (T4 nipple, T10 umbilicus) and costal parietal pleura.',
+    bloodSupply: 'Anterior and posterior intercostal arteries.',
+    function:
+      'Coordinates chest wall mechanics during breathing and supplies segmental dermatomal sensation across the trunk.',
+    clinical:
+      'Chest tubes and thoracentesis needles are inserted immediately superior to the upper border of a rib to avoid the neurovascular bundle in the costal groove. Herpes zoster reactivation produces a painful vesicular rash confined to one thoracic dermatome.',
+  },
+  'sympathetic trunk': {
+    summary:
+      'Paired paravertebral chains of sympathetic ganglia and interconnecting fibers extending from the skull base to the coccyx along the vertebral column.',
+    attachments:
+      'Linked to spinal nerves by white rami communicantes (T1-L2, preganglionic) and gray rami communicantes (all levels, postganglionic); gives rise to cardiopulmonary and abdominopelvic splanchnic nerves.',
+    innervation:
+      'Preganglionic fibers originate from the intermediolateral cell column (T1-L2) and synapse in paravertebral or prevertebral ganglia.',
+    bloodSupply: 'Segmental vertebral, posterior intercostal, and lumbar arterial branches.',
+    function:
+      'Distributes sympathetic vasomotor, sudomotor, pilomotor, and visceral fight-or-flight signals throughout the head, limbs, and viscera.',
+    clinical:
+      'Interruption of the cervical sympathetic chain (e.g., Pancoast apical lung tumor compressing the stellate ganglion) causes Horner syndrome: ipsilateral ptosis, miosis, and anhidrosis.',
+  },
+  'mediastinal lymph nodes': {
+    summary:
+      'Regional thoracic lymph node groups (paratracheal, pretracheal, superior and inferior tracheobronchial, pericardial, and subaortic) draining the lungs, bronchi, heart, and mediastinal viscera.',
+    attachments:
+      'Clustered along the trachea, carina (subcarinal/inferior tracheobronchial nodes), pulmonary hila, pericardium, and ligamentum arteriosum; drain into the bronchomediastinal trunks.',
+    function:
+      'Filter thoracic lymph, mount immune surveillance against inhaled pathogens, and serve as primary regional staging stations for intrathoracic malignancy.',
+    clinical:
+      'Enlargement of hilar and mediastinal nodes is a hallmark of bronchogenic carcinoma staging (N2/N3 disease), sarcoidosis, lymphoma, and tuberculosis. Subcarinal node enlargement can widen the carinal angle on chest imaging.',
+  },
+  'brachial plexus': {
+    summary:
+      'Somatic nerve network formed by the anterior rami of C5-T1 that innervates nearly all muscles and skin of the upper limb.',
+    attachments:
+      'Organized sequentially into roots (between anterior and middle scalenes), upper/middle/lower trunks, anterior/posterior divisions (posterior to the clavicle), lateral/posterior/medial cords (around the axillary artery), and five terminal branches.',
+    innervation: 'Mixed motor, sensory, and sympathetic postganglionic fibers to the shoulder girdle, arm, forearm, and hand.',
+    bloodSupply: 'Subclavian, thyrocervical, and axillary arterial branches.',
+    function: 'Sorts spinal root fibers into peripheral nerves matching flexor (anterior divisions) and extensor (posterior divisions) upper limb compartments.',
+    clinical:
+      'Upper trunk (C5-C6) traction causes Erb-Duchenne palsy (waiter-tip limb). Lower trunk (C8-T1) traction causes Klumpke palsy (claw hand, intrinsic hand wasting, and possible Horner syndrome if T1 sympathetic fibers are avulsed).',
+  },
+  'axillary nerve': {
+    summary:
+      'Terminal branch of the posterior cord (C5-C6) supplying the deltoid, teres minor, and skin over the lateral shoulder.',
+    attachments:
+      'Exits the axilla through the quadrangular space alongside the posterior circumflex humeral artery and wraps posteriorly around the surgical neck of the humerus.',
+    innervation: 'Motor to deltoid and teres minor; sensory to the regimental badge area over the lateral deltoid via the superior lateral cutaneous nerve of the arm.',
+    bloodSupply: 'Posterior circumflex humeral artery.',
+    function: 'Powers glenohumeral abduction past 15 degrees (deltoid) and assists external rotation (teres minor).',
+    clinical:
+      'Vulnerable in surgical neck fractures of the humerus and inferior glenohumeral dislocations, producing flattened shoulder contour, weak abduction, and lateral shoulder numbness.',
+  },
+  'musculocutaneous nerve': {
+    summary:
+      'Terminal branch of the lateral cord (C5-C7) supplying the anterior flexor compartment of the arm and lateral forearm skin.',
+    attachments:
+      'Pierces coracobrachialis, descends between biceps brachii and brachialis, and emerges lateral to the biceps tendon as the lateral cutaneous nerve of the forearm.',
+    innervation: 'Motor to coracobrachialis, biceps brachii, and brachialis; sensory to the lateral forearm.',
+    bloodSupply: 'Branches of the axillary and brachial arteries.',
+    function: 'Drives elbow flexion and forceful forearm supination (via biceps brachii) and stabilizes shoulder flexion.',
+    clinical:
+      'Isolated injury is uncommon (can occur with upper trunk lesions or heavy shoulder trauma), causing weakened elbow flexion and supination, diminished biceps reflex (C5-C6), and lateral forearm numbness.',
+  },
+  'radial nerve': {
+    summary:
+      'Largest terminal branch of the posterior cord (C5-T1), supplying all posterior extensor compartments of the arm and forearm.',
+    attachments:
+      'Descends through the triangular interval, spirals across the posterior humeral midshaft in the radial groove with profunda brachii artery, crosses anterior to the lateral epicondyle, and divides into deep (posterior interosseous) and superficial radial branches.',
+    innervation:
+      'Motor to triceps, anconeus, brachioradialis, and all posterior forearm wrist/digit extensors and supinator; sensory to posterior arm/forearm and dorsal lateral hand (first dorsal web space).',
+    bloodSupply: 'Profunda brachii and radial recurrent arteries.',
+    function: 'Extends the elbow, wrist, and metacarpophalangeal joints and supinates the forearm.',
+    clinical:
+      'Midshaft humeral fracture injures the radial nerve in the spiral groove, causing wrist drop with spared triceps extension. Axillary compression (crutch palsy) also weakens elbow extension and abolishes the triceps reflex.',
+  },
+  'median nerve': {
+    summary:
+      'Terminal nerve formed by lateral and medial cords (C6-T1) supplying most anterior forearm flexors, thenar muscles, and lateral two lumbricals.',
+    attachments:
+      'Descends medial to the brachial artery into the cubital fossa, passes between the two heads of pronator teres, runs deep to flexor digitorum superficialis, and enters the hand through the carpal tunnel beneath the flexor retinaculum.',
+    innervation:
+      'Motor to anterior forearm flexors (except FCU and medial FDP), thenar eminence (recurrent branch), and lumbricals 1-2; sensory to palmar lateral 3.5 digits and distal dorsal nail beds.',
+    bloodSupply: 'Brachial, ulnar, and anterior interosseous arterial branches.',
+    function: 'Controls forearm pronation, wrist/finger flexion, and thumb opposition required for precision pinch.',
+    clinical:
+      'Carpal tunnel compression causes nocturnal paresthesias in the lateral 3.5 digits and thenar atrophy while sparing the central palm (palmar cutaneous branch travels superficial to the tunnel). Proximal injury causes hand of benediction on attempted fist closure.',
+  },
+  'ulnar nerve': {
+    summary:
+      'Terminal branch of the medial cord (C8-T1) supplying flexor carpi ulnaris, medial flexor digitorum profundus, and most intrinsic hand muscles.',
+    attachments:
+      'Descends medially without arm branches, passes superficially behind the medial epicondyle in the cubital tunnel, runs between the two heads of FCU along the ulna, and enters the wrist through Guyon canal superficial to the flexor retinaculum.',
+    innervation:
+      'Motor to FCU, medial half of FDP, hypothenar muscles, all interossei, lumbricals 3-4, and adductor pollicis; sensory to palmar and dorsal medial 1.5 digits.',
+    bloodSupply: 'Superior ulnar collateral and ulnar arteries.',
+    function: 'Powers finger abduction/adduction, MCP flexion with IP extension (intrinsic plus), and strong thumb adduction.',
+    clinical:
+      'Compression at the cubital tunnel (medial epicondyle) or hook of hamate fracture at Guyon canal causes medial 1.5 digit numbness, Froment sign (weak adductor pollicis), and ulnar clawing of the 4th and 5th digits.',
+  },
+  'suprascapular nerve': {
+    summary:
+      'Branch of the upper trunk of the brachial plexus (C5-C6) innervating two posterior rotator cuff muscles.',
+    attachments:
+      'Passes through the suprascapular notch beneath the superior transverse scapular ligament (while the suprascapular artery passes above it), then curves through the spinoglenoid notch.',
+    innervation: 'Motor to supraspinatus and infraspinatus; sensory to the glenohumeral and acromioclavicular joints (no cutaneous territory).',
+    bloodSupply: 'Suprascapular artery.',
+    function: 'Initiates the first 15 degrees of shoulder abduction (supraspinatus) and drives glenohumeral external rotation (infraspinatus).',
+    clinical:
+      'Entrapment at the suprascapular notch weakens both abduction initiation and external rotation, whereas a ganglion cyst at the spinoglenoid notch causes isolated infraspinatus atrophy and weak external rotation.',
+  },
+  'long thoracic nerve': {
+    summary:
+      'Pure motor nerve arising directly from the C5-C7 ventral rami that innervates serratus anterior.',
+    attachments:
+      'Pierces the middle scalene muscle and descends superficially along the midaxillary line on the outer surface of serratus anterior.',
+    innervation: 'Motor exclusively to serratus anterior.',
+    bloodSupply: 'Lateral thoracic artery.',
+    function: 'Protracts the scapula, holds its medial border flat against the rib cage, and rotates the glenoid upward for overhead abduction above 90 degrees.',
+    clinical:
+      'Vulnerable during axillary lymph node dissection, chest tube insertion, or blunt lateral thoracic trauma; injury produces medial scapular winging and inability to abduct the arm past horizontal.',
+  },
+  'sciatic nerve': {
+    summary:
+      'Largest peripheral nerve in the body (L4-S3), bundling the tibial and common fibular divisions within a single sheath from pelvis to popliteal fossa.',
+    attachments:
+      'Exits the pelvis through the greater sciatic foramen inferior to piriformis, descends deep to gluteus maximus between the ischial tuberosity and greater trochanter, and bifurcates near the superior angle of the popliteal fossa.',
+    innervation:
+      'Tibial division supplies semitendinosus, semimembranosus, long head of biceps femoris, and hamstring part of adductor magnus; common fibular division supplies short head of biceps femoris; distal branches supply the entire leg and foot.',
+    bloodSupply: 'Inferior gluteal artery (arteria comitans nervi ischiadici) and perforating femoral branches.',
+    function: 'Provides hip extension, knee flexion, and all motor and nearly all sensory supply below the knee (except the saphenous territory).',
+    clinical:
+      'Injured by posterior hip dislocation, pelvic fractures, or misplaced inferomedial gluteal injections. Gluteal intramuscular injections must target the superolateral quadrant to avoid sciatic nerve injury.',
+  },
+  'femoral nerve': {
+    summary:
+      'Largest branch of the lumbar plexus (posterior divisions of L2-L4), supplying the anterior thigh extensors and medial leg skin.',
+    attachments:
+      'Emerges lateral to psoas major, descends in the groove between psoas and iliacus, and enters the femoral triangle beneath the inguinal ligament lateral to the femoral sheath and artery.',
+    innervation:
+      'Motor to iliacus, pectineus, sartorius, and quadriceps femoris; sensory to anterior/medial thigh and medial leg/foot via the saphenous nerve.',
+    bloodSupply: 'Iliolumbar and lateral circumflex femoral arteries.',
+    function: 'Extends the knee, assists hip flexion, and mediates the patellar (quadriceps) tendon reflex (L3-L4).',
+    clinical:
+      'Retroperitoneal psoas hematoma, pelvic surgery, or femoral catheterization injury causes weak knee extension (buckling on stairs), absent patellar reflex, and medial leg numbness.',
+  },
+  'obturator nerve': {
+    summary:
+      'Branch of the lumbar plexus (anterior divisions of L2-L4) innervating the medial adductor compartment of the thigh.',
+    attachments:
+      'Emerges medial to psoas major, runs along the lateral pelvic wall, exits through the obturator canal with the obturator vessels, and splits into anterior and posterior divisions around adductor brevis.',
+    innervation:
+      'Motor to obturator externus, adductor longus, adductor brevis, adductor part of adductor magnus, and gracilis; sensory to a small patch of medial distal thigh skin.',
+    bloodSupply: 'Obturator artery.',
+    function: 'Adducts the thigh and stabilizes the pelvis during stance and gait.',
+    clinical:
+      'Injury during pelvic surgery, pelvic ring fracture, or difficult labor weakens thigh adduction (causing outward leg swing) and causes medial thigh sensory loss.',
+  },
+  'tibial nerve': {
+    summary:
+      'Larger medial terminal division of the sciatic nerve (L4-S3) supplying the posterior leg compartment and the sole of the foot.',
+    attachments:
+      'Descends vertically through the popliteal fossa, runs deep to soleus on tibialis posterior alongside the posterior tibial vessels, and curves behind the medial malleolus through the tarsal tunnel to divide into medial and lateral plantar nerves.',
+    innervation:
+      'Motor to gastrocnemius, soleus, plantaris, popliteus, tibialis posterior, flexor digitorum longus, flexor hallucis longus, and intrinsic plantar foot muscles; sensory to the sole and posterolateral calf (via sural nerve).',
+    bloodSupply: 'Popliteal and posterior tibial arteries.',
+    function: 'Powers ankle plantarflexion, foot inversion, toe flexion, and the Achilles tendon reflex (S1).',
+    clinical:
+      'Popliteal injury abolishes plantarflexion and causes a calcaneovalgus (dorsiflexed, everted) foot deformity. Compression beneath the flexor retinaculum causes tarsal tunnel syndrome (burning plantar pain, positive Tinel sign behind the medial malleolus).',
+  },
+  'common fibular nerve': {
+    summary:
+      'Lateral terminal division of the sciatic nerve (L4-S2) wrapping around the fibular neck to supply the anterior and lateral leg compartments.',
+    attachments:
+      'Follows the medial border of biceps femoris tendon across the lateral popliteal fossa, winds superficially around the neck of the fibula deep to fibularis longus, and bifurcates into deep and superficial fibular nerves.',
+    innervation: 'Supplies the short head of biceps femoris proximally, then divides into deep fibular (dorsiflexors) and superficial fibular (evertors) branches plus lateral sural cutaneous sensation.',
+    bloodSupply: 'Superior lateral genicular and anterior tibial recurrent arteries.',
+    function: 'Controls ankle dorsiflexion, toe extension, and foot eversion during the swing phase of gait.',
+    clinical:
+      'The most frequently injured lower-limb nerve (fibular neck fracture, tight cast, habitual leg crossing), producing foot drop, loss of eversion, a high-stepping (steppage) gait, and dorsal foot numbness.',
+  },
+  'deep fibular nerve': {
+    summary:
+      'Branch of the common fibular nerve (L4-S1) innervating the anterior dorsiflexor compartment of the leg and the first dorsal web space.',
+    attachments:
+      'Pierces the anterior intermuscular septum and extensor digitorum longus, descends on the interosseous membrane with the anterior tibial artery, and crosses the ankle beneath the extensor retinaculum onto the dorsum of the foot.',
+    innervation:
+      'Motor to tibialis anterior, extensor hallucis longus, extensor digitorum longus, fibularis tertius, and extensor digitorum brevis; sensory exclusively to the dorsal web space between the 1st and 2nd toes.',
+    bloodSupply: 'Anterior tibial artery.',
+    function: 'Dorsiflexes the ankle and extends the toes to clear the foot during swing phase.',
+    clinical:
+      'Compressed in anterior compartment syndrome after tibial shaft fracture or beneath the extensor retinaculum (anterior tarsal tunnel syndrome), presenting with weak dorsiflexion and numbness isolated to the first dorsal web space.',
+  },
+  'superficial fibular nerve': {
+    summary:
+      'Branch of the common fibular nerve (L5-S2) innervating the lateral evertor compartment of the leg and most of the dorsum of the foot.',
+    attachments:
+      'Descends between fibularis longus and brevis in the lateral compartment, pierces the crural fascia in the distal third of the lateral leg, and divides into medial and intermediate dorsal cutaneous branches.',
+    innervation:
+      'Motor to fibularis longus and fibularis brevis; sensory to the distal anterolateral leg and dorsum of the foot (excluding the first dorsal web space and lateral border).',
+    bloodSupply: 'Fibular (peroneal) and anterior tibial arterial branches.',
+    function: 'Everts the foot, assists weak plantarflexion, and stabilizes the lateral ankle against inversion sprains.',
+    clinical:
+      'Injury or entrapment where it pierces the lateral crural fascia causes weak foot eversion and paresthesias across the anterolateral leg and dorsum of the foot while preserving ankle dorsiflexion.',
+  },
+  'trigeminal nerve': {
+    summary:
+      'Fifth cranial nerve (CN V) providing general somatic sensation to the face, anterior scalp, and anterior two-thirds of the tongue, plus motor supply to the muscles of mastication.',
+    attachments:
+      'Emerges from the lateral pons, expands into the trigeminal (semilunar) ganglion in Meckel cave, and divides into ophthalmic (V1, superior orbital fissure), maxillary (V2, foramen rotundum), and mandibular (V3, foramen ovale) divisions.',
+    innervation:
+      'Sensory to face, cornea (afferent corneal reflex), sinuses, teeth, and anterior 2/3 tongue; branchial motor (V3 only) to masseter, temporalis, medial/lateral pterygoids, mylohyoid, anterior digastric, tensor tympani, and tensor veli palatini.',
+    bloodSupply: 'Superior cerebellar, anterior inferior cerebellar, and internal carotid (meningohypophyseal) branches.',
+    function: 'Mediates facial touch/pain/temperature, chewing mechanics, and the afferent limb of the blink reflex.',
+    clinical:
+      'Vascular compression at the pontine root entry zone causes trigeminal neuralgia (lancinating facial pain along V2/V3). Unilateral V3 motor lesion causes the jaw to deviate toward the weak side on opening (unopposed contralateral lateral pterygoid).',
+  },
+  'facial nerve': {
+    summary:
+      'Seventh cranial nerve (CN VII) driving facial expression, anterior tongue taste, and lacrimal/submandibular/sublingual gland secretion.',
+    attachments:
+      'Exits the cerebellopontine angle, enters the internal acoustic meatus, traverses the facial canal (giving off greater petrosal, stapedius, and chorda tympani branches), and exits the stylomastoid foramen to branch within the parotid gland.',
+    innervation:
+      'Branchial motor to facial expression muscles, stapedius, posterior digastric, and stylohyoid; parasympathetic to lacrimal, submandibular, and sublingual glands; taste from anterior 2/3 of tongue.',
+    bloodSupply: 'Anterior inferior cerebellar, middle meningeal (petrosal), and stylomastoid arteries.',
+    function: 'Controls facial movement, eye closure (efferent corneal reflex), acoustic damping (stapedius), tearing, salivation, and anterior taste.',
+    clinical:
+      'Lower motor neuron lesion (Bell palsy) paralyzes the entire ipsilateral face including the forehead; upper motor neuron (corticobulbar) stroke spares the forehead due to bilateral upper-face innervation.',
+  },
+  'glossopharyngeal nerve': {
+    summary:
+      'Ninth cranial nerve (CN IX) providing posterior tongue taste/sensation, carotid body/sinus afferents, parotid secretion, and stylopharyngeus motor supply.',
+    attachments:
+      'Exits the lateral medulla, leaves the skull through the jugular foramen, descends between the internal jugular vein and internal carotid artery, and curves around stylopharyngeus toward the posterior tongue.',
+    innervation:
+      'Sensory/taste to posterior 1/3 of tongue, oropharynx (afferent gag reflex), middle ear, and carotid body/sinus; parasympathetic to parotid gland (via tympanic nerve and otic ganglion); motor to stylopharyngeus.',
+    bloodSupply: 'Ascending pharyngeal and posterior inferior cerebellar arterial branches.',
+    function: 'Initiates the gag reflex, monitors blood pressure and arterial oxygen at the carotid sinus/body, stimulates parotid salivation, and elevates the pharynx during swallowing.',
+    clinical:
+      'Lesion abolishes the ipsilateral afferent gag reflex, impairs posterior tongue taste, and can cause paroxysmal throat/ear pain (glossopharyngeal neuralgia).',
+  },
+  'accessory nerve': {
+    summary:
+      'Eleventh cranial nerve (CN XI), a pure motor spinal accessory nerve innervating the sternocleidomastoid and trapezius muscles.',
+    attachments:
+      'Spinal rootlets (C1-C5) ascend through the foramen magnum, exit the skull via the jugular foramen, pierce or pass deep to sternocleidomastoid, and cross the posterior cervical triangle superficially to reach trapezius.',
+    innervation: 'Motor to sternocleidomastoid and trapezius.',
+    bloodSupply: 'Occipital and transverse cervical arterial branches.',
+    function: 'Rotates the head to the opposite side (SCM), elevates and retracts the shoulder, and rotates the scapula upward for overhead reach (trapezius).',
+    clinical:
+      'Highly vulnerable to iatrogenic injury during posterior triangle lymph node biopsy or neck dissection, causing ipsilateral shoulder droop, weak shoulder shrug, and lateral scapular winging.',
+  },
+  'hypoglossal nerve': {
+    summary:
+      'Twelfth cranial nerve (CN XII), providing pure somatic motor innervation to all intrinsic and extrinsic tongue muscles except palatoglossus.',
+    attachments:
+      'Exits the anterior medulla between the pyramid and olive (preolivary sulcus), leaves the skull through the hypoglossal canal, loops inferior to the posterior digastric belly, and enters the tongue deep to mylohyoid.',
+    innervation: 'Motor to genioglossus, hyoglossus, styloglossus, and all intrinsic tongue muscles (palatoglossus is supplied by CN X).',
+    bloodSupply: 'Ascending pharyngeal, occipital, and lingual arterial branches.',
+    function: 'Coordinates tongue protrusion, shape changes, articulation of speech, and bolus propulsion during swallowing.',
+    clinical:
+      'Lower motor neuron CN XII injury (e.g., carotid endarterectomy or medial medullary syndrome) causes ipsilateral tongue atrophy, fasciculations, and deviation of the protruded tongue toward the side of the lesion ("licks the lesion").',
+  },
 };
 
 const ALIASES: Record<string, string> = {
@@ -2488,6 +2783,24 @@ const ALIASES: Record<string, string> = {
   'tendo calcaneus': 'calcaneal tendon',
   'iliotibial band': 'iliotibial tract',
   'it band': 'iliotibial tract',
+  'intercostal nerves': 'intercostal nerve',
+  'ganglia of sympathetic trunk': 'sympathetic trunk',
+  'sympathetic nerves': 'sympathetic trunk',
+  'inferior tracheobronchial lymph nodes': 'mediastinal lymph nodes',
+  'superior tracheobronchial lymph nodes': 'mediastinal lymph nodes',
+  'paratracheal thoracic lymph nodes': 'mediastinal lymph nodes',
+  'pretracheal lymph nodes': 'mediastinal lymph nodes',
+  'lateral pericardial lymph nodes': 'mediastinal lymph nodes',
+  'prepericardial lymph nodes': 'mediastinal lymph nodes',
+  'lymph node of ligamentum arteriosum': 'mediastinal lymph nodes',
+  'trigeminal nerve (v)': 'trigeminal nerve',
+  'facial nerve (vii)': 'facial nerve',
+  'glossopharyngeal nerve (ix)': 'glossopharyngeal nerve',
+  'accessory nerve (xi)': 'accessory nerve',
+  'hypoglossal nerve (xii)': 'hypoglossal nerve',
+  'common peroneal nerve': 'common fibular nerve',
+  'deep peroneal nerve': 'deep fibular nerve',
+  'superficial peroneal nerve': 'superficial fibular nerve',
 };
 
 const ORDINAL_RIB =

@@ -700,3 +700,307 @@ export const maleLungLobes: Practical = {
     reference('NCBI Bookshelf · Bronchopulmonary segments', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK470197/'),
   ],
 };
+
+// 6. Brachial plexus and upper limb peripheral nerves (Z-Anatomy Nerves + BodyParts3D Male Bones)
+const upperLimbBones = bp(3362, 3384, 3368, 3349, 3391);
+const shoulderBones = bp(3362, 3384, 3368);
+const armForearmBones = bp(3368, 3349, 3391);
+const plexusCore = [
+  'ZA:nerve-brachial-plexus-r',
+  'ZA:nerve-suprascapular-r',
+  'ZA:nerve-long-thoracic-r',
+  'ZA:nerve-axillary-r',
+];
+const terminalUpperNerves = [
+  'ZA:nerve-musculocutaneous-r',
+  'ZA:nerve-radial-r',
+  'ZA:nerve-median-r',
+  'ZA:nerve-ulnar-r',
+];
+const allUpperNerves = [...plexusCore, ...terminalUpperNerves];
+const upperNerveScene = [...upperLimbBones, ...allUpperNerves];
+
+export const brachialPlexusNerves: Practical = {
+  id: 'brachial-plexus-nerves',
+  title: 'Brachial plexus and upper limb nerves',
+  region: 'Upper limb',
+  minutes: 10,
+  sex: 'male',
+  summary:
+    'Trace the C5-T1 brachial plexus beneath the clavicle into its shoulder and terminal arm branches, and localize classic upper limb nerve palsies to bony landmarks.',
+  objectives: [
+    'Distinguish upper trunk (Erb-Duchenne, C5-C6) from lower trunk (Klumpke, C8-T1) brachial plexus injuries beneath the clavicle.',
+    'Relate the axillary, suprascapular and long thoracic nerves to the humeral surgical neck and scapula.',
+    'Map the radial, musculocutaneous, median and ulnar nerves to humeral fracture sites and distal entrapment tunnels.',
+  ],
+  steps: [
+    {
+      title: 'Orient the brachial plexus beneath the clavicle',
+      text: 'The ventral rami of C5 through T1 emerge between the anterior and middle scalene muscles to form the highlighted brachial plexus. Its trunks and divisions pass directly behind the clavicle above the first rib before regrouping into lateral, posterior and medial cords around the axillary artery.',
+      cue: 'Inspect the highlighted plexus crossing behind the right clavicle toward the axilla.',
+      clinical:
+        'Downward traction on the shoulder stretches the upper trunk (C5-C6, Erb-Duchenne palsy), producing a waiter-tip limb (adducted, internally rotated, pronated). Upward traction on an abducted arm stretches the lower trunk (C8-T1, Klumpke palsy), causing intrinsic hand wasting and claw hand.',
+      only: [...shoulderBones, ...plexusCore],
+      highlight: ['ZA:nerve-brachial-plexus-r'],
+      focus: ['ZA:nerve-brachial-plexus-r', ...bp(3362)],
+      angle: 10,
+    },
+    {
+      title: 'Trace the shoulder and scapular branches',
+      text: 'Three proximal branches stabilize and elevate the shoulder girdle. The axillary nerve (posterior cord, C5-C6) wraps posteriorly around the surgical neck of the humerus to supply deltoid and teres minor. The suprascapular nerve (upper trunk) passes through the suprascapular notch to supply supraspinatus and infraspinatus, while the long thoracic nerve (C5-C7) descends along the medial thoracic wall to innervate serratus anterior.',
+      cue: 'Rotate behind the highlighted right scapula to compare the suprascapular, axillary and long thoracic nerve courses.',
+      clinical:
+        'A humeral surgical neck fracture or inferior shoulder dislocation injures the axillary nerve, causing deltoid flattening and sensory loss over the lateral shoulder badge area. Injury to the long thoracic nerve during axillary lymph node dissection paralyzes serratus anterior and causes medial winging of the scapula.',
+      only: [...shoulderBones, ...plexusCore],
+      highlight: ['ZA:nerve-axillary-r', 'ZA:nerve-suprascapular-r', 'ZA:nerve-long-thoracic-r', ...bp(3384)],
+      focus: ['ZA:nerve-axillary-r', 'ZA:nerve-suprascapular-r', 'ZA:nerve-long-thoracic-r', ...bp(3384)],
+      angle: 160,
+    },
+    {
+      title: 'Follow the radial nerve across the spiral groove',
+      text: 'Continuing from the posterior cord (C5-T1), the radial nerve spirals obliquely across the posterior shaft of the highlighted humerus in the radial (spiral) groove alongside the profunda brachii artery. It innervates triceps brachii in the posterior arm and all wrist and finger extensors in the posterior forearm.',
+      cue: 'Follow the radial nerve wrapping posteriorly around the midshaft of the highlighted right humerus toward the lateral epicondyle.',
+      clinical:
+        'A midshaft humeral fracture injures the radial nerve in the spiral groove, causing wrist drop (loss of wrist and finger extension) and dorsal first web space numbness while sparing elbow extension because the triceps branches arise proximally.',
+      only: [...armForearmBones, 'ZA:nerve-radial-r', 'ZA:nerve-axillary-r'],
+      highlight: ['ZA:nerve-radial-r', ...bp(3368)],
+      focus: ['ZA:nerve-radial-r', ...bp(3368)],
+      angle: -35,
+    },
+    {
+      title: 'Compare the musculocutaneous and median nerves',
+      text: 'The musculocutaneous nerve (lateral cord, C5-C7) pierces coracobrachialis to supply the anterior arm flexors (biceps brachii and brachialis) and terminates as the lateral cutaneous nerve of the forearm. The median nerve (lateral and medial cords, C6-T1) descends without arm branches into the cubital fossa, supplies most anterior forearm flexors along the highlighted radius, and enters the hand through the carpal tunnel.',
+      cue: 'Trace the shorter musculocutaneous nerve in the anterior arm and follow the median nerve down into the anterior forearm.',
+      clinical:
+        'Compression of the median nerve beneath the flexor retinaculum causes carpal tunnel syndrome: numbness in the lateral three and a half digits and thenar muscle wasting, with spared sensation over the central palm via the superficial palmar cutaneous branch.',
+      only: [...armForearmBones, 'ZA:nerve-musculocutaneous-r', 'ZA:nerve-median-r'],
+      highlight: ['ZA:nerve-musculocutaneous-r', 'ZA:nerve-median-r', ...bp(3349)],
+      focus: ['ZA:nerve-median-r', ...bp(3349)],
+      angle: -15,
+    },
+    {
+      title: 'Follow the ulnar nerve behind the medial epicondyle',
+      text: 'Arising from the medial cord (C8-T1), the ulnar nerve descends medially without giving off arm branches, passes superficially behind the medial epicondyle of the humerus in the cubital tunnel, and runs along the highlighted ulna to enter the wrist through Guyon canal. It supplies flexor carpi ulnaris, the medial half of flexor digitorum profundus, and most intrinsic hand muscles.',
+      cue: 'Follow the ulnar nerve medially behind the elbow and down the length of the highlighted right ulna toward the wrist.',
+      clinical:
+        'Entrapment at the cubital tunnel (medial epicondyle) or fracture of the hook of the hamate at Guyon canal weakens finger abduction and adduction (interossei), causes numbness in the medial one and a half digits, and produces ulnar clawing of the ring and little fingers.',
+      only: [...armForearmBones, 'ZA:nerve-ulnar-r', 'ZA:nerve-median-r'],
+      highlight: ['ZA:nerve-ulnar-r', ...bp(3391)],
+      focus: ['ZA:nerve-ulnar-r', ...bp(3391)],
+      angle: 135,
+    },
+  ],
+  questions: [
+    {
+      prompt:
+        'Select the collarbone that lies directly anterior and superior to the trunks and divisions of the brachial plexus as they pass into the axilla.',
+      only: [...shoulderBones, ...plexusCore],
+      focus: bp(3362),
+      correctIds: bp(3362),
+      answer: 'Right clavicle',
+      angle: 10,
+      explanation:
+        'The trunks and divisions of the brachial plexus pass behind the middle third of the clavicle above the first rib; displaced clavicular fractures or shoulder traction can stretch these cords and trunks.',
+    },
+    {
+      prompt:
+        'Select the arm bone whose surgical neck is wrapped posteriorly by the axillary nerve and whose midshaft spiral groove carries the radial nerve.',
+      only: upperNerveScene,
+      focus: bp(3368),
+      correctIds: bp(3368),
+      answer: 'Right humerus',
+      angle: -25,
+      explanation:
+        'Three nerves lie directly against the humerus at distinct levels: the axillary nerve at the surgical neck, the radial nerve in the midshaft spiral groove, and the ulnar nerve behind the medial epicondyle.',
+    },
+    {
+      prompt:
+        'Select the shoulder girdle bone stabilized against the rib cage by serratus anterior (long thoracic nerve) and crossed superiorly by the suprascapular nerve.',
+      only: [...shoulderBones, ...plexusCore],
+      focus: bp(3384),
+      correctIds: bp(3384),
+      answer: 'Right scapula',
+      angle: 160,
+      explanation:
+        'Serratus anterior holds the medial border of the scapula flat against the thoracic wall; long thoracic nerve injury produces medial scapular winging when pushing against a wall.',
+    },
+    choice(
+      'After a difficult delivery with excessive lateral traction on the head and neck, a newborn holds the right arm adducted, internally rotated at the shoulder, extended at the elbow, and pronated at the forearm (waiter-tip position) with an intact grasp reflex. Which part of the brachial plexus is injured?',
+      [...shoulderBones, ...plexusCore],
+      10,
+      [
+        'Upper trunk (C5-C6, Erb-Duchenne palsy)',
+        'Lower trunk (C8-T1, Klumpke palsy)',
+        'Long thoracic nerve (C5-C7)',
+        'Ulnar nerve at Guyon canal',
+      ],
+      0,
+      'Traction widening the neck-shoulder angle injures the C5-C6 upper trunk (Erb-Duchenne palsy), paralyzing shoulder abductors and external rotators (axillary, suprascapular) and elbow flexors/supinators (musculocutaneous) while sparing C8-T1 hand intrinsics.',
+      ['ZA:nerve-brachial-plexus-r', ...bp(3362)],
+    ),
+    choice(
+      'A 34-year-old cyclist falls and fractures the midshaft of the right humerus. On examination he cannot extend his right wrist or metacarpophalangeal joints and has numbness over the dorsal web space between the thumb and index finger, while elbow extension remains intact. Compression or laceration of which nerve explains this deficit?',
+      [...armForearmBones, 'ZA:nerve-radial-r', 'ZA:nerve-median-r', 'ZA:nerve-ulnar-r'],
+      -35,
+      ['Axillary nerve', 'Radial nerve in the spiral groove', 'Median nerve in the carpal tunnel', 'Ulnar nerve in the cubital tunnel'],
+      1,
+      'The radial nerve runs directly in the midshaft spiral groove of the humerus; injury there paralyzes all forearm extensors (wrist drop) while preserving proximal triceps branches.',
+      ['ZA:nerve-radial-r', ...bp(3368)],
+    ),
+  ],
+  sources: [
+    reference(
+      'Michigan Medicine · Shoulder, brachial plexus and arm',
+      michigan +
+        'sequence-7-neuroanatomy/shoulder-brachial-plexus-arm-2021/shoulder-brachial-plexus-arm-2021-written-learning-objectives',
+    ),
+    reference('Texas Tech · Axilla and brachial plexus', texas + 'musculoskeletal_system/axilla_ans.html'),
+    reference('NCBI Bookshelf · Anatomy of the brachial plexus', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK500016/'),
+  ],
+};
+
+// 7. Lumbosacral plexus and lower limb peripheral nerves (Z-Anatomy Nerves + BodyParts3D Male Bones)
+const pelvisThighBones = bp(3152, 3393, 3365);
+const legContextBones = bp(3365, 3387, 3366);
+const thighNerves = ['ZA:nerve-sciatic-r', 'ZA:nerve-femoral-r', 'ZA:nerve-obturator-r'];
+const legNerves = [
+  'ZA:nerve-tibial-r',
+  'ZA:nerve-common-fibular-r',
+  'ZA:nerve-deep-fibular-r',
+  'ZA:nerve-superficial-fibular-r',
+];
+
+export const lowerLimbNerves: Practical = {
+  id: 'lower-limb-nerves',
+  title: 'Lumbosacral plexus and lower limb nerves',
+  region: 'Lower limb',
+  minutes: 10,
+  sex: 'male',
+  summary:
+    'Trace the sciatic, femoral, obturator, tibial and fibular nerves from the pelvis to the ankle and correlate each pathway with classic gait and reflex deficits.',
+  objectives: [
+    'Trace the sciatic nerve through the greater sciatic foramen and explain its vulnerability in posterior hip dislocation and gluteal injections.',
+    'Contrast femoral nerve (anterior thigh, knee extension) and obturator nerve (medial thigh, adduction) distributions.',
+    'Separate common fibular nerve injury at the fibular neck (foot drop) from tibial nerve injury in the posterior leg and tarsal tunnel.',
+  ],
+  steps: [
+    {
+      title: 'Follow the sciatic nerve out of the greater sciatic notch',
+      text: 'The highlighted sciatic nerve (L4-S3) is the largest nerve in the body, combining the tibial and common fibular divisions inside one epineurial sheath. It exits the pelvis through the greater sciatic foramen inferior to piriformis and descends deep in the posterior thigh toward the popliteal fossa.',
+      cue: 'Inspect the highlighted right sciatic nerve descending behind the hip joint and posterior femoral shaft.',
+      clinical:
+        'Posterior hip dislocation or an intramuscular injection placed into the inferomedial gluteal quadrant can injure the sciatic nerve, causing hamstring weakness and paralysis of all muscles below the knee. Safe gluteal injections target the superolateral quadrant.',
+      only: [...pelvisThighBones, ...thighNerves],
+      highlight: ['ZA:nerve-sciatic-r'],
+      focus: ['ZA:nerve-sciatic-r'],
+      angle: 180,
+    },
+    {
+      title: 'Trace the femoral nerve across the anterior thigh',
+      text: 'Arising from the posterior divisions of L2-L4, the femoral nerve passes beneath the inguinal ligament lateral to the femoral artery to enter the anterior thigh along the highlighted femur. It supplies iliacus, pectineus, sartorius and the quadriceps femoris, and continues medially as the cutaneous saphenous nerve.',
+      cue: 'Rotate anteriorly to trace the femoral nerve descending over the hip joint and down the front of the highlighted right femur.',
+      clinical:
+        'Pelvic surgery, femoral artery catheterization hematoma or retroperitoneal bleeding in the psoas sheath can compress the femoral nerve, causing weak hip flexion, inability to extend the knee, loss of the patellar tendon reflex (L3-L4), and medial leg numbness.',
+      only: [...pelvisThighBones, 'ZA:nerve-femoral-r', 'ZA:nerve-obturator-r'],
+      highlight: ['ZA:nerve-femoral-r', ...bp(3365)],
+      focus: ['ZA:nerve-femoral-r', ...bp(3365)],
+      angle: -15,
+    },
+    {
+      title: 'Locate the obturator nerve through the obturator canal',
+      text: 'Forming from the anterior divisions of L2-L4, the obturator nerve descends along the medial pelvic wall of the highlighted hip bone and exits through the obturator canal into the medial thigh. It innervates the hip adductor compartment (adductor longus, brevis, magnus adductor part, gracilis, obturator externus) and a small patch of medial thigh skin.',
+      cue: 'Trace the obturator nerve exiting the obturator foramen of the highlighted right hip bone into the medial thigh.',
+      clinical:
+        'Pelvic fractures, anterior hip surgery or fetal head compression during difficult labor can injure the obturator nerve, resulting in weak thigh adduction (outward leg swing during gait) and sensory loss over the medial thigh.',
+      only: [...pelvisThighBones, 'ZA:nerve-obturator-r', 'ZA:nerve-femoral-r'],
+      highlight: ['ZA:nerve-obturator-r', ...bp(3152)],
+      focus: ['ZA:nerve-obturator-r', ...bp(3152)],
+      angle: 20,
+    },
+    {
+      title: 'Trace the common fibular fork at the fibular neck',
+      text: 'At the apex of the popliteal fossa, the sciatic nerve divides into the tibial and common fibular nerves. The common fibular nerve wraps superficially around the lateral neck of the fibula beside the highlighted tibia before splitting into the deep fibular nerve (anterior dorsiflexors, first dorsal web space) and the superficial fibular nerve (lateral evertors, dorsum of foot).',
+      cue: 'Follow the common fibular nerve curving laterally below the knee into its anterior deep and lateral superficial branches.',
+      clinical:
+        'A fibular neck fracture, knee trauma or tight below-knee cast compresses the common fibular nerve, paralyzing dorsiflexion and eversion to produce foot drop and a high-stepping (steppage) gait.',
+      only: [...legContextBones, ...legNerves],
+      highlight: [
+        'ZA:nerve-common-fibular-r',
+        'ZA:nerve-deep-fibular-r',
+        'ZA:nerve-superficial-fibular-r',
+        ...bp(3387),
+      ],
+      focus: ['ZA:nerve-common-fibular-r', 'ZA:nerve-deep-fibular-r', ...bp(3387)],
+      angle: -65,
+    },
+    {
+      title: 'Follow the tibial nerve into the tarsal tunnel',
+      text: 'The tibial nerve (L4-S3) descends straight through the middle of the popliteal fossa behind the highlighted tibia to supply all superficial and deep posterior leg muscles (gastrocnemius, soleus, tibialis posterior, long toe flexors). Behind the medial malleolus it passes through the tarsal tunnel before dividing into the medial and lateral plantar nerves.',
+      cue: 'Rotate posteriorly to follow the tibial nerve behind the highlighted right tibia toward the medial side of the ankle.',
+      clinical:
+        'Proximal tibial nerve injury in the popliteal fossa abolishes plantarflexion and the Achilles reflex (S1), causing an unopposed dorsiflexed, everted foot posture (calcaneovalgus). Distal compression in the tarsal tunnel causes burning sole pain and plantar numbness.',
+      only: [...legContextBones, 'ZA:nerve-tibial-r', 'ZA:nerve-common-fibular-r'],
+      highlight: ['ZA:nerve-tibial-r', ...bp(3387)],
+      focus: ['ZA:nerve-tibial-r', ...bp(3387)],
+      angle: 160,
+    },
+  ],
+  questions: [
+    {
+      prompt:
+        'Select the pelvic bone containing both the greater sciatic notch (transmitting the sciatic nerve posteriorly) and the obturator foramen (transmitting the obturator nerve medially).',
+      only: [...pelvisThighBones, ...thighNerves],
+      focus: bp(3152),
+      correctIds: bp(3152),
+      answer: 'Right hip bone',
+      angle: 155,
+      explanation:
+        'The hip bone (ilium, ischium and pubis) frames the greater sciatic notch posteriorly for the sciatic nerve and the obturator foramen anteroinferiorly for the obturator nerve.',
+    },
+    {
+      prompt:
+        'Select the thigh bone bordered anteriorly by the femoral nerve supplying the quadriceps and posteriorly by the sciatic nerve descending toward the popliteal fossa.',
+      only: [...pelvisThighBones, ...thighNerves],
+      focus: bp(3365),
+      correctIds: bp(3365),
+      answer: 'Right femur',
+      angle: -15,
+      explanation:
+        'The femur forms the central skeletal axis separating the anterior femoral-innervated quadriceps compartment from the medial obturator adductors and posterior sciatic-innervated hamstrings.',
+    },
+    {
+      prompt:
+        'Select the weight-bearing leg bone behind which the tibial nerve descends through the posterior compartment toward the medial malleolus and tarsal tunnel.',
+      only: [...legContextBones, ...legNerves],
+      focus: bp(3387),
+      correctIds: bp(3387),
+      answer: 'Right tibia',
+      angle: 160,
+      explanation:
+        'The tibial nerve runs posterior to the tibia alongside the posterior tibial vessels before curving behind the medial malleolus into the tarsal tunnel.',
+    },
+    choice(
+      'After a high-speed dashboard collision causing a posterior hip dislocation, a 31-year-old man cannot flex his knee strongly or move his ankle and toes, with sensory loss across the lateral leg and entire foot except the medial malleolus. Which nerve was injured?',
+      [...pelvisThighBones, ...thighNerves],
+      180,
+      ['Femoral nerve', 'Obturator nerve', 'Sciatic nerve', 'Superficial fibular nerve'],
+      2,
+      'A displaced femoral head during posterior hip dislocation directly stretches or compresses the sciatic nerve as it exits beneath piriformis, sparing only the femoral-derived saphenous territory on the medial leg.',
+      ['ZA:nerve-sciatic-r', ...bp(3152)],
+    ),
+    choice(
+      'A 49-year-old patient develops burning pain and paresthesias along the plantar surface of the foot that worsen when tapping behind the medial malleolus (positive Tinel sign). Entrapment of which nerve in the tarsal tunnel explains these symptoms?',
+      [...legContextBones, 'ZA:nerve-tibial-r', 'ZA:nerve-deep-fibular-r', 'ZA:nerve-superficial-fibular-r'],
+      160,
+      ['Common fibular nerve', 'Deep fibular nerve', 'Tibial nerve', 'Obturator nerve'],
+      2,
+      'The tibial nerve passes behind the medial malleolus beneath the flexor retinaculum (tarsal tunnel) before dividing into the medial and lateral plantar nerves supplying the sole.',
+      ['ZA:nerve-tibial-r', ...bp(3387)],
+    ),
+  ],
+  sources: [
+    reference('Texas Tech · Nerves of the lower limb', texas + 'anatomytables/nerves_lowerlimb.html'),
+    reference('Texas Tech · Hip and posterior thigh', texas + 'musculoskeletal_system/gluteal_ans.html'),
+    reference('NCBI Bookshelf · Anatomy of the sciatic nerve', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK482431/'),
+  ],
+};

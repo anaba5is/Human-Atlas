@@ -6,9 +6,11 @@ export const reviewMap: Record<string, number[]> = {
   'thoracic-map': [2, 4, 3, 2, 5],
   'spinal-column': [2, 2, 5, 3, 1],
   'rotator-cuff': [3, 4, 5, 4, 4],
+  'brachial-plexus-nerves': [1, 3, 2, 1, 3],
   'forearm-elbow': [2, 3, 4, 3, 5],
   'wrist-hand': [2, 1, 4, 3, 5],
   'hip-thigh': [1, 2, 4, 3, 5],
+  'lower-limb-nerves': [3, 2, 5, 1, 5],
   'knee-stability': [4, 5, 2, 3, 2],
   'leg-ankle-foot': [1, 4, 4, 3, 2],
   'bronchial-tree': [1, 2, 3, 3, 4],
@@ -38,12 +40,16 @@ export const connections: Record<string, string> = {
     'On a scan showing loss of disc height, compare adjacent intervertebral foramina to explain how an exiting nerve can lose space.',
   'rotator-cuff':
     'After a fracture at the surgical neck of the humerus, use the axillary nerve’s course to predict which shoulder movements could weaken together.',
+  'brachial-plexus-nerves':
+    'Compare a surgical neck fracture with a midshaft humeral spiral groove fracture to separate axillary nerve deltoid weakness from radial nerve wrist drop.',
   'forearm-elbow':
     'Compare the insertions of biceps brachii on the radius and brachialis on the ulna to explain why a distal biceps rupture weakens supination more than flexion.',
   'wrist-hand':
     'If the index fingertip and the skin over the thumb base are both numb, explain why compression may lie proximal to the carpal tunnel.',
   'hip-thigh':
     'When the right side of the pelvis drops as the left foot bears weight, identify the muscles that normally keep the pelvis level.',
+  'lower-limb-nerves':
+    'Contrast a posterior hip dislocation compressing the sciatic nerve with a fibular neck fracture compressing the common fibular nerve to explain which ankle movements remain intact.',
   'knee-stability':
     'If a direct blow drives the upper tibia backward, trace the ligament that normally resists that shift from its tibial attachment to the femur.',
   'leg-ankle-foot':

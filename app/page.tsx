@@ -87,6 +87,7 @@ import { Compare, parseComparePreset, type ComparePresetId } from './Compare';
 import { boneSource, boneRegions } from './osteology';
 import { cubeRotation } from './scene-math';
 import { THORAX_LAYERS, thoraxLayerElements } from './thorax-layers';
+import { ThoraxCT } from './ThoraxCT';
 
 const urlParams = new URLSearchParams(location.search);
 const startMaleOnly =
@@ -1346,6 +1347,19 @@ export default function Home() {
             {lastMovedIds.length > 1 ? 'Return group' : 'Return part'}
           </button>
         </div>
+      )}
+      {slicing && scene.clip?.axis === 'y' && body === 'male' && !bones && atlas && (
+        <ThoraxCT
+          atlas={atlas}
+          visible={visible}
+          position={scene.clip.position}
+          offsets={scene.offsets}
+          selected={scene.selected}
+          chosen={chosen}
+          onJumpPosition={(position) =>
+            setScene((s) => (s.clip ? { ...s, clip: { ...s.clip, position } } : s))
+          }
+        />
       )}
       <div className="stage-bottom">
         {slicing && scene.clip && (

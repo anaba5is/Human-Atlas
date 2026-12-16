@@ -4,32 +4,32 @@
   "male": {
    "file": "atlas.json",
    "source": "BodyParts3D",
-   "parts": 2321,
-   "triangles": 2380893,
+   "parts": 2342,
+   "triangles": 2413431,
    "sourceTriangles": 6681030,
    "provenance": {
     "native": 1993,
     "mirrored": 241,
-    "registered": 87
+    "registered": 108
    },
    "provenanceTriangles": {
     "native": 1975620,
     "mirrored": 312648,
-    "registered": 92625
+    "registered": 125163
    },
    "systems": {
     "skeletal": 296,
     "sensory": 45,
     "nervous": 189,
-    "connective": 41,
-    "muscular": 402,
+    "connective": 47,
+    "muscular": 410,
     "arterial": 639,
     "cardiac": 23,
     "endocrine": 5,
     "venous": 404,
     "digestive": 97,
     "respiratory": 146,
-    "lymphatic": 11,
+    "lymphatic": 18,
     "integumentary": 5,
     "reproductive": 12,
     "urinary": 6
@@ -859,53 +859,79 @@
      "region": "Other regions",
      "structure": "Rectus abdominis",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left rectus abdominis",
+      "Right rectus abdominis"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Other regions",
      "structure": "Internal oblique",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left internal abdominal oblique",
+      "Right internal abdominal oblique"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Other regions",
      "structure": "Transversus abdominis",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left transversus abdominis",
+      "Right transversus abdominis"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Other regions",
      "structure": "Inguinal ligament / canal",
      "priority": "high",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 4,
+     "examples": [
+      "Left inguinal ligament",
+      "Right inguinal ligament",
+      "Left inguinal lymph nodes"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Other regions",
      "structure": "Peritoneum / greater omentum",
      "priority": "high",
-     "status": "grouped",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Greater omentum",
+      "Lesser omentum"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Other regions",
      "structure": "Lymph nodes (any)",
      "priority": "high",
      "status": "mesh",
-     "meshes": 8,
+     "meshes": 15,
      "examples": [
       "Inferior tracheobronchial lymph nodes",
       "Superior tracheobronchial lymph nodes",
@@ -929,7 +955,7 @@
      "structure": "Joint ligaments (any)",
      "priority": "high",
      "status": "mesh",
-     "meshes": 18,
+     "meshes": 20,
      "examples": [
       "Check ligament of left lateral rectus",
       "Check ligament of left medial rectus",
@@ -937,7 +963,8 @@
      ],
      "tiers": [
       "native",
-      "mirrored"
+      "mirrored",
+      "registered"
      ]
     },
     {
@@ -955,8 +982,8 @@
     }
    ],
    "geometry": {
-    "parts": 2321,
-    "closed": 2051,
+    "parts": 2342,
+    "closed": 2072,
     "open": 31,
     "nonManifold": 242,
     "inconsistentWinding": 0,

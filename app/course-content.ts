@@ -113,7 +113,7 @@ export const BLOCKS: CourseBlock[] = [
     summary:
       'Connect the mobility of the shoulder to the nerves and tendons that position the hand and control grip.',
     systems: ['Musculoskeletal', 'Brachial plexus', 'Arterial supply'],
-    lessons: ['rotator-cuff', 'forearm-elbow', 'wrist-hand'],
+    lessons: ['rotator-cuff', 'brachial-plexus-nerves', 'forearm-elbow', 'wrist-hand'],
     sections: [
       {
         title: 'Trace the connection to the trunk',
@@ -158,7 +158,7 @@ export const BLOCKS: CourseBlock[] = [
     summary:
       'Follow a load from the pelvis to the ground and explain how a weak muscle, torn ligament or injured nerve changes gait.',
     systems: ['Musculoskeletal', 'Lumbosacral plexus', 'Gait'],
-    lessons: ['hip-thigh', 'knee-stability', 'leg-ankle-foot'],
+    lessons: ['hip-thigh', 'lower-limb-nerves', 'knee-stability', 'leg-ankle-foot'],
     sections: [
       {
         title: 'Trace the path of body weight',
