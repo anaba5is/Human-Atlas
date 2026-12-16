@@ -52,6 +52,8 @@ export const edition = (sex:Sex) => EDITIONS.find(e=>e.sex===sex) ?? EDITIONS[0]
 export const defaultVisible = (sex:Sex):SystemId[] => {const off=edition(sex).hidden;return DEFAULT_VISIBLE.filter(id=>!off.includes(id));};
 export type View = 'three-quarter'|'front'|'back'|'side'|'superior'|'inferior';
 export type CameraCommand = 'in'|'out'|'fit'|'left'|'right'|'up'|'down';
+export type ClipAxis = 'x'|'y'|'z';
+export interface ClipPlane {axis:ClipAxis;position:number;flip?:boolean}
 export interface SceneState {
  spreadBy?: 'system'|'part';
  dissection?: boolean;
@@ -77,6 +79,7 @@ export interface SceneState {
  monochrome?: boolean;
  hideHints?: boolean;
  pan?: boolean;
+ clip?: ClipPlane;
 }
 export const DEFAULT_VISIBLE:SystemId[] = ['cardiac','sensory','skeletal','muscular','arterial','venous','nervous','brain','respiratory','digestive','urinary','lymphatic','endocrine','reproductive','connective'];
 export const EXPLANATIONS:Record<string,string> = {

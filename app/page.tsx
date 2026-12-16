@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeftRight,
   ArrowUpRight,
   Grid2x2,
   Check,
@@ -24,6 +25,7 @@ import {
   RotateCcw,
   RotateCw,
   ScanLine,
+  Scissors,
   Search,
   Sun,
   Undo2,
@@ -74,7 +76,7 @@ import { cubeRotation } from './scene-math';
 const urlParams = new URLSearchParams(location.search);
 const startMaleOnly =
   urlParams.get('track') === 'male' ||
-  (!urlParams.has('practical') && urlParams.get('track') !== 'all' && readLocal('coreOnly', true));
+  (!urlParams.has('practical') && urlParams.get('track') !== 'all' && readLocal('coreOnly', false));
 const firstLesson =
   urlParams.get('practical') === 'mixed'
     ? mixedSet(
@@ -152,6 +154,7 @@ export default function Home() {
   const [gridStart, setGridStart] = useState(0);
   const inventory = !run && scene.explode === 1;
   const dissect = !run && !inventory && !scene.isolate && !!scene.dissection;
+  const slicing = !run && !inventory && !!scene.clip;
   const labMove = run?.phase === 'learn' && !!scene.moveParts;
   function toggleStudyMove() {
     if (run?.phase !== 'learn') return;
@@ -228,9 +231,13 @@ export default function Home() {
   }, [scene, suppressed, grid, gridIds, run]);
   const visible = useMemo(() => (atlas ? visibleIds(atlas, sceneState) : []), [atlas, sceneState]);
   const active =
-    region && scene.only && !run
-      ? Array.from(new Set(scene.only.map((id) => parts.get(id)!.system)))
-      : scene.visible;
+    scene.isolate && !run
+      ? Array.from(
+          new Set(scene.selected.map((id) => parts.get(id)?.system).filter((s): s is SystemId => !!s)),
+        )
+      : region && scene.only && !run
+        ? Array.from(new Set(scene.only.map((id) => parts.get(id)!.system)))
+        : scene.visible;
   const valid = useMemo(() => !unit || !atlas || verifiedScene(unit, atlas), [unit, atlas]);
   const issue =
     error || (!valid ? 'This practical does not match the loaded reference. Please return to Explore.' : '');
@@ -282,7 +289,7 @@ export default function Home() {
       observer.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [showLayers, detail, !!run, room, grid, dissect]);
+  }, [showLayers, detail, !!run, room, grid, dissect, slicing]);
   useEffect(() => {
     if (deferExplorer) return;
     const abort = new AbortController();
@@ -317,6 +324,12 @@ export default function Home() {
     setScene((s) => ({ ...s, view, angle, rotate: false, reset: s.reset + 1 }));
   const spinning = () => setScene((s) => ({ ...s, rotate: !s.rotate, pan: false }));
   const panning = () => setScene((s) => ({ ...s, rotate: false, pan: !s.pan }));
+  const toggleSlice = () =>
+    setScene((s) => ({
+      ...s,
+      rotate: false,
+      clip: s.clip ? undefined : { axis: 'y', position: 0.55, flip: false },
+    }));
   const reset = () => {
     if (run) {
       setInspect('');
@@ -401,7 +414,10 @@ export default function Home() {
       if (!inventory) setFilter(emptyFilter);
       if (!room) setClosed(false);
     }
-    setScene((s) => spread(s, value, sliding && value === 0 && !!s.dissection));
+    setScene((s) => {
+      const next = spread(s, value, sliding && value === 0 && !!s.dissection);
+      return value === 1 ? { ...next, clip: undefined } : next;
+    });
   }
   function onMovePart(id: string, offset: Offset) {
     if ((!run || run.phase === 'learn') && parts.has(id)) {
@@ -425,7 +441,7 @@ export default function Home() {
       selected: chosen.elements,
       pan: false,
       focus: chosen.elements,
-      isolate: false,
+      isolate: s.isolate,
       explode: 0,
       rotate: false,
       reset: s.reset + 1,
@@ -735,6 +751,7 @@ export default function Home() {
         else if (labMove) toggleStudyMove();
         else if (run) leaveStudy();
         else if (chosen) clear();
+        else if (scene.clip) setScene((s) => ({ ...s, clip: undefined }));
         else if (scene.dissection || scene.explode > 0) changeLayout(0);
         else if (regionId) reset();
         return;
@@ -808,7 +825,7 @@ export default function Home() {
 
   return (
     <main
-      className={`studio ${showLayers ? 'has-layers' : ''} ${detail ? 'has-detail' : ''} ${run ? 'is-studying' : ''} ${grid ? 'has-inventory' : ''} ${dissect ? 'dissecting' : ''}`}
+      className={`studio ${showLayers ? 'has-layers' : ''} ${detail ? 'has-detail' : ''} ${run ? 'is-studying' : ''} ${grid ? 'has-inventory' : ''} ${dissect ? 'dissecting' : ''} ${slicing ? 'slicing' : ''}`}
     >
       <div className="stage-grain" aria-hidden="true" />
       <div ref={aperture} className="aperture" aria-hidden="true" />
@@ -993,6 +1010,15 @@ export default function Home() {
         <IconButton title={'Pan (P)'} onClick={panning} active={!!scene.pan}>
           <Hand />
         </IconButton>
+        {!run && !grid && (
+          <IconButton
+            title={scene.clip ? 'Close slice plane' : 'Slice plane (Axial / Coronal / Sagittal)'}
+            onClick={toggleSlice}
+            active={!!scene.clip}
+          >
+            <Scissors />
+          </IconButton>
+        )}
         <IconButton
           title={scene.rotate ? 'Pause rotation' : 'Auto rotate'}
           disabled={grid}
@@ -1081,6 +1107,69 @@ export default function Home() {
         </div>
       )}
       <div className="stage-bottom">
+        {slicing && scene.clip && (
+          <div className="slice-bar float" aria-label="Slice plane controls">
+            <div className="slice-axes" role="group" aria-label="Slice axis">
+              {(
+                [
+                  ['y', 'Axial'],
+                  ['z', 'Coronal'],
+                  ['x', 'Sagittal'],
+                ] as const
+              ).map(([axis, label]) => (
+                <button
+                  key={axis}
+                  aria-pressed={scene.clip!.axis === axis}
+                  onClick={() =>
+                    setScene((s) => ({
+                      ...s,
+                      clip: { axis, position: s.clip?.position ?? 0.55, flip: s.clip?.flip },
+                    }))
+                  }
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="slice-range">
+              <input
+                type="range"
+                min="0"
+                max="100"
+                aria-label="Slice position"
+                aria-valuetext={`${Math.round(scene.clip.position * 100)}%`}
+                value={Math.round(scene.clip.position * 100)}
+                onChange={(e) => {
+                  const position = Number(e.target.value) / 100;
+                  setScene((s) => (s.clip ? { ...s, clip: { ...s.clip, position } } : s));
+                }}
+                style={{
+                  background: `linear-gradient(to right,var(--ink) ${Math.round(scene.clip.position * 100)}%,var(--line-strong) ${Math.round(scene.clip.position * 100)}%)`,
+                }}
+              />
+              <output>{Math.round(scene.clip.position * 100)}%</output>
+            </div>
+            <button
+              className="slice-action"
+              aria-pressed={!!scene.clip.flip}
+              title="Flip clipped side"
+              onClick={() =>
+                setScene((s) => (s.clip ? { ...s, clip: { ...s.clip, flip: !s.clip.flip } } : s))
+              }
+            >
+              <ArrowLeftRight />
+              <span>Flip</span>
+            </button>
+            <button
+              className="slice-action"
+              title="Clear slice plane"
+              onClick={() => setScene((s) => ({ ...s, clip: undefined }))}
+            >
+              <X />
+              <span>Clear</span>
+            </button>
+          </div>
+        )}
         {!run && !scene.isolate && (
           <SeparationDock
             scene={scene}
@@ -1210,6 +1299,10 @@ export default function Home() {
           onClose={closeOverlay}
           maleOnly={maleOnly}
           onTrack={setTrack}
+          onRestore={(next) => {
+            setRecords(next);
+            writeLocal('lessons', next);
+          }}
         />
       )}
       {overlay === 'search' && atlas && (

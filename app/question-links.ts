@@ -11,13 +11,16 @@ export const reviewMap: Record<string, number[]> = {
   'knee-stability': [4, 5, 2, 3, 2],
   'bronchial-tree': [1, 2, 3, 3, 4],
   'cardiac-flow': [1, 5, 4, 4, 5],
+  'coronary-circulation': [1, 2, 5, 4, 4],
   'lung-roots': [2, 3, 4, 5, 1],
+  'posterior-mediastinum': [2, 4, 5, 3, 2],
   'pancreatic-relations': [2, 5, 2, 4, 5],
   'mesenteric-supply': [1, 3, 3, 4, 5],
   'renal-drainage': [2, 2, 4, 5, 5],
   'pelvic-relations': [2, 1, 3, 4, 5],
   'male-pelvic-organs': [2, 4, 1, 3, 2],
   'csf-pathways': [2, 3, 5, 4, 5],
+  'cerebral-arteries': [3, 2, 4, 4, 5],
   'orbital-motility': [2, 3, 4, 5, 4],
   'larynx-neck': [3, 1, 2, 4, 5],
 };
@@ -40,8 +43,12 @@ export const connections: Record<string, string> = {
     'Move an imagined mucus plug from a segmental bronchus to its parent lobar bronchus and predict which additional territories lose their direct air supply.',
   'cardiac-flow':
     'Trace pressure backward from a narrowed mitral valve to the lung capillaries to explain why a person might become short of breath during exertion.',
+  'coronary-circulation':
+    'Compare right-dominant and left-dominant coronary trees to predict which proximal occlusion puts both the inferior wall and the AV node at risk.',
   'lung-roots':
     'On an isolated lung, use the cardiac notch and the projection below it to work out which side of the chest it occupied.',
+  'posterior-mediastinum':
+    'Trace venous blood from the lower body when the inferior vena cava is obstructed to explain how the azygos and hemiazygos veins restore return to the heart.',
   'pancreatic-relations':
     'Compare equally sized masses in the pancreatic head and tail to explain which is more likely to obstruct bile flow and cause jaundice.',
   'mesenteric-supply':
@@ -54,6 +61,8 @@ export const connections: Record<string, string> = {
     'Trace urine from the bladder neck through the prostate to explain how an enlarging gland can weaken the urinary stream.',
   'csf-pathways':
     'If only the left lateral ventricle is enlarged, explain why a blocked left interventricular foramen could spare the right lateral ventricle.',
+  'cerebral-arteries':
+    'Use the homunculus along the medial and lateral cerebral cortex to explain why an anterior cerebral artery stroke spares language and face strength.',
   'orbital-motility':
     'Compare looking down and in with looking down and out to distinguish superior oblique weakness from inferior rectus weakness.',
   'larynx-neck':

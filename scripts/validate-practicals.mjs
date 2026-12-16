@@ -82,6 +82,15 @@ const targets = new Map([
   ['Cecum', [/^Caecum$/, 1]],
   ['Transverse colon', [/^Transverse colon$/, 1]],
   ['Descending colon', [/^Descending colon$/, 1]],
+  ['Left coronary artery', [/^Left coronary artery$/, 1]],
+  ['Left circumflex artery', [/^Left circumflex artery$/, 1]],
+  ['Coronary sinus', [/^Coronary sinus$/, 1]],
+  ['Inferior vena cava', [/^Inferior vena cava$/, 1]],
+  ['Twelfth thoracic vertebra', [/^Twelfth thoracic vertebra$/, 1]],
+  ['Superior vena cava', [/^Superior vena cava$/, 1]],
+  ['Anterior cerebral artery', [/^(Right|Left) anterior cerebral artery$/, 2]],
+  ['Left middle cerebral artery', [/^(Sphenoid|Insular) part of left middle cerebral artery$/, 2]],
+  ['Posterior communicating artery', [/^(Right|Left) posterior communicating artery$/, 2]],
 ]);
 
 function getMesh(id) {

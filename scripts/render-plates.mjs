@@ -462,6 +462,16 @@ for (const sex of ['female', 'male']) {
       { yaw: 169, pitch: 11, roll: -5, fill: 0.86 },
       true,
     );
+    render(
+      'coronary-circulation',
+      pick((n) =>
+        [615, 616, 617, 618, 619, 730, 729, 727, 720, 717, 719, 718, 721, 722, 723, 724, 725, 706, 707, 708, 713].includes(
+          n,
+        ),
+      ),
+      { yaw: 24, pitch: 12, roll: -6, fill: 0.86 },
+      true,
+    );
   } else {
     const bp = (...ids) => ids.map((id) => 'FJ' + id);
     const serial = (start, end) =>
@@ -527,6 +537,37 @@ for (const sex of ['female', 'male']) {
       'pancreatic-relations',
       bp(1895, 2573, 2561, 3641, 3647, 1853, 3421, 3640, 3078),
       { yaw: 165, pitch: 8, roll: 3, fill: 0.85, lower: 1.067 },
+      true,
+    );
+    render(
+      'posterior-mediastinum',
+      bp(3174, 3175, 3154, 3155, 3156, 3131, 2563, 3427, 3441, 3659, 3645, 3416, 3434, 1981),
+      { yaw: 28, pitch: 10, roll: -4, fill: 0.86 },
+      true,
+    );
+    render(
+      'cerebral-arteries',
+      [
+        'FJ1725',
+        'FJ1725M',
+        'FJ1672',
+        'FJ1723',
+        'FJ1723M',
+        'FJ1714',
+        'FJ1714M',
+        'FJ1682',
+        'FJ1682M',
+        'FJ1654',
+        'FJ1654M',
+        'FJ1655',
+        'FJ1692',
+        'FJ1692M',
+        'FJ1660',
+        'FJ1660M',
+        'FJ1713',
+        'FJ1713M',
+      ],
+      { yaw: 24, pitch: 22, roll: 0, fill: 0.86 },
       true,
     );
   }

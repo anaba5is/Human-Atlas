@@ -973,3 +973,112 @@
   margin-top: 5px;
   font-size: 13px;
 }
+.lab-badges {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.syllabus .lab-badges b {
+  margin-left: 0;
+}
+.due-pill {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 590;
+  letter-spacing: 0.02em;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: var(--warm);
+  color: var(--accent);
+}
+.study-protocol {
+  margin: 16px 0 6px;
+  padding: 12px 15px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+}
+.study-protocol strong {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.study-protocol ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  font-size: 12.5px;
+  color: var(--body);
+}
+.study-protocol li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.study-protocol li span {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--mint);
+  color: var(--teal);
+  font-size: 10.5px;
+  font-weight: 620;
+  flex-shrink: 0;
+}
+.course-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  flex-wrap: wrap;
+}
+.course-backup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.course-backup button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  padding: 4px 8px;
+  min-height: 24px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--body);
+}
+.course-backup button:hover {
+  background: var(--over);
+  color: var(--ink);
+}
+.course-backup button svg {
+  width: 12px;
+  height: 12px;
+}
+.backup-note {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--teal);
+  font-weight: 540;
+}
+@media (max-width: 730px) {
+  .course-note {
+    justify-content: center;
+    text-align: center;
+  }
+}

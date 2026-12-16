@@ -278,7 +278,8 @@ export function Layers({
           </button>
         ) : (
           <span>
-            <b>{visibleCount.toLocaleString('en-US')}</b> {'visible parts'}
+            <b>{visibleCount.toLocaleString('en-US')}</b>{' '}
+            {visibleCount === 1 ? 'visible part' : 'visible parts'}
           </span>
         )}
         <button onClick={() => preset('default')}>{'Reset'}</button>

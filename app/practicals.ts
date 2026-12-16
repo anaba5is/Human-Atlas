@@ -7,6 +7,7 @@ import {
   larynxNeck,
   malePelvis,
 } from './lessons/regions.ts';
+import { coronaryCirculation, posteriorMediastinum, cerebralArteries } from './lessons/preclinical.ts';
 
 export type PracticalStep = {
   title: string;
@@ -1551,7 +1552,9 @@ export const PRACTICALS: Practical[] = [
   kneePractical,
   bronchialTree,
   cardiacPractical,
+  coronaryCirculation,
   lungPractical,
+  posteriorMediastinum,
   pancreasPractical,
   colonPractical,
   kidneyPractical,
@@ -1559,5 +1562,6 @@ export const PRACTICALS: Practical[] = [
   pelvicPractical,
   larynxNeck,
   csfPractical,
+  cerebralArteries,
   orbitalPractical,
 ];

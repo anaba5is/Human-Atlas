@@ -411,6 +411,7 @@ export default function AnatomyScene(props: Props) {
     renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.94;
+    renderer.localClippingEnabled = true;
     canvas.setAttribute(
       'aria-label',
       'Interactive human anatomy. Drag to orbit, Shift-drag to pan, pinch or scroll to zoom, and tap a structure to inspect it.',
@@ -446,6 +447,11 @@ export default function AnatomyScene(props: Props) {
       ]),
     );
     const normalColors = new Map([...materials].map(([id, m]) => [id, m.color.clone()]));
+    const clipPlane = new T.Plane(new T.Vector3(0, -1, 0), 0);
+    const clipPlanes = [clipPlane];
+    const noClipPlanes: T.Plane[] = [];
+    const clipBounds = new T.Box3();
+    let clipActive = false;
     const geometries: T.BufferGeometry[] = [];
     const maskMaterial = focusPass(selectionTexture, true);
     const hatchMaterial = focusPass(selectionTexture, false);
@@ -639,6 +645,7 @@ export default function AnatomyScene(props: Props) {
         !s.hideHints &&
         !s.monochrome &&
         !s.isolate &&
+        !s.clip &&
         amount === 0 &&
         active === undefined &&
         !s.dissection;
@@ -685,6 +692,33 @@ export default function AnatomyScene(props: Props) {
         }
       }
       guides.finish();
+      const shouldClip = !!s.clip && amount <= EXPLORE_END && !s.hideHints && visibleIndices.length > 0;
+      clipBounds.makeEmpty();
+      if (shouldClip && s.clip) {
+        for (const i of visibleIndices) {
+          if (hasSolid && parts[i].system === 'integumentary') continue;
+          clipBounds.union(translated[i]);
+        }
+        if (clipBounds.isEmpty()) {
+          for (const i of visibleIndices) clipBounds.union(translated[i]);
+        }
+        if (!clipBounds.isEmpty()) {
+          const { axis, position, flip } = s.clip;
+          const t = T.MathUtils.clamp(position, 0, 1);
+          const minVal = clipBounds.min[axis];
+          const maxVal = clipBounds.max[axis];
+          const pad = Math.max(0.002, (maxVal - minVal) * 0.01);
+          const coord = T.MathUtils.lerp(minVal - pad, maxVal + pad, t);
+          const sign = flip ? 1 : -1;
+          clipPlane.normal.set(axis === 'x' ? sign : 0, axis === 'y' ? sign : 0, axis === 'z' ? sign : 0);
+          clipPlane.constant = -sign * coord;
+        }
+      }
+      clipActive = shouldClip && !clipBounds.isEmpty();
+      const targetPlanes = clipActive ? clipPlanes : noClipPlanes;
+      for (const material of materials.values()) {
+        if (material.clippingPlanes !== targetPlanes) material.clippingPlanes = targetPlanes;
+      }
       shadow.visible =
         !s.isolate &&
         !s.only &&
@@ -748,10 +782,13 @@ export default function AnatomyScene(props: Props) {
         if (distance > nearest) break;
         intersections.length = 0;
         raycaster.intersectObject(pickers[i]!, false, intersections);
-        if (intersections.length && intersections[0].distance < nearest) {
+        for (const hit of intersections) {
+          if (hit.distance >= nearest) break;
+          if (clipActive && clipPlane.distanceToPoint(hit.point) < 0) continue;
           index = i;
-          point.copy(intersections[0].point);
-          nearest = intersections[0].distance;
+          point.copy(hit.point);
+          nearest = hit.distance;
+          break;
         }
       }
       if (index >= 0) return { index, point };
@@ -1024,7 +1061,8 @@ export default function AnatomyScene(props: Props) {
         lastParts?.dissection !== s.dissection ||
         lastParts?.offsets !== s.offsets ||
         lastParts?.focus !== s.focus ||
-        lastParts?.hideHints !== s.hideHints;
+        lastParts?.hideHints !== s.hideHints ||
+        lastParts?.clip !== s.clip;
       if (!inventory || locating) overview = false;
       if (fitAll) overview = true;
       inventoryChanged = membersChanged = false;

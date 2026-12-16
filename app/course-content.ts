@@ -207,7 +207,7 @@ export const BLOCKS: CourseBlock[] = [
     summary:
       'Trace air and blood through the chest, then work backward from a narrowed valve to the vessels under pressure.',
     systems: ['Respiratory', 'Cardiovascular', 'Lymphatic'],
-    lessons: ['bronchial-tree', 'cardiac-flow', 'lung-roots'],
+    lessons: ['bronchial-tree', 'cardiac-flow', 'coronary-circulation', 'lung-roots', 'posterior-mediastinum'],
     sections: [
       {
         title: 'Follow air from trachea to alveolus',
@@ -228,6 +228,10 @@ export const BLOCKS: CourseBlock[] = [
       {
         title: 'Read the lung from its medial surface',
         text: 'The right lung has three lobes and the left has two. The lingula projects from the left upper lobe beside the heart. The hilum is the opening on the medial surface, and the root is the bundle of structures passing through it. The right pulmonary artery crosses in front of the right main bronchus. Its left counterpart arches above the left main bronchus. Lymph from each lung passes through hilar nodes toward nodes near the tracheal bifurcation.',
+      },
+      {
+        title: 'Match diaphragmatic hiatuses and venous bypasses',
+        text: 'Three major conduits cross the diaphragm at distinct vertebral levels: the inferior vena cava pierces the central tendon at T8, the esophagus traverses the muscular right crus at T10 with the vagal trunks, and the descending aorta passes behind the median arcuate ligament at T12 with the thoracic duct and azygos vein. Along the spine, the azygos and hemiazygos veins bridge the inferior and superior venae cavae.',
       },
     ],
     sources: [
@@ -376,7 +380,7 @@ export const BLOCKS: CourseBlock[] = [
     summary:
       'Follow the airway, cerebrospinal fluid and cranial nerves through the narrow passages of the head and neck.',
     systems: ['Airway', 'Cranial nerves', 'Central nervous system', 'Vision'],
-    lessons: ['larynx-neck', 'csf-pathways', 'orbital-motility'],
+    lessons: ['larynx-neck', 'csf-pathways', 'cerebral-arteries', 'orbital-motility'],
     sections: [
       {
         title: 'Build a transverse map of the neck',
@@ -397,6 +401,10 @@ export const BLOCKS: CourseBlock[] = [
       {
         title: 'Use eye position to isolate a muscle',
         text: 'The lateral rectus moves the eye outward and receives cranial nerve VI, the abducens. Superior oblique receives cranial nerve IV, the trochlear. Cranial nerve III, the oculomotor, supplies the other four muscles that move the globe. Vertical actions depend on eye position. With the eye turned inward, superior oblique is especially effective at looking down. With the eye turned outward, inferior rectus predominates. Identify each muscle and trace its line of pull.',
+      },
+      {
+        title: 'Map the Circle of Willis to stroke deficits',
+        text: 'At the base of the brain, the internal carotid arteries and the vertebrobasilar trunk join through the anterior and posterior communicating arteries. Arterial junctions such as the anterior and posterior communicating sites are classic locations for saccular aneurysms. Cortical occlusions produce recognizable patterns: anterior cerebral artery strokes affect the contralateral leg, middle cerebral artery strokes impair the contralateral face, arm and dominant-hemisphere language, and posterior cerebral artery strokes cause contralateral homonymous hemianopsia.',
       },
     ],
     sources: [

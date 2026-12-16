@@ -68,8 +68,16 @@ export type StudyRecord = {
   lastStudy?: number;
   lastTest?: number;
   round?: number;
-  total?:number;
+  total?: number;
+  streak?: number;
+  nextReview?: number;
 };
+const REVIEW_DAYS = [1, 3, 7, 14, 30];
+const DAY_MS = 86_400_000;
+export function isDueForReview(record: StudyRecord | undefined, now = Date.now()): boolean {
+  if (record?.score == null) return false;
+  return (record.misses?.length ?? 0) > 0 || (record.nextReview != null && record.nextReview <= now);
+}
 export type RecordsByLesson = Record<string, StudyRecord>;
 export function begin(
   lesson: LessonSet,
@@ -115,9 +123,18 @@ export function recordSession(old: StudyRecord | undefined, run: Session, now = 
   if (phase === 'results') {
     record.misses = order.filter((_, i) => !attempts[i]?.ok);
     record.lastTest = now;
+    if (record.misses.length === 0) {
+      const nextStreak = (old?.streak ?? 0) + 1;
+      const days = REVIEW_DAYS[Math.min(nextStreak - 1, REVIEW_DAYS.length - 1)];
+      record.streak = nextStreak;
+      record.nextReview = now + days * DAY_MS;
+    } else {
+      record.streak = 0;
+      record.nextReview = now + DAY_MS;
+    }
     if (!retry) {
       record.score = order.length - record.misses.length;
-      record.total=order.length;
+      record.total = order.length;
       record.best = Math.max(record.best ?? 0, record.score);
       record.attempts = (record.attempts ?? 0) + 1;
       record.round = lesson.round;

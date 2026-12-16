@@ -611,3 +611,113 @@
     bottom: 9px;
   }
 }
+/* 3-axis slice plane bar */
+.studio.slicing {
+  --floor: 152px;
+}
+.studio.dissecting.slicing {
+  --floor: 196px;
+}
+.slice-bar.float {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 12px;
+  max-width: 100%;
+  box-shadow: var(--shadow-float);
+}
+.slice-axes {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  background: var(--fill);
+  border-radius: 8px;
+  padding: 2px;
+}
+.slice-axes button {
+  height: 27px;
+  min-height: 27px;
+  font-size: 11.5px;
+  padding-inline: 9px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.slice-axes button:hover {
+  color: var(--ink);
+}
+.slice-axes button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+}
+.slice-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 4px;
+}
+.slice-range input {
+  cursor: ew-resize;
+  accent-color: var(--solid);
+  margin: 0;
+  min-width: 0;
+  width: clamp(86px, 10vw, 148px);
+  height: 18px;
+}
+.slice-range output {
+  min-width: 31px;
+  text-align: right;
+  font-size: 11.5px;
+  font-weight: 530;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.slice-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 29px;
+  min-height: 29px;
+  padding-inline: 9px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  color: var(--body);
+}
+.slice-action svg {
+  width: 13px;
+  height: 13px;
+}
+.slice-action:hover {
+  background: var(--over);
+  color: var(--ink);
+}
+.slice-action[aria-pressed='true'] {
+  background: var(--mint);
+  color: var(--teal);
+}
+@media (max-width: 850px) {
+  .studio.slicing {
+    --floor: 124px;
+  }
+  .studio.dissecting.slicing {
+    --floor: 164px;
+  }
+  .slice-bar.float {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px;
+  }
+  .slice-axes button {
+    padding-inline: 7px;
+    font-size: 11px;
+  }
+  .slice-action span {
+    display: none;
+  }
+  .slice-action {
+    padding-inline: 7px;
+  }
+}

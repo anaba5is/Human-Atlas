@@ -145,7 +145,7 @@ export function Inventory({
       <div className="index-nav">
         <span>
           {ordered.length
-            ? `${start + 1}–${start + shown.length} of ${ordered.length.toLocaleString('en-US')}`
+            ? `List ${start + 1}–${start + shown.length} of ${ordered.length.toLocaleString('en-US')}`
             : 'No matches'}
         </span>
         {hidden > 0 && (
