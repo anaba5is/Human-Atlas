@@ -1,4 +1,4 @@
-import { defaultVisible, type Atlas, type SceneState, type Sex, type SystemId } from './anatomy';
+import { defaultVisible, type Atlas, type SceneState, type Sex, type SystemId } from './anatomy.ts';
 import type { Practical } from './practicals';
 
 export function readLocal<T>(key: string, fallback: T): T {
@@ -17,9 +17,10 @@ export function writeLocal<T>(key: string, value: T) {
 }
 export function initial(sex: Sex): SceneState {
   const visible = defaultVisible(sex);
-  if (sex === 'female') visible.push('integumentary');
+  if (sex === 'female') visible.push('integumentary', 'borrowed', 'donor-muscle');
   return {
     visible,
+    skinOpacity: sex === 'female' ? 0.14 : 0.09,
     selected: [],
     rotate: false,
     isolate: false,
@@ -48,18 +49,29 @@ export function visibleIds(atlas: Atlas, scene: SceneState) {
     .map((p) => p.id);
 }
 export type Attempt = { ok: boolean; label: string; option?: number };
+export type LessonSet = Practical & { modules?: Practical[]; round?: number };
 export type Session = {
-  lesson: Practical;
+  lesson: LessonSet;
   phase: 'learn' | 'quiz' | 'results';
   index: number;
   order: number[];
   attempts: Attempt[];
   retry: boolean;
 };
-export type StudyRecord = { step?: number; read?: boolean; score?: number; misses?: number[] };
+export type StudyRecord = {
+  step?: number;
+  read?: boolean;
+  score?: number;
+  misses?: number[];
+  attempts?: number;
+  best?: number;
+  lastStudy?: number;
+  lastTest?: number;
+  round?: number;
+};
 export type RecordsByLesson = Record<string, StudyRecord>;
 export function begin(
-  lesson: Practical,
+  lesson: LessonSet,
   phase: 'learn' | 'quiz' = 'learn',
   step = 0,
   retry?: number[],
@@ -68,13 +80,57 @@ export function begin(
   const index = phase === 'learn' ? Math.max(0, Math.min(lesson.steps.length - 1, Math.trunc(step) || 0)) : 0;
   return { lesson, phase, index, order, attempts: [], retry: !!retry?.length };
 }
+export function sourceLesson(run: Session) {
+  return run.lesson.modules?.[run.order[run.index]] ?? run.lesson;
+}
+
+// Rotate the question per unit across five rounds. Grouping by model limits downloads.
+export function mixedSet(units: Practical[], round = 0): LessonSet {
+  const n = Math.max(0, Math.trunc(round) || 0) % 5;
+  const rotated = [...units.slice(n), ...units.slice(0, n)];
+  const modules = rotated.sort((a, b) => a.sex.localeCompare(b.sex));
+  return {
+    id: 'mixed',
+    title: 'Cumulative practical',
+    summary: 'One question from each unit',
+    minutes: 12,
+    region: 'All regions',
+    sex: modules[0].sex,
+    objectives: [],
+    steps: [],
+    sources: [],
+    modules,
+    round: n,
+    questions: modules.map((m) => m.questions[(units.indexOf(m) + n) % m.questions.length]),
+  };
+}
+export function recordSession(old: StudyRecord | undefined, run: Session, now = Date.now()): StudyRecord {
+  const { lesson, phase, index, order, attempts, retry } = run;
+  const record = { ...old, lastStudy: now };
+  if (phase === 'learn') {
+    record.step = index;
+    record.read = index === lesson.steps.length - 1;
+  }
+  if (phase === 'results') {
+    record.misses = order.filter((_, i) => !attempts[i]?.ok);
+    record.lastTest = now;
+    if (!retry) {
+      record.score = order.length - record.misses.length;
+      record.best = Math.max(record.best ?? 0, record.score);
+      record.attempts = (record.attempts ?? 0) + 1;
+      record.round = lesson.round;
+    }
+  }
+  return record;
+}
+
 export function lessonScene(run: Session, reset: number): SceneState {
   const { phase, lesson, index, order } = run;
   const step = phase === 'learn' ? lesson.steps[index] : null;
   const question = lesson.questions[order[index]];
   const target = step ?? question;
   return {
-    ...initial(lesson.sex),
+    ...initial(sourceLesson(run).sex),
     view: 'front',
     only: target.only,
     focus: target.focus ?? target.only,

@@ -3,6 +3,7 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { getRegions, prepareAtlas } from '../app/discovery.ts';
+import { fitFemaleChunk } from '../app/female-fit.ts';
 
 const folder = new URL('../public/plates/', import.meta.url);
 const models = new URL('../public/models/', import.meta.url);
@@ -54,6 +55,19 @@ const palette = {
 function pigment(part) {
   const n = Number(part.id.replace('HRAF', ''));
   const label = part.name.toLowerCase();
+  if (n === 26) return 0xeee6da;
+  if (n === 28) return 0x152329;
+  if (n === 39) return 0x386462;
+  if (n === 67) return 0xe2b970;
+  if (n === 391 || n === 393) return 0xd5826a;
+  if (n === 905 || n === 906) return 0xa35b47;
+  if (n === 904 || n === 908) return 0xbc8764;
+  if (n === 910) return 0x85a4a5;
+  if (/^FJ(1730|1731|1738|1752|1767|1814)$/.test(part.id)) return 0x568da9;
+  if (part.id === 'FJ1506') return 0xca7152;
+  if (part.id === 'FJ1500') return 0xb45845;
+  if (part.id === 'FJ1508') return 0x9d4236;
+  if (part.id === 'FJ1507') return 0xc98866;
   if (n === 406 || n === 407) return 0xb16d68;
   if (n >= 408 && n <= 415) return 0xc44c4b;
   if (n >= 423 && n <= 426) return 0xe6bb89;
@@ -103,7 +117,7 @@ function project(
   ids,
   width,
   height,
-  { yaw = 0, pitch = 0, roll = 0, fill = 0.9, kidney = false },
+  { yaw = 0, pitch = 0, roll = 0, fill = 0.9, kidney = false, lower = -Infinity, upper = Infinity },
 ) {
   const rotate = basis(yaw, pitch, roll);
   const visible = new Set(ids);
@@ -116,22 +130,25 @@ function project(
   const items = atlas.parts
     .filter((p) => visible.has(p.id))
     .map((p) => {
-      const file = (files[p.chunk] ??= readFileSync(
-        new URL(atlas.chunks[p.chunk].url.split('/').pop(), models),
-      ));
+      if (!files[p.chunk]) {
+        const buffer = readFileSync(new URL(atlas.chunks[p.chunk].url.split('/').pop(), models));
+        fitFemaleChunk(atlas, p.chunk, buffer.buffer, buffer.byteOffset);
+        files[p.chunk] = buffer;
+      }
+      const file = files[p.chunk];
       const positions = new Float32Array(file.buffer, file.byteOffset + p.positions, p.vertexCount * 3);
       const normals = new Int16Array(file.buffer, file.byteOffset + p.normals, p.vertexCount * 3);
       const indices = new Uint32Array(file.buffer, file.byteOffset + p.indices, p.indexCount);
       const v = new Float32Array(p.vertexCount * 6);
-      // End the specimen just below the UPJ. Keeping the entire ureter here
-      // would force the much smaller calyces out of focus.
-      const clip = kidney && p.id === 'HRAF0592' ? new Float32Array(p.vertexCount) : null;
+      // Trim long shafts and vessels to the dissection window. Coordinates
+      // are in the same world-space meters as the original model.
+      const clip = lower > -Infinity || upper < Infinity ? new Float32Array(p.vertexCount) : null;
       for (let i = 0; i < p.vertexCount; i++) {
         const j = i * 3;
         const [x, y, z] = rotate(positions[j], positions[j + 1], positions[j + 2]);
         const [nx, ny, nz] = rotate(normals[j], normals[j + 1], normals[j + 2]);
         v.set([x, y, z, nx / 32767, ny / 32767, nz / 32767], i * 6);
-        if (clip && (clip[i] = positions[j + 1] - 0.987) < 0) continue;
+        if (clip && (clip[i] = Math.min(positions[j + 1] - lower, upper - positions[j + 1])) < 0) continue;
         x0 = Math.min(x, x0);
         x1 = Math.max(x, x1);
         y0 = Math.min(y, y0);
@@ -401,13 +418,56 @@ for (const sex of ['female', 'male']) {
     render(
       'renal-drainage',
       pick((n) => n >= 556 && n <= 592),
-      { yaw: -31, pitch: 24, roll: 15, fill: 0.86, kidney: true },
+      { yaw: -31, pitch: 24, roll: 15, fill: 0.86, kidney: true, lower: 0.987 },
       true,
     );
     render(
       'pelvic-relations',
       pick((n) => (n >= 408 && n <= 415) || [425, 426, 432, 433, 435, 436, 437, 438, 441].includes(n)),
       { yaw: -176, pitch: 28, roll: 0, fill: 0.86 },
+      true,
+    );
+    render(
+      'orbital-motility',
+      pick((n) => [26, 28, 39, 67, 388, 389, 390, 391, 392, 393].includes(n)),
+      { yaw: 41, pitch: 17, roll: 13, fill: 0.84 },
+      true,
+    );
+    render(
+      'knee-stability',
+      pick((n) => [904, 905, 906, 908].includes(n) || (n >= 910 && n <= 928)),
+      { yaw: 157, pitch: 0, roll: 9, fill: 0.84, lower: 0.349, upper: 0.492 },
+      true,
+    );
+    render(
+      'mesenteric-supply',
+      pick((n) =>
+        [
+          514, 517, 518, 519, 520, 521, 522, 523, 525, 526, 673, 674, 675, 676, 678, 679, 680, 681, 682, 683,
+          684,
+        ].includes(n),
+      ),
+      { yaw: 169, pitch: 11, roll: -5, fill: 0.86 },
+      true,
+    );
+  } else {
+    const bp = (...ids) => ids.map((id) => 'FJ' + id);
+    render(
+      'csf-pathways',
+      bp(1730, 1731, 1738, 1752, 1767, 1814, 1770, 1775, 1769, 1781),
+      { yaw: -61, pitch: 16, roll: -7, fill: 0.86 },
+      true,
+    );
+    render(
+      'rotator-cuff',
+      bp(3362, 3368, 3384, 1506, 1500, 1508, 1504, 1507),
+      { yaw: -159, pitch: 8, roll: 4, fill: 0.86, lower: 1.252 },
+      true,
+    );
+    render(
+      'pancreatic-relations',
+      bp(1895, 2573, 2561, 3641, 3647, 1853, 3421, 3640, 3078),
+      { yaw: 165, pitch: 8, roll: 3, fill: 0.85, lower: 1.067 },
       true,
     );
   }

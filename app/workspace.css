@@ -1,0 +1,322 @@
+/* Anatomy layout and inventory */
+.view-float[hidden] {
+  display: none;
+}
+.separation {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  gap: 2px;
+  max-width: 100%;
+  box-shadow: var(--shadow-float);
+}
+.layout-choice {
+  padding: 10px 13px;
+  gap: 7px;
+  min-height: 37px;
+  font-size: 12.5px;
+  line-height: 1.15;
+  border-radius: 9px;
+  color: var(--muted);
+}
+.layout-choice svg {
+  width: 16px;
+  height: 16px;
+}
+.layout-choice[aria-pressed='true'] {
+  color: var(--on-solid);
+  background: var(--solid);
+}
+.layout-choice[aria-pressed='false']:hover {
+  color: var(--ink);
+  background: var(--over);
+}
+.spacing {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-right: 1px solid var(--line);
+  margin-right: 2px;
+  padding: 0 12px 0 9px;
+  min-width: 62px;
+}
+.spacing output,
+.opacity-control output {
+  min-width: 31px;
+  text-align: right;
+  font-size: 11.5px;
+  font-weight: 530;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.spacing input,
+.opacity-control input {
+  cursor: ew-resize;
+  accent-color: var(--solid);
+  margin: 0;
+  min-width: 0;
+  width: clamp(82px, 9vw, 143px);
+  height: 19px;
+}
+.opacity-control input {
+  flex: 1;
+  width: auto;
+  height: 16px;
+}
+.opacity-control {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 3px 17px 9px;
+}
+.opacity-control output {
+  min-width: 28px;
+}
+.inventory-index {
+  height: calc(100% - var(--head) - 2 * var(--gap));
+}
+.index-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 9px 11px 9px 17px;
+}
+.index-heading .back-link {
+  color: var(--ink);
+  font-weight: 560;
+}
+.piece-filter {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 39px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--muted);
+  margin: 0 14px;
+  flex-shrink: 0;
+}
+.piece-filter:focus-within {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px var(--mint);
+}
+.piece-filter input {
+  min-width: 0;
+  flex: 1;
+  color: var(--ink);
+  border: 0;
+  outline: 0;
+  background: none;
+  padding: 0;
+  font-size: 13px;
+}
+.piece-filter svg {
+  width: 16px;
+}
+.inventory-index .presets {
+  margin: 8px 14px;
+}
+.index-nav {
+  display: flex;
+  align-items: center;
+  padding: 4px 11px 6px 17px;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--line);
+}
+.index-nav span {
+  margin-right: auto;
+}
+.index-nav .icon-button {
+  width: 27px;
+  height: 27px;
+}
+.index-nav svg {
+  width: 15px;
+  height: 15px;
+}
+.index-nav .restore-index {
+  font-size: 11px;
+  color: var(--accent);
+  margin-inline-end: 5px;
+}
+.part-list {
+  padding-top: 5px;
+}
+.part-list button {
+  width: 100%;
+  padding: 10px 8px;
+  justify-content: flex-start;
+  gap: 11px;
+  border-radius: 9px;
+  text-align: start;
+  color: var(--body);
+  font-weight: 480;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.part-list button:hover {
+  background: var(--soft);
+}
+.part-list button[aria-pressed='true'] {
+  background: var(--mint);
+  color: var(--teal);
+}
+.part-list small {
+  display: block;
+  font-size: 10.5px;
+  margin-top: 4px;
+  font-weight: 420;
+  color: var(--muted);
+}
+.studio.has-inventory {
+  --top-edge: calc(var(--head) + 54px);
+  --floor: 102px;
+}
+.inventory-status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: space-between;
+  position: absolute;
+  top: calc(var(--head) + 13px);
+  left: var(--start);
+  right: var(--end);
+  padding: 3px 7px;
+  height: 30px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.inventory-status span:first-child {
+  font-weight: 560;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.studio:not(.has-layers) .inventory-status {
+  left: 120px;
+}
+.has-inventory .gestures {
+  font-size: 11px;
+}
+.has-inventory .stage-grain {
+  display: none;
+}
+.has-inventory .model-caption,
+.has-inventory .region-label {
+  display: none;
+}
+.has-inventory .tools button[disabled] {
+  display: none;
+}
+.has-detail .separation .spacing {
+  max-width: 132px;
+}
+.has-detail .separation .spacing input {
+  width: 72px;
+  flex-shrink: 1;
+}
+.has-detail .layout-choice {
+  font-size: 12px;
+  padding: 9px 10px;
+}
+@media (max-width: 1220px) {
+  .has-detail .spacing output {
+    display: none;
+  }
+  .has-detail .spacing {
+    max-width: 90px;
+  }
+  .has-detail .layout-choice span {
+    display: none;
+  }
+  .has-detail .layout-choice {
+    padding-inline: 13px;
+  }
+}
+@media (max-width: 850px) {
+  .separation {
+    gap: 0;
+  }
+  .spacing {
+    padding-inline: 6px;
+    min-width: 45px;
+    flex: 1;
+  }
+  .spacing input {
+    width: min(100%, 120px);
+  }
+  .layout-choice {
+    padding-inline: 10px;
+  }
+  .part-list button {
+    min-height: 48px;
+  }
+  .piece-filter input {
+    font-size: 16px;
+  }
+  .studio.has-inventory {
+    --floor: 82px;
+    --top-edge: calc(var(--head) + 61px);
+  }
+  .studio.has-inventory:not(.has-layers) .inventory-status {
+    left: 106px;
+    right: 9px;
+    top: calc(var(--head) + 16px);
+  }
+  .has-inventory .stage-bottom {
+    display: flex;
+  }
+  .has-inventory.has-detail .stage-bottom {
+    display: none;
+  }
+}
+@media (max-width: 550px) {
+  .layout-choice {
+    padding-inline: 8px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .spacing output {
+    display: none;
+  }
+  .layout-choice svg {
+    width: 14px;
+    height: 14px;
+  }
+  .spacing {
+    max-width: 72px;
+  }
+  .stage-bottom {
+    inset-inline: 10px;
+  }
+  .inventory-status span:last-child {
+    font-size: 10px;
+    max-width: 105px;
+  }
+  .studio.has-inventory.has-detail {
+    --floor: min(43dvh, 360px);
+  }
+}
+@media (max-width: 375px) {
+  .layout-choice:not([aria-pressed='true']) svg {
+    display: none;
+  }
+  .spacing {
+    max-width: 64px;
+  }
+  .stage-bottom {
+    inset-inline: 5px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .studio.has-inventory {
+    --floor: 61px;
+  }
+}

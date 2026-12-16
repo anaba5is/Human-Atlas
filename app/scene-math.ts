@@ -57,7 +57,7 @@ export function fitDistance(boxes: readonly Box3[], frame: Aperture, view: Pose,
   return required;
 }
 
-type Scope = 'body' | 'context' | 'detail' | 'inventory';
+type Scope = 'body' | 'context' | 'detail' | 'separated' | 'inventory';
 export class Navigation {
   private current = pose();
   private goal = pose();
@@ -74,6 +74,8 @@ export class Navigation {
   private speed = 16;
   private initialized = false;
   private kind: Scope = 'body';
+  private itemSize = 0;
+  private home = 1;
   readonly camera = new PerspectiveCamera(34, 1, 0.0005, 120);
 
   constructor() {
@@ -90,11 +92,15 @@ export class Navigation {
     return this.frame.width / this.frame.height;
   }
 
+  get viewport() {
+    return this.frame;
+  }
+
   setVisible(boxes: readonly Box3[]) {
     this.visible = boxes;
   }
 
-  fit(boxes: readonly Box3[], kind: Scope, view: View, angle?: number, keepPose = false) {
+  fit(boxes: readonly Box3[], kind: Scope, view: View, angle?: number, keepPose = false, keepOrbit = false) {
     if (!boxes.length) return;
     const goal = this.goal;
     const relative = goal.distance / this.fitted;
@@ -102,8 +108,8 @@ export class Navigation {
     this.bounds.makeEmpty();
     for (const box of boxes) this.bounds.union(box);
     this.bounds.getCenter(this.center);
-    if (!keepPose) {
-      goal.center.copy(this.center);
+    if (!keepPose) goal.center.copy(this.center);
+    if (!keepPose && !keepOrbit) {
       const yaw =
         angle ?? { front: 0, 'three-quarter': 23, side: 90, back: 180, superior: 0, inferior: 0 }[view];
       const turn = radians(yaw) - this.current.yaw;
@@ -134,7 +140,74 @@ export class Navigation {
     }
   }
 
+  /** A catalog is a pan-and-zoom surface with a fixed frontal projection.
+   * Fit shows the entire grid, while Browse starts on its first readable row. */
+  inventory(
+    width: number,
+    height: number,
+    cell: number,
+    mode: 'browse' | 'fit' | 'keep' | 'locate',
+    target?: { x: number; y: number },
+  ) {
+    const { goal, frame } = this;
+    const entered = this.kind !== 'inventory';
+    const zoom = entered ? 1 : goal.distance / this.home;
+    this.kind = 'inventory';
+    this.itemSize = cell;
+    this.bounds.min.set(-width / 2, -height / 2, 0);
+    this.bounds.max.set(width / 2, height / 2, 0);
+    this.center.set(0, 0, 0);
+    this.fitted = (Math.max(width / frame.width, height / frame.height) * frame.focal) / 0.985;
+    this.home = Math.min(
+      this.fitted,
+      Math.max((width * frame.focal) / frame.width / 0.985, (cell * frame.focal) / 270),
+    );
+    goal.pitch = goal.yaw = 0;
+    if (mode === 'fit') {
+      goal.center.set(0, 0, 0);
+      goal.distance = this.fitted;
+    } else if (entered || mode === 'browse') {
+      goal.distance = this.home;
+      goal.center.set(0, height / 2, 0);
+    } else {
+      goal.distance = this.zoomLimit(this.home * zoom);
+    }
+    if (target && mode !== 'fit') {
+      if (mode === 'locate') {
+        goal.distance = Math.min(goal.distance, this.home);
+        goal.center.set(target.x, target.y, 0);
+      } else {
+        const dx = Math.max(0, (frame.width * goal.distance) / frame.focal - cell) / 2;
+        const dy = Math.max(0, (frame.height * goal.distance) / frame.focal - cell) / 2;
+        goal.center.x = clamp(goal.center.x, target.x - dx, target.x + dx);
+        goal.center.y = clamp(goal.center.y, target.y - dy, target.y + dy);
+      }
+    }
+    this.clampCenter();
+    this.speed = 19;
+    this.initialized = true;
+    // Reflowing a long grid shouldn't fly through hundreds of unrelated rows.
+    if (
+      entered ||
+      mode === 'fit' ||
+      mode === 'browse' ||
+      (mode === 'locate' &&
+        goal.center.distanceTo(this.current.center) > ((this.home * frame.height) / frame.focal) * 1.5)
+    )
+      this.step(0, true);
+  }
+
+  gridProjection() {
+    const scale = this.frame.focal / this.current.distance;
+    return {
+      x: this.width / 2 - this.shiftX - this.current.center.x * scale,
+      y: this.height / 2 - this.shiftY + this.current.center.y * scale,
+      scale,
+    };
+  }
+
   orbit(yaw: number, pitch: number, immediate = false) {
+    if (this.kind === 'inventory') return;
     this.goal.yaw += yaw;
     const pitchLimit = Math.max(Math.abs(this.goal.pitch), limit);
     this.goal.pitch = clamp(this.goal.pitch + pitch, -pitchLimit, pitchLimit);
@@ -148,6 +221,12 @@ export class Navigation {
 
   private clampCenter() {
     const { center, distance } = this.goal;
+    if (this.kind === 'inventory') {
+      const dx = Math.max(0, this.bounds.max.x - (this.frame.width * distance) / this.frame.focal / 2);
+      const dy = Math.max(0, this.bounds.max.y - (this.frame.height * distance) / this.frame.focal / 2);
+      center.set(clamp(center.x, -dx, dx), clamp(center.y, -dy, dy), 0);
+      return;
+    }
     if (!this.bounds.isEmpty()) this.bounds.clampPoint(center, center);
     // At high magnification an overall body box contains empty space, e.g.
     // beside the head. Keep at least one visible part within reach.
@@ -176,7 +255,15 @@ export class Navigation {
   }
 
   private zoomLimit(distance: number) {
-    const min = this.kind === 'inventory' ? 0.08 : clamp(this.fitted / 55, 0.003, 0.05);
+    if (this.kind === 'inventory') {
+      const max = Math.min(this.fitted, 2.3 * this.home);
+      const min = Math.min(
+        this.home,
+        (this.itemSize * this.frame.focal) / Math.min(480, 0.9 * this.frame.width, 0.9 * this.frame.height),
+      );
+      return clamp(distance, min, max);
+    }
+    const min = clamp(this.fitted / 55, 0.003, 0.05);
     return clamp(distance, min, this.fitted * 2.8);
   }
 
@@ -217,7 +304,7 @@ export class Navigation {
     const goal = this.goal;
     const next = this.zoomLimit(goal.distance * factor);
     if (next === goal.distance) return;
-    if (x !== undefined && y !== undefined && next < goal.distance) {
+    if (x !== undefined && y !== undefined && (next < goal.distance || this.kind === 'inventory')) {
       // An actual hit anchors the surface under the cursor. If the pointer is
       // between structures, use the focus plane instead of moving into space.
       const t = 1 - next / goal.distance;
@@ -229,7 +316,7 @@ export class Navigation {
           .addScaledVector(right, (x - this.frame.x) * scale)
           .addScaledVector(up, (this.frame.y - y) * scale);
       }
-    } else if (next > goal.distance) {
+    } else if (next > goal.distance && this.kind !== 'inventory') {
       // On the way out, naturally return to a centered overall view.
       goal.center.lerp(
         this.center,
@@ -259,11 +346,15 @@ export class Navigation {
     this.shiftX = mix(this.shiftX, tx, 0.05);
     this.shiftY = mix(this.shiftY, ty, 0.05);
     const { camera } = this;
-    camera.near = clamp(current.distance * 0.002, 0.0001, 0.007);
-    camera.far = Math.max(120, current.distance * 3);
+    // Retain real lighting and geometry but suppress edge foreshortening in
+    // the inventory. Scaling focal length and distance together holds pixel size.
+    camera.zoom = this.kind === 'inventory' ? 48 : 1;
+    camera.near =
+      this.kind === 'inventory' ? current.distance * 24 : clamp(current.distance * 0.002, 0.0001, 0.007);
+    camera.far = Math.max(120, current.distance * (camera.zoom + 3));
     camera.setViewOffset(this.width, this.height, this.shiftX, this.shiftY, this.width, this.height);
     camera.position
-      .setFromSphericalCoords(current.distance, Math.PI / 2 - current.pitch, current.yaw)
+      .setFromSphericalCoords(current.distance * camera.zoom, Math.PI / 2 - current.pitch, current.yaw)
       .add(current.center);
     camera.lookAt(current.center);
     camera.updateMatrixWorld();

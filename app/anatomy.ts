@@ -1,8 +1,3 @@
-import {SYSTEMS_AR,EDITIONS_AR} from './anatomy-ar';
-import {EXPLANATIONS_AR} from './explanations-ar';
-import TERMS_AR from './terms-ar.json';
-import type {Language} from './i18n';
-
 export type SystemId = 'skeletal'|'muscular'|'arterial'|'venous'|'nervous'|'digestive'|'respiratory'|'urinary'|'reproductive'|'lymphatic'|'endocrine'|'integumentary'|'connective'|'sensory'|'cardiac'|'pregnancy'|'brain'|'borrowed'|'donor-muscle';
 export type Sex = 'male'|'female';
 export const SYSTEMS: {id:SystemId;name:string;color:string;description:string}[] = [
@@ -32,7 +27,7 @@ export interface Atlas {version:string;sex?:Sex;source?:string;scope?:string;par
 /** Each reference body is a separate dataset with its own scope and credits. */
 export interface Edition {sex:Sex;label:string;caption:string;manifest:string;dataset:string;summary:string;limits:string;credit:string;licence:string;download:string;publication?:string;suggestions:string[];hidden:SystemId[]}
 export const EDITIONS:Edition[] = [
- {sex:'male',label:'Male',caption:'ADULT HUMAN · MALE',manifest:'/models/atlas.json',dataset:'BodyParts3D 4.0',
+ {sex:'male',label:'Male',caption:'ADULT HUMAN · MALE',manifest:'./models/atlas.json',dataset:'BodyParts3D 4.0',
   summary:'2,234 individual meshes and 3,432 named concepts from an adult male reference anatomy.',
   limits:'A whole-body reference covering every modeled system, built from MRI and anatomical illustration. Its reproductive structures start hidden; switch that system on to show them.',
   credit:'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.',
@@ -41,9 +36,9 @@ export const EDITIONS:Edition[] = [
   publication:'https://academic.oup.com/nar/article/37/suppl_1/D782/1000752',
   suggestions:['heart','brain','liver','stomach','spleen','pancreas','urinary bladder','trachea'],
   hidden:['reproductive']},
- {sex:'female',label:'Female',caption:'ADULT HUMAN · FEMALE',manifest:'/models/atlas-female.json',dataset:'Human Reference Atlas female v1.10',
-  summary:'964 individual meshes and 1,173 named concepts from an adult female reference assembly, plus 180 bones borrowed from the male reference and 76 leg muscles from a second female reference, standing in for regions its own source does not model.',
-  limits:'A reference assembly with body surface, brain, and selected organs including female reproductive anatomy. Skeletal coverage is limited to the spine, sternum, pelvis, and knees, and muscle coverage to the eye and knee: its source models no skull, rib, arm, or foot bone, so those are borrowed from the male reference and listed separately as male-derived bones, switched off until you ask for them. It models almost no muscle, so the muscles of the hip, thigh, and lower leg come from a second female reference and are listed as donor leg muscles. No muscle is taken from the male reference: muscle carries the shape of the body it came from too plainly for that to be honest. Its reproductive structures start hidden; switch that system on, or search for one, to show them. Placenta and umbilical structures belong to a pregnancy reference and also stay hidden until switched on.',
+ {sex:'female',label:'Female',caption:'ADULT HUMAN · FEMALE',manifest:'./models/atlas-female.json',dataset:'Human Reference Atlas female v1.10',
+  summary:'964 native structures from the Human Reference Atlas. The composite view adds 180 fitted bones from BodyParts3D and 76 lower-limb muscles from a second female donor.',
+  limits:'The native model has partial skeletal and muscular coverage. Supplementary bones and leg muscles are aligned to this reference for spatial orientation. Choose Native only to hide both sets. Upper-limb muscles and some organs are absent. Pregnancy is a separate optional layer.',
   credit:'3D Reference Organ Set for Female v1.10 by Kristen Browne and Heidi Schlehlein, HuBMAP Human Reference Atlas, built on the Visible Human Dataset of the U.S. National Library of Medicine. Its leg muscles come from the Visible Human Female lower-extremity set of Andreassen and colleagues. Both are licensed under CC Attribution 4.0 International.',
   licence:'https://creativecommons.org/licenses/by/4.0/',
   download:'https://humanatlas.io/3d-reference-library',
@@ -69,6 +64,8 @@ export interface SceneState {
  focus?: string[];
  only?: string[];
  hidden?: string[];
+ skinOpacity?:number;
+ locate?:{id:string;key:number};
  command?: {key:number;type:CameraCommand};
  angle?: number;
  monochrome?: boolean;
@@ -368,19 +365,7 @@ const KEYS_BY_LENGTH = Object.keys(EXPLANATIONS).sort((a,b)=>b.length-a.length);
 /** Many source names qualify a structure the atlas already explains, as in
  * `Intervertebral disk of third lumbar vertebra`. Fall back to the structure. */
 const qualified = (name:string) => KEYS_BY_LENGTH.find(key=>name.startsWith(`${key} `)||name.endsWith(` ${key}`));
-/** The Arabic name of a structure, where the vocabulary has one. Names not
- * covered stay in English: that is normal in Arabic medical teaching, and a
- * guessed anatomical term is worse than an English one. */
-export const term = (name:string, language:Language) =>
- language==='ar' ? (TERMS_AR as Record<string,string>)[name.toLowerCase().trim()] ?? name : name;
-/** True when the Arabic vocabulary actually covers this name. */
-export const translated = (name:string) => (TERMS_AR as Record<string,string>)[name.toLowerCase().trim()]!==undefined;
-export const systemName = (id:SystemId, language:Language) =>
- (language==='ar' ? SYSTEMS_AR[id]?.name : undefined) ?? SYSTEMS.find(s=>s.id===id)?.name ?? '';
-export const edition_ = (sex:Sex, language:Language) => {
- const base=edition(sex);
- return language==='ar' ? {...base,...EDITIONS_AR[sex]} : base;
-};
+export const systemName = (id:SystemId) => SYSTEMS.find(s=>s.id===id)?.name ?? '';
 
 const entryFor = (name:string) => {
  const key=name.toLowerCase().trim(),base=shared(key);
@@ -389,18 +374,6 @@ const entryFor = (name:string) => {
 /** True when the atlas describes this structure itself, rather than falling back
  * to its system. The interface labels the fallback so the difference is visible. */
 export const described = (name:string) => entryFor(name)!==undefined;
-/** The English lookup finds which structure this is; Arabic then answers with
- * its own wording, and falls back to the English one where it has none yet. */
-const arabicFor = (name:string) => {
- const key=name.toLowerCase().trim(),base=shared(key);
- return EXPLANATIONS_AR[key] ?? EXPLANATIONS_AR[base] ?? EXPLANATIONS_AR[qualified(base) ?? ''];
-};
-export function explanation(name:string,system:SystemId,sex:Sex='male',language:Language='en'){
- if(language==='ar'){
-  const own=arabicFor(name);
-  if(own)return own;
-  const note=SYSTEMS_AR[system]?.description;
-  if(note&&!entryFor(name))return note;
- }
+export function explanation(name:string,system:SystemId,sex:Sex='male'){
  return entryFor(name) ?? SYSTEM_NOTES[sex][system] ?? SYSTEMS.find(s=>s.id===system)?.description ?? '';
 }

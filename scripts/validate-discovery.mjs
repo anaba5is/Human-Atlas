@@ -38,8 +38,6 @@ const examples = [
   ['caecum', 'Cecum'],
   ['vermiform appendix', 'Appendix'],
   ['bladder', 'Urinary bladder'],
-  ['الْقَلْبُ', 'Heart'],
-  ['الوريد الاجوف السفلي', 'Inferior vena cava'],
 ];
 for (const file of ['atlas.json', 'atlas-female.json']) {
   const raw = JSON.parse(await readFile(new URL('../public/models/' + file, import.meta.url), 'utf8'));
@@ -63,7 +61,7 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   );
   for (const c of atlas.concepts) {
     assert.ok(c.elements.length && c.elements.every((id) => parts.has(id)), c.id + ' invalid selection');
-    assert.ok(displayName(c.name, 'en').trim() && displayName(c.name, 'ar').trim());
+    assert.ok(displayName(c.name, 'en').trim());
   }
   for (const p of atlas.parts) {
     assert.ok(concepts.get(p.conceptId)?.elements.includes(p.id), p.id + ' lost its source membership');
@@ -87,7 +85,6 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   }
   for (const [query, expected] of [
     ['right lung', 'Right lung'],
-    ['الرئة اليمنى', 'Right lung'],
     ['Left lung', 'Left lung'],
     ['RUL', 'Right upper lobe of lung'],
     ['RML', 'Right middle lobe of lung'],
@@ -95,8 +92,6 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   ]) {
     assert.equal(displayName(find(query).name, 'en'), expected + (female ? '' : ' (airways and vessels)'));
   }
-  assert.equal(displayName(find('heart').name, 'ar'), 'قلب');
-  assert.equal(searchAtlas(raw, 'قَلْب', 'ar')[0].id, find('heart').id);
   assert.equal(searchAtlas(raw, '  ', 'en', 3).length, 3);
   assert.deepEqual(searchAtlas(atlas, 'heart', 'en', 0), []);
   assert.deepEqual(searchAtlas(atlas, '!?', 'en'), []);
@@ -120,17 +115,12 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   assert.ok(mitral.elements.every((id) => !aortic.elements.includes(id)));
   assert.ok(partNames(mitral).every((name) => /mitral/i.test(name)));
   assert.deepEqual(searchAtlas(raw, mitral.id, 'en'), [mitral]);
-  assert.deepEqual(searchAtlas(atlas, mitral.id.toLowerCase(), 'ar'), [mitral]);
+  assert.deepEqual(searchAtlas(atlas, mitral.id.toLowerCase(), 'en'), [mitral]);
   const regions = getRegions(raw);
   assert.deepEqual(
     regions.map((r) => r.id),
     regionIds,
   );
-  assert.deepEqual(
-    getRegions(atlas, 'ar').map((r) => r.elements),
-    regions.map((r) => r.elements),
-  );
-  assert.ok(getRegions(atlas, 'ar').every((r) => /[\u0600-\u06ff]/.test(r.title)));
   for (const region of regions) {
     const ids = new Set(region.elements);
     assert.ok(region.title && region.description && ids.size && ids.size === region.elements.length);
@@ -164,6 +154,10 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   );
   assert.ok(region('brain').elements.every((id) => parts.get(id).system !== 'cardiac'));
   if (female) {
+    assert.deepEqual(find('inner cheek').elements, ['HRAF0452']);
+    assert.equal(displayName(find('upper gums').name), 'Gingiva of upper jaw');
+    assert.equal(displayName(find('epiglottic cartilage').name), 'Epiglottic cartilage');
+    assert.match(displayName(find('left round ligament of uterus').name), /side unverified/);
     assert.equal(find('IVC').id, 'HRA:inferior_vena_cava');
     assert.equal(find('HRAF0618').id, 'HRA:right_cardiac_atrium');
     assert.equal(find('uterine tube').id, 'HRA:fallopian_tube');

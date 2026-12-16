@@ -44,7 +44,7 @@ Thor E. Andreassen, Donald R. Hume, Landon D. Hamilton, Karen E. Walker, Sean E.
 - License: https://creativecommons.org/licenses/by/4.0/
 - Underlying imagery: the Visible Human Project, U.S. National Library of Medicine.
 
-76 lower-limb muscles from this set are added to the female reference body, which models almost no muscle of its own. They are a second woman's anatomy, not this body's, and are shown in a display system of their own that is switched off by default.
+76 lower-limb muscles from this set are added to the female reference body, which models almost no muscle of its own. They are a second woman's anatomy, not this body's, and are labeled separately in the composite view. The native view omits them.
 
 Adaptations: millimetres converted to metres; each group of muscles placed by a least-squares fit of a uniform scale and a translation onto the hip bone, femur, patella, tibia, and fibula that both bodies model, group by group so that a difference in limb posture between the two women does not carry through; the rotation between the two coordinate systems settled once for the whole import from the centres of all twelve shared bones, rather than per group from bounding boxes, which cannot distinguish a structure from an inverted one; vertices welded from the source triangle soup, normals derived and quantized, geometry simplified to the same 0.2% per-structure bound as the rest of the viewer. Fitted scales are 0.98 to 1.01 and the shared bones agree to within 17 to 36 mm. Placement is checked anatomically as well: gluteus medius ends 7 mm below the top of the pelvis here against 6 mm in the donor, and gluteus maximus 30 mm against 36 mm. Muscle names are expanded from the source file names, with four source misspellings corrected for display.
 
@@ -52,31 +52,23 @@ The bones, cartilage, and ligaments of this set are not used: the female referen
 
 ## Structures borrowed between the two bodies
 
-The female source models no skull, ribs, shoulder girdle, arm, or foot bones. 180 such bones are copied from the BodyParts3D male reference credited above, kept in a display system labelled Male-derived bones, drawn in a distinct colour, and switched off by default. Only bones are taken. Muscle carries the shape of the body it came from far more plainly than bone does, so no male muscle is placed on this body. Both sources are CC BY 4.0, so this redistribution carries the attribution of both.
+The female source models no skull, ribs, shoulder girdle, arm, or foot bones. 180 such bones are copied from the BodyParts3D male reference credited above, kept in a display system labelled Male-derived bones, drawn in a distinct color and visible only in the composite or specifically labeled views. Only bones are taken. Muscle carries the shape of the body it came from far more plainly than bone does, so no male muscle is placed on this body. Both sources are CC BY 4.0, so this redistribution carries the attribution of both.
 
 Adaptations: each borrowed region is placed by a least-squares fit of a uniform scale and a translation, computed from the bounding boxes of structures both bodies model — the skull from the cervical vertebrae and the brain, the ribs from the thoracic vertebrae and sternum, the shoulder and arm from the upper thorax, each foot from the tibia and fibula of its own leg. Each limb is then turned about its own joint — the shoulder for an arm, the ankle for a foot — until it runs along the corresponding limb of the female body surface, since the two bodies do not stand in the same pose. The turn is measured by comparing the long axis of each limb's surface on the two bodies, and is 17 to 23 degrees. A bone turns as one rigid piece about the centre of its rounded joint end, so the joint stays seated. Nothing is distorted, every anchor lands within 25 mm, and each borrowed structure keeps the identifier of the male mesh it came from. Per-region scales and residuals are recorded in the manifest.
 
 These bones are a placeholder for shape and position. They are one man's anatomy shown on a woman's body: they carry none of the skeletal differences between the sexes outside the pelvis, which is the female source's own, and the borrowed arms keep the donor's posture rather than the posture of the female body surface. They should be removed once a complete female source is available.
 
-## Arabic anatomical vocabulary
-
-Arabic names for anatomical structures are taken from **Wikidata**, dedicated to the public domain under **CC0 1.0**, by joining each concept's Foundational Model of Anatomy identifier to the same identifier recorded on Wikidata items.
-
-- Source: https://www.wikidata.org/ (property P1402, Foundational Model of Anatomy ID)
-- License: https://creativecommons.org/publicdomain/zero/1.0/
-- Build script: `scripts/fetch-arabic-terms.mjs`, cache in `scripts/arabic-wikidata.cache.json`
-
-Adaptations: terms the join misses are composed from a base term it found, adding the side or the ordinal with Arabic agreement — gender taken from the head noun of the phrase, and the definite article added when the phrase is definite by its own article or by annexation. Roughly 300 terms are corrected or supplied by hand in `scripts/arabic-review.json`, which is applied before composition so that every variant is built from the corrected base.
-
-Standard Arabic medical references, including the Unified Medical Dictionary (WHO EMRO and Librairie du Liban), were consulted to check individual terms. No term list was extracted from them: they carry no open licence, and only the individual factual equivalences were used, not the compilation. Structures the vocabulary does not cover are shown in English rather than guessed at.
-
-Interface text, system descriptions, and the per-structure descriptions in Arabic were written for this project and carry the same licence as the rest of the source.
 ## Human Atlas study fork
 
-This version adapts [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas) and retains the upstream [MIT notice](/licenses/Human-Atlas.txt). The original model binaries and source manifests are unchanged. The viewer regroups selected structures at runtime, including the male heart, atria, mitral leaflets, lung branches and selected mediastinal contents, and the female sternum, pelvic bones and aorta. It also corrects selected system memberships and provides search synonyms. See `app/discovery.ts` for the mapping rules. These are display adaptations, and the source geometry remains subject to the licenses above.
+This version adapts [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas) and retains the upstream [MIT notice](./licenses/Human-Atlas.txt). The original model binaries and source manifests are unchanged. The viewer regroups selected structures at runtime, including the male heart, atria, mitral leaflets, lung branches and selected mediastinal contents, and the female sternum, pelvic bones and aorta. It also corrects selected system memberships and provides search synonyms. See `app/discovery.ts` for the mapping rules. These are display adaptations, and the source geometry remains subject to the licenses above.
 
 The illustrations in `public/plates` are orthographic renderings of the credited BodyParts3D and HuBMAP Human Reference Atlas meshes. The renderer in `scripts/render-plates.mjs` uses custom lighting and colors, selects subsets of each region, omits the eyes from the brain thumbnails and sections the right HRA kidney to expose its collecting system. The female upper-limb thumbnail shows the fitted BodyParts3D male bones described above.
 
-Guided lessons and questions use the female HRA anatomical reference. Written educational sources are linked in each lesson, with the complete list in `app/practicals.ts`. No medical school, publisher or data provider has endorsed this adaptation.
+Guided lessons and questions use BodyParts3D or native HRA meshes as indicated in each unit. Written educational sources are linked in each lesson, with the complete list in `app/practicals.ts`. No medical school, publisher or data provider has endorsed this adaptation.
 
-The interface bundles [Geist](/licenses/Geist-OFL.txt), [Newsreader](/licenses/Newsreader-OFL.txt) and [IBM Plex Sans Arabic](/licenses/IBM-Plex-Sans-Arabic-OFL.txt) through Fontsource under the SIL Open Font License 1.1.
+The interface bundles [Geist](./licenses/Geist-OFL.txt) and [Newsreader](./licenses/Newsreader-OFL.txt) through Fontsource under the SIL Open Font License 1.1.
+
+
+## Composite geometry adjustments
+
+The composite view adjusts the pose and fit of 142 supplemental BodyParts3D bone and face meshes and 23 of the Andreassen muscle meshes. The fit uses the HRA skin as a spatial constraint. The original female structures remain unchanged. Runtime transforms, normal corrections and adjusted bounds are stored separately from the source geometry. The script `scripts/fit-female.py` regenerates `app/female-fit.json`. The full composite suppresses duplicate donor rectus femoris meshes when the native set is visible. The native buccal mucosa is hidden behind the fitted skull by default and can still be searched. These adjustments support orientation, not anatomical measurements.

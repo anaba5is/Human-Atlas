@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
-  Box,
+  Grid2x2,
   Check,
   ChevronDown,
   CircleHelp,
@@ -33,18 +33,20 @@ import {
   type Atlas,
   type CameraCommand,
   type Concept,
+  type Part,
   type SceneState,
   type Sex,
   type SystemId,
   type View,
   edition,
-  edition_,
 } from './anatomy';
-import { type Language, type Phrase, say, direction } from './i18n';
+
 import { displayName, getRegions, prepareAtlas } from './discovery';
+import { Inventory, SeparationDock, type PartFilter, filterParts, emptyFilter } from './Inventory';
 import { Close, IconButton, Modal, ViewCube } from './controls';
 import { Details, Layers, SearchDialog } from './Explore';
-import { Library, Study } from './Study';
+import { Study } from './Study';
+import { Library } from './Library';
 import { PRACTICALS } from './practicals';
 import {
   type Session,
@@ -53,6 +55,9 @@ import {
   begin,
   initial,
   lessonScene,
+  sourceLesson,
+  mixedSet,
+  recordSession,
   readLocal,
   writeLocal,
   organs,
@@ -63,30 +68,39 @@ import AnatomyScene from './scene';
 import { cubeRotation } from './scene-math';
 
 const urlParams = new URLSearchParams(location.search);
-const firstLesson = PRACTICALS.find((l) => l.id === urlParams.get('practical'));
+const firstLesson =
+  urlParams.get('practical') === 'mixed'
+    ? mixedSet(PRACTICALS, Number(urlParams.get('round')))
+    : PRACTICALS.find((l) => l.id === urlParams.get('practical'));
 const startingRun = firstLesson
-  ? begin(firstLesson, urlParams.has('quiz') ? 'quiz' : 'learn', Number(urlParams.get('step')) - 1)
+  ? begin(
+      firstLesson,
+      firstLesson.id === 'mixed' || urlParams.has('quiz') ? 'quiz' : 'learn',
+      Number(urlParams.get('step')) - 1,
+    )
   : null;
 const startingSex: Sex =
   (urlParams.get('body') ?? readLocal('body', 'male' as Sex)) === 'female' ? 'female' : 'male';
 const compactQuery = '(max-width: 850px), (max-height: 550px)';
 type Overlay = 'search' | 'library' | 'info' | null;
-const cache = new Map<Sex, Atlas>();
+const cache = new Map<string, Atlas>();
 
 export default function Home() {
   const [sex, setSex] = useState<Sex>(startingSex);
-  const [lang, setLang] = useState<Language>(() =>
-    readLocal('language', 'en' as Language) === 'ar' ? 'ar' : 'en',
-  );
+
   const [dark, setDark] = useState(() => readLocal('dark', false));
   const [room, setRoom] = useState(() => matchMedia(compactQuery).matches);
   const [closed, setClosed] = useState(room);
-  const [overlay, setOverlay] = useState<Overlay>(null);
+  const [overlay, setOverlay] = useState<Overlay>(urlParams.has('course') && !startingRun ? 'library' : null);
   const [run, setRun] = useState<Session | null>(startingRun);
   const [records, setRecords] = useState<RecordsByLesson>(() => readLocal('lessons', {}));
-  const body = run?.lesson.sex ?? sex;
+  const unit = run ? sourceLesson(run) : null;
+  const body = unit?.sex ?? sex;
+  const pack = !!run && import.meta.env.PROD;
+  const assetKey = pack ? 'study-' + body : body;
+  const deferExplorer = !run && overlay === 'library' && urlParams.has('course');
   const [asset, setAsset] = useState<Atlas | null>(null);
-  const atlas = asset?.sex === body ? asset : null;
+  const atlas = asset?.sex === body && asset === cache.get(assetKey) ? asset : null;
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
@@ -100,6 +114,21 @@ export default function Home() {
   const [presetId, setPresetId] = useState('default');
   const [pins, setPins] = useState<Record<Sex, Concept[]>>(() => readLocal('pins', { male: [], female: [] }));
   const [hidden, setHidden] = useState<string[]>([]);
+  const [filter, setFilter] = useState<PartFilter>(emptyFilter);
+  const rangeRef = useRef<HTMLSpanElement>(null);
+  const inventory = !run && scene.explode === 1;
+  const grid = inventory && !scene.isolate;
+  const requestedInventory = useRef(!firstLesson && urlParams.get('layout') === 'inventory');
+  const updateRange = (first: number, last: number, total: number) => {
+    if (rangeRef.current)
+      rangeRef.current.textContent = total
+        ? first.toLocaleString('en-US') +
+          '–' +
+          last.toLocaleString('en-US') +
+          ' of ' +
+          total.toLocaleString('en-US')
+        : '';
+  };
   const [fullscreen, setFullscreen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [frame, setFrame] = useState({ top: 72, left: 20, right: 20, bottom: 100 });
@@ -110,39 +139,59 @@ export default function Home() {
   const pendingRegion = useRef<string | undefined>(
     firstLesson ? undefined : (urlParams.get('region') ?? undefined),
   );
-  const t = (key: Phrase) => say(lang, key);
-  const ar = lang === 'ar',
-    tr = (en: string, arabic: string) => (ar ? arabic : en);
-  const source = edition_(body, lang);
+
+  const source = edition(body);
   const detail = !!chosen && !run;
   const showLayers = !run && !closed && !(detail && (room || window.innerWidth < 1120));
   const ready = !!atlas && progress === 100 && !error;
   const parts = useMemo(() => new Map(atlas?.parts.map((p) => [p.id, p])), [atlas]);
-  const regions = useMemo(() => (atlas ? getRegions(atlas, lang) : []), [atlas, lang]);
+  const regions = useMemo(() => (atlas ? getRegions(atlas) : []), [atlas]);
   const region = regions.find((r) => r.id === regionId);
+  const suppressed = useMemo(() => {
+    if (run) return [];
+    if (sex === 'female' && !scene.only) {
+      const extras: string[] = [];
+      if (scene.visible.includes('muscular') && scene.visible.includes('donor-muscle'))
+        extras.push('VHF0009', 'VHF0047');
+      if (!inventory && scene.visible.includes('borrowed')) extras.push('HRAF0452');
+      return [...hidden, ...extras.filter((id) => !scene.selected.includes(id))];
+    }
+    return hidden;
+  }, [hidden, scene.visible, scene.selected, scene.only, inventory, run, sex]);
+  const inventoryParts = useMemo(() => {
+    if (!inventory || !atlas) return [];
+    const visibleSet = new Set(
+      visibleIds(atlas, { ...scene, isolate: false, selected: [], hidden: suppressed }),
+    );
+    return atlas.parts.filter((p) => visibleSet.has(p.id));
+  }, [inventory, atlas, scene.only, scene.visible, suppressed]);
+  const filtered = useMemo(
+    () => (atlas && inventory ? filterParts(atlas, inventoryParts, filter) : []),
+    [atlas, inventory, inventoryParts, filter],
+  );
+  const gridIds = useMemo(() => filtered.map((p) => p.id), [filtered]);
   const sceneState = useMemo(() => {
-    if (!atlas || !hidden.length || run || scene.isolate) return scene;
-    return { ...scene, hidden };
-  }, [atlas, scene, hidden, run]);
+    if (run || scene.isolate) return scene;
+    if (grid) return { ...scene, only: gridIds, focus: undefined, hidden: undefined };
+    return suppressed.length ? { ...scene, hidden: suppressed } : scene;
+  }, [scene, suppressed, grid, gridIds, run]);
   const visible = useMemo(() => (atlas ? visibleIds(atlas, sceneState) : []), [atlas, sceneState]);
   const active =
     region && scene.only && !run
       ? Array.from(new Set(scene.only.map((id) => parts.get(id)!.system)))
       : scene.visible;
-  const valid = useMemo(() => !run || !atlas || verifiedScene(run.lesson, atlas), [run?.lesson, atlas]);
+  const valid = useMemo(() => !unit || !atlas || verifiedScene(unit, atlas), [unit, atlas]);
   const issue =
     error || (!valid ? 'This practical does not match the loaded reference. Please return to Explore.' : '');
   const pinned =
     !!chosen && pins[sex].some((x) => x.id === chosen.id && x.elements.join() === chosen.elements.join());
 
   useEffect(() => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = direction(lang);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#202424' : '#f7f6f2');
-    writeLocal('language', lang);
+
     writeLocal('dark', dark);
-  }, [lang, dark]);
+  }, [dark]);
   useEffect(() => {
     const query = matchMedia(compactQuery);
     const adjust = () => {
@@ -181,31 +230,32 @@ export default function Home() {
       observer.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [showLayers, detail, !!run, room, lang]);
+  }, [showLayers, detail, !!run, room, grid]);
   useEffect(() => {
+    if (deferExplorer) return;
     const abort = new AbortController();
     setProgress(0);
     setError('');
     setAsset(null);
-    const cached = cache.get(body);
+    const cached = cache.get(assetKey);
     if (cached) setAsset(cached);
     else
-      fetch(edition(body).manifest, { signal: abort.signal })
+      fetch(pack ? './models/study-' + body + '.json' : edition(body).manifest, { signal: abort.signal })
         .then((res) => {
-          if (!res.ok) throw new Error(say(lang, 'catalogueError'));
+          if (!res.ok) throw new Error('The anatomy catalogue could not be loaded.');
           return res.json();
         })
         .then((data) => {
           if (abort.signal.aborted) return;
           const catalog = prepareAtlas(data as Atlas);
-          cache.set(body, catalog);
+          cache.set(assetKey, catalog);
           setAsset(catalog);
         })
         .catch((e) => {
           if (!abort.signal.aborted) setError(e.message);
         });
     return () => abort.abort();
-  }, [body, reload]);
+  }, [body, assetKey, pack, reload, deferExplorer]);
 
   const command = (type: CameraCommand) => {
     const key = counter.current++;
@@ -225,6 +275,7 @@ export default function Home() {
       );
       return;
     }
+    setFilter(emptyFilter);
     setScene((s) => ({ ...initial(sex), reset: s.reset + 1 }));
     setChosen(null);
     setHidden([]);
@@ -238,6 +289,7 @@ export default function Home() {
   const changeSex = (next: Sex) => {
     if (next === sex) return;
     pendingRegion.current = regionId;
+    setFilter(emptyFilter);
     setChosen(null);
     setHidden([]);
     setRegionId(undefined);
@@ -255,14 +307,58 @@ export default function Home() {
       goRegion(match);
     }
   }, [atlas, regions, !!run]);
+  useLayoutEffect(() => {
+    if (atlas && !run && requestedInventory.current) {
+      requestedInventory.current = false;
+      changeLayout(1);
+    }
+  }, [atlas, !!run]);
   useEffect(() => {
     if (!atlas || run) return;
     const url = new URL(location.href);
-    if (regionId || url.searchParams.has('body')) url.searchParams.set('body', sex);
+    if (inventory) url.searchParams.set('layout', 'inventory');
+    else url.searchParams.delete('layout');
+    if (regionId || inventory || url.searchParams.has('body')) url.searchParams.set('body', sex);
     if (regionId) url.searchParams.set('region', regionId);
     else url.searchParams.delete('region');
     if (url.href !== location.href) history.replaceState(null, '', url);
-  }, [sex, regionId, atlas, !!run]);
+  }, [sex, regionId, atlas, !!run, inventory]);
+  function changeLayout(value: number) {
+    if (run) return;
+    setChosen(null);
+    if (value === 1) {
+      setFilter(emptyFilter);
+      if (!room) setClosed(false);
+    }
+    setScene((s) => ({
+      ...s,
+      explode: value,
+      pan: value === 1,
+      rotate: false,
+      selected: [],
+      isolate: false,
+      focus: undefined,
+      locate: undefined,
+    }));
+  }
+  function applyFilter(value: PartFilter) {
+    setChosen(null);
+    setFilter(value);
+    setScene((s) => ({
+      ...s,
+      selected: [],
+      focus: undefined,
+      locate: undefined,
+      isolate: false,
+      reset: s.reset + 1,
+    }));
+  }
+  function locate(p: Part) {
+    if (room) setClosed(true);
+    setChosen({ id: p.conceptId, name: p.name, elements: [p.id] });
+    const key = counter.current++;
+    setScene((s) => ({ ...s, selected: [p.id], locate: { key, id: p.id }, isolate: false }));
+  }
   const choose = (c: Concept, isolate = true) => {
     if (run) return;
     setOverlay(null);
@@ -296,6 +392,11 @@ export default function Home() {
       }
       return;
     }
+    if (scene.explode > 0 && !scene.isolate) {
+      setChosen({ id: p.conceptId, name: p.name, elements: [id] });
+      setScene((s) => ({ ...s, selected: [id], rotate: false }));
+      return;
+    }
     choose({ id: p.conceptId, name: p.name, elements: [id] }, scene.isolate);
   };
   useEffect(() => {
@@ -327,10 +428,6 @@ export default function Home() {
       if (room) setClosed(true);
     } else {
       let next = active.includes(id) ? active.filter((x) => x !== id) : [...active, id];
-      if (sex === 'female' && !active.includes(id)) {
-        if (id === 'borrowed' || id === 'donor-muscle') next = next.filter((s) => s !== 'integumentary');
-        if (id === 'integumentary') next = next.filter((s) => s !== 'borrowed' && s !== 'donor-muscle');
-      }
       if (scene.only && region) {
         const allowed = new Set(next);
         const withinRegion = region.elements.filter((k) => allowed.has(parts.get(k)!.system));
@@ -367,7 +464,7 @@ export default function Home() {
       organs,
       skeleton: ['skeletal'],
       vascular: ['arterial', 'venous', 'cardiac'],
-      supplement: [...initial(sex).visible.filter((k) => k !== 'integumentary'), 'borrowed', 'donor-muscle'],
+      native: initial(sex).visible.filter((k) => k !== 'borrowed' && k !== 'donor-muscle'),
     };
     applyLayers(
       sets[id].filter((x) => present.has(x)),
@@ -408,9 +505,11 @@ export default function Home() {
   };
   const setLink = (next: Session | null) => {
     const url = new URL(location.href);
-    for (const name of ['practical', 'step', 'quiz', 'region', 'body']) url.searchParams.delete(name);
+    for (const name of ['practical', 'step', 'quiz', 'region', 'body', 'layout', 'course', 'round'])
+      url.searchParams.delete(name);
     if (next) {
       url.searchParams.set('practical', next.lesson.id);
+      if (next.lesson.round != null) url.searchParams.set('round', String(next.lesson.round));
       if (next.phase === 'learn') url.searchParams.set('step', String(next.index + 1));
       else url.searchParams.set('quiz', '1');
     }
@@ -418,22 +517,15 @@ export default function Home() {
   };
   const transition = (next: Session) => {
     if (!run) priorScene.current = scene;
+    urlParams.delete('course');
     setRun(next);
     setOverlay(null);
     setInspect('');
     setCopied(false);
     setLink(next);
-    const { lesson, phase, index, order, attempts, retry } = next;
+    const { lesson, phase } = next;
     if (phase !== 'results') setScene(lessonScene(next, scene.reset + 1));
-    const record = { ...records[lesson.id] };
-    if (phase === 'learn') {
-      record.step = index;
-      record.read = index === lesson.steps.length - 1;
-    }
-    if (phase === 'results') {
-      record.misses = order.filter((_, i) => !attempts[i].ok);
-      if (!retry) record.score = order.length - record.misses.length;
-    }
+    const record = recordSession(records[lesson.id], next);
     const updated = { ...records, [lesson.id]: record };
     setRecords(updated);
     writeLocal('lessons', updated);
@@ -470,7 +562,15 @@ export default function Home() {
     if (document.fullscreenElement) void document.exitFullscreen();
     else document.documentElement.requestFullscreen?.().catch(() => {});
   };
-  const closeOverlay = () => setOverlay(null);
+  const closeOverlay = () => {
+    if (overlay === 'library' && urlParams.has('course')) {
+      urlParams.delete('course');
+      const url = new URL(location.href);
+      url.searchParams.delete('course');
+      history.replaceState(null, '', url);
+    }
+    setOverlay(null);
+  };
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {
       if (
@@ -491,8 +591,28 @@ export default function Home() {
         if (room && !closed) setClosed(true);
         else if (run) leaveStudy();
         else if (chosen) clear();
+        else if (scene.explode > 0) changeLayout(0);
         else if (regionId) reset();
         return;
+      }
+      if (run && run.phase === 'quiz' && !run.attempts[run.index] && /^[a-dA-D]$/.test(e.key)) {
+        const option = e.key.toUpperCase().charCodeAt(0) - 65;
+        if (run.lesson.questions[run.order[run.index]].options?.[option]) grade(option);
+        return;
+      }
+      if (!run && !scene.isolate && ['1', '2', '3'].includes(e.key)) {
+        e.preventDefault();
+        changeLayout([0, 0.48, 1][Number(e.key) - 1]);
+        return;
+      }
+      if (run && ready && !e.repeat && !e.shiftKey && !(e.target instanceof HTMLButtonElement)) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          if (run.phase === 'learn' || (run.phase === 'quiz' && run.attempts[run.index])) {
+            e.preventDefault();
+            document.querySelector<HTMLButtonElement>('.study-actions .primary')?.click();
+            return;
+          }
+        }
       }
       if (e.key === '?') {
         setOverlay('info');
@@ -504,7 +624,15 @@ export default function Home() {
         return;
       }
       if (e.key === 'f' || e.key === 'F') {
-        if (chosen && !run) setScene((s) => ({ ...s, focus: chosen.elements, reset: s.reset + 1 }));
+        if (chosen && !run)
+          setScene((s) => ({
+            ...s,
+            focus: chosen.elements,
+            explode: 0,
+            pan: false,
+            isolate: false,
+            reset: s.reset + 1,
+          }));
         else command('fit');
         return;
       }
@@ -544,35 +672,40 @@ export default function Home() {
 
   return (
     <main
-      className={`studio ${showLayers ? 'has-layers' : ''} ${detail ? 'has-detail' : ''} ${run ? 'is-studying' : ''}`}
+      className={`studio ${showLayers ? 'has-layers' : ''} ${detail ? 'has-detail' : ''} ${run ? 'is-studying' : ''} ${grid ? 'has-inventory' : ''}`}
     >
       <div className="stage-grain" aria-hidden="true" />
       <div ref={aperture} className="aperture" aria-hidden="true" />
       {atlas && valid && (
         <AnatomyScene
-          key={body + reload}
+          key={assetKey + reload}
           atlas={atlas}
           state={sceneState}
           framing={frame}
           onDirection={syncCube}
+          onInventoryRange={updateRange}
           onSelect={selectPart}
           onProgress={setProgress}
           onError={setError}
         />
       )}
       <header className="app-header">
-        <button className="brand" onClick={() => (run ? leaveStudy() : reset())} title={t('resetView')}>
-          <img src="/favicon.svg" alt="" />
-          <h1>{t('title')}</h1>
+        <button
+          className="brand"
+          onClick={() => (run ? leaveStudy() : reset())}
+          title={'Reset view and layers'}
+        >
+          <img src="./favicon.svg" alt="" />
+          <h1>Human Atlas</h1>
         </button>
-        <nav className="mode-tabs" aria-label={t('explorerPanels')}>
+        <nav className="mode-tabs" aria-label={'Explorer panels'}>
           <button aria-pressed={!run} onClick={() => (run ? leaveStudy() : setOverlay(null))}>
             <Compass />
-            {tr('Explore', 'استكشف')}
+            Explore
           </button>
           <button aria-pressed={!!run} onClick={() => setOverlay('library')}>
             <GraduationCap />
-            {tr('Practicals', 'التدريب')}
+            Practicals
           </button>
         </nav>
         <div className="top-actions">
@@ -590,39 +723,56 @@ export default function Home() {
             <button
               className="open-search"
               onClick={() => setOverlay('search')}
-              title={t('searchAnatomy')}
-              aria-label={t('searchAnatomy')}
+              title={'Search anatomy'}
+              aria-label={'Search anatomy'}
               disabled={!atlas}
             >
               <Search />
-              <span>{t('searchAnatomy')}</span>
+              <span>{'Search anatomy'}</span>
               <kbd>/</kbd>
             </button>
           )}
           <IconButton
             className="theme"
-            title={dark ? tr('Light theme', 'مظهر فاتح') : tr('Dark theme', 'مظهر داكن')}
+            title={dark ? 'Light theme' : 'Dark theme'}
             onClick={() => setDark(!dark)}
           >
             {dark ? <Sun /> : <Moon />}
           </IconButton>
-          <IconButton title={tr('Help and sources', 'المساعدة والمصادر')} onClick={() => setOverlay('info')}>
+          <IconButton title={'Help and sources'} onClick={() => setOverlay('info')}>
             <CircleHelp />
           </IconButton>
         </div>
       </header>
       {room && showLayers && atlas && (
-        <button className="mobile-shade" aria-label={t('closeSystems')} onClick={() => setClosed(true)} />
+        <button className="mobile-shade" aria-label={'Close systems'} onClick={() => setClosed(true)} />
       )}
-      {!run && atlas && (
+      {inventory && atlas && showLayers && (
+        <Inventory
+          parts={inventoryParts}
+          filtered={filtered}
+          filter={filter}
+          update={applyFilter}
+          active={chosen?.elements[0]}
+          locate={locate}
+          exit={() => changeLayout(0)}
+          close={() => setClosed(true)}
+          reset={() => applyFilter(emptyFilter)}
+          hidden={hidden.length}
+          restore={() => setHidden([])}
+        />
+      )}
+      {!run && !inventory && atlas && (
         <Layers
           atlas={atlas}
           sex={sex}
-          language={lang}
+
           systems={active}
           regions={regions}
           activeRegion={regionId}
           collapsed={!showLayers}
+          skinOpacity={scene.skinOpacity ?? 0.12}
+          setSkinOpacity={(value) => setScene((s) => ({ ...s, skinOpacity: value }))}
           setSex={changeSex}
           toggle={toggle}
           setRegion={goRegion}
@@ -644,25 +794,31 @@ export default function Home() {
             setClosed(false);
             if (room || window.innerWidth < 1120) clear();
           }}
-          aria-label={t('openLayers')}
+          aria-label={'Open system layers'}
         >
-          <Layers3 />
-          <span>{tr('Layers', 'الطبقات')}</span>
+          {inventory ? <Grid2x2 /> : <Layers3 />}
+          <span>{inventory ? 'Parts' : 'Layers'}</span>
         </button>
       )}
-      {!run && region && !detail && (
-        <button className="region-label float" onClick={() => goRegion()} title={t('resetView')}>
+      {!run && !grid && region && !detail && (
+        <button className="region-label float" onClick={() => goRegion()} title={'Reset view and layers'}>
           {region.title}
           <X />
         </button>
       )}
-      <div className="view-float">
-        <ViewCube inner={cube} language={lang} onView={setView} disabled={scene.explode > 0.45} />
+      {grid && (
+        <div className="inventory-status">
+          <span ref={rangeRef} />
+          <span>Individual sizes vary · Not to scale</span>
+        </div>
+      )}
+      <div className="view-float" hidden={grid}>
+        <ViewCube inner={cube} onView={setView} disabled={grid} />
         <label className="view-select">
           <select
-            aria-label={tr('View orientation', 'اتجاه العرض')}
+            aria-label={'View orientation'}
             value=""
-            disabled={scene.explode > 0.45}
+            disabled={grid}
             onChange={(e) => {
               const v = e.target.value;
               if (v === 'right') setView('side', -90);
@@ -670,42 +826,42 @@ export default function Home() {
             }}
           >
             <option value="" disabled>
-              {tr('Views', 'المنظور')}
+              {'Views'}
             </option>
-            <option value="front">{tr('Anterior', 'أمامي')}</option>
-            <option value="back">{tr('Posterior', 'خلفي')}</option>
-            <option value="side">{tr('Left lateral', 'أيسر')}</option>
-            <option value="right">{tr('Right lateral', 'أيمن')}</option>
-            <option value="superior">{tr('Superior', 'علوي')}</option>
-            <option value="inferior">{tr('Inferior', 'سفلي')}</option>
-            <option value="three-quarter">{tr('Three-quarter', 'ثلاثة أرباع')}</option>
+            <option value="front">{'Anterior'}</option>
+            <option value="back">{'Posterior'}</option>
+            <option value="side">{'Left lateral'}</option>
+            <option value="right">{'Right lateral'}</option>
+            <option value="superior">{'Superior'}</option>
+            <option value="inferior">{'Inferior'}</option>
+            <option value="three-quarter">{'Three-quarter'}</option>
           </select>
           <ChevronDown />
         </label>
       </div>
-      <nav className="tools float" aria-label={t('cameraControls')}>
-        <IconButton title={tr('Zoom in (+)', 'تكبير')} onClick={() => command('in')}>
+      <nav className="tools float" aria-label={'Camera controls'}>
+        <IconButton title={'Zoom in (+)'} onClick={() => command('in')}>
           <Plus />
         </IconButton>
-        <IconButton title={tr('Zoom out (-)', 'تصغير')} onClick={() => command('out')}>
+        <IconButton title={'Zoom out (-)'} onClick={() => command('out')}>
           <Minus />
         </IconButton>
-        <IconButton title={tr('Fit to view (0)', 'ملاءمة العرض')} onClick={() => command('fit')}>
+        <IconButton title={'Fit to view (0)'} onClick={() => command('fit')}>
           <ScanLine />
         </IconButton>
         <i />
-        <IconButton title={tr('Pan (P)', 'تحريك')} onClick={panning} active={!!scene.pan}>
+        <IconButton title={'Pan (P)'} onClick={panning} active={!!scene.pan}>
           <Hand />
         </IconButton>
         <IconButton
-          title={scene.rotate ? t('pauseRotation') : t('autoRotate')}
-          disabled={scene.explode > 0.4}
+          title={scene.rotate ? 'Pause rotation' : 'Auto rotate'}
+          disabled={grid}
           onClick={spinning}
           active={scene.rotate}
         >
           {scene.rotate ? <Pause /> : <RotateCw />}
         </IconButton>
-        <IconButton title={run ? tr('Reset camera', 'إعادة ضبط الكاميرا') : t('resetView')} onClick={reset}>
+        <IconButton title={run ? 'Reset camera' : 'Reset view and layers'} onClick={reset}>
           <RotateCcw />
         </IconButton>
         {document.fullscreenEnabled && (
@@ -713,9 +869,7 @@ export default function Home() {
             <i className="wide" />
             <IconButton
               className="wide"
-              title={
-                fullscreen ? tr('Exit full screen', 'الخروج من ملء الشاشة') : tr('Full screen', 'ملء الشاشة')
-              }
+              title={fullscreen ? 'Exit full screen' : 'Full screen'}
               onClick={full}
             >
               {fullscreen ? <Minimize /> : <Maximize />}
@@ -727,7 +881,7 @@ export default function Home() {
         <Details
           atlas={atlas}
           concept={chosen}
-          language={lang}
+
           scene={scene}
           onClose={clear}
           onSelect={selectPart}
@@ -737,6 +891,7 @@ export default function Home() {
           focus={() =>
             setScene((s) => ({
               ...s,
+              pan: false,
               focus: chosen.elements,
               isolate: false,
               explode: 0,
@@ -748,8 +903,8 @@ export default function Home() {
             setScene((s) => ({
               ...s,
               isolate: !s.isolate,
-              focus: s.isolate ? chosen.elements : undefined,
-              explode: 0,
+              focus: s.isolate && !s.explode ? chosen.elements : undefined,
+              pan: s.isolate && s.explode === 1,
               rotate: false,
               reset: s.reset + 1,
             }))
@@ -758,6 +913,7 @@ export default function Home() {
       )}
       {run && (
         <Study
+          key={run.lesson.id}
           run={run}
           transition={transition}
           answer={grade}
@@ -772,53 +928,27 @@ export default function Home() {
         />
       )}
       <div className="stage-bottom">
-        {!run && !scene.isolate && !scene.only && !hidden.length && (
-          <div className="explode float">
-            <label htmlFor="separate">
-              <Box />
-              {tr('Explode', 'تفكيك')}
-            </label>
-            <input
-              id="separate"
-              aria-label={t('explode')}
-              type="range"
-              min="0"
-              max="100"
-              value={Math.round(scene.explode * 100)}
-              style={{
-                background: `linear-gradient(${ar ? 'to left' : 'to right'},var(--ink) ${scene.explode * 100}%,var(--line-strong) ${scene.explode * 100}%)`,
-              }}
-              onChange={(e) => {
-                const explode = Number(e.target.value) / 100;
-                setScene((s) => ({ ...s, explode, pan: explode > 0.8, rotate: false, focus: undefined }));
-              }}
-            />
-            <button
-              onClick={() => setScene((s) => ({ ...s, explode: 0, pan: false }))}
-              title={t('assembleReset')}
-            >
-              {Math.round(scene.explode * 100)}%
-            </button>
-          </div>
+        {!run && !scene.isolate && (
+          <SeparationDock amount={scene.explode} available={visible.length > 0} change={changeLayout} />
         )}
         {!run && !showLayers && hidden.length > 0 && (
           <button className="float restore-dock" onClick={() => setHidden([])}>
             <Undo2 />
-            {tr('Restore hidden', 'استعادة')} ({hidden.length})
+            {'Restore hidden'} ({hidden.length})
           </button>
         )}
         <div className="gestures">
           <span>
             <Orbit />
-            {scene.pan || scene.explode > 0.8 ? t('dragToPan') : t('dragToOrbit')}
+            {scene.pan || grid ? 'Drag to pan' : 'Drag to orbit'}
           </span>
           <i />
           <span>
             <Mouse />
-            {tr('Scroll to zoom', 'مرّر للتكبير')}
+            {grid ? 'Scroll to browse' : 'Scroll to zoom'}
           </span>
           <i />
-          <span>{tr('Shift + drag to pan', 'تحريك مع مفتاح Shift')}</span>
+          <span>{grid ? 'Pinch or + / − to zoom' : 'Shift + drag to pan'}</span>
         </div>
       </div>
       {!run && !detail && (
@@ -829,15 +959,15 @@ export default function Home() {
       )}
       {run && (
         <div className="model-caption" dir="ltr">
-          HRA v1.10 · Female
+          {body === 'female' ? 'HRA v1.10 · Female' : 'BodyParts3D · Male'}
         </div>
       )}
       {!run && atlas && !visible.length && ready && (
-        <button className="empty-stage float" onClick={reset}>
-          <EyeOff /> {tr('Show default layers', 'عرض الطبقات الأساسية')}
+        <button className="empty-stage float" onClick={() => (grid ? applyFilter(emptyFilter) : reset)}>
+          <EyeOff /> {grid ? 'No matches · Clear filters' : 'Show default layers'}
         </button>
       )}
-      {(!ready || issue) && (
+      {!deferExplorer && (!ready || issue) && (
         <div className={`loading ${issue ? 'issue' : ''}`} role={issue ? 'alert' : 'status'}>
           {issue ? (
             <>
@@ -847,62 +977,64 @@ export default function Home() {
                 onClick={() => {
                   if (run && !valid) leaveStudy();
                   else {
-                    cache.delete(body);
+                    cache.delete(assetKey);
                     setReload((n) => n + 1);
                   }
                 }}
               >
-                {run && !valid ? 'Explore' : t('reloadViewer')}
+                {run && !valid ? 'Explore' : 'Reload viewer'}
               </button>
               {!run && (
                 <button className="outline" onClick={() => changeSex(body === 'male' ? 'female' : 'male')}>
-                  {tr('Switch reference', 'تغيير النموذج')}
+                  {'Switch reference'}
                 </button>
               )}
             </>
           ) : (
             <>
-              <span>{t('preparing')}</span>
+              <span>{'Preparing the anatomy'}</span>
               <b>{progress}%</b>
               <progress max="100" value={progress} />
             </>
           )}
         </div>
       )}
-      {overlay === 'library' && <Library records={records} start={transition} onClose={closeOverlay} />}
+      {overlay === 'library' && (
+        <Library current={run?.lesson.id} records={records} start={transition} onClose={closeOverlay} />
+      )}
       {overlay === 'search' && atlas && (
         <SearchDialog
           atlas={atlas}
-          language={lang}
+
           pins={pins[sex]}
           onSelect={choose}
           onClose={closeOverlay}
         />
       )}
       {overlay === 'info' && (
-        <Modal label={t('aboutThisAtlas')} kind="info-modal" onClose={closeOverlay}>
+        <Modal label={'About this atlas'} kind="info-modal" onClose={closeOverlay}>
           <div className="dialog-heading">
-            <span className="overline">{t('title')}</span>
-            <Close label={tr('Close', 'إغلاق')} onClick={closeOverlay} />
+            <span className="overline">{'Human Atlas'}</span>
+            <Close label={'Close'} onClick={closeOverlay} />
           </div>
-          <h2>{tr('Viewer guide', 'دليل العرض')}</h2>
-          <div className="language-row">
-            <button className="outline" onClick={() => setLang(ar ? 'en' : 'ar')}>
-              {ar ? 'English' : 'العربية'}
-            </button>
+          <h2>{'Viewer guide'}</h2>
+          <div className="appearance-row">
             <button className="outline" onClick={() => setDark(!dark)}>
               {dark ? <Sun /> : <Moon />}
-              {dark ? tr('Light theme', 'مظهر فاتح') : tr('Dark theme', 'مظهر داكن')}
+              {dark ? 'Light theme' : 'Dark theme'}
             </button>
           </div>
           <div className="shortcuts">
             {[
-              [tr('Select a structure', 'اختر تركيبًا'), tr('Click or tap', 'انقر')],
-              [tr('Orbit', 'تدوير'), tr('Drag or arrow keys', 'اسحب أو استخدم الأسهم')],
-              [tr('Zoom', 'تكبير'), tr('Scroll, pinch, + / −', 'مرر أو اقرص أو + / −')],
-              [tr('Pan', 'تحريك'), tr('Shift + drag, two fingers or P', 'بإصبعين أو P')],
-              [tr('Search · Focus · Hide', 'بحث · تركيز · إخفاء'), '/  ·  F  ·  H'],
-              [tr('Fit · Reset · Close', 'ملاءمة · إعادة · إغلاق'), '0  ·  R  ·  Esc'],
+              ['Select a structure', 'Click or tap'],
+              ['Body · Explode · Inventory', '1  ·  2  ·  3'],
+              ['Lessons · Multiple choice', 'Enter to advance · A to D'],
+              ['Inventory', 'Scroll to browse, pinch to zoom'],
+              ['Orbit', 'Drag or arrow keys'],
+              ['Zoom', 'Scroll, pinch, + / −'],
+              ['Pan', 'Shift + drag, two fingers or P'],
+              ['Search · Focus · Hide', '/  ·  F  ·  H'],
+              ['Fit · Reset · Close', '0  ·  R  ·  Esc'],
             ].map(([label, key]) => (
               <div key={label}>
                 <span>{label}</span>
@@ -911,37 +1043,38 @@ export default function Home() {
             ))}
           </div>
           <p>
-            {tr(
-              'Click a system name to show it alone. Use the eye to toggle individual layers. On the orientation cube, L and R refer to the patient.',
-              'انقر على اسم الجهاز لعرضه بمفرده. استخدم رمز العين لتغيير ظهور الطبقات. يشير اليمين واليسار إلى جسم المريض.',
-            )}
+            {
+              'Click a system name to show it alone. Use the eye to toggle individual layers. On the orientation cube, L and R refer to the patient.'
+            }
           </p>
           <p>
-            {tr(
-              'Striped teal shows the focused structure behind other layers. Use Isolate for an unobstructed view.',
-              'توضح الخطوط الفيروزية التركيب المحدد خلف الطبقات الأخرى. اعزله لرؤيته بوضوح.',
-            )}
+            {
+              'Striped teal shows the focused structure behind other layers. Use Isolate for an unobstructed view.'
+            }
           </p>
           <h3>{source.dataset}</h3>
           <p>{source.summary}</p>
           <p>{source.limits}</p>
           {body === 'female' && (
             <p>
-              {tr(
-                'With fitted anatomy adds leg muscles from a second female donor and fitted bones from the male reference. The skin outline and fitted sets use different poses, so they are shown separately.',
-                'تتضمن الطبقات الإضافية عضلات من متبرعة أخرى وعظامًا ملائمة من نموذج الذكر. تُعرض هذه الطبقات والجلد بشكل منفصل لاختلاف الوضعية.',
-              )}
+              {
+                'The fitted view adds male-derived bones and leg muscles from a second female donor. Use Native only to hide both. Surface opacity changes how much of the body outline you see.'
+              }
             </p>
           )}
-          <p>{t('caveat')}</p>
+          <p>
+            {
+              'Colors and system groupings are designed for exploration. The geometry is simplified for the web, and short explanations provide general educational context. This is an anatomical reference, not a diagnostic or surgical tool.'
+            }
+          </p>
           <p>{source.credit}</p>
           <div className="info-links">
             <a href={source.download} rel="noreferrer" target="_blank">
-              {t('viewSource')}
+              {'View anatomical source'}
               <ArrowUpRight />
             </a>
-            <a href="/ATTRIBUTION.md" rel="noreferrer" target="_blank">
-              {t('sourceCredits')}
+            <a href="./ATTRIBUTION.md" rel="noreferrer" target="_blank">
+              {'Source & credits'}
               <ArrowUpRight />
             </a>
             <a href="https://github.com/slorksmo/Human-Atlas" rel="noreferrer" target="_blank">

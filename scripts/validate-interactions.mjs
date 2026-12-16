@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createExplosionLayout } from '../app/explosion-layout.ts';
+import {
+  CELL,
+  createExplosionLayout,
+  inventoryAt,
+  inventoryOrder,
+  separation,
+} from '../app/explosion-layout.ts';
 import { PointerTap } from '../app/pointer-tap.ts';
 import { atlasTools } from '../app/agent-tools.ts';
 
@@ -17,6 +23,23 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
       const layout = createExplosionLayout(group, aspect),
         cells = [...layout.cells.values()];
       assert.equal(cells.length, group.length);
+      assert.deepEqual(
+        layout.order,
+        inventoryOrder(group.toReversed()),
+        'Inventory order must not depend on mesh loading order',
+      );
+      for (const p of group) {
+        const tile = layout.cells.get(p.id);
+        assert(tile && Number.isFinite(tile.scale) && tile.scale > 0);
+        assert.equal(inventoryAt(layout, tile.x, tile.y)?.id, p.id);
+        assert.equal(inventoryAt(layout, tile.x - 0.45 * CELL, tile.y - 0.45 * CELL)?.id, p.id);
+        const [lo, hi] = p.bounds;
+        const dims = lo.map((n, i) => (hi[i] - n) * tile.scale);
+        assert(Math.max(dims[0], dims[1]) <= CELL * 0.64, 'Mesh overlaps edge or caption');
+        assert(Math.max(dims[0], dims[1], dims[2] / 2) >= CELL * 0.62, 'Microscopic inventory item');
+      }
+      assert.equal(inventoryAt(layout, -layout.width / 2 - 0.01, 0), undefined);
+      assert.equal(inventoryAt(layout, 0, layout.height / 2 + 0.01), undefined);
       for (let i = 0; i < cells.length; i++) {
         const a = cells[i];
         assert.ok(Math.abs(a.x) + a.width / 2 <= layout.width / 2 + 1e-8);
@@ -31,6 +54,24 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
         }
       }
     }
+  const shifts = separation(atlas.parts);
+  for (const axis of [0, 1, 2]) {
+    // Exploding cannot swap anatomical sides or reverse neighboring levels.
+    const sorted = atlas.parts
+      .map((p, i) => [(p.bounds[0][axis] + p.bounds[1][axis]) / 2, shifts[i][axis]])
+      .sort((a, b) => a[0] - b[0]);
+    for (let i = 1; i < sorted.length; i++) assert(sorted[i][1] >= sorted[i - 1][1] - 1e-9);
+  }
+  for (const [width, height] of [
+    [1110, 640],
+    [632, 670],
+    [332, 523],
+  ]) {
+    const layout = createExplosionLayout(atlas.parts, width / height, width);
+    assert(width / layout.columns >= 100 && width / layout.columns < 134);
+    assert.equal(layout.rows, Math.ceil(atlas.parts.length / layout.columns));
+    assert.equal(layout.cells.size, atlas.parts.length);
+  }
   let selected = null;
   const [find, inspect] = atlasTools(atlas, (c) => {
     selected = c;

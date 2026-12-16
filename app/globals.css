@@ -1,9 +1,9 @@
 /* Atlas surfaces */
 :root {
-  font-family: 'Geist Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-family: 'Geist Variable', system-ui, sans-serif;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
-  --serif: 'Newsreader Variable', 'IBM Plex Sans Arabic', Georgia, serif;
+  --serif: 'Newsreader Variable', Georgia, serif;
   --paper: #f8f7f4;
   --surface: #fffefa;
   --panel: rgba(255, 255, 253, 0.88);
@@ -350,7 +350,6 @@ details[open] > summary svg:last-child {
 }
 .overline,
 .category,
-.plate-number,
 .study-index {
   display: flex;
   align-items: center;
@@ -826,9 +825,6 @@ h1 {
   inset-inline-start: calc((100% + var(--start) - var(--end)) / 2);
   transform: translate(-50%, -50%);
 }
-[dir='rtl'] :is(.empty-stage, .loading) {
-  transform: translate(50%, -50%);
-}
 
 /* Camera */
 .studio {
@@ -935,75 +931,9 @@ h1 {
 .stage-bottom > *:not(.gestures) {
   pointer-events: auto;
 }
-.explode,
 .restore-dock {
   position: relative;
   max-width: 100%;
-}
-.explode {
-  display: flex;
-  gap: 17px;
-  align-items: center;
-  padding: 9px 12px 9px 16px;
-  border-radius: 14px;
-  height: 51px;
-  width: 360px;
-}
-.explode label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 530;
-}
-.explode label svg {
-  width: 17px;
-  height: 17px;
-  color: var(--muted);
-}
-.explode button {
-  min-width: 47px;
-  height: 27px;
-  background: var(--fill);
-  font-weight: 520;
-  font-size: 12px;
-  border-radius: 7px;
-  color: var(--body);
-  font-variant-numeric: tabular-nums;
-}
-.explode button:hover {
-  background: var(--over);
-}
-.explode input {
-  min-width: 50px;
-  appearance: none;
-  flex: 1;
-  width: 100%;
-  height: 4px;
-  border-radius: 10px;
-  padding: 0;
-  cursor: ew-resize;
-  touch-action: none;
-  margin: 0;
-}
-.explode input::-webkit-slider-thumb {
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  border-radius: 100%;
-  background: var(--knob);
-  box-shadow:
-    0 1px 4px #0002,
-    0 0 0 1px #0002;
-  border: 1px solid #242c2312;
-}
-.explode input::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border-radius: 100%;
-  background: var(--knob);
-  box-shadow: 0 1px 4px #0002;
-  border: 1px solid #0003;
 }
 .gestures,
 .model-caption {
@@ -1253,23 +1183,21 @@ h2 {
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
 }
-.info-modal .dialog-inner,
-.library-inner {
+.info-modal .dialog-inner {
   padding: 23px 30px 28px;
 }
 .dialog-heading {
   margin-bottom: 15px;
 }
-.info-modal h2,
-.library h2 {
+.info-modal h2 {
   font-size: 34px;
 }
-.language-row {
+.appearance-row {
   display: flex;
   gap: 8px;
   margin-top: 12px;
 }
-.language-row button {
+.appearance-row button {
   min-height: 33px;
 }
 .shortcuts {
@@ -1419,129 +1347,6 @@ h2 {
   font-weight: 430;
 }
 /* Practicals */
-.library {
-  width: min(990px, calc(100vw - 70px));
-}
-.library-inner {
-  padding: 23px 32px;
-}
-.library .dialog-heading {
-  margin-bottom: 9px;
-}
-.library h2 {
-  font-size: clamp(32px, 3.3vw, 42px);
-}
-.lede,
-.fine-print {
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--muted);
-  margin-top: 4px;
-}
-.library-grid {
-  margin-top: 22px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-}
-.library-grid article {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  overflow: hidden;
-}
-.lesson-cover {
-  height: clamp(125px, 22.5vh, 215px);
-  width: 100%;
-  position: relative;
-  overflow: hidden;
-  background: radial-gradient(ellipse at center, var(--paper), var(--art));
-}
-.lesson-cover img {
-  height: 94%;
-  width: 94%;
-  object-fit: contain;
-  transition: transform 0.36s;
-}
-.lesson-cover:hover img {
-  transform: scale(1.06);
-}
-.plate-number {
-  position: absolute;
-  top: 13px;
-  left: 14px;
-  font:
-    500 10px ui-monospace,
-    monospace;
-  color: var(--muted);
-}
-.stamp {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  font-size: 11px;
-  color: var(--teal);
-  background: var(--mint);
-  border-radius: 5px;
-  padding: 3px 7px;
-}
-.stamp svg {
-  width: 13px;
-  height: 13px;
-}
-.lesson-description {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: 17px 18px 10px;
-}
-.lesson-meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: var(--muted);
-}
-.lesson-meta svg {
-  width: 13px;
-  height: 13px;
-}
-.lesson-meta i {
-  height: 3px;
-  width: 3px;
-  background: var(--muted);
-  border-radius: 50%;
-}
-.lesson-description h3 {
-  font: 530 24px/1.12 var(--serif);
-  letter-spacing: -0.035em;
-  margin: 11px 0 7px;
-  text-wrap: balance;
-}
-.lesson-description p {
-  color: var(--muted);
-  line-height: 1.52;
-  font-size: 13px;
-  margin-bottom: 16px;
-}
-.lesson-description .primary {
-  margin-top: auto;
-  justify-content: space-between;
-}
-.lesson-description button.quiet {
-  margin-top: 4px;
-}
-.missed {
-  color: var(--accent);
-}
-.fine-print {
-  margin: 18px 0 0;
-  font-size: 11.5px;
-}
 .study .panel-head {
   padding-inline-start: 19px;
 }
@@ -1820,24 +1625,6 @@ h2 {
   .open-search kbd {
     display: none;
   }
-  .library-inner {
-    padding: 21px;
-  }
-  .library-grid {
-    gap: 13px;
-  }
-  .lesson-description {
-    padding: 15px 12px 10px;
-  }
-  .lesson-description h3 {
-    font-size: 22px;
-  }
-  .lesson-description p {
-    font-size: 12.5px;
-  }
-  .lesson-description .primary {
-    padding-inline: 11px;
-  }
   .model-caption {
     max-width: 140px;
     font-size: 10.5px;
@@ -1862,9 +1649,6 @@ h2 {
     bottom: 11px;
     gap: 10px;
   }
-  .explode {
-    height: 44px;
-  }
   .view-float {
     top: calc(var(--head) + 10px);
   }
@@ -1877,33 +1661,6 @@ h2 {
   }
   .model-caption {
     bottom: 10px;
-  }
-  .library-inner {
-    padding-top: 14px;
-    padding-bottom: 14px;
-  }
-  .library-grid {
-    margin-top: 12px;
-  }
-  .library h2 {
-    font-size: 31px;
-  }
-  .library .dialog-heading {
-    margin-bottom: 7px;
-  }
-  .fine-print {
-    font-size: 11px;
-    margin-top: 10px;
-  }
-  .lesson-cover {
-    height: 116px;
-  }
-  .lesson-description h3 {
-    font-size: 22px;
-  }
-  .lesson-description p {
-    font-size: 12px;
-    margin-bottom: 12px;
   }
   .study .panel-head {
     min-height: 46px;
@@ -2065,19 +1822,6 @@ h2 {
   .reader .reader-scroll p {
     font-size: 13px;
   }
-  .library {
-    width: calc(100vw - 24px);
-  }
-  .library-grid {
-    gap: 10px;
-  }
-  .library-inner {
-    padding: 18px;
-  }
-  .lesson-description .primary,
-  .lesson-description .quiet {
-    font-size: 12px;
-  }
 }
 @media (max-width: 700px) {
   .app-header {
@@ -2118,30 +1862,6 @@ h2 {
     --end: 39px;
     --floor: calc(83px + env(safe-area-inset-bottom));
     --top-edge: calc(var(--head) + 25px);
-  }
-  .library-grid {
-    grid-template-columns: 1fr;
-  }
-  .library-grid article {
-    display: grid;
-    grid-template-columns: 32% 1fr;
-  }
-  .library .lesson-cover {
-    height: 100%;
-    min-height: 140px;
-  }
-  .library .lesson-description p {
-    font-size: 12px;
-  }
-  .library .lesson-description h3 {
-    font-size: 21px;
-    margin-top: 8px;
-  }
-  .library h2 {
-    font-size: 29px;
-  }
-  .library .lede {
-    font-size: 13px;
   }
   .reader .reader-scroll h2 {
     font-size: 23px;
@@ -2196,20 +1916,6 @@ h2 {
   .loading {
     width: min(222px, 62vw);
     padding: 13px;
-  }
-  .explode {
-    width: min(365px, 100%);
-    padding-inline: 14px 10px;
-  }
-  .explode input {
-    height: 6px;
-  }
-  .explode input::-webkit-slider-thumb {
-    width: 20px;
-    height: 20px;
-  }
-  .explode button {
-    height: 32px;
   }
 }
 @media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
@@ -2360,15 +2066,6 @@ h2 {
   .view-float {
     top: calc(var(--head) + 8px);
   }
-  .explode {
-    gap: 10px;
-  }
-  .library-grid article {
-    display: flex;
-  }
-  .library .lesson-cover {
-    height: 125px;
-  }
 }
 @media (max-height: 710px) and (max-width: 700px) {
   :is(.has-detail, .is-studying) .tools .icon-button:nth-child(6) {
@@ -2432,9 +2129,6 @@ h2 {
     bottom: 8px;
     inset-inline: 100px;
   }
-  .explode {
-    height: 41px;
-  }
   .reader .panel-head {
     min-height: 34px;
     padding-block: 1px;
@@ -2497,25 +2191,6 @@ h2 {
     margin-block-start: 10px;
   }
 }
-[dir='rtl'] h1 {
-  font-size: 20px;
-  letter-spacing: 0;
-}
-[dir='rtl'] .category,
-[dir='rtl'] .overline,
-[dir='rtl'] h2 {
-  letter-spacing: 0;
-}
-[dir='rtl'] .reader.study {
-  inset-inline-end: auto;
-  left: var(--gap);
-}
-[dir='rtl'] .reader.study .reader-scroll {
-  direction: ltr;
-}
-[dir='rtl'] .reader.study .panel-head {
-  direction: ltr;
-}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -2564,36 +2239,6 @@ h2 {
 .studio:not(.has-layers) .region-label {
   inset-inline-start: calc(var(--gap) + 103px);
 }
-@media (min-width: 1001px) {
-  .library:has(article:nth-child(4)) {
-    width: min(1190px, calc(100vw - 62px));
-  }
-  .library-grid:has(article:nth-child(4)) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-  }
-  .library-grid:has(article:nth-child(4)) .lesson-description {
-    padding-inline: 16px;
-  }
-  .library-grid:has(article:nth-child(4)) .lesson-description h3 {
-    font-size: 23px;
-  }
-}
-@media (min-width: 701px) and (max-width: 1000px) {
-  .library-grid:has(article:nth-child(4)) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .library-grid:has(article:nth-child(4)) article {
-    display: grid;
-    grid-template-columns: 32% 1fr;
-  }
-  .library-grid:has(article:nth-child(4)) .lesson-cover {
-    height: 100%;
-  }
-  .library-grid:has(article:nth-child(4)) .lesson-description p {
-    font-size: 12px;
-  }
-}
 @media (max-width: 850px) and (min-width: 701px) and (min-height: 551px) {
   .studio.has-detail,
   .studio.is-studying {
@@ -2637,24 +2282,6 @@ h2 {
 .model-caption {
   bottom: 14px;
 }
-.lesson-cover img[src*='pelvic-relations'] {
-  height: 84%;
-  margin-top: 9px;
-}
-.plate-number {
-  font-size: 9.5px;
-  top: 10px;
-  left: 12px;
-  z-index: 1;
-}
-[dir='rtl'] .study.reader[dir='ltr'] {
-  inset-inline-start: var(--gap);
-  inset-inline-end: auto;
-}
-[dir='rtl'] .is-studying .model-caption {
-  right: var(--gap);
-  left: auto;
-}
 @media (max-width: 850px), (max-height: 550px) {
   .stage-bottom {
     bottom: calc(14px + env(safe-area-inset-bottom));
@@ -2663,10 +2290,5 @@ h2 {
 @media (max-height: 565px) and (orientation: landscape) {
   .stage-bottom {
     bottom: 8px;
-  }
-}
-@media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
-  [dir='rtl'] .study.reader[dir='ltr'] {
-    inset-inline: 8px;
   }
 }

@@ -2,6 +2,8 @@
 
 A browser-based 3D anatomy explorer with short dissection lessons and practical exams. This is a study-oriented fork of [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas). The [original deployment](https://atlas.taim.best/) runs the upstream viewer.
 
+[Open Human Atlas](https://anaba5is.github.io/Human-Atlas/) · [Explore the female thorax](https://anaba5is.github.io/Human-Atlas/?body=female&region=thorax)
+
 ## Run locally
 
 Use Node.js 22.13 or newer. The model files are included. No account or API key is required.
@@ -15,14 +17,20 @@ Open [the atlas](http://127.0.0.1:3016/) or start with the [female thorax](http:
 
 ## Study
 
-The four English practicals use female HRA geometry. Each has five short readings, three unlabeled 3D selections and two applied multiple-choice questions. Enter through **Practicals** or use a direct link.
+[Browse the course](https://anaba5is.github.io/Human-Atlas/?course=1) or [try the cumulative practical](https://anaba5is.github.io/Human-Atlas/?practical=mixed&quiz=1). The ten lessons include 50 dissection steps, 30 identification tasks on unlabeled models and 20 applied questions. The cumulative test rotates through five rounds, each sampling one question per lesson.
 
 | Practical | Time | Task |
 | --- | --- | --- |
-| [Lobes, fissures and lung roots](http://127.0.0.1:3016/?practical=lung-roots) | 9 min | Compare bronchial branches and pulmonary artery position. |
-| [Cardiac inflow and outflow](http://127.0.0.1:3016/?practical=cardiac-flow) | 10 min | Reconstruct valve relationships and reason through pressure changes. |
-| [From papilla to renal pelvis](http://127.0.0.1:3016/?practical=renal-drainage) | 8 min | Follow a collecting branch and localize an obstruction. |
-| [Pelvic spaces and the adnexa](http://127.0.0.1:3016/?practical=pelvic-relations) | 10 min | Relate the ureter, uterine artery, peritoneal reflections and ovarian attachments. |
+| [Lobes, fissures and lung roots](https://anaba5is.github.io/Human-Atlas/?practical=lung-roots) | 9 min | Distinguish a lobe from a segment, then use the bronchi to orient the pulmonary arteries at each hilum. |
+| [Cardiac inflow and outflow](https://anaba5is.github.io/Human-Atlas/?practical=cardiac-flow) | 10 min | Read the heart from both surfaces, trace the four valves and work backward from a pressure change. |
+| [Pancreas and the portal confluence](https://anaba5is.github.io/Human-Atlas/?practical=pancreatic-relations) | 10 min | Work from the stomach toward the posterior abdominal wall. Separate venous return from pancreatic drainage. |
+| [Colonic blood supply and border zones](https://anaba5is.github.io/Human-Atlas/?practical=mesenteric-supply) | 10 min | Follow the colon across the midgut–hindgut transition and identify where collateral flow becomes decisive. |
+| [From papilla to renal pelvis](https://anaba5is.github.io/Human-Atlas/?practical=renal-drainage) | 8 min | Uncover the right renal medulla, trace a single collecting branch and localize an obstruction from its upstream effects. |
+| [Pelvic spaces and the adnexa](https://anaba5is.github.io/Human-Atlas/?practical=pelvic-relations) | 10 min | Map the peritoneal recesses, follow the pelvic ureter and distinguish the two attachments of the ovary. |
+| [Rotator cuff and shoulder mechanics](https://anaba5is.github.io/Human-Atlas/?practical=rotator-cuff) | 10 min | Remove the deltoid, trace the cuff to the humeral tubercles and distinguish two nerve lesions by their motor patterns. |
+| [Knee restraints and injury patterns](https://anaba5is.github.io/Human-Atlas/?practical=knee-stability) | 9 min | Separate joint-line opening from tibial translation and work out which restraints oppose each displacement. |
+| [Ventricles and CSF flow](https://anaba5is.github.io/Human-Atlas/?practical=csf-pathways) | 10 min | Use the thalami and brainstem to orient the ventricles, then infer the level of obstruction from a pattern of enlargement. |
+| [Eye movements and cranial nerves](https://anaba5is.github.io/Human-Atlas/?practical=orbital-motility) | 9 min | Read the lines of pull around the right globe and use the starting position of gaze to localize a weak muscle. |
 
 Tap a part during a guided step to inspect it. Clear the selected label to return to the teaching highlight. The first answer counts. Retry missed questions from the results screen. Bookmarks, last lesson positions and scores stay in local browser storage for the current origin. A shared study link identifies a lesson step or starts a fresh practical.
 
@@ -31,14 +39,14 @@ Each lesson links to written references, including [Michigan Medicine BlueLink](
 ## Explore
 
 - Choose a reference body. **Regions** opens a framed anatomical group. The same region stays selected when you change bodies. The anatomical inventories differ.
-- Choose a system name to show only that layer. Toggle its eye to combine systems. **Explode** spreads visible pieces for inspection.
-- Use **/** or **Cmd/Ctrl + K** to search English or Arabic terms, US abbreviations and source identifiers. Try IVC, LAD, breastbone or FMA7235. Saved structures are available through Search for the current body.
+- Choose a system name to show a single layer. Toggle its eye to combine systems. Press **1** for the assembled body, **2** for 3D separation, and **3** for the searchable inventory. Scroll the inventory to browse and select a tile to inspect it. Inventory sizes are normalized for comparison.
+- Use **/** or **Cmd/Ctrl + K** to search English terms, US abbreviations and source identifiers. Try IVC, LAD, breastbone or FMA7235. Saved structures are available through Search for the current body.
 - Drag to orbit, scroll over a target to zoom, and Shift-drag or right-drag to pan. On touchscreens, use one finger to rotate or two fingers to pan and pinch. The hand button switches primary drag to pan.
 - Use the orientation cube or Views menu for standard projections. L and R refer to the patient. The arrow keys rotate, **+** and **−** zoom, **0** fits, **P** toggles pan and **R** resets.
 - Select a structure for more detail. **F** focuses it in context, with hatching where another layer obstructs it. **H** hides it. Use **Isolate** to remove the surroundings. **Esc** dismisses a panel.
-- The help menu includes language, appearance, shortcuts and model credits.
+- The help menu includes appearance, shortcuts and model credits.
 
-The female reference starts with a translucent body surface. **Add fitted bones & muscles** shows supplementary male-derived bones and donor leg muscles in place of the surface. These sources have different poses and should not be used for morphometric comparisons. The male lung selections show the bronchial and vascular trees. The female reference supplies lung segments. Thin serous membranes are discussed from source diagrams and are not separately selectable.
+The default female composite shows fitted bones and donor leg muscles with an adjustable body outline. Choose Native only for the original HRA structures. The male lung selections show the bronchial and vascular trees. The female reference supplies lung segments. Thin serous membranes are discussed from source diagrams and are not separately selectable.
 
 ## The anatomy
 
@@ -55,16 +63,6 @@ The **female** body is an assembly of body surface, brain, and selected organs, 
 
 Neither body represents every human structure or variation. Individual meshes are distinct from named concepts, which may group several meshes. This is an educational explorer, not a diagnostic or surgical tool.
 
-## Arabic
-
-The interface, the system names, and the structure descriptions are written in both languages, and the layout mirrors to right-to-left from a single `dir` attribute on the document — the stylesheet uses logical properties throughout, so there is no second stylesheet to keep in step. Search matches either script and folds the Arabic letters that are written more than one way, so a query finds a term however it was typed.
-
-Anatomical names are a harder problem than interface text, because a wrong term is worse than an English one: *ilium* and *ileum* differ by a letter in English and are unrelated words in Arabic. So the vocabulary is not translated by hand or by machine. Every concept in the male atlas carries its Foundational Model of Anatomy identifier, and Wikidata records the same identifier against items with Arabic labels, so `scripts/fetch-arabic-terms.mjs` joins the two exactly rather than matching on names. Wikidata is CC0, which is what makes the result redistributable.
-
-That join alone reaches 21% of concepts. Most of what it misses is a side or a numbered variant of a name it did find, so those are composed from the base term with the agreement Arabic requires — gender taken from the head noun, and the definite article added when the phrase is definite either by its own article or by annexation. Coverage ends at 43% of the male atlas and 40% of the female, 1,900 terms in all. About 300 of them, the ones a reader is most likely to open, are checked by hand in `scripts/arabic-review.json`; those corrections are applied *before* composition, so every variant is built from a corrected base, and re-running the script never loses them.
-
-Structures the vocabulary does not cover stay in English rather than being guessed at — ordinary in Arabic medical teaching, and honest about what is known. Where a name is translated, the English term appears beneath the Arabic one, so the reader always has the word the literature uses.
-
 ## How it works
 
 Geometry is merged into batches and drawn with per-structure GPU textures controlling translation, visibility, and selection, while separate component geometry supports accurate picking. Exploded layouts pack only the visible pieces. Rendering updates when the scene changes, so orbit controls stay responsive without thousands of separate draw calls.
@@ -73,7 +71,7 @@ Optional WebMCP tools expose anatomy search and inspection to compatible browser
 
 ## Filling the gaps
 
-The female source models no skull, ribs, shoulder girdle, arm, or foot bones, and almost no muscle. Rather than show half a body, two sets of structures fill those gaps. Both are listed as systems of their own, drawn in their own colours, and switched off until asked for — a reader is never shown another body's anatomy without being told.
+The HRA reference lacks most skull, rib and limb structures. The composite draws its fitted bones and lower limb muscles as two separately labeled systems. Use the Native only preset to hide these sources. The fit script in scripts/fit-female.py adjusts selected donor meshes. It keeps the native HRA geometry unchanged.
 
 ### Leg muscles from a second female body
 
@@ -137,14 +135,6 @@ Keep that order. `borrow-anatomy` and `import-lower-limb` each append geometry t
 
 `--supplement` restores the ischium and pubis, which release v1.10 dropped and v1.5 carried; the bone geometry of the two releases is identical in world space, so the restored pieces need no fitting. Naming and system grouping live in `scripts/anatomy-female-systems.mjs`. Passing `--dump` to the converter prints the source scene graph without writing anything.
 
-**Arabic vocabulary** — rebuild after changing either atlas, since it is keyed on their concept names:
-
-```sh
-node scripts/fetch-arabic-terms.mjs
-```
-
-It queries Wikidata and caches the answers in `scripts/arabic-wikidata.cache.json`; `--offline` rebuilds from that cache alone.
-
 ## Validate
 
 ```sh
@@ -159,19 +149,16 @@ Use `npm run plates` to regenerate the static preview illustrations from the loc
 
 ## Deploy
 
-Import the repository into Vercel as a Vite project; the included `vercel.json` configures `npm ci`, `npm run build`, and the `dist` output directory. Any static host works.
+GitHub Actions tests the atlas and publishes the verified build to GitHub Pages on updates to main. For other static hosts, serve the files inside dist. Paths are relative, so a subdirectory is supported.
 
 ## Credits and licence
 
 Application code is released under the [MIT License](LICENSE).
 
-**The anatomy data is not.** It is licensed **CC BY 4.0**, which requires that attribution travel with it. Full credits, source links, and a record of every adaptation are in [ATTRIBUTION.md](public/ATTRIBUTION.md), which ships with the site. In short:
+Anatomical data is separately licensed **CC BY 4.0**, which requires that attribution travel with it. Full credits, source links, and a record of every adaptation are in [ATTRIBUTION.md](public/ATTRIBUTION.md), which ships with the site. In short:
 
 - **BodyParts3D**, © The Database Center for Life Science — the male body.
 - **Human Reference Atlas**, HuBMAP, by Kristen Browne and Heidi Schlehlein, built on the Visible Human Project of the U.S. National Library of Medicine — the female body.
 - **Andreassen et al. (2023)**, University of Denver — the female lower-limb muscles.
-- **Wikidata** (CC0) — the Arabic anatomical vocabulary.
 
 Third-party dependencies retain their own licences.
-
-Issues and pull requests are welcome. For interaction problems, please include reproduction steps and browser and device details.

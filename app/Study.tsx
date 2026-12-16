@@ -4,101 +4,19 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  Check,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Clock3,
   Crosshair,
-  GraduationCap,
   MousePointer2,
   RotateCcw,
   X,
   XCircle,
 } from 'lucide-react';
 import { PRACTICALS, type Practical } from './practicals';
-import { Close, Modal } from './controls';
-import { begin, type RecordsByLesson, type Session } from './studio';
-
-const number = (n: number) => String(n).padStart(2, '0');
-
-export function Library({
-  records,
-  start,
-  onClose,
-}: {
-  records: RecordsByLesson;
-  start: (s: Session) => void;
-  onClose: () => void;
-}) {
-  return (
-    <Modal label="Anatomy practicals" kind="library" onClose={onClose}>
-      <div className="library-inner" dir="ltr" lang="en">
-        <div className="dialog-heading">
-          <span className="overline">
-            <GraduationCap /> Gross anatomy
-          </span>
-          <Close onClick={onClose} />
-        </div>
-        <h2>Spatial anatomy practicals</h2>
-        <p className="lede">Dissect the model in stages, then test your reasoning on an unlabeled view.</p>
-        <div className="library-grid">
-          {PRACTICALS.map((lesson, i) => {
-            const record = records[lesson.id] ?? {};
-            const step = record.read ? 0 : (record.step ?? 0);
-            const tried = record.score != null;
-            return (
-              <article key={lesson.id}>
-                <button
-                  className="lesson-cover"
-                  onClick={() => start(begin(lesson, 'learn', step))}
-                  aria-label={`Open ${lesson.title}`}
-                >
-                  <span className="plate-number">FIG. {number(i + 1)}</span>
-                  <img alt="" src={`/plates/${lesson.id}.png`} />
-                  {tried && (
-                    <span className="stamp">
-                      <Check /> {record.score}/{lesson.questions.length}
-                    </span>
-                  )}
-                </button>
-                <div className="lesson-description">
-                  <span className="lesson-meta">
-                    <Clock3 />
-                    {lesson.minutes} min <i /> {lesson.questions.length} questions
-                  </span>
-                  <h3>{lesson.title}</h3>
-                  <p>{lesson.summary}</p>
-                  <button className="primary" onClick={() => start(begin(lesson, 'learn', step))}>
-                    {step > 0 ? 'Resume lesson' : tried || record.read ? 'Revisit lesson' : 'Start lesson'}
-                    <ArrowRight />
-                  </button>
-                  <button className="quiet" onClick={() => start(begin(lesson, 'quiz'))}>
-                    {tried ? 'Retake practical' : 'Go straight to the test'}
-                    <ChevronRight />
-                  </button>
-                  {!!record.misses?.length && (
-                    <button
-                      className="quiet missed"
-                      onClick={() => start(begin(lesson, 'quiz', 0, record.misses))}
-                    >
-                      Retry {record.misses.length} missed
-                    </button>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-        <p className="fine-print">
-          English · Female Human Reference Atlas v1.10 · Scores and lesson positions stay in this browser. For
-          study only. The lessons have not been independently reviewed by faculty.
-        </p>
-      </div>
-    </Modal>
-  );
-}
+import { Close } from './controls';
+import { begin, sourceLesson, mixedSet, type Session } from './studio';
 
 function Sources({ lesson }: { lesson: Practical }) {
   return (
@@ -135,6 +53,8 @@ export function Study({
   ready: boolean;
 }) {
   const { lesson, phase, index, order, attempts } = run;
+  const referenced = sourceLesson(run);
+  const nextUnit = lesson.modules ? undefined : PRACTICALS[PRACTICALS.indexOf(lesson) + 1];
   const scroll = useRef<HTMLDivElement>(null);
   const result = useRef<HTMLDivElement>(null);
   const selection = useRef<HTMLButtonElement>(null);
@@ -173,7 +93,17 @@ export function Study({
       </header>
       <div className="lesson-progress">
         <div className="study-index">
-          <span>{isLearn ? 'Dissection' : isResult ? 'Results' : run.retry ? 'Review' : 'Practical'}</span>
+          <span>
+            {isLearn
+              ? 'Dissection'
+              : isResult
+                ? 'Results'
+                : run.retry
+                  ? 'Review'
+                  : lesson.modules
+                    ? 'Cumulative'
+                    : 'Practical'}
+          </span>
           <span>{isResult ? `${count} answered` : `${index + 1} / ${count}`}</span>
         </div>
         <div className="progress-line">
@@ -199,7 +129,7 @@ export function Study({
       </div>
       <div className="reader-scroll" ref={scroll}>
         <div aria-live="polite" className="study-heading">
-          <span className="category">{lesson.title}</span>
+          <span className="category">{lesson.modules && !isResult ? referenced.region : lesson.title}</span>
           <h2>
             {isLearn ? step.title : isResult ? `${count - missed.length} of ${count} correct` : q.prompt}
           </h2>
@@ -227,6 +157,22 @@ export function Study({
                 <X />
               </button>
             )}
+            {step.clinical && (
+              <div className="clinical-note">
+                <b>Clinical connection</b>
+                <p>{step.clinical}</p>
+              </div>
+            )}
+            <details className="learning-detail">
+              <summary>
+                Learning objectives <ChevronDown />
+              </summary>
+              <ol>
+                {lesson.objectives.map((o) => (
+                  <li key={o}>{o}</li>
+                ))}
+              </ol>
+            </details>
             <Sources lesson={lesson} />
           </div>
         ) : isResult ? (
@@ -244,10 +190,26 @@ export function Study({
                   <ChevronDown />
                 </summary>
                 <strong>{lesson.questions[n].prompt}</strong>
+                {!attempts[i].ok && <p>Your answer · {attempts[i].label}</p>}
                 <p>{lesson.questions[n].explanation}</p>
+                {lesson.modules && (
+                  <button className="quiet" onClick={() => transition(begin(lesson.modules![n]))}>
+                    Study {lesson.modules[n].region}
+                    <ArrowRight />
+                  </button>
+                )}
               </details>
             ))}
-            <Sources lesson={lesson} />
+            {!lesson.modules && <Sources lesson={lesson} />}
+            {nextUnit && (
+              <button className="next-unit" onClick={() => transition(begin(nextUnit))}>
+                <span>
+                  <small>Next lesson</small>
+                  {nextUnit.title}
+                </span>
+                <ArrowRight />
+              </button>
+            )}
           </>
         ) : (
           <>
@@ -292,7 +254,7 @@ export function Study({
                 <p>{q.explanation}</p>
               </div>
             )}
-            {response && <Sources lesson={lesson} />}
+            {response && <Sources lesson={referenced} />}
           </>
         )}
       </div>
@@ -324,9 +286,23 @@ export function Study({
           <>
             <button
               className="primary"
-              onClick={() => transition(begin(lesson, 'quiz', 0, missed.length ? missed : undefined))}
+              onClick={() =>
+                transition(
+                  begin(
+                    lesson.modules && !missed.length ? mixedSet(PRACTICALS, (lesson.round ?? 0) + 1) : lesson,
+                    'quiz',
+                    0,
+                    missed.length ? missed : undefined,
+                  ),
+                )
+              }
             >
-              <RotateCcw /> {missed.length ? `Retry ${missed.length} missed` : 'Retake practical'}
+              <RotateCcw />{' '}
+              {missed.length
+                ? `Retry ${missed.length} missed`
+                : lesson.modules
+                  ? 'New cumulative round'
+                  : 'Retake practical'}
             </button>
             <button className="quiet" onClick={onLibrary}>
               All practicals

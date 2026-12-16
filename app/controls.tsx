@@ -21,7 +21,6 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { SystemId, View } from './anatomy';
-import type { Language } from './i18n';
 
 export function IconButton({
   title,
@@ -158,25 +157,24 @@ export function SystemGlyph({ id }: { id: SystemId }) {
 
 export function ViewCube({
   inner,
-  language,
+
   onView,
   disabled,
 }: {
   inner: RefObject<HTMLDivElement | null>;
-  language: Language;
+
   onView: (v: View, angle?: number) => void;
   disabled: boolean;
 }) {
-  const ar = language === 'ar';
   return (
-    <div className="cube-space" dir="ltr" aria-label={ar ? 'اتجاه الجسم' : 'Anatomical orientation'}>
+    <div className="cube-space" dir="ltr" aria-label={'Anatomical orientation'}>
       <div className="view-cube" ref={inner}>
         {(
           [
-            ['A', 'front', 0, ar ? 'أمامي' : 'Anterior'],
-            ['L', 'side', 90, ar ? 'أيسر' : 'Patient left'],
-            ['P', 'back', 180, ar ? 'خلفي' : 'Posterior'],
-            ['R', 'side', -90, ar ? 'أيمن' : 'Patient right'],
+            ['A', 'front', 0, 'Anterior'],
+            ['L', 'side', 90, 'Patient left'],
+            ['P', 'back', 180, 'Posterior'],
+            ['R', 'side', -90, 'Patient right'],
           ] as const
         ).map(([letter, v, a, name]) => (
           <button
@@ -192,8 +190,8 @@ export function ViewCube({
         ))}
         <button
           style={{ transform: 'rotateX(90deg) translateZ(var(--half))' }}
-          title={ar ? 'علوي' : 'Superior'}
-          aria-label={ar ? 'علوي' : 'Superior'}
+          title={'Superior'}
+          aria-label={'Superior'}
           disabled={disabled}
           onClick={() => onView('superior')}
         >
@@ -201,8 +199,8 @@ export function ViewCube({
         </button>
         <button
           style={{ transform: 'rotateX(-90deg) translateZ(var(--half))' }}
-          title={ar ? 'سفلي' : 'Inferior'}
-          aria-label={ar ? 'سفلي' : 'Inferior'}
+          title={'Inferior'}
+          aria-label={'Inferior'}
           disabled={disabled}
           onClick={() => onView('inferior')}
         >

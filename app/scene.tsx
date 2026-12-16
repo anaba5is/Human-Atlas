@@ -2,7 +2,15 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import * as T from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { createExplosionLayout } from './explosion-layout';
+import {
+  CELL,
+  EXPLORE_END,
+  createExplosionLayout,
+  inventoryAt,
+  separation,
+  type Inventory,
+} from './explosion-layout';
+import { fitFemaleChunk } from './female-fit';
 import { decodeModelResponse } from './model-download';
 import { PointerTap } from './pointer-tap';
 import { Navigation, type Insets } from './scene-math';
@@ -15,6 +23,7 @@ interface Props {
   framing?: Insets;
   onSelect: (id: string) => void;
   onDirection?: (x: number, y: number, z: number) => void;
+  onInventoryRange?: (first: number, last: number, total: number) => void;
   onProgress: (n: number) => void;
   onError: (s: string) => void;
 }
@@ -33,6 +42,92 @@ const palette: Partial<Record<SystemId, string>> = {
 const neutral = new T.Color('#aba69d');
 const selectedColor = new T.Color('#009c8d');
 const emptyInsets: Insets = { left: 0, right: 0, top: 0, bottom: 0 };
+
+// The anatomy remains WebGL geometry. Only visible captions and tile outlines
+// are attached to the DOM, even in an atlas of several thousand pieces.
+function inventoryOverlay(host: HTMLElement, navigation: Navigation) {
+  const layer = document.createElement('div');
+  layer.setAttribute('aria-hidden', 'true');
+  layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden';
+  host.appendChild(layer);
+  const tiles = new Map<string, HTMLDivElement>();
+  let active: string | undefined;
+  function style(tile: HTMLDivElement, id: string) {
+    const selected = tile.dataset.selected === 'yes';
+    tile.style.borderColor = selected ? 'var(--teal)' : active === id ? 'var(--line-strong)' : 'var(--line)';
+    tile.style.background = selected
+      ? 'color-mix(in srgb, var(--teal) 7%, transparent)'
+      : active === id
+        ? 'color-mix(in srgb, var(--ink) 4%, transparent)'
+        : 'transparent';
+    tile.style.color = selected ? 'var(--teal)' : 'var(--body)';
+  }
+  function hover(id?: string) {
+    const before = active;
+    active = id;
+    if (before && tiles.has(before)) style(tiles.get(before)!, before);
+    if (id && tiles.has(id)) style(tiles.get(id)!, id);
+  }
+  function draw(layout: Inventory | undefined, selected: string[], frame: Insets) {
+    if (!layout?.order.length) {
+      if (tiles.size) {
+        layer.replaceChildren();
+        tiles.clear();
+      }
+      return [0, 0, 0];
+    }
+    const { x, y, scale } = navigation.gridProjection();
+    const size = scale * CELL;
+    const { width, height } = navigation.viewport;
+    const x0 = x - (layout.width * scale) / 2,
+      y0 = y - (layout.height * scale) / 2;
+    const start = Math.max(0, Math.floor((frame.top - y0) / size + 0.015));
+    const end = Math.min(layout.rows, Math.ceil((frame.top + height - y0) / size - 0.015));
+    const left = Math.max(0, Math.floor((frame.left - x0) / size + 0.015));
+    const right = Math.min(layout.columns, Math.ceil((frame.left + width - x0) / size - 0.015));
+    const live = new Set<string>();
+    const marked = new Set(selected);
+    layer.style.clipPath =
+      'inset(' + [frame.top, frame.right, frame.bottom, frame.left].map((v) => v + 'px').join(' ') + ')';
+    const captions = size >= 66;
+    if (captions)
+      for (let row = start; row < end; row++)
+        for (let col = left; col < right; col++) {
+          const part = layout.order[row * layout.columns + col];
+          if (!part) continue;
+          const { id } = part;
+          live.add(id);
+          let tile = tiles.get(id);
+          if (!tile) {
+            tile = document.createElement('div');
+            tile.style.cssText =
+              'position:absolute;box-sizing:border-box;top:0;left:0;border:1px solid;border-radius:9px;';
+            const label = document.createElement('span');
+            label.style.cssText =
+              'position:absolute;inset-inline:5%;bottom:4%;font-weight:500;line-height:1.1;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;';
+            label.textContent = displayName(part.name, 'en');
+            tile.appendChild(label);
+            layer.appendChild(tile);
+            tiles.set(id, tile);
+          }
+          tile.dataset.selected = marked.has(id) ? 'yes' : 'no';
+          style(tile, id);
+          tile.style.transform = 'translate(' + (x0 + col * size + 2) + 'px,' + (y0 + row * size + 2) + 'px)';
+          tile.style.width = tile.style.height = size - 4 + 'px';
+          tile.style.fontSize = T.MathUtils.clamp(size * 0.105, 10, 13) + 'px';
+          (tile.firstChild as HTMLElement).style.webkitLineClamp = size < 98 ? '1' : '2';
+        }
+    for (const [id, tile] of tiles)
+      if (!live.has(id)) {
+        tile.remove();
+        tiles.delete(id);
+      }
+    const first = Math.min(layout.order.length, start * layout.columns + left + 1);
+    const last = Math.min(layout.order.length, (end - 1) * layout.columns + right);
+    return [first, last, layout.order.length];
+  }
+  return { draw, hover, remove: () => layer.remove() };
+}
 
 // Shadows fade to transparent paper rather than ending at an opaque floor.
 function contactShadow() {
@@ -68,6 +163,7 @@ function makeMaterial(id: SystemId, color: string, partState: T.DataTexture, sel
     opacity: skin ? 0.09 : 1,
     depthWrite: !skin,
   });
+  if (skin) material.defines = { ...material.defines, ATLAS_SKIN: 1 };
   // The atlas is batched by system. Per-part transforms, visibility and marking
   // stay independent, so moving a highlight never changes the exercise scene.
   material.onBeforeCompile = (shader) => {
@@ -84,6 +180,7 @@ function makeMaterial(id: SystemId, color: string, partState: T.DataTexture, sel
       uniform sampler2D selectionState;
       uniform float stateWidth;
       varying float partSelected;
+      varying float partOpacity;
     ` + shader.vertexShader;
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -92,19 +189,22 @@ function makeMaterial(id: SystemId, color: string, partState: T.DataTexture, sel
       #include <begin_vertex>
       vec2 stateUv=vec2((partIndex+0.5)/stateWidth,0.5);
       vec4 part=texture2D(partState,stateUv);
-      transformed+=part.xyz;
-      partSelected=texture2D(selectionState,stateUv).r;
+      transformed=transformed*part.w+part.xyz;
+      vec2 mark=texture2D(selectionState,stateUv).rg;
+      partSelected=mark.r;
+      partOpacity=mark.g;
     `,
       )
       .replace(
         '#include <project_vertex>',
         `
       #include <project_vertex>
-      if(part.w<0.5) gl_Position=vec4(2.0,2.0,2.0,1.0);
+      if(part.w<=0. || partOpacity<=0.) gl_Position=vec4(2.0,2.0,2.0,1.0);
     `,
       );
     shader.fragmentShader =
-      'varying float partSelected; uniform vec3 selectedColor;\n' + shader.fragmentShader;
+      'varying float partSelected; varying float partOpacity; uniform vec3 selectedColor;\n' +
+      shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <color_fragment>',
@@ -112,6 +212,19 @@ function makeMaterial(id: SystemId, color: string, partState: T.DataTexture, sel
       #include <color_fragment>
       diffuseColor.rgb=mix(diffuseColor.rgb,selectedColor,partSelected);
       diffuseColor.a=max(diffuseColor.a,partSelected*0.68);
+    `,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `
+      #include <normal_fragment_maps>
+      #ifdef ATLAS_SKIN
+        float grazing=1.0-abs(dot(normalize(vViewPosition),normal));
+        float contour=pow(clamp(grazing,0.,1.),2.)*(1.0-partSelected);
+        diffuseColor.a=min(1.,diffuseColor.a+min(.5,opacity*2.6)*contour)*partOpacity;
+        if(diffuseColor.a<=0.) discard;
+        diffuseColor.rgb*=1.-.24*contour;
+      #endif
     `,
       )
       .replace(
@@ -250,32 +363,19 @@ export default function AnatomyScene(props: Props) {
     const translated = bounds.map((b) => b.clone());
     const byId = new Map(parts.map((p, i) => [p.id, bounds[i]]));
     const centers = bounds.map((b) => b.getCenter(new T.Vector3()));
-    const offsets = centers.map((c) => c.clone());
-    const spread = parts.map((p, i) => {
-      const angle = (SYSTEMS.findIndex((s) => s.id === p.system) / SYSTEMS.length) * Math.PI * 2;
-      return new T.Vector3(Math.sin(angle) * 0.48, (centers[i].y - 0.85) * 0.28, Math.cos(angle) * 0.48);
-    });
-    const markersGeometry = new T.BufferGeometry();
-    const markerPositions = new Float32Array(parts.length * 3);
-    markersGeometry.setAttribute('position', new T.BufferAttribute(markerPositions, 3));
-    const markerMaterial = new T.PointsMaterial({
-      color: 0x52706d,
-      size: 5,
-      sizeAttenuation: false,
-      transparent: true,
-      opacity: 0.68,
-      depthTest: false,
-    });
-    markerMaterial.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <clipping_planes_fragment>',
-        '#include <clipping_planes_fragment>\nif(distance(gl_PointCoord,vec2(.5))>.5) discard;',
-      );
-    };
-    const markers = new T.Points(markersGeometry, markerMaterial);
-    markers.frustumCulled = false;
-    markers.renderOrder = 10;
-    scene.add(markers);
+    const spread = parts.map(() => new T.Vector3());
+    const indexById = new Map(parts.map((part, i) => [part.id, i]));
+    const skinIndex = indexById.get(atlas.sex === 'female' ? 'HRAF0003' : 'FJ2810');
+    let collection: Inventory | undefined;
+    let overview = false;
+    let layoutKey = '';
+    let spreadKey = '';
+    let inventoryChanged = false,
+      membersChanged = false;
+    let locateKey: number | undefined,
+      viewKey = '';
+    const board = inventoryOverlay(el, nav);
+    let reportedRange = '';
 
     function requestDraw() {
       if (!disposed && !frame) frame = requestAnimationFrame(draw);
@@ -286,9 +386,11 @@ export default function AnatomyScene(props: Props) {
     async function loadChunk(ci: number) {
       const chunk = atlas.chunks[ci];
       const compressed = !!chunk.gzip && typeof DecompressionStream !== 'undefined';
-      const response = await fetch(compressed ? chunk.gzip! : chunk.url, { signal });
+      const url = (compressed ? chunk.gzip! : chunk.url).replace(/^\/+/, '');
+      const response = await fetch(url, { signal });
       const buffer = await decodeModelResponse(response, chunk.bytes, compressed);
       if (disposed || latest.current.atlas !== atlas) return;
+      if (atlas.sex === 'female') fitFemaleChunk(atlas, ci, buffer);
       const groups = new Map<SystemId, number[]>();
       parts.forEach((p, i) => {
         if (p.chunk !== ci) return;
@@ -354,7 +456,7 @@ export default function AnatomyScene(props: Props) {
       hasSolid = false,
       visibleIndices: number[] = [];
     const delta = new T.Vector3();
-    function updateParts(s: SceneState, repack: boolean) {
+    function updateParts(s: SceneState) {
       const only = s.only ? new Set(s.only) : null;
       const hidden = new Set(s.hidden);
       const selection = new Set(s.selected);
@@ -366,27 +468,58 @@ export default function AnatomyScene(props: Props) {
           : !hidden.has(p.id) && (only ? only.has(p.id) : selection.has(p.id) || systems.has(p.system));
         data[i * 4 + 3] = shown ? 1 : 0;
         selectedData[i * 4] = shown && selection.has(p.id) ? 255 : 0;
+        selectedData[i * 4 + 1] = 255;
         if (shown) visibleIndices.push(i);
       });
-      hasSolid = visibleIndices.some((i) => parts[i].system !== 'integumentary');
+      hasSolid = amount <= EXPLORE_END && visibleIndices.some((i) => parts[i].system !== 'integumentary');
       nav.setVisible(
         visibleIndices
           .filter((i) => !hasSolid || parts[i].system !== 'integumentary')
           .map((i) => translated[i]),
       );
-      if (repack) {
-        const layout = createExplosionLayout(
-          visibleIndices.map((i) => parts[i]),
-          nav.aspect,
-        );
-        for (const i of visibleIndices) {
-          const cell = layout.cells.get(parts[i].id)!;
-          offsets[i].set(cell.x, cell.y + 0.85, 0).sub(centers[i]);
+      const members = visibleIndices.join(',');
+      membersChanged = amount > 0 && members !== spreadKey;
+      if (membersChanged) {
+        const shifts = separation(visibleIndices.map((i) => parts[i]));
+        visibleIndices.forEach((i, j) => spread[i].fromArray(shifts[j]));
+        spreadKey = members;
+      }
+      if (amount > EXPLORE_END) {
+        const browsing = amount === 1 && !overview;
+        const key = [
+          members,
+          browsing ? Math.floor(nav.viewport.width / 100) : 'all',
+          nav.aspect.toFixed(3),
+        ].join('|');
+        if (layoutKey !== key || !collection) {
+          collection = createExplosionLayout(
+            visibleIndices.map((i) => parts[i]),
+            nav.aspect,
+            browsing ? nav.viewport.width : undefined,
+          );
+          inventoryChanged = true;
+          layoutKey = key;
         }
+      } else {
+        collection = undefined;
+        layoutKey = '';
+      }
+      const fraction = T.MathUtils.smoothstep(amount, EXPLORE_END, 1);
+      const skinAlone = !visibleIndices.some((i) => parts[i].system !== 'integumentary');
+      // The envelope is one continuous mesh. Leaving it between separated
+      // bones and muscles would draw a second, ghost-sized body.
+      if (skinIndex !== undefined && !skinAlone && !selectedData[skinIndex * 4]) {
+        const fade = 1 - T.MathUtils.smoothstep(amount, 0, 0.22);
+        selectedData[skinIndex * 4 + 1] = Math.round(255 * Math.max(fade, fraction));
       }
       for (const [id, material] of materials) {
         material.color.copy(s.monochrome ? neutral : normalColors.get(id)!);
-        if (id === 'integumentary') material.opacity = hasSolid ? 0.09 : 0.88;
+        if (id === 'integumentary') {
+          const alpha = s.skinOpacity ?? (atlas.sex === 'female' ? 0.16 : 0.09);
+          material.opacity = skinAlone
+            ? 0.88
+            : T.MathUtils.lerp(T.MathUtils.clamp(alpha, 0, 1), 0.94, fraction);
+        }
       }
       const showHidden = s.focus?.length && !s.hideHints && !s.monochrome && !s.isolate && amount === 0;
       for (const batch of batches) {
@@ -394,26 +527,31 @@ export default function AnatomyScene(props: Props) {
         batch.mask.visible = batch.hatch.visible =
           !!showHidden && batch.indices.some((i) => selectedData[i * 4] > 0);
       }
-      let count = 0;
       for (const i of visibleIndices) {
-        if (amount <= 0.45) delta.copy(spread[i]).multiplyScalar(amount / 0.45);
-        else delta.lerpVectors(spread[i], offsets[i], (amount - 0.45) / 0.55);
+        const cell = collection?.cells.get(parts[i].id);
+        const scale = cell ? T.MathUtils.lerp(1, cell.scale, fraction) : 1;
+        delta.copy(spread[i]).multiplyScalar(i === skinIndex ? 0 : Math.min(1, amount / EXPLORE_END));
+        if (cell) {
+          // A single uniform scale preserves each part's proportions. The GPU,
+          // bounds and raycasters all use exactly this affine transform.
+          const c = centers[i];
+          delta.multiplyScalar(1 - fraction);
+          delta.x += (cell.x - c.x * cell.scale) * fraction;
+          delta.y += (cell.y + CELL * 0.106 - c.y * cell.scale) * fraction;
+          delta.z -= c.z * cell.scale * fraction;
+        }
         delta.toArray(data, i * 4);
-        translated[i].copy(bounds[i]).translate(delta);
+        data[i * 4 + 3] = scale;
+        translated[i].min.copy(bounds[i].min).multiplyScalar(scale).add(delta);
+        translated[i].max.copy(bounds[i].max).multiplyScalar(scale).add(delta);
         const picker = pickers[i];
         if (picker) {
           picker.position.copy(delta);
+          picker.scale.setScalar(scale);
           picker.updateMatrix();
           picker.updateMatrixWorld(true);
         }
-        if (amount > 0.75) {
-          translated[i].getCenter(delta).toArray(markerPositions, count * 3);
-          count++;
-        }
       }
-      markers.visible = count > 0;
-      markersGeometry.setDrawRange(0, count);
-      if (count) markersGeometry.attributes.position.needsUpdate = true;
       shadow.visible =
         !s.isolate &&
         !s.only &&
@@ -437,6 +575,15 @@ export default function AnatomyScene(props: Props) {
     // closer true hit, and hidden anatomy never competes for a quiz answer.
     function pick(x: number, y: number, nearby = 0) {
       if (!ready) return;
+      if (amount === 1 && collection) {
+        const frame = nav.viewport;
+        if (Math.abs(x - frame.x) > frame.width / 2 || Math.abs(y - frame.y) > frame.height / 2) return;
+        const grid = nav.gridProjection();
+        const point = new T.Vector3((x - grid.x) / grid.scale, (grid.y - y) / grid.scale, 0);
+        const part = inventoryAt(collection, point.x, point.y);
+        if (part) return { index: indexById.get(part.id)!, point };
+        return;
+      }
       pointer.set((x / w) * 2 - 1, 1 - (y / h) * 2);
       raycaster.setFromCamera(pointer, camera);
       const candidates: { i: number; distance: number }[] = [];
@@ -451,7 +598,7 @@ export default function AnatomyScene(props: Props) {
             distance: box.containsPoint(camera.position) ? 0 : hitPoint.distanceTo(camera.position),
           });
         }
-        if (nearby && amount > 0.45) {
+        if (nearby && amount > EXPLORE_END) {
           box.getCenter(projected).project(camera);
           const score = Math.hypot(((projected.x - pointer.x) * w) / 2, ((projected.y - pointer.y) * h) / 2);
           if (score < best && Math.abs(projected.z) <= 1) {
@@ -487,6 +634,8 @@ export default function AnatomyScene(props: Props) {
     function hideHover() {
       window.clearTimeout(hoverTimer);
       hover.hidden = true;
+      board.hover();
+      if (canvas.style.cursor === 'pointer') canvas.style.cursor = '';
     }
     function position(e: MouseEvent) {
       const rect = canvas.getBoundingClientRect();
@@ -497,20 +646,25 @@ export default function AnatomyScene(props: Props) {
       const { state } = latest.current;
       if (e.pointerType === 'touch' || e.buttons || state.hideHints || state.rotate) return;
       const { x, y } = position(e);
-      hoverTimer = window.setTimeout(() => {
-        const current = latest.current.state;
-        if (disposed || current.hideHints || current.rotate || touches.size) return;
-        const hit = pick(x, y, 12);
-        if (!hit) return;
-        hover.textContent = displayName(
-          parts[hit.index].name,
-          document.documentElement.lang === 'ar' ? 'ar' : 'en',
-        );
-        hover.hidden = false;
-        hover.style.left = Math.max(8, Math.min(x + 14, w - hover.offsetWidth - 8)) + 'px';
-        hover.style.top =
-          Math.max(8, y + hover.offsetHeight + 25 > h ? y - hover.offsetHeight - 10 : y + 16) + 'px';
-      }, 160);
+      const currentCell = amount === 1 ? pick(x, y) : undefined;
+      if (currentCell) {
+        board.hover(parts[currentCell.index].id);
+        canvas.style.cursor = 'pointer';
+      }
+      hoverTimer = window.setTimeout(
+        () => {
+          const current = latest.current.state;
+          if (disposed || current.hideHints || current.rotate || touches.size) return;
+          const hit = currentCell ?? pick(x, y, 12);
+          if (!hit) return;
+          hover.textContent = displayName(parts[hit.index].name, 'en');
+          hover.hidden = false;
+          hover.style.left = Math.max(8, Math.min(x + 14, w - hover.offsetWidth - 8)) + 'px';
+          hover.style.top =
+            Math.max(8, y + hover.offsetHeight + 25 > h ? y - hover.offsetHeight - 10 : y + 16) + 'px';
+        },
+        currentCell ? 260 : 130,
+      );
     }
 
     const tap = new PointerTap();
@@ -591,16 +745,22 @@ export default function AnatomyScene(props: Props) {
     let wheelTime = -Infinity,
       wheelPoint: T.Vector3 | undefined;
     function wheel(e: WheelEvent) {
-      if (!e.deltaY) return;
+      if (!e.deltaY && !e.deltaX) return;
       e.preventDefault();
       hideHover();
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? nav.viewport.height : 1;
+      if (amount === 1 && !e.ctrlKey && !e.metaKey) {
+        nav.pan(-(e.shiftKey ? e.deltaY : e.deltaX) * unit, e.shiftKey ? 0 : -e.deltaY * unit);
+        requestDraw();
+        return;
+      }
       const cursor = position(e);
       if (e.deltaY < 0 && (e.timeStamp - wheelTime > 180 || wheelAnchor.distanceTo(cursor) > 10)) {
         wheelPoint = pick(cursor.x, cursor.y)?.point;
         wheelAnchor.copy(cursor);
       }
       wheelTime = e.deltaY < 0 ? e.timeStamp : -Infinity;
-      const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? h : 1);
+      const pixels = e.deltaY * unit;
       const scale = Math.exp(T.MathUtils.clamp(pixels * (e.ctrlKey ? 0.009 : 0.0021), -0.5, 0.5));
       nav.zoom(scale, cursor.x, cursor.y, wheelPoint);
       requestDraw();
@@ -650,76 +810,135 @@ export default function AnatomyScene(props: Props) {
         nav.resize(w, h, framing);
         framingKey = nextFrame;
       }
-      const requested = s.isolate || s.only ? 0 : T.MathUtils.clamp(s.explode, 0, 1);
+      const command = s.command?.key !== commandKey ? s.command?.type : undefined;
+      commandKey = s.command?.key;
+      const requested = s.isolate || s.hideHints ? 0 : T.MathUtils.clamp(s.explode, 0, 1);
       const wasMoving = amount !== requested;
-      const repack = amount === 0 && requested > 0;
+      const previousAmount = amount;
       if (wasMoving) {
-        amount = T.MathUtils.damp(amount, requested, 10, dt);
-        if (s.only || s.isolate || reducedMotion.matches || Math.abs(amount - requested) < 0.0003)
+        amount = T.MathUtils.damp(amount, requested, requested === 1 ? 17 : 13, dt);
+        if (
+          s.hideHints ||
+          s.isolate ||
+          reducedMotion.matches ||
+          Math.abs(amount - requested) < (requested === 1 ? 0.035 : 0.001)
+        )
           amount = requested;
       }
+      const inventory = amount === 1;
+      const locating = inventory && s.locate && s.locate.key !== locateKey;
+      const fitAll = inventory && command === 'fit';
+      const selectedChanged = lastParts?.selected !== s.selected;
       const partsChanged =
         lastParts?.visible !== s.visible ||
-        lastParts?.selected !== s.selected ||
+        selectedChanged ||
         lastParts?.only !== s.only ||
         lastParts?.hidden !== s.hidden ||
         lastParts?.isolate !== s.isolate ||
         lastParts?.monochrome !== s.monochrome ||
+        lastParts?.skinOpacity !== s.skinOpacity ||
         lastParts?.focus !== s.focus ||
         lastParts?.hideHints !== s.hideHints;
-      if (partsChanged || wasMoving || (reframe && amount > 0)) {
-        updateParts(s, amount > 0 && (repack || reframe || partsChanged));
+      if (!inventory || locating) overview = false;
+      if (fitAll) overview = true;
+      inventoryChanged = membersChanged = false;
+      if (partsChanged || wasMoving || (reframe && amount > 0) || fitAll || locating) {
+        updateParts(s);
         hideHover();
       }
       if (s.hideHints && !hover.hidden) hideHover();
-      if (!touches.size) canvas.style.cursor = s.pan || amount > 0.8 ? 'move' : '';
+      if (!touches.size && canvas.style.cursor !== 'pointer')
+        canvas.style.cursor = s.pan || amount > 0.8 ? 'move' : '';
 
-      // Framing follows the chosen region. Multiple accepted meshes, highlights
-      // and toggled landmarks can all change without moving the learner's view.
+      // Highlighting or inspecting a mesh must not reset an orbit or repack a
+      // collection. Only membership, an explicit fit, or a viewport change can.
       const focus = s.isolate ? s.selected : s.focus?.length ? s.focus : s.only;
       const focused = !s.hideHints && !s.isolate && !!s.focus?.length && !!s.selected.length;
-      const kind = focused
-        ? 'context'
-        : s.isolate || s.only
-          ? 'detail'
-          : amount > 0
-            ? 'inventory'
-            : focus
-              ? 'context'
-              : 'body';
-      // Presets and new regions increment reset. A layer switch within the
-      // current region should retain the same orbit, magnification and pan.
-      const targetKey = s.only && !s.isolate && !s.hideHints && !focused ? 'region' : focus?.join(',');
-      const nextKey = [kind, s.view, s.angle, s.reset, targetKey].join(':');
-      const command = s.command?.key !== commandKey ? s.command?.type : undefined;
-      commandKey = s.command?.key;
+      const kind = inventory
+        ? 'inventory'
+        : amount > 0
+          ? 'separated'
+          : focused
+            ? 'context'
+            : s.isolate || s.only
+              ? 'detail'
+              : focus
+                ? 'context'
+                : 'body';
+      const targetKey =
+        amount > 0 || (s.only && !s.isolate && !s.hideHints && !focused) ? 'region' : focus?.join(',');
+      const nextView = [s.view, s.angle, s.reset].join(':');
+      const nextKey = [kind, nextView, targetKey].join(':');
       const newScope = nextKey !== scopeKey || command === 'fit';
-      if (reframe || newScope || wasMoving || (amount > 0 && partsChanged)) {
-        const keepPose = reframe && !newScope && !wasMoving && !amount;
+      const adjust = reframe || newScope || wasMoving || membersChanged || inventoryChanged;
+      if (inventory && collection?.order.length) {
+        if (adjust || locating || selectedChanged) {
+          const target = collection.cells.get((locating && s.locate ? s.locate.id : s.selected[0]) ?? '');
+          const mode = fitAll
+            ? 'fit'
+            : locating
+              ? 'locate'
+              : previousAmount !== 1 || membersChanged
+                ? 'browse'
+                : 'keep';
+          nav.inventory(collection.width, collection.height, CELL, mode, target);
+          locateKey = s.locate?.key;
+        }
+      } else if (adjust) {
+        const keepPose = reframe && !newScope && !wasMoving && !membersChanged;
         if (!keepPose) {
-          if (kind === 'inventory') fittedBoxes = visibleIndices.map((i) => translated[i]);
+          if (kind === 'separated') fittedBoxes = visibleIndices.map((i) => translated[i]);
           else if (focus) fittedBoxes = focus.map((id) => byId.get(id)).filter((b): b is T.Box3 => !!b);
           else fittedBoxes = visibleIndices.map((i) => bounds[i]);
           if (!fittedBoxes.length) fittedBoxes = bounds;
         }
-        nav.fit(fittedBoxes, kind, amount > 0.45 ? 'front' : s.view, amount > 0.45 ? 0 : s.angle, keepPose);
-        scopeKey = nextKey;
+        const front = amount > EXPLORE_END;
+        const holdOrbit =
+          !front &&
+          previousAmount <= EXPLORE_END &&
+          viewKey === nextView &&
+          command !== 'fit' &&
+          (wasMoving || amount > 0);
+        nav.fit(fittedBoxes, kind, front ? 'front' : s.view, front ? 0 : s.angle, keepPose, holdOrbit);
+      }
+      scopeKey = nextKey;
+      viewKey = nextView;
+      if (adjust) {
         wheelTime = -Infinity;
         hideHover();
+        canvas.style.clipPath = inventory
+          ? 'inset(' +
+            [framing.top, framing.right, framing.bottom, framing.left].map((v) => v + 'px').join(' ') +
+            ')'
+          : '';
       }
       if (command) {
         const step = T.MathUtils.degToRad(15);
         if (command === 'in' || command === 'out') nav.zoom(command === 'in' ? 0.78 : 1 / 0.78);
-        if (command === 'left' || command === 'right') nav.orbit(command === 'left' ? -step : step, 0);
-        if (command === 'up' || command === 'down') nav.orbit(0, command === 'up' ? step : -step);
+        if (command === 'left' || command === 'right') {
+          const sign = command === 'left' ? -1 : 1;
+          if (amount > 0.8) nav.pan(-sign * 96, 0);
+          else nav.orbit(sign * step, 0);
+        }
+        if (command === 'up' || command === 'down') {
+          const sign = command === 'up' ? 1 : -1;
+          if (amount > 0.8) nav.pan(0, sign * 96);
+          else nav.orbit(0, sign * step);
+        }
       }
-      const spinning = s.rotate && amount < 0.4 && !touches.size;
+      const spinning = s.rotate && amount <= EXPLORE_END && !touches.size;
       if (spinning) nav.orbit(dt * 0.26, 0);
       const moving = nav.step(dt, reducedMotion.matches);
       camera.getWorldDirection(direction).negate();
       if (onDirection && direction.distanceToSquared(lastDirection) > 1e-12) {
         onDirection(direction.x, direction.y, direction.z);
         lastDirection.copy(direction);
+      }
+      const range = board.draw(inventory ? collection : undefined, s.selected, framing);
+      const rangeKey = range.join(',');
+      if (reportedRange !== rangeKey) {
+        reportedRange = rangeKey;
+        latest.current.onInventoryRange?.(range[0], range[1], range[2]);
       }
       renderer.render(scene, camera);
       if (moving || spinning || amount !== requested) requestDraw();
@@ -743,8 +962,7 @@ export default function AnatomyScene(props: Props) {
       shadow.geometry.dispose();
       shadow.material.map?.dispose();
       shadow.material.dispose();
-      markersGeometry.dispose();
-      markerMaterial.dispose();
+      board.remove();
       environment.dispose();
       selectionTexture.dispose();
       partTexture.dispose();

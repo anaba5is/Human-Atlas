@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Box3, Vector3, Euler } from 'three';
 import { Navigation, cubeRotation } from '../app/scene-math.ts';
+import { CELL, createExplosionLayout, inventoryAt } from '../app/explosion-layout.ts';
 
 const frames = [
   [1440, 900, { left: 305, right: 82, top: 88, bottom: 122 }],
@@ -140,6 +141,59 @@ nav.setVisible(pair);
 nav.zoom(0.1);
 settle(nav);
 assert(Math.abs(nav.camera.position.x) > 0.75);
+
+// A catalog must be scrollable without a horizontal hunt. The cursor and hit
+// grid must agree after zooming, resizing, locating and returning to overview.
+const male = JSON.parse(readFileSync(new URL('../public/models/atlas.json', import.meta.url)));
+for (const frame of frames) {
+  const [w, h, { left, right, top, bottom }] = frame;
+  const width = w - left - right,
+    height = h - top - bottom;
+  const nav = new Navigation();
+  nav.resize(...frame);
+  const grid = createExplosionLayout(male.parts, width / height, width);
+  nav.inventory(grid.width, grid.height, CELL, 'browse');
+  const item = (i) => grid.cells.get(grid.order[i].id);
+  function checkCell(i) {
+    const p = item(i);
+    const [px, py] = screenPoint(nav.camera, new Vector3(p.x, p.y, 0), frame);
+    assert(
+      px >= left && px < w - right && py >= top && py < h - bottom,
+      'Inventory target left the aperture',
+    );
+    const { x, y, scale } = nav.gridProjection();
+    assert.equal(inventoryAt(grid, (px - x) / scale, (y - py) / scale)?.id, grid.order[i].id);
+    return [px, py];
+  }
+  assert(nav.gridProjection().scale * CELL >= 96, 'Default thumbnail too small');
+  checkCell(0);
+  checkCell(grid.columns - 1);
+  nav.pan(0, -1e6);
+  settle(nav);
+  checkCell(grid.order.length - 1);
+  nav.inventory(grid.width, grid.height, CELL, 'locate', item(1197));
+  settle(nav);
+  const before = checkCell(1197);
+  const center = new Vector3(item(1197).x, item(1197).y, 0);
+  nav.zoom(0.65, ...before, center);
+  settle(nav);
+  const after = checkCell(1197);
+  assert(Math.hypot(before[0] - after[0], before[1] - after[1]) < 0.01, 'Zoom drifted off inventory item');
+  nav.zoom(1 / 0.65, ...after, center);
+  settle(nav);
+  checkCell(1197);
+  const overview = createExplosionLayout(male.parts, width / height);
+  nav.inventory(overview.width, overview.height, CELL, 'fit');
+  const area = new Box3(
+    new Vector3(-overview.width / 2, -overview.height / 2, 0),
+    new Vector3(overview.width / 2, overview.height / 2, 0),
+  );
+  checkBounds(nav.camera, [area], frame);
+  nav.fit([box], 'detail', 'three-quarter');
+  settle(nav);
+  checkBounds(nav.camera, [box], frame);
+  assert.equal(nav.camera.zoom, 1, 'Inventory zoom carried into anatomy');
+}
 
 // One finger moves before the other. Even a pure pan therefore generates
 // alternating increases and decreases in reported pinch separation.

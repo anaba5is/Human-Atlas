@@ -14,8 +14,14 @@ import { PRACTICALS } from '../app/practicals.ts';
 import { Navigation } from '../app/scene-math.ts';
 
 const models = new URL('../public/models/', import.meta.url);
-const atlas = JSON.parse(readFileSync(new URL('atlas-female.json', models)));
-const parts = new Map(atlas.parts.map((p) => [p.id, p]));
+const parts = new Map();
+for (const manifest of ['atlas.json', 'atlas-female.json']) {
+  const atlas = JSON.parse(readFileSync(new URL(manifest, models)));
+  for (const part of atlas.parts) {
+    assert(!parts.has(part.id), 'Ambiguous part ID ' + part.id);
+    parts.set(part.id, { ...part, sex: atlas.sex, file: atlas.chunks[part.chunk].url.split('/').pop() });
+  }
+}
 const chunks = new Map();
 const meshes = new Map();
 const material = new MeshBasicMaterial({ side: DoubleSide });
@@ -37,16 +43,31 @@ const targets = new Map([
   ['Rectum', [/^Rectum$/, 1]],
   ['Cervix', [/^Cervix$/, 1]],
   ['Left ovary', [/^Left ovary$/, 1]],
+  ['Right lateral ventricle', [/^Right lateral ventricle$/, 1]],
+  ['Third ventricle', [/^Third ventricle$/, 1]],
+  ['Fourth ventricle', [/^Fourth ventricle$/, 1]],
+  ['Right lateral rectus', [/^Lateral rectus extraocular muscle \(right\)$/, 1]],
+  ['Right inferior rectus', [/^Inferior rectus extraocular muscle \(right\)$/, 1]],
+  ['Right superior oblique', [/^Superior oblique extraocular muscle \(right\)$/, 1]],
+  ['Supraspinatus', [/^Right supraspinatus$/, 1]],
+  ['Infraspinatus', [/^Right infraspinatus muscle$/, 1]],
+  ['Subscapularis', [/^Right subscapularis$/, 1]],
+  ['Anterior cruciate ligament', [/^Anterior cruciate ligament of knee \(right\)$/, 1]],
+  ['Posterior cruciate ligament', [/^Posterior cruciate ligament of knee \(right\)$/, 1]],
+  ['Medial collateral ligament', [/^Right tibial collateral ligament$/, 1]],
+  ['Pancreas', [/^Pancreas$/, 1]],
+  ['Duodenum', [/^Duodenum$/, 1]],
+  ['Spleen', [/^Spleen$/, 1]],
+  ['Cecum', [/^Caecum$/, 1]],
+  ['Transverse colon', [/^Transverse colon$/, 1]],
+  ['Descending colon', [/^Descending colon$/, 1]],
 ]);
 
 function getMesh(id) {
   if (meshes.has(id)) return meshes.get(id);
   const p = parts.get(id);
-  if (!chunks.has(p.chunk)) {
-    const url = new URL(atlas.chunks[p.chunk].url.split('/').pop(), models);
-    chunks.set(p.chunk, readFileSync(url));
-  }
-  const file = chunks.get(p.chunk);
+  if (!chunks.has(p.file)) chunks.set(p.file, readFileSync(new URL(p.file, models)));
+  const file = chunks.get(p.file);
   const geometry = new BufferGeometry();
   geometry.setAttribute(
     'position',
@@ -107,22 +128,35 @@ const frames = [
 const report = process.argv.includes('--report');
 const failures = [];
 const prompts = new Set();
+const testedTargets = new Set();
+const readings = new Set();
+let identifications = 0;
+let steps = 0;
 assert(PRACTICALS.length > 0);
 assert.equal(new Set(PRACTICALS.map((p) => p.id)).size, PRACTICALS.length);
 for (const lesson of PRACTICALS) {
   assert.match(lesson.id, /^[a-z0-9-]+$/);
-  assert.equal(lesson.sex, atlas.sex);
+  assert(['male', 'female'].includes(lesson.sex));
+  assert(lesson.title.trim() && lesson.summary.trim() && lesson.region.trim() && lesson.minutes > 0);
+  assert(lesson.objectives.length && lesson.objectives.every((o) => o.trim()), lesson.id);
+  assert.equal(new Set(lesson.objectives).size, lesson.objectives.length, lesson.id);
   assert(lesson.steps.length && lesson.questions.length && lesson.sources.length);
+  assert(lesson.questions.some((q) => q.correctIds) && lesson.questions.some((q) => q.options), lesson.id);
+  // The library uses stable lesson IDs as the image path and local progress key.
+  const cover = readFileSync(new URL('../public/plates/' + lesson.id + '.png', import.meta.url));
+  assert.equal(cover.toString('ascii', 1, 4), 'PNG', lesson.id);
+  assert.deepEqual([cover.readUInt32BE(16), cover.readUInt32BE(20), cover[25]], [640, 460, 6], lesson.id);
   for (const source of lesson.sources) {
     assert(source.title.trim());
     assert.equal(new URL(source.url).protocol, 'https:');
+    readings.add(source.url);
   }
   for (const scene of [...lesson.steps, ...lesson.questions]) {
     const quiz = 'prompt' in scene;
     const label = lesson.id + ' / ' + (quiz ? scene.answer : scene.title);
     const shown = new Set(scene.only);
     assert(shown.size && shown.size === scene.only.length, label);
-    for (const id of shown) assert(parts.has(id), label + ' missing ' + id);
+    for (const id of shown) assert.equal(parts.get(id)?.sex, lesson.sex, label + ' missing ' + id);
     if (scene.focus) assert(scene.focus.length && scene.focus.every((id) => shown.has(id)), label);
     assert(Number.isFinite(scene.angle ?? 0), label);
     if (quiz) {
@@ -137,12 +171,16 @@ for (const lesson of PRACTICALS) {
         continue;
       }
       assert(scene.options === undefined && scene.correctIndex === undefined, label);
+      identifications++;
       assert(targets.has(scene.answer), 'Audit the model answer for ' + label);
+      testedTargets.add(scene.answer);
       const [expectedName, count] = targets.get(scene.answer);
       assert.equal(scene.correctIds.length, count, label);
       for (const id of scene.correctIds) assert.match(parts.get(id)?.name ?? '', expectedName, label);
     } else {
+      steps++;
       assert(scene.title.trim() && scene.text.trim(), label);
+      if (scene.clinical !== undefined) assert(scene.clinical.trim(), label);
     }
     const wanted = quiz ? scene.correctIds : scene.highlight;
     assert(
@@ -157,11 +195,26 @@ for (const lesson of PRACTICALS) {
     }
   }
 }
+assert.deepEqual(
+  testedTargets,
+  new Set(targets.keys()),
+  'A model answer was removed without updating its audit',
+);
 assert.deepEqual(failures, [], 'Recheck orientation, occlusion or tap area for ' + failures.join(', '));
 console.log(
   'Verified',
   PRACTICALS.length,
-  'practicals and',
+  'practicals,',
+  steps,
+  'steps and',
   prompts.size,
-  'questions, including model picks on phone and desktop.',
+  'questions.',
+  'Tested',
+  identifications,
+  'model answers across',
+  frames.length,
+  'viewport sizes.',
+  'Checked cover metadata and',
+  readings.size,
+  'reference URL formats.',
 );

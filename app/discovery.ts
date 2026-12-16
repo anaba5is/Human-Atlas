@@ -1,6 +1,5 @@
 import type { Atlas, Concept, Part } from './anatomy';
-import type { Language } from './i18n';
-import arabicTerms from './terms-ar.json' with { type: 'json' };
+import { fittedBounds } from './female-fit.ts';
 
 // These are view-level corrections. Keep the original files, identifiers, geometry,
 // and source names intact so a selection can always be traced to its dataset.
@@ -86,6 +85,7 @@ export function prepareAtlas(atlas: Atlas): Atlas {
     if (elements.length) for (const id of ids) replacements.set(id, elements);
   };
   if (atlas.sex === 'female') {
+    parts = fittedBounds(parts);
     // The HRA has separate labels for the manubrium, pubis and ischium.
     // https://openstax.org/books/anatomy-and-physiology/pages/8-3-the-pelvic-girdle-and-pelvis
     replace(['HRA:sternum'], ['HRA:sternum', 'HRA:manubrium']);
@@ -162,11 +162,10 @@ export interface Region {
 
 /** Deliberately small, readable teaching views. Only the explicitly labeled
  * female upper-limb view uses adapted bones from the other reference body. */
-export function getRegions(raw: Atlas, language: Language = 'en'): Region[] {
+export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
   const atlas = prepareAtlas(raw);
   const pick = selection(atlas);
   const female = atlas.sex === 'female';
-  const t = (en: string, ar: string) => (language === 'ar' ? ar : en);
   const heart = female ? pick(...femaleHeart) : pick(...maleHeart, ...maleGreatVessels);
   const thorax = female
     ? pick(
@@ -223,75 +222,55 @@ export function getRegions(raw: Atlas, language: Language = 'en'): Region[] {
   return [
     {
       id: 'thorax',
-      title: t('Thorax', 'الصدر'),
+      title: 'Thorax',
       elements: thorax,
       description: female
-        ? t(
-            'Heart, lungs and airways between the sternum and spine.',
-            'القلب والرئتان والمجاري الهوائية بين القص والعمود الفقري.',
-          )
-        : t(
-            'Heart, diaphragm and lung branches. Lung surfaces are absent.',
-            'القلب والحجاب الحاجز وتفرعات الرئتين. لا تظهر أسطح الرئتين.',
-          ),
+        ? 'Heart, lungs and airways between the sternum and spine.'
+        : 'Heart, diaphragm and lung branches. Lung surfaces are absent.',
     },
     {
       id: 'heart',
-      title: t('Heart', 'القلب'),
+      title: 'Heart',
       elements: heart,
-      description: t('Heart chambers, valves and great vessels.', 'حجرات القلب وصماماته والأوعية الكبيرة.'),
+      description: 'Heart chambers, valves and great vessels.',
     },
     {
       id: 'brain',
-      title: t('Brain', 'الدماغ'),
+      title: 'Brain',
       elements: brain,
-      description: t('Brain regions with the eyes as landmarks.', 'مناطق الدماغ مع العينين لتحديد الاتجاه.'),
+      description: 'Brain regions with the eyes as landmarks.',
     },
     {
       id: 'abdomen',
-      title: t('Abdomen', 'البطن'),
+      title: 'Abdomen',
       elements: abdomen,
       description: female
-        ? t('Liver, kidneys and bowel. Stomach unavailable.', 'الكبد والكليتان والأمعاء. المعدة غير متاحة.')
-        : t(
-            'Stomach, kidneys and bowel with liver vessels and ducts.',
-            'المعدة والكليتان والأمعاء مع أوعية الكبد وقنواته.',
-          ),
+        ? 'Liver, kidneys and bowel. Stomach unavailable.'
+        : 'Stomach, kidneys and bowel with liver vessels and ducts.',
     },
     {
       id: 'pelvis',
-      title: t('Pelvis', 'الحوض'),
+      title: 'Pelvis',
       elements: pelvis,
       description: female
-        ? t(
-            'Pelvic bones, bladder, rectum, uterus and ovaries.',
-            'عظام الحوض والمثانة والمستقيم والرحم والمبيضان.',
-          )
-        : t('Pelvic bones, bladder, rectum and prostate.', 'عظام الحوض والمثانة والمستقيم والبروستاتا.'),
+        ? 'Pelvic bones, bladder, rectum, uterus and ovaries.'
+        : 'Pelvic bones, bladder, rectum and prostate.',
     },
     {
       id: 'upper-limb',
-      title: female
-        ? t('Upper limb · male-derived', 'الطرف العلوي · من نموذج ذكر')
-        : t('Upper limb', 'الطرف العلوي'),
+      title: female ? 'Upper limb · male-derived' : 'Upper limb',
       elements: arm,
       description: female
-        ? t(
-            'Right shoulder to hand. Bones adapted from the male model.',
-            'من الكتف الأيمن إلى اليد. العظام مقتبسة من نموذج الذكر.',
-          )
-        : t('Bones of the right shoulder, arm, forearm and hand.', 'عظام الكتف والعضد والساعد واليد اليمنى.'),
+        ? 'Right shoulder to hand. Bones adapted from the male model.'
+        : 'Bones of the right shoulder, arm, forearm and hand.',
     },
     {
       id: 'lower-limb',
-      title: t('Lower limb', 'الطرف السفلي'),
+      title: 'Lower limb',
       elements: leg,
       description: female
-        ? t(
-            'Right femur, knee and leg bones. Foot omitted.',
-            'عظم الفخذ الأيمن والركبة وعظام الساق دون القدم.',
-          )
-        : t('Bones from the right hip to the toes.', 'العظام من الورك الأيمن إلى أصابع القدم.'),
+        ? 'Right femur, knee and leg bones. Foot omitted.'
+        : 'Bones from the right hip to the toes.',
     },
   ].filter((region) => region.elements.length);
 }
@@ -304,6 +283,8 @@ const preferred = new Map(
     'lungs (right)': 'Right lung',
     'left cardiac atrium': 'Left atrium',
     'right cardiac atrium': 'Right atrium',
+    'ginviva of upper jaw': 'Gingiva of upper jaw',
+    'epiglotic cartilage': 'Epiglottic cartilage',
     'upper lobe of right lung': 'Right upper lobe of lung',
     'lower lobe of right lung': 'Right lower lobe of lung',
     'middle lobe of lung': 'Right middle lobe of lung',
@@ -341,28 +322,22 @@ function englishName(name: string): string {
   return original.charAt(0).toUpperCase() + original.slice(1).replace(/oesophag/g, 'esophag');
 }
 
-const translations: Record<string, string> = arabicTerms;
-
-export function displayName(name: string, language: Language): string {
-  const label = englishName(name);
+export function displayName(name: string, _language: 'en' = 'en'): string {
+  const result = englishName(name);
   const key = name.toLowerCase().trim();
-  const ar = language === 'ar';
-  let result = label;
-  if (ar) {
-    // Prefer the singular lung name over the source's duplicated plural.
-    const translation = key === 'lungs (right)' ? translations['right lung'] : translations[key];
-    result = translation ?? translations[label.toLowerCase()] ?? label;
-  }
   if (
     key === 'right lung' ||
     key === 'left lung' ||
     /^(upper|lower|middle) lobe of (right |left )?lung$/.test(key)
   ) {
-    return result + (ar ? ' (مسالك هوائية وأوعية)' : ' (airways and vessels)');
+    return result + ' (airways and vessels)';
   }
-  if (key.endsWith('mediastinum')) return result + (ar ? ' (تراكيب مختارة)' : ' (selected structures)');
+  if (key.endsWith('mediastinum')) return result + ' (selected structures)';
+  // HRAF0417 and HRAF0418 lie opposite the side labels in HRA v1.10.
+  // Preserve the source labels and explicitly flag the discrepancy.
+  if (/^(right|left) round ligament of uterus$/.test(key)) return result + ' (side unverified)';
   if (key === 'peritoneum' || key === 'visceral peritoneum') {
-    return result + (ar ? ' (مساريقا مختارة)' : ' (selected mesenteries)');
+    return result + ' (selected mesenteries)';
   }
   return result;
 }
@@ -404,6 +379,12 @@ const synonyms = new Map<string, string[]>(
     'interventricular septum': ['IVS', 'ventricular septum'],
     heart: ['cardiac', 'human heart'],
     trachea: ['windpipe'],
+    'buccal mucosa': ['inner cheek', 'cheek lining'],
+    gingiva: ['gums'],
+    'gingiva of upper jaw': ['upper gums'],
+    'gingiva of lower jaw': ['lower gums'],
+    'set of upper jaw teeth': ['upper teeth'],
+    'set of lower jaw teeth': ['lower teeth'],
     larynx: ['voice box'],
     esophagus: ['food pipe', 'oesophagus'],
     'right main bronchus': ['right mainstem bronchus', 'right primary bronchus'],
@@ -476,15 +457,9 @@ function normalize(text: string) {
   return text
     .toLowerCase()
     .normalize('NFKD')
-    .replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640.]/g, '')
-    .replace(/[أإآٱ]/g, 'ا')
-    .replace(/ى/g, 'ي')
-    .replace(/ؤ/g, 'و')
-    .replace(/ئ/g, 'ي')
-    .replace(/ة/g, 'ه')
-    .replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ')
+    .replace(/[\u0300-\u036f.]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
     .trim()
-    .replace(/(^| )ال(?=[\u0600-\u06ff])/g, '$1')
     .replace(/^fma (\d+)/, 'fma$1')
     .replace(/^rt /, 'right ')
     .replace(/^lt /, 'left ');
@@ -577,9 +552,7 @@ function indexFor(atlas: Atlas): Entry[] {
     entries = atlas.concepts.map((concept) => {
       const label = normalize(englishName(concept.name));
       const name = concept.name.toLowerCase().trim();
-      const terms = [label, name, displayName(name, 'ar'), translations[name], ...aliases(label)]
-        .filter(Boolean)
-        .map(normalize);
+      const terms = [label, name, displayName(name), ...aliases(label)].filter(Boolean).map(normalize);
       return { concept, id: normalize(concept.id), label, terms: [...new Set(terms)] };
     });
     indexes.set(atlas, entries);
@@ -588,8 +561,8 @@ function indexFor(atlas: Atlas): Entry[] {
 }
 
 /** Exact ID/name/alias, phrase prefix, complete word, then partial matches.
- * Both scripts remain searchable regardless of the current interface language. */
-export function searchAtlas(raw: Atlas, query: string, language: Language, limit = 80): Concept[] {
+ * Source names remain searchable alongside their clinical names. */
+export function searchAtlas(raw: Atlas, query: string, language: 'en' = 'en', limit = 80): Concept[] {
   const atlas = prepareAtlas(raw);
   const max = Math.max(0, Math.floor(limit));
   if (!max) return [];
