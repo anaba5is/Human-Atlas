@@ -6,9 +6,11 @@ export const reviewMap: Record<string, number[]> = {
   'thoracic-map': [2, 4, 3, 2, 5],
   'spinal-column': [2, 2, 5, 3, 1],
   'rotator-cuff': [3, 4, 5, 4, 4],
+  'forearm-elbow': [2, 3, 4, 3, 5],
   'wrist-hand': [2, 1, 4, 3, 5],
   'hip-thigh': [1, 2, 4, 3, 5],
   'knee-stability': [4, 5, 2, 3, 2],
+  'leg-ankle-foot': [1, 4, 4, 3, 2],
   'bronchial-tree': [1, 2, 3, 3, 4],
   'cardiac-flow': [1, 5, 4, 4, 5],
   'coronary-circulation': [1, 2, 5, 4, 4],
@@ -16,6 +18,7 @@ export const reviewMap: Record<string, number[]> = {
   'posterior-mediastinum': [2, 4, 5, 3, 2],
   'pancreatic-relations': [2, 5, 2, 4, 5],
   'mesenteric-supply': [1, 3, 3, 4, 5],
+  'retroperitoneum-aorta': [1, 3, 5, 3, 4],
   'renal-drainage': [2, 2, 4, 5, 5],
   'pelvic-relations': [2, 1, 3, 4, 5],
   'male-pelvic-organs': [2, 4, 1, 3, 2],
@@ -33,12 +36,16 @@ export const connections: Record<string, string> = {
     'On a scan showing loss of disc height, compare adjacent intervertebral foramina to explain how an exiting nerve can lose space.',
   'rotator-cuff':
     'After a fracture at the surgical neck of the humerus, use the axillary nerve’s course to predict which shoulder movements could weaken together.',
+  'forearm-elbow':
+    'Compare the insertions of biceps brachii on the radius and brachialis on the ulna to explain why a distal biceps rupture weakens supination more than flexion.',
   'wrist-hand':
     'If the index fingertip and the skin over the thumb base are both numb, explain why compression may lie proximal to the carpal tunnel.',
   'hip-thigh':
     'When the right side of the pelvis drops as the left foot bears weight, identify the muscles that normally keep the pelvis level.',
   'knee-stability':
     'If a direct blow drives the upper tibia backward, trace the ligament that normally resists that shift from its tibial attachment to the femur.',
+  'leg-ankle-foot':
+    'Trace the common fibular nerve around the fibular neck into its deep and superficial branches to explain why a single injury causes both foot drop and lost eversion.',
   'bronchial-tree':
     'Move an imagined mucus plug from a segmental bronchus to its parent lobar bronchus and predict which additional territories lose their direct air supply.',
   'cardiac-flow':
@@ -53,6 +60,8 @@ export const connections: Record<string, string> = {
     'Compare equally sized masses in the pancreatic head and tail to explain which is more likely to obstruct bile flow and cause jaundice.',
   'mesenteric-supply':
     'Trace a route around a blocked colic branch, then explain why that route may offer less protection when blood flow falls in both mesenteric arteries.',
+  'retroperitoneum-aorta':
+    'Use the right-sided position of the inferior vena cava to explain why the left renal vein is vulnerable beneath the superior mesenteric artery and why varicoceles favor the left side.',
   'renal-drainage':
     'If a stone blocks one major calyx, trace the smaller cups that drain into it and predict which spaces could enlarge upstream.',
   'pelvic-relations':

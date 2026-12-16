@@ -8,26 +8,15 @@ Bring an independent science graduate to **U.S. preclinical medical school gross
 
 ---
 
-## Current Baseline & Active Sprint
+## Current Baseline (Shipped)
 
-The active sprint establishes the core M1 study loop on top of the existing BodyParts3D + HRA + BoneHub geometry:
-
-- **Core UX & state reliability:**
-  - Default course track set to **All labs**.
-  - Preserve `Isolate` mode when triggering `Focus`.
-  - Sync layer visibility eye icons while `Isolate` is active.
-  - Fix singular/plural copy (`1 visible part`) and clarify Inventory `List` range display.
-- **Curriculum expansion — 20 labs, 100 questions across 8 blocks:**
-  - `coronary-circulation` (Female HRA) — coronary arteries, cardiac veins, and territorial ischemia.
-  - `posterior-mediastinum` (Male BP3D) — thoracic aorta, azygos system, esophagus, and mediastinal relations.
-  - `cerebral-arteries` (Male BP3D) — Circle of Willis, anterior/posterior circulation, and stroke territories.
-- **Built-in spaced review:**
-  - Per-question/lab `streak` and `nextReview` scheduling stored locally.
-  - **Review due** filter for targeted retention sessions.
-  - JSON progress export/import for backup and cross-device portability.
-  - *Scope boundary:* External Anki/plugin integrations are intentionally deferred until the built-in loop matures.
-- **Cross-sectional orientation (`Slice` tool):**
-  - 3-axis WebGL clipping plane (**Axial / Coronal / Sagittal**) for live sectional inspection.
+- **3D spatial exploration (`Body / Systems / Parts`):** Replaced the flat 2D tile Inventory dock mode with a true 3D spatial `Parts` spread (`explode = 0.65`, `spreadBy = 'part'`) so learners can orbit/rotate/move around all visible structures and click any part to pop up structured medical details. (`?layout=inventory` routes to 3D `Parts` spread.)
+- **Male-focused preclinical curriculum (23 total labs / 115 questions; 16 Male labs / 80 questions by default):**
+  - Default track is **Male labs** while female anatomy awaits a higher-fidelity full-body dataset (`All labs` toggle still includes the 7 HRA female labs).
+  - Recently added M1 / Step 1 labs: `coronary-circulation` (Female HRA), `posterior-mediastinum` (Male), `cerebral-arteries` (Male), `forearm-elbow` (Male), `leg-ankle-foot` (Male), and `retroperitoneum-aorta` (Male).
+- **Structured medical inspector (`app/medical-notes.ts`):** 164 high-yield preclinical cards (**Function, Attachments/Relations, Innervation + Spinal Levels, Blood Supply, Clinical Correlate**) integrated directly into `Details`.
+- **Built-in spaced review & active-recall lesson UX:** `streak` + `nextReview` (`[1, 3, 7, 14, 30]` days), `Review` filter + `Due` badges, JSON progress Backup/Restore, **"Try in 3D"** prompts, and final-step **Self-check** checklists. *(External Anki/plugin integrations remain deferred.)*
+- **3-axis WebGL `Slice` clipping plane & UX/data fixes:** Axial/Coronal/Sagittal slicing with clipped raycasting; `Focus` preserves `Isolate`; eye icons sync during `Isolate`; 5 misclassified male leg muscles fixed to `muscular` in `app/discovery.ts`.
 
 ---
 
@@ -47,18 +36,14 @@ Every curriculum addition and UI feature must account for what is actually model
 
 Prioritized for maximum M1 / USMLE Step 1 readiness using current + near-term geometry:
 
-### 1. Next Priority Regional Labs
-- **Forearm Compartments & Elbow:** Flexor/extensor compartments, pronator/supinator mechanics, cubital fossa, and osteologic landmarks.
-- **Leg Compartments & Ankle/Foot:** Anterior/lateral/posterior compartments, tarsal tunnel, arches, and gait/injury mechanics.
-- **Abdominal Wall & Inguinal Canal:** Rectus sheath, arcuate line, Hesselbach's triangle, direct vs. indirect hernia paths *(requires parametric helper geometry or Z-Anatomy fascial/ligament assets)*.
+### 1. Next Priority Regional Labs (Male-First Until Higher-Fidelity Female/Full-Body Source Lands)
+- **Coronary & Great-Vessel Variants (Male) / Pericardial Reflections:** Extend Block 05 on the male model and pair with cross-sectional thoracic CT landmarks.
+- **Abdominal Wall & Inguinal Canal:** Rectus sheath, arcuate line, Hesselbach's triangle, direct vs. indirect hernia paths *(requires parametric helper geometry or Z-Anatomy fascial/ligament assets — `atlas.json` currently has external oblique + epigastric vessels but lacks rectus abdominis / internal oblique / transversus)*.
 - **Cranial Nerves & Neck Triangles:** Anterior/posterior triangles, carotid sheath, and cranial nerve exit foramina *(pairs with Z-Anatomy for full peripheral nerve tracing)*.
 - **Brachial & Lumbosacral Plexuses:** Roots, trunks, divisions, cords, terminal branches, and classic nerve-injury patterns *(blocked on peripheral nerve meshes — prioritized under Z-Anatomy integration)*.
 
-### 2. High-Yield Medical Inspector Cards (Top 300 Structures)
-- Structured reference cards directly in the 3D inspector for the 300 highest-yield M1 structures:
-  - **O / I / A / N / V** (Origin, Insertion, Action, Innervation, Vascular supply) for musculoskeletal structures, or **Relations / Supply / Drainage / Innervation** for viscera and vessels.
-  - Concise **Clinical Pearl** linking structure to a classic Step 1 presentation or injury mechanism.
-- Keep data modular, auditable, and linked to open references (OpenStax, BlueLink, Texas Tech).
+### 2. Expand Structured Medical Inspector Cards (164 → 300+ Structures)
+- `app/medical-notes.ts` now ships **164** structured preclinical cards. Expand coverage to 300+ structures (remaining deep back/neck/hand/foot muscles, skull foramina, and visceral ligaments) and link directly to open references (OpenStax, BlueLink, Texas Tech).
 
 ### 3. Active Recall & Exam Transfer
 - **Reverse free-recall spotter mode:** Highlight a structure in 3D without choices and require typed recall (matched via `discovery.ts` aliases and medical abbreviations) before revealing feedback.

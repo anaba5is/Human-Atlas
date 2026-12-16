@@ -18,10 +18,10 @@ Help a science graduate independently reach U.S. preclinical medical school gros
 | --- | --- |
 | React entry, URL state, screen shell | `web/main.tsx`, `app/page.tsx` |
 | Course readings, sequence, resume | `app/course-content.ts`, `app/curriculum.ts`, `app/Library.tsx` |
-| Labs, questions, spaced review, feedback | `app/practicals.ts`, `app/lessons/regions.ts`, `app/question-links.ts`, `app/Study.tsx` |
+| Labs, questions, spaced review, feedback | `app/practicals.ts`, `app/lessons/regions.ts`, `app/lessons/preclinical.ts`, `app/lessons/male-preclinical.ts`, `app/question-links.ts`, `app/Study.tsx` |
 | Sessions, scores, progress storage | `app/studio.ts` |
 | Three.js scene, clipping, picking, layout | `app/scene.tsx`, `app/scene-math.ts`, `app/explosion-layout.ts`, `app/dissection.ts` |
-| Search, layers, inventory | `app/discovery.ts`, `app/Explore.tsx`, `app/Inventory.tsx` |
+| Search, layers, medical inspector | `app/discovery.ts`, `app/Explore.tsx`, `app/medical-notes.ts`, `app/Inventory.tsx` |
 | Model metadata, female fit, CT skeleton | `app/anatomy.ts`, `app/female-fit.ts`, `app/osteology.ts`, `app/bone-notes.ts` |
 
 ## Commands
@@ -44,14 +44,13 @@ npm run plates                               # Regenerate static preview plates 
 4. **License & provenance separation.** Application code is MIT (`LICENSE`). Current anatomical datasets are CC BY 4.0 (future Z-Anatomy derivatives will be CC BY-SA 4.0). Keep model sources, fitted donor layers, and coverage gaps transparent in `public/ATTRIBUTION.md` and the UI.
 5. **Local storage scope.** Progress, bookmarks, and review schedules live in browser storage per origin (`3016`, `4173`, and the live site have separate histories).
 
-## Current Sprint State
+## Current State & Product Decisions
 
-The active sprint lands four major upgrades:
-
-- **UX & state fixes:** Default course track set to `All labs`; preserve `Isolate` mode when clicking `Focus`; sync layer eye icons while `Isolate` is active; fix `1 visible part` singularization; clarify Inventory `List` range labeling.
-- **Expanded M1 / Step 1 curriculum (20 labs, 100 questions across 8 blocks):** Adds `coronary-circulation` (Female HRA), `posterior-mediastinum` (Male BP3D), and `cerebral-arteries` (Male BP3D).
-- **Built-in spaced review:** Tracks `streak` and `nextReview`, adds a **Review due** filter, and supports JSON progress export/import (holding off on external Anki/plugin integrations for now).
-- **Cross-sectional study (`Slice` tool):** 3-axis WebGL clipping plane (**Axial / Coronal / Sagittal**) for sectional orientation.
+- **3D spatial view over 2D flat inventory:** The layout dock provides **Body (`1`)**, **Systems (`2`)**, a `0–100%` spatial spread slider, and **Parts (`3`)** — keeping all structures in interactive 3D space so learners can freely rotate/orbit/move around them and click any part to open its structured detail card. `?layout=inventory` maps to 3D `Parts` spread.
+- **Male-focused default curriculum (23 total labs / 115 questions; 16 Male labs / 80 questions by default):** Default course track is `Male labs` until a higher-fidelity female / full-body dataset is sourced (`All labs` remains selectable for the 7 HRA female labs). Recent Male M1 / Step 1 additions: `posterior-mediastinum`, `cerebral-arteries`, `forearm-elbow`, `leg-ankle-foot`, and `retroperitoneum-aorta` (plus `coronary-circulation` on Female HRA).
+- **Structured medical inspector (`app/medical-notes.ts`):** 164 high-yield preclinical reference cards (**Function, Attachments/Relations, Innervation + Spinal Levels, Blood Supply, Clinical Correlate**) displayed in the popup `Details` panel.
+- **Built-in spaced review & lesson UX:** Tracks `streak` and `nextReview` (`[1, 3, 7, 14, 30]` days), adds a `Review` queue + `Due` badges, JSON progress Backup/Restore, active **"Try in 3D"** cues, and final-step **Self-check** checklists (holding off on external Anki/plugin integrations for now).
+- **Cross-sectional study (`Slice` tool) & data fixes:** 3-axis WebGL clipping plane (**Axial / Coronal / Sagittal**), `Focus` preserves `Isolate`, eye icons sync during `Isolate`, and 5 misclassified male leg muscles (`fibularis longus/brevis/tertius`, `tibialis anterior/posterior`) are fixed to `muscular` in `app/discovery.ts`.
 
 ## Verified Dataset Gaps
 

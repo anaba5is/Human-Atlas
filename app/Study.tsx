@@ -168,9 +168,12 @@ export function Study({
             {index === 0 && <p className="segment-intro">{lesson.summary}</p>}
             <p>{step.text}</p>
             {step.cue && (
-              <div className="cue">
+              <div className="cue try-3d">
                 <Crosshair />
-                <span>{step.cue}</span>
+                <div className="cue-body">
+                  <strong>Try in 3D</strong>
+                  <span>{step.cue}</span>
+                </div>
               </div>
             )}
             {inspect && (
@@ -197,6 +200,19 @@ export function Study({
               <div className="transfer">
                 <b>Before the practical</b>
                 <p>{connections[lesson.id]}</p>
+                <details className="self-check">
+                  <summary>
+                    Self-check before advancing <ChevronDown />
+                  </summary>
+                  <p className="self-check-lead">
+                    Before starting the practical, rotate the 3D model and verify you can explain and locate each item:
+                  </p>
+                  <ul>
+                    {lesson.objectives.map((o) => (
+                      <li key={o}>{o}</li>
+                    ))}
+                  </ul>
+                </details>
               </div>
             )}
             {block && (

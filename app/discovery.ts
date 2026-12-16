@@ -101,6 +101,8 @@ export function prepareAtlas(atlas: Atlas): Atlas {
       if (cerebral.has(p.id)) return { ...p, system: 'nervous' };
       if (/papillary muscle of (left|right) ventricle$/i.test(p.name)) return { ...p, system: 'cardiac' };
       if (/levator scapulae$/i.test(p.name)) return { ...p, system: 'muscular' };
+      if (/(fibularis (longus|brevis|tertius)|tibialis (anterior|posterior))$/i.test(p.name))
+        return { ...p, system: 'muscular' };
       if (/iliotibial tract$/i.test(p.name)) return { ...p, system: 'connective' };
       return p;
     });

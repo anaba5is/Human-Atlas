@@ -113,7 +113,7 @@ export const BLOCKS: CourseBlock[] = [
     summary:
       'Connect the mobility of the shoulder to the nerves and tendons that position the hand and control grip.',
     systems: ['Musculoskeletal', 'Brachial plexus', 'Arterial supply'],
-    lessons: ['rotator-cuff', 'wrist-hand'],
+    lessons: ['rotator-cuff', 'forearm-elbow', 'wrist-hand'],
     sections: [
       {
         title: 'Trace the connection to the trunk',
@@ -158,7 +158,7 @@ export const BLOCKS: CourseBlock[] = [
     summary:
       'Follow a load from the pelvis to the ground and explain how a weak muscle, torn ligament or injured nerve changes gait.',
     systems: ['Musculoskeletal', 'Lumbosacral plexus', 'Gait'],
-    lessons: ['hip-thigh', 'knee-stability'],
+    lessons: ['hip-thigh', 'knee-stability', 'leg-ankle-foot'],
     sections: [
       {
         title: 'Trace the path of body weight',
@@ -266,7 +266,7 @@ export const BLOCKS: CourseBlock[] = [
     summary:
       'Use the peritoneum to organize the organs, then distinguish digestive ducts, portal drainage, arterial supply and urine flow.',
     systems: ['Digestive', 'Portal circulation', 'Urinary', 'Endocrine'],
-    lessons: ['pancreatic-relations', 'mesenteric-supply', 'renal-drainage'],
+    lessons: ['pancreatic-relations', 'mesenteric-supply', 'retroperitoneum-aorta', 'renal-drainage'],
     sections: [
       {
         title: 'Use the peritoneum to predict mobility',

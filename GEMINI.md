@@ -10,12 +10,12 @@ Human Atlas helps a science graduate independently reach U.S. preclinical medica
 
 For a review, start with the live experience if available and report the scope of your checks (including any limits on browser, source, or reference access). For implementation, follow the requested scope. Pushing to `main` triggers a public GitHub Pages release after CI passes.
 
-## Current Sprint Highlights
+## Current State Highlights
 
-- **Default track & UX fixes:** Course defaults to **All labs**; `Focus` preserves `Isolate` mode; layer eye icons stay synced during `Isolate`; `1 visible part` singularization fixed; Inventory `List` range clarified.
-- **20 labs, 100 questions across 8 blocks:** Adds `coronary-circulation` (Female HRA), `posterior-mediastinum` (Male BP3D), and `cerebral-arteries` (Male BP3D).
-- **Spaced review:** Built-in `streak` and `nextReview` scheduling, **Review due** filter, and JSON progress export/import.
-- **Cross-sectional `Slice` tool:** 3-axis WebGL clipping plane (**Axial / Coronal / Sagittal**).
+- **3D spatial exploration & track defaults:** Layout dock uses **Body (`1`) / Systems (`2`) / Parts (`3`)** in 3D space (no flat 2D tile grid; `?layout=inventory` routes to 3D `Parts` spread) and clicking any structure opens rich structured medical details (`app/medical-notes.ts`, 164 preclinical cards). Default course track is **Male labs** (16 Male labs / 80 questions) while female anatomy awaits a higher-fidelity dataset (`All labs` includes all 23 labs / 115 questions).
+- **23 labs, 115 questions across 8 blocks:** Recent M1 / Step 1 additions include `coronary-circulation` (Female HRA), `posterior-mediastinum`, `cerebral-arteries`, `forearm-elbow`, `leg-ankle-foot`, and `retroperitoneum-aorta` (Male BP3D).
+- **Spaced review & lesson UX:** Built-in `streak` and `nextReview` scheduling, `Review` filter + `Due` badges, JSON Backup/Restore, active **"Try in 3D"** prompts, and final-step **Self-check** checklists.
+- **Cross-sectional `Slice` tool & fixes:** 3-axis WebGL clipping plane (**Axial / Coronal / Sagittal**), `Focus` preserves `Isolate`, eye icons sync during `Isolate`, and 5 misclassified male leg muscles are corrected in `app/discovery.ts`.
 
 ## Run and Verify
 

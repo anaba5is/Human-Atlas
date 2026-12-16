@@ -9,7 +9,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Grid2x2,
   Layers3,
   Search,
   X,
@@ -17,7 +16,7 @@ import {
 import { type Atlas, type SceneState, type Part, type SystemId, systemName, SYSTEMS } from './anatomy';
 import { displayName, searchAtlas } from './discovery';
 import { SystemGlyph, IconButton } from './controls';
-import { inventoryOrder } from './explosion-layout';
+import { EXPLORE_END, inventoryOrder } from './explosion-layout';
 
 export type PartFilter = { query: string; system: SystemId | '' };
 export const emptyFilter: PartFilter = { query: '', system: '' };
@@ -193,7 +192,7 @@ export function SeparationDock({
   restore,
 }: {
   scene: SceneState;
-  change: (value: number) => void;
+  change: (value: number, spreadBy?: 'system' | 'part') => void;
   slide: (value: number) => void;
   available: boolean;
   systems: number;
@@ -201,9 +200,9 @@ export function SeparationDock({
   undo: () => void;
   restore: () => void;
 }) {
-  const open = scene.dissection && scene.explode !== 1;
+  const open = !!scene.dissection && scene.explode !== 1;
   const bySystem = systems > 1 && scene.spreadBy === 'system';
-  const percent = scene.explode === 1 ? 100 : Math.round((scene.explode / 0.65) * 99);
+  const percent = Math.min(100, Math.round((scene.explode / EXPLORE_END) * 100));
   const moved = Object.keys(scene.offsets ?? {}).length;
   return (
     <div className="dissection-tools">
@@ -270,24 +269,24 @@ export function SeparationDock({
         </button>
         <button
           className="layout-choice"
-          title="Spread structures and drag parts away (2)"
-          aria-pressed={!!open}
-          disabled={!available && scene.explode !== 1}
-          onClick={() => change(0.3)}
+          title={systems > 1 ? 'Separate systems in 3D space (2)' : 'Only one system is visible'}
+          aria-pressed={!!open && bySystem}
+          disabled={!available || systems < 2}
+          onClick={() => change(0.35, 'system')}
         >
-          <Boxes />
-          <span>Explode</span>
+          <Layers3 />
+          <span>Systems</span>
         </button>
         <div className="spacing">
           <input
             type="range"
-            aria-label="Explode anatomy"
-            aria-valuetext={scene.explode === 1 ? 'Inventory' : percent + '% spread'}
+            aria-label="Spread anatomy in 3D"
+            aria-valuetext={percent + '% spread'}
             min="0"
             max="100"
             value={percent}
             onChange={(e) => slide(Number(e.target.value))}
-            disabled={!available && scene.explode !== 1}
+            disabled={!available}
             style={{
               background: `linear-gradient(to right,var(--ink) ${percent}%,var(--line-strong) ${percent}%)`,
             }}
@@ -296,13 +295,13 @@ export function SeparationDock({
         </div>
         <button
           className="layout-choice"
-          title="Browse all visible structures (3)"
-          aria-pressed={scene.explode === 1}
-          disabled={!available && scene.explode !== 1}
-          onClick={() => change(1)}
+          title="Spread all visible structures in 3D space (3)"
+          aria-pressed={!!open && !bySystem}
+          disabled={!available}
+          onClick={() => change(EXPLORE_END, 'part')}
         >
-          <Grid2x2 />
-          <span>Inventory</span>
+          <Boxes />
+          <span>Parts</span>
         </button>
       </div>
     </div>

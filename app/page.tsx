@@ -46,6 +46,7 @@ import {
 } from './anatomy';
 
 import { displayName, getRegions, prepareAtlas } from './discovery';
+import { EXPLORE_END } from './explosion-layout';
 import { Inventory, SeparationDock, type PartFilter, filterParts, emptyFilter } from './Inventory';
 import { Close, IconButton, Modal, ViewCube } from './controls';
 import { Details, Layers, SearchDialog } from './Explore';
@@ -76,7 +77,7 @@ import { cubeRotation } from './scene-math';
 const urlParams = new URLSearchParams(location.search);
 const startMaleOnly =
   urlParams.get('track') === 'male' ||
-  (!urlParams.has('practical') && urlParams.get('track') !== 'all' && readLocal('coreOnly', false));
+  (!urlParams.has('practical') && urlParams.get('track') !== 'all' && readLocal('coreOnly', true));
 const firstLesson =
   urlParams.get('practical') === 'mixed'
     ? mixedSet(
@@ -390,7 +391,8 @@ export default function Home() {
     if (atlas && !run && requestedLayout.current) {
       const mode = requestedLayout.current;
       requestedLayout.current = null;
-      if (mode === 'inventory' || mode === 'explode') changeLayout(mode === 'inventory' ? 1 : 0.3);
+      if (mode === 'inventory' || mode === 'parts') changeLayout(EXPLORE_END, false, 'part');
+      else if (mode === 'explode' || mode === 'systems') changeLayout(0.35, false, 'system');
     }
   }, [atlas, !!run]);
   useEffect(() => {
@@ -407,7 +409,7 @@ export default function Home() {
     else url.searchParams.delete('region');
     if (url.href !== location.href) history.replaceState(null, '', url);
   }, [sex, regionId, atlas, !!run, inventory, bones, scene.dissection]);
-  function changeLayout(value: number, sliding = false) {
+  function changeLayout(value: number, sliding = false, spreadBy?: 'system' | 'part') {
     if (run) return;
     if (value === 1 || inventory) setChosen(null);
     if (value === 1) {
@@ -416,7 +418,8 @@ export default function Home() {
     }
     setScene((s) => {
       const next = spread(s, value, sliding && value === 0 && !!s.dissection);
-      return value === 1 ? { ...next, clip: undefined } : next;
+      const updated = spreadBy ? { ...next, spreadBy } : next;
+      return value === 1 ? { ...updated, clip: undefined } : updated;
     });
   }
   function onMovePart(id: string, offset: Offset) {
@@ -763,7 +766,9 @@ export default function Home() {
       }
       if (!run && !scene.isolate && ['1', '2', '3'].includes(e.key)) {
         e.preventDefault();
-        changeLayout([0, 0.3, 1][Number(e.key) - 1]);
+        if (e.key === '1') changeLayout(0);
+        else if (e.key === '2') changeLayout(0.35, false, 'system');
+        else changeLayout(EXPLORE_END, false, 'part');
         return;
       }
       if (run && ready && !e.repeat && !e.shiftKey && !(e.target instanceof HTMLButtonElement)) {
@@ -1173,11 +1178,11 @@ export default function Home() {
         {!run && !scene.isolate && (
           <SeparationDock
             scene={scene}
-            change={changeLayout}
+            change={(value, spreadBy) => changeLayout(value, false, spreadBy)}
             available={visible.length > 0}
             systems={active.length}
             update={(value) => setScene((s) => ({ ...s, ...value }))}
-            slide={(p) => changeLayout(p === 100 ? 1 : (p * 0.65) / 99, true)}
+            slide={(p) => changeLayout((p / 100) * EXPLORE_END, true)}
             undo={() => setScene(undoMove)}
             restore={restoreAll}
           />
@@ -1330,10 +1335,9 @@ export default function Home() {
           <div className="shortcuts">
             {[
               ['Select a structure', 'Click or tap'],
-              ['Body · Explode · Inventory', '1  ·  2  ·  3'],
+              ['Body · Systems · Parts', '1  ·  2  ·  3'],
               ['Move parts · Undo move', 'M  ·  Cmd/Ctrl + Z'],
               ['Lessons · Multiple choice', 'Enter to advance · A to D'],
-              ['Inventory', 'Scroll to browse, pinch to zoom'],
               ['Orbit', 'Drag or arrow keys'],
               ['Zoom', 'Scroll, pinch, + / −'],
               ['Pan', 'Shift + drag, two fingers or P'],
@@ -1357,7 +1361,7 @@ export default function Home() {
             }
           </p>
           <p>
-            Explode separates systems or individual pieces. Drag a part away to see its original position, or
+            Systems and Parts separate anatomy in 3D space. Drag a part away to see its original position, or
             click it to hold it still while its neighbors move. Use Body to reassemble the view.
           </p>
           <h3>{source.dataset}</h3>

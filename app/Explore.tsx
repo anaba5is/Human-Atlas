@@ -1,5 +1,6 @@
 import { held } from './dissection';
 import { boneNote } from './bone-notes';
+import { medicalCard } from './medical-notes';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
@@ -439,6 +440,7 @@ export function Details({
       ? 'Donor leg muscles · Andreassen et al.'
       : source.dataset;
   const note = atlas.version === boneSource.dataset ? boneNote(concept.name) : undefined;
+  const card = medicalCard(concept.name);
   const description =
     note?.text ??
     (described(concept.name) || syss.size === 1 ? explanation(concept.name, id, atlas.sex) : '');
@@ -457,8 +459,50 @@ export function Details({
       <div className="reader-scroll">
         <h2>{displayName(concept.name)}</h2>
 
-        {description && !note && !described(concept.name) && <span className="category">Reference note</span>}
-        {description && <p>{description}</p>}
+        {card ? (
+          <>
+            <p className="medical-summary">{card.summary}</p>
+            {(card.function || card.attachments || card.innervation || card.bloodSupply) && (
+              <dl className="medical-facts">
+                {card.function && (
+                  <div className="medical-fact">
+                    <dt>Function</dt>
+                    <dd>{card.function}</dd>
+                  </div>
+                )}
+                {card.attachments && (
+                  <div className="medical-fact">
+                    <dt>Attachments / Relations</dt>
+                    <dd>{card.attachments}</dd>
+                  </div>
+                )}
+                {card.innervation && (
+                  <div className="medical-fact">
+                    <dt>Innervation</dt>
+                    <dd>{card.innervation}</dd>
+                  </div>
+                )}
+                {card.bloodSupply && (
+                  <div className="medical-fact">
+                    <dt>Blood supply</dt>
+                    <dd>{card.bloodSupply}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
+            {card.clinical && (
+              <div className="medical-clinical">
+                <strong>Clinical correlate</strong>
+                <p>{card.clinical}</p>
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            {description && !note && !described(concept.name) && <span className="category">Reference note</span>}
+            {description && <p>{description}</p>}
+          </>
+        )}
         {note && (
           <a className="ref-link" href={note.url} rel="noreferrer" target="_blank">
             {note.url.includes('openstax') ? 'Read in OpenStax' : 'Specimen notes'}

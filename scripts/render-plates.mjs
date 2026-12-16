@@ -84,6 +84,8 @@ function pigment(part, cover) {
     if (/deferent duct|urethra/.test(label)) return 0xd3ad65;
     if (/intervertebral disk/.test(label)) return 0x849e9f;
     if (/bronchial tree/.test(label)) return 0xb47852;
+    if (/^FJ(1439|1410|1409|1440)$/.test(part.id)) return 0xbc685c;
+    if (/adrenal gland/.test(label)) return 0xd9a85e;
   }
   if (n === 406 || n === 407) return 0xb16d68;
   if (n >= 408 && n <= 415) return 0xc44c4b;
@@ -568,6 +570,24 @@ for (const sex of ['female', 'male']) {
         'FJ1713M',
       ],
       { yaw: 24, pitch: 22, roll: 0, fill: 0.86 },
+      true,
+    );
+    render(
+      'forearm-elbow',
+      bp(3368, 3349, 3391, 1478, 1512, 1486, 1487, 1474, 1516, 1496, 2271, 2294, 2310),
+      { yaw: -22, pitch: 10, roll: -18, lower: 0.9, upper: 1.32, fill: 0.86 },
+      true,
+    );
+    render(
+      'leg-ankle-foot',
+      bp(3387, 3366, 3385, 3360, 1439, 1410, 1409, 1394, 1397, 1437, 2170, 2130, 2172),
+      { yaw: -38, pitch: 10, roll: -12, fill: 0.87 },
+      true,
+    );
+    render(
+      'retroperitoneum-aorta',
+      bp(1932, 3421, 1928, 3442, 3659, 2038, 2046, 3477, 3577, 3145, 3147, 3129, 3130),
+      { yaw: 14, pitch: 10, roll: 0, fill: 0.86 },
       true,
     );
   }

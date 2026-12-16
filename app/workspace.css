@@ -721,3 +721,55 @@
     padding-inline: 7px;
   }
 }
+
+/* Preclinical medical reference card in Details inspector */
+.reader .medical-summary {
+  font-size: 13.5px;
+  line-height: 1.58;
+  color: var(--body);
+}
+.medical-facts {
+  margin-top: 14px;
+  display: grid;
+  gap: 10px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+.medical-fact {
+  display: grid;
+  gap: 2px;
+}
+.medical-fact dt {
+  font-size: 10.5px;
+  font-weight: 620;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+.medical-fact dd {
+  font-size: 12.5px;
+  line-height: 1.52;
+  color: var(--body);
+  overflow-wrap: anywhere;
+}
+.medical-clinical {
+  margin-top: 14px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: var(--warm);
+  border-left: 3px solid var(--accent);
+}
+.medical-clinical strong {
+  display: block;
+  font-size: 11px;
+  font-weight: 640;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.reader .medical-clinical p {
+  font-size: 12.5px;
+  line-height: 1.54;
+  color: var(--ink);
+}

@@ -421,16 +421,25 @@
   gap: 6px;
 }
 .clinical-note {
-  margin-top: 16px;
+  margin-top: 15px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: var(--warm);
+  border-left: 3px solid var(--accent);
 }
 .clinical-note b {
-  font-size: 12px;
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   color: var(--accent);
-  font-weight: 610;
+  font-weight: 630;
 }
 .study .reader-scroll .clinical-note p {
-  margin-top: 3px;
-  font-size: 13.5px;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.56;
+  color: var(--ink);
 }
 .study-actions .quiet svg {
   height: 14px;
@@ -1081,4 +1090,66 @@
     justify-content: center;
     text-align: center;
   }
+}
+
+/* Active 3D prompt and pre-practical self-check */
+.cue.try-3d {
+  border-left: 3px solid var(--teal);
+}
+.cue.try-3d .cue-body {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.cue.try-3d .cue-body strong {
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+.self-check {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--soft);
+  padding: 0 12px;
+}
+.self-check summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  font-size: 12px;
+  font-weight: 590;
+  color: var(--teal);
+  cursor: pointer;
+  list-style: none;
+}
+.self-check summary::-webkit-details-marker {
+  display: none;
+}
+.self-check summary svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.14s;
+}
+.self-check[open] summary svg {
+  transform: rotate(180deg);
+}
+.study .reader-scroll .self-check .self-check-lead {
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+.self-check ul {
+  margin: 0 0 11px;
+  padding-left: 17px;
+  display: grid;
+  gap: 5px;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: var(--body);
 }

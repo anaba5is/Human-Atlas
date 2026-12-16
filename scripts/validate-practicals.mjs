@@ -91,6 +91,15 @@ const targets = new Map([
   ['Anterior cerebral artery', [/^(Right|Left) anterior cerebral artery$/, 2]],
   ['Left middle cerebral artery', [/^(Sphenoid|Insular) part of left middle cerebral artery$/, 2]],
   ['Posterior communicating artery', [/^(Right|Left) posterior communicating artery$/, 2]],
+  ['Right biceps brachii', [/^(Long|Short) head of right biceps brachii$/, 2]],
+  ['Right pronator teres', [/^(Humeral|Ulnar) head of right pronator teres$/, 2]],
+  ['Right flexor carpi ulnaris', [/^(Humeral|Ulnar) head of right flexor carpi ulnaris$/, 2]],
+  ['Right talus', [/^Right talus$/, 1]],
+  ['Right gastrocnemius', [/^(Lateral|Medial) head of right gastrocnemius$/, 2]],
+  ['Right calcaneus', [/^Right calcaneus$/, 1]],
+  ['Celiac trunk', [/^Celiac trunk$/, 1]],
+  ['Left renal vein', [/^Left renal vein$/, 1]],
+  ['Adrenal gland', [/^(Left|Right) adrenal gland$/, 2]],
 ]);
 
 function getMesh(id) {
