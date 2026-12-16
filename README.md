@@ -48,9 +48,15 @@ Each lesson links to written references, including [Michigan Medicine BlueLink](
 
 The default female composite shows fitted bones and donor leg muscles with an adjustable body outline. Choose Native only for the original HRA structures. The male lung selections show the bronchial and vascular trees. The female reference supplies lung segments. Thin serous membranes are discussed from source diagrams and are not separately selectable.
 
+## Female skeletal anatomy
+
+[Open the female CT skeleton](https://anaba5is.github.io/Human-Atlas/?body=female&model=bonehub) to study 143 CT-derived segments from [BoneHub](https://bonehub.github.io/Educational-Atlas/). This is a separate female scan with its own pose and 12 region presets. It retains grouped phalanges, incomplete elbow coverage and six labeled lumbar vertebrae. The organ composite uses the HRA reference with separately marked supplementary anatomy. The CT skeleton contains no fitted male bones.
+
+The prepared models are included. To rebuild the CT set, use a scratch directory with `node scripts/build-bonehub-source.mjs <directory>`, then `node scripts/build-bonehub.mjs <directory>`. Check input and output integrity with `node scripts/validate-bonehub.mjs <directory>`. Source versions, changes and citations are in the [credits](public/ATTRIBUTION.md).
+
 ## The anatomy
 
-Two reference bodies ship with the viewer. They come from separate research projects, so their coverage differs and they are not directly comparable.
+The organ explorer includes two reference bodies. They come from separate research projects, so their coverage differs and they are not directly comparable.
 
 | | Source | Structures | Named concepts | Systems | Triangles | Download |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -143,7 +149,7 @@ npm run build
 node scripts/validate-discovery.mjs --exhaustive
 ```
 
-The checks cover both geometry inventories, model buffers, search and anatomical groupings, exploded layouts, gestures, camera fits and the practical questions. The practical validator raycasts the original triangle buffers at five viewport sizes and tests nearby taps against occluding structures. These checks address software behavior and visibility. Independent anatomical review and physical touchscreen testing remain separate.
+The checks cover all three geometry inventories, model buffers, search and anatomical groupings, exploded layouts, gestures, camera fits and the practical questions. The practical validator raycasts the original triangle buffers at five viewport sizes and tests nearby taps against occluding structures. These checks address software behavior and visibility. Independent anatomical review and physical touchscreen testing remain separate.
 
 Use `npm run plates` to regenerate the static preview illustrations from the local geometry.
 

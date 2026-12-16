@@ -75,6 +75,7 @@ const malePelvis = ['FMA16580', 'FMA15900', 'FMA14544', 'FMA9600', 'FMA19667'];
 const cerebral = new Set(['FJ1730', 'FJ1731', 'FJ1752', 'FJ1767', 'FJ1814']);
 
 export function prepareAtlas(atlas: Atlas): Atlas {
+  if (atlas.version.includes('BoneHub')) return atlas;
   const cached = prepared.get(atlas);
   if (cached) return cached;
   const pick = selection(atlas);
@@ -567,8 +568,18 @@ export function searchAtlas(raw: Atlas, query: string, language: 'en' = 'en', li
   const max = Math.max(0, Math.floor(limit));
   if (!max) return [];
   if (!query.trim()) {
-    const names =
-      atlas.sex === 'female'
+    const names = atlas.version.includes('BoneHub')
+      ? [
+          'skull',
+          'rib cage',
+          'vertebral column',
+          'pelvis',
+          'left hand',
+          'right foot',
+          'axial skeleton',
+          'appendicular skeleton',
+        ]
+      : atlas.sex === 'female'
         ? ['heart', 'lungs', 'brain', 'kidney', 'liver', 'uterus', 'ovary', 'urinary bladder']
         : ['heart', 'brain', 'diaphragm', 'trachea', 'liver', 'stomach', 'kidney', 'urinary bladder'];
     return names
@@ -591,7 +602,7 @@ export function searchAtlas(raw: Atlas, query: string, language: 'en' = 'en', li
   const part = /^(fj|hraf|bm|vhf)\d/.test(rawId)
     ? atlas.parts.find((p) => p.id.toLowerCase() === rawId)
     : undefined;
-  const identifier = /^(?:fma|hra|borrowed|vhf)/.test(q);
+  const identifier = /^(?:bh|fma|hra|borrowed|vhf)/.test(q);
   const found: { entry: Entry; score: number }[] = [];
   for (const entry of entries) {
     if (entry.id === q || (part && entry.concept.id === part.conceptId)) return [entry.concept];

@@ -72,3 +72,14 @@ The interface bundles [Geist](./licenses/Geist-OFL.txt) and [Newsreader](./licen
 ## Composite geometry adjustments
 
 The composite view adjusts the pose and fit of 142 supplemental BodyParts3D bone and face meshes and 23 of the Andreassen muscle meshes. The fit uses the HRA skin as a spatial constraint. The original female structures remain unchanged. Runtime transforms, normal corrections and adjusted bounds are stored separately from the source geometry. The script `scripts/fit-female.py` regenerates `app/female-fit.json`. The full composite suppresses duplicate donor rectus femoris meshes when the native set is visible. The native buccal mucosa is hidden behind the fitted skull by default and can still be searched. These adjustments support orientation, not anatomical measurements.
+
+## Visible Human Female skeleton
+
+The [BoneHub Educational Atlas](https://bonehub.github.io/Educational-Atlas/) supplies the 143 CT-derived female skeletal meshes in the independent CT skeleton view. They are released under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Both citations requested by the publisher are given below.
+
+- Alavi, S. H., and Asseln, M. (2026). [Visible Human Full-Skeleton 3D Bone Models](https://doi.org/10.57967/hf/10464). Hugging Face.
+- Andreassen, T. E., Hume, D. R., Hamilton, L. D., Walker, K. E., Higinbotham, S. E. and Shelburne, K. B. (2023). [Three Dimensional Lower Extremity Musculoskeletal Geometry of the Visible Human Female and Male](https://doi.org/10.1038/s41597-022-01905-2). Scientific Data 10, 34.
+
+The import uses the [pinned female educational STL files](https://github.com/BoneHub/Educational-Atlas/tree/c315569199186c94e72e4bc509cd0110eb3b78e6/webpage/Mesh/02_Female). Their original pose is preserved. The build shifts the origin, rotates coordinates to Y-up, converts millimeters to meters, merges identical vertices within each mesh, removes 42 degenerate triangles, recalculates normals, and packages the result for web delivery. English labels and region groups are provided for exploration.
+
+The elbows are partially captured. Costal cartilage is absent. Each digit's phalanges share one label. The cranium includes the maxilla, and the sacrum includes the coccyx. This specimen has six labeled lumbar vertebrae. The CT view is separate from the HRA composite. It is not a co-registered organ overlay.

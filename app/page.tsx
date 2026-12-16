@@ -65,6 +65,7 @@ import {
   verifiedScene,
 } from './studio';
 import AnatomyScene from './scene';
+import { boneSource, boneRegions } from './osteology';
 import { cubeRotation } from './scene-math';
 
 const urlParams = new URLSearchParams(location.search);
@@ -79,14 +80,19 @@ const startingRun = firstLesson
       Number(urlParams.get('step')) - 1,
     )
   : null;
-const startingSex: Sex =
-  (urlParams.get('body') ?? readLocal('body', 'male' as Sex)) === 'female' ? 'female' : 'male';
+const startBones = urlParams.get('model') === 'bonehub' && !firstLesson;
+const startingSex: Sex = startBones
+  ? 'female'
+  : (urlParams.get('body') ?? readLocal('body', 'male' as Sex)) === 'female'
+    ? 'female'
+    : 'male';
 const compactQuery = '(max-width: 850px), (max-height: 550px)';
 type Overlay = 'search' | 'library' | 'info' | null;
 const cache = new Map<string, Atlas>();
 
 export default function Home() {
   const [sex, setSex] = useState<Sex>(startingSex);
+  const [boneMode, setBoneMode] = useState(startBones);
 
   const [dark, setDark] = useState(() => readLocal('dark', false));
   const [room, setRoom] = useState(() => matchMedia(compactQuery).matches);
@@ -97,7 +103,8 @@ export default function Home() {
   const unit = run ? sourceLesson(run) : null;
   const body = unit?.sex ?? sex;
   const pack = !!run && import.meta.env.PROD;
-  const assetKey = pack ? 'study-' + body : body;
+  const bones = boneMode && !run && sex === 'female';
+  const assetKey = pack ? 'study-' + body : bones ? 'bonehub' : body;
   const deferExplorer = !run && overlay === 'library' && urlParams.has('course');
   const [asset, setAsset] = useState<Atlas | null>(null);
   const atlas = asset?.sex === body && asset === cache.get(assetKey) ? asset : null;
@@ -140,12 +147,15 @@ export default function Home() {
     firstLesson ? undefined : (urlParams.get('region') ?? undefined),
   );
 
-  const source = edition(body);
+  const source = bones ? boneSource : edition(body);
   const detail = !!chosen && !run;
   const showLayers = !run && !closed && !(detail && (room || window.innerWidth < 1120));
   const ready = !!atlas && progress === 100 && !error;
   const parts = useMemo(() => new Map(atlas?.parts.map((p) => [p.id, p])), [atlas]);
-  const regions = useMemo(() => (atlas ? getRegions(atlas) : []), [atlas]);
+  const regions = useMemo(
+    () => (atlas ? (bones ? boneRegions(atlas) : getRegions(atlas)) : []),
+    [atlas, bones],
+  );
   const region = regions.find((r) => r.id === regionId);
   const suppressed = useMemo(() => {
     if (run) return [];
@@ -183,6 +193,7 @@ export default function Home() {
   const valid = useMemo(() => !unit || !atlas || verifiedScene(unit, atlas), [unit, atlas]);
   const issue =
     error || (!valid ? 'This practical does not match the loaded reference. Please return to Explore.' : '');
+  const compatiblePins = pins[sex].filter((c) => c.id.startsWith('BH:') === bones);
   const pinned =
     !!chosen && pins[sex].some((x) => x.id === chosen.id && x.elements.join() === chosen.elements.join());
 
@@ -240,7 +251,7 @@ export default function Home() {
     const cached = cache.get(assetKey);
     if (cached) setAsset(cached);
     else
-      fetch(pack ? './models/study-' + body + '.json' : edition(body).manifest, { signal: abort.signal })
+      fetch(pack ? './models/study-' + body + '.json' : source.manifest, { signal: abort.signal })
         .then((res) => {
           if (!res.ok) throw new Error('The anatomy catalogue could not be loaded.');
           return res.json();
@@ -286,9 +297,23 @@ export default function Home() {
     setChosen(null);
     setScene((s) => ({ ...s, selected: [], isolate: false, focus: region?.focus }));
   };
+  const switchBones = (value: boolean) => {
+    if (value === bones) return;
+    setBoneMode(value);
+    setRegionTab(value);
+    setRegionId(undefined);
+    setPresetId('default');
+    pendingRegion.current = undefined;
+    setFilter(emptyFilter);
+    setHidden([]);
+    setChosen(null);
+    setScene(initial('female'));
+    if (room) setClosed(true);
+  };
   const changeSex = (next: Sex) => {
     if (next === sex) return;
-    pendingRegion.current = regionId;
+    pendingRegion.current = bones ? undefined : regionId;
+    setBoneMode(false);
     setFilter(emptyFilter);
     setChosen(null);
     setHidden([]);
@@ -316,13 +341,15 @@ export default function Home() {
   useEffect(() => {
     if (!atlas || run) return;
     const url = new URL(location.href);
+    if (bones) url.searchParams.set('model', 'bonehub');
+    else url.searchParams.delete('model');
     if (inventory) url.searchParams.set('layout', 'inventory');
     else url.searchParams.delete('layout');
     if (regionId || inventory || url.searchParams.has('body')) url.searchParams.set('body', sex);
     if (regionId) url.searchParams.set('region', regionId);
     else url.searchParams.delete('region');
     if (url.href !== location.href) history.replaceState(null, '', url);
-  }, [sex, regionId, atlas, !!run, inventory]);
+  }, [sex, regionId, atlas, !!run, inventory, bones]);
   function changeLayout(value: number) {
     if (run) return;
     setChosen(null);
@@ -505,7 +532,7 @@ export default function Home() {
   };
   const setLink = (next: Session | null) => {
     const url = new URL(location.href);
-    for (const name of ['practical', 'step', 'quiz', 'region', 'body', 'layout', 'course', 'round'])
+    for (const name of ['practical', 'step', 'quiz', 'region', 'body', 'layout', 'course', 'round', 'model'])
       url.searchParams.delete(name);
     if (next) {
       url.searchParams.set('practical', next.lesson.id);
@@ -774,6 +801,8 @@ export default function Home() {
           skinOpacity={scene.skinOpacity ?? 0.12}
           setSkinOpacity={(value) => setScene((s) => ({ ...s, skinOpacity: value }))}
           setSex={changeSex}
+          bones={bones}
+          switchBones={switchBones}
           toggle={toggle}
           setRegion={goRegion}
           preset={preset}
@@ -1006,7 +1035,7 @@ export default function Home() {
         <SearchDialog
           atlas={atlas}
 
-          pins={pins[sex]}
+          pins={compatiblePins}
           onSelect={choose}
           onClose={closeOverlay}
         />
@@ -1055,7 +1084,7 @@ export default function Home() {
           <h3>{source.dataset}</h3>
           <p>{source.summary}</p>
           <p>{source.limits}</p>
-          {body === 'female' && (
+          {body === 'female' && !bones && (
             <p>
               {
                 'The fitted view adds male-derived bones and leg muscles from a second female donor. Use Native only to hide both. Surface opacity changes how much of the body outline you see.'

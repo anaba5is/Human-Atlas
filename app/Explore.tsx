@@ -35,11 +35,14 @@ import {
 import { displayName, searchAtlas } from './discovery';
 
 import { Close, IconButton, Modal, SystemGlyph } from './controls';
+import { boneSource } from './osteology';
 import type { Region } from './studio';
 
 type LayerProps = {
   atlas: Atlas;
   sex: Sex;
+  bones: boolean;
+  switchBones: (value: boolean) => void;
 
   systems: SystemId[];
   regions: Region[];
@@ -63,6 +66,8 @@ type LayerProps = {
 export function Layers({
   atlas,
   sex,
+  bones,
+  switchBones,
 
   systems,
   regions,
@@ -106,127 +111,163 @@ export function Layers({
           <PanelLeftClose />
         </IconButton>
       </div>
-      <div className="tabs">
-        <button aria-pressed={!regionTab} onClick={() => setTab(false)}>
-          {'Systems'}
-          <span>{counts.size}</span>
-        </button>
-        <button aria-pressed={regionTab} onClick={() => setTab(true)}>
-          {'Regions'}
-          <span>{regions.length}</span>
-        </button>
-      </div>
-      {regionTab ? (
-        <button className={`region-all ${!activeRegion ? 'selected' : ''}`} onClick={() => setRegion()}>
-          <Scan />
-          {'Whole body'}
-          {!activeRegion && <Check />}
-        </button>
-      ) : (
-        <div className="presets">
-          <label>
-            <Layers3 />
-            <select
-              aria-label={'Layer preset'}
-              value={selectedPreset}
-              onChange={(e) => preset(e.target.value)}
-            >
-              <option value="default">{sex === 'female' ? 'Composite model' : 'Default layers'}</option>
-              <option value="all">{sex === 'female' ? 'All native systems' : 'All systems'}</option>
-              <option value="organs">{'Internal organs'}</option>
-              <option value="skeleton">{'Skeleton'}</option>
-              <option value="vascular">{'Blood vessels'}</option>
-              {sex === 'female' && <option value="native">Native only</option>}
-              {selectedPreset === 'custom' && (
-                <option disabled value="custom">
-                  {'Custom layers'}
-                </option>
-              )}
-              {selectedPreset === 'region' && (
-                <option disabled value="region">
-                  {regions.find((r) => r.id === activeRegion)?.title}
-                </option>
-              )}
-            </select>
-            <ChevronDown />
-          </label>
-          <IconButton
-            title={visibleCount > 0 ? 'Hide all' : 'Show all'}
-            onClick={() => preset(visibleCount > 0 ? 'none' : 'all')}
-          >
-            {visibleCount > 0 ? <EyeOff /> : <Eye />}
-          </IconButton>
-        </div>
-      )}
-      {sex === 'female' && !regionTab && (
-        <div className="coverage">
-          <button
-            onClick={() => preset(fitted ? 'native' : 'default')}
-            aria-pressed={fitted}
-            title={'Fitted male bones and donor leg muscles'}
-          >
-            {fitted ? <Check /> : <Layers3 />}
-            {fitted ? 'Fitted bones & muscles on' : 'Add fitted bones & muscles'}
+      {sex === 'female' && (
+        <div className="female-mode" role="group" aria-label="Female data source">
+          <button onClick={() => switchBones(false)} aria-pressed={!bones}>
+            Full atlas
           </button>
-          <IconButton title={'Model coverage & sources'} onClick={onInfo}>
-            <Info />
-          </IconButton>
+          <button onClick={() => switchBones(true)} aria-pressed={bones}>
+            CT skeleton
+          </button>
         </div>
       )}
-      {!regionTab && systems.includes('integumentary') && systems.length > 1 && (
-        <label className="opacity-control">
-          Surface
-          <input
-            type="range"
-            min="0"
-            max="45"
-            value={Math.round(100 * skinOpacity)}
-            aria-label="Body surface opacity"
-            onChange={(e) => setSkinOpacity(Number(e.currentTarget.value) / 100)}
-          />
-          <output>{Math.round(100 * skinOpacity)}%</output>
-        </label>
-      )}
-      <div className="system-list" ref={list} tabIndex={0} aria-label={regionTab ? 'Regions' : 'Systems'}>
-        {regionTab
-          ? regions.map((r) => (
-              <button
-                key={r.id}
-                className="region-row"
-                aria-pressed={activeRegion === r.id}
-                onClick={() => setRegion(r)}
-              >
-                <img src={`./plates/${sex}-${r.id}.png`} alt="" loading="lazy" />
-                <span>
-                  <strong>{r.title}</strong>
-                  <small>{r.description}</small>
-                </span>
-                <ChevronRight />
+      {bones ? (
+        <>
+          <button className="bone-note" onClick={onInfo}>
+            <Info />
+            <span>
+              Visible Human Female <small>143 CT-derived structures · BoneHub</small>
+            </span>
+          </button>
+          <div className="system-list bone-list" tabIndex={0} aria-label="Skeletal regions">
+            <button onClick={() => setRegion()} aria-pressed={!activeRegion}>
+              <Scan />
+              Entire skeleton <small>{atlas.parts.length}</small>
+            </button>
+            {regions.map((r) => (
+              <button key={r.id} aria-pressed={r.id === activeRegion} onClick={() => setRegion(r)}>
+                <SystemGlyph id="skeletal" />
+                {r.title}
+                <small>{r.elements.length}</small>
               </button>
-            ))
-          : SYSTEMS.map(({ id }) => {
-              const count = counts.get(id);
-              if (!count) return null;
-              const name = systemName(id),
-                on = systems.includes(id);
-              return (
-                <div className={`system-row ${on ? 'enabled' : ''}`} key={id}>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="tabs">
+            <button aria-pressed={!regionTab} onClick={() => setTab(false)}>
+              {'Systems'}
+              <span>{counts.size}</span>
+            </button>
+            <button aria-pressed={regionTab} onClick={() => setTab(true)}>
+              {'Regions'}
+              <span>{regions.length}</span>
+            </button>
+          </div>
+          {regionTab ? (
+            <button className={`region-all ${!activeRegion ? 'selected' : ''}`} onClick={() => setRegion()}>
+              <Scan />
+              {'Whole body'}
+              {!activeRegion && <Check />}
+            </button>
+          ) : (
+            <div className="presets">
+              <label>
+                <Layers3 />
+                <select
+                  aria-label={'Layer preset'}
+                  value={selectedPreset}
+                  onChange={(e) => preset(e.target.value)}
+                >
+                  <option value="default">{sex === 'female' ? 'Composite model' : 'Default layers'}</option>
+                  <option value="all">{sex === 'female' ? 'All native systems' : 'All systems'}</option>
+                  <option value="organs">{'Internal organs'}</option>
+                  <option value="skeleton">{'Skeleton'}</option>
+                  <option value="vascular">{'Blood vessels'}</option>
+                  {sex === 'female' && <option value="native">Native only</option>}
+                  {selectedPreset === 'custom' && (
+                    <option disabled value="custom">
+                      {'Custom layers'}
+                    </option>
+                  )}
+                  {selectedPreset === 'region' && (
+                    <option disabled value="region">
+                      {regions.find((r) => r.id === activeRegion)?.title}
+                    </option>
+                  )}
+                </select>
+                <ChevronDown />
+              </label>
+              <IconButton
+                title={visibleCount > 0 ? 'Hide all' : 'Show all'}
+                onClick={() => preset(visibleCount > 0 ? 'none' : 'all')}
+              >
+                {visibleCount > 0 ? <EyeOff /> : <Eye />}
+              </IconButton>
+            </div>
+          )}
+          {sex === 'female' && !regionTab && (
+            <div className="coverage">
+              <button
+                onClick={() => preset(fitted ? 'native' : 'default')}
+                aria-pressed={fitted}
+                title={'Fitted male bones and donor leg muscles'}
+              >
+                {fitted ? <Check /> : <Layers3 />}
+                {fitted ? 'Fitted bones & muscles on' : 'Add fitted bones & muscles'}
+              </button>
+              <IconButton title={'Model coverage & sources'} onClick={onInfo}>
+                <Info />
+              </IconButton>
+            </div>
+          )}
+          {!regionTab && systems.includes('integumentary') && systems.length > 1 && (
+            <label className="opacity-control">
+              Surface
+              <input
+                type="range"
+                min="0"
+                max="45"
+                value={Math.round(100 * skinOpacity)}
+                aria-label="Body surface opacity"
+                onChange={(e) => setSkinOpacity(Number(e.currentTarget.value) / 100)}
+              />
+              <output>{Math.round(100 * skinOpacity)}%</output>
+            </label>
+          )}
+          <div className="system-list" ref={list} tabIndex={0} aria-label={regionTab ? 'Regions' : 'Systems'}>
+            {regionTab
+              ? regions.map((r) => (
                   <button
-                    className="system-name"
-                    onClick={() => toggle(id, true)}
-                    title={`${'Show only'} ${name}`}
+                    key={r.id}
+                    className="region-row"
+                    aria-pressed={activeRegion === r.id}
+                    onClick={() => setRegion(r)}
                   >
-                    <SystemGlyph id={id} />
-                    <span>{name}</span>
-                    <small>{count}</small>
+                    <img src={`./plates/${sex}-${r.id}.png`} alt="" loading="lazy" />
+                    <span>
+                      <strong>{r.title}</strong>
+                      <small>{r.description}</small>
+                    </span>
+                    <ChevronRight />
                   </button>
-                  <IconButton title={`${'Show'} ${name}`} active={on} onClick={() => toggle(id, false)}>
-                    {on ? <Eye /> : <EyeOff />}
-                  </IconButton>
-                </div>
-              );
-            })}
-      </div>
+                ))
+              : SYSTEMS.map(({ id }) => {
+                  const count = counts.get(id);
+                  if (!count) return null;
+                  const name = systemName(id),
+                    on = systems.includes(id);
+                  return (
+                    <div className={`system-row ${on ? 'enabled' : ''}`} key={id}>
+                      <button
+                        className="system-name"
+                        onClick={() => toggle(id, true)}
+                        title={`${'Show only'} ${name}`}
+                      >
+                        <SystemGlyph id={id} />
+                        <span>{name}</span>
+                        <small>{count}</small>
+                      </button>
+                      <IconButton title={`${'Show'} ${name}`} active={on} onClick={() => toggle(id, false)}>
+                        {on ? <Eye /> : <EyeOff />}
+                      </IconButton>
+                    </div>
+                  );
+                })}
+          </div>
+        </>
+      )}
       <footer className="layer-foot">
         {hidden ? (
           <button className="restore" onClick={restore}>
@@ -342,7 +383,9 @@ export function SearchDialog({
         ))}
       </div>
       <div className="dialog-foot">
-        <span>{edition(atlas.sex ?? 'male').dataset}</span>
+        <span>
+          {atlas.version === boneSource.dataset ? boneSource.dataset : edition(atlas.sex ?? 'male').dataset}
+        </span>
         <span>{'↑ ↓ Navigate · ↵ Open'}</span>
       </div>
     </Modal>
@@ -380,7 +423,7 @@ export function Details({
   }, [concept, atlas]);
   const first = parts[0];
   if (!first) return null;
-  const source = edition(atlas.sex ?? 'male');
+  const source = atlas.version === boneSource.dataset ? boneSource : edition(atlas.sex ?? 'male');
   const syss = new Set(parts.map((m) => m.system));
   const id = first.system;
   const actual = syss.has('borrowed')
@@ -389,7 +432,11 @@ export function Details({
       ? 'Donor leg muscles · Andreassen et al.'
       : source.dataset;
   const description =
-    described(concept.name) || syss.size === 1 ? explanation(concept.name, id, atlas.sex) : '';
+    atlas.version === boneSource.dataset && !described(concept.name)
+      ? 'Part of the CT-derived female skeleton. This scan includes a labeled sixth lumbar vertebra. The elbow region has incomplete coverage.'
+      : described(concept.name) || syss.size === 1
+        ? explanation(concept.name, id, atlas.sex)
+        : '';
   return (
     <aside key={concept.id} className="details panel reader" aria-label={'SELECTED STRUCTURE'}>
       <div className="panel-head">
@@ -405,7 +452,7 @@ export function Details({
       <div className="reader-scroll">
         <h2>{displayName(concept.name)}</h2>
 
-        {description && !described(concept.name) && <span className="category">{'System overview'}</span>}
+        {description && !described(concept.name) && <span className="category">Reference note</span>}
         {description && <p>{description}</p>}
         <dl className="meta-grid">
           <dt>{'Atlas reference'}</dt>
