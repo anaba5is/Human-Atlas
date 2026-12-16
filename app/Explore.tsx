@@ -1,3 +1,4 @@
+import { boneNote } from './bone-notes';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
@@ -126,7 +127,7 @@ export function Layers({
           <button className="bone-note" onClick={onInfo}>
             <Info />
             <span>
-              Visible Human Female <small>143 CT-derived structures · BoneHub</small>
+              Visible Human Female <small>143 structures · Incomplete elbows</small>
             </span>
           </button>
           <div className="system-list bone-list" tabIndex={0} aria-label="Skeletal regions">
@@ -431,12 +432,10 @@ export function Details({
     : syss.has('donor-muscle')
       ? 'Donor leg muscles · Andreassen et al.'
       : source.dataset;
+  const note = atlas.version === boneSource.dataset ? boneNote(concept.name) : undefined;
   const description =
-    atlas.version === boneSource.dataset && !described(concept.name)
-      ? 'Part of the CT-derived female skeleton. This scan includes a labeled sixth lumbar vertebra. The elbow region has incomplete coverage.'
-      : described(concept.name) || syss.size === 1
-        ? explanation(concept.name, id, atlas.sex)
-        : '';
+    note?.text ??
+    (described(concept.name) || syss.size === 1 ? explanation(concept.name, id, atlas.sex) : '');
   return (
     <aside key={concept.id} className="details panel reader" aria-label={'SELECTED STRUCTURE'}>
       <div className="panel-head">
@@ -452,8 +451,14 @@ export function Details({
       <div className="reader-scroll">
         <h2>{displayName(concept.name)}</h2>
 
-        {description && !described(concept.name) && <span className="category">Reference note</span>}
+        {description && !note && !described(concept.name) && <span className="category">Reference note</span>}
         {description && <p>{description}</p>}
+        {note && (
+          <a className="ref-link" href={note.url} rel="noreferrer" target="_blank">
+            {note.url.includes('openstax') ? 'Read in OpenStax' : 'Specimen notes'}
+            <ArrowUpRight />
+          </a>
+        )}
         <dl className="meta-grid">
           <dt>{'Atlas reference'}</dt>
           <dd dir="ltr">{concept.id}</dd>

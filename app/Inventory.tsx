@@ -38,6 +38,7 @@ export function filterParts(atlas: Atlas, parts: Part[], filter: PartFilter) {
 }
 
 export function Inventory({
+  browsePage,
   parts,
   filtered,
   filter,
@@ -50,6 +51,7 @@ export function Inventory({
   hidden,
   restore,
 }: {
+  browsePage: number;
   parts: Part[];
   filtered: Part[];
   filter: PartFilter;
@@ -78,8 +80,8 @@ export function Inventory({
   useEffect(() => {
     const index = ordered.findIndex((p) => p.id === active);
     if (index >= 0) setPage(Math.floor(index / size));
-    else setPage(0);
-  }, [active, filter.query, filter.system]);
+    else setPage(browsePage);
+  }, [active, filter.query, filter.system, browsePage]);
   useEffect(() => {
     if (!list.current) return;
     const selected = list.current.querySelector('[aria-pressed=true]');

@@ -52,6 +52,8 @@ The default female composite shows fitted bones and donor leg muscles with an ad
 
 [Open the female CT skeleton](https://anaba5is.github.io/Human-Atlas/?body=female&model=bonehub) to study 143 CT-derived segments from [BoneHub](https://bonehub.github.io/Educational-Atlas/). This is a separate female scan with its own pose and 12 region presets. It retains grouped phalanges, incomplete elbow coverage and six labeled lumbar vertebrae. The organ composite uses the HRA reference with separately marked supplementary anatomy. The CT skeleton contains no fitted male bones.
 
+All 170 individual and grouped selections include a concise note with a link to OpenStax or specimen documentation.
+
 The prepared models are included. To rebuild the CT set, use a scratch directory with `node scripts/build-bonehub-source.mjs <directory>`, then `node scripts/build-bonehub.mjs <directory>`. Check input and output integrity with `node scripts/validate-bonehub.mjs <directory>`. Source versions, changes and citations are in the [credits](public/ATTRIBUTION.md).
 
 ## The anatomy

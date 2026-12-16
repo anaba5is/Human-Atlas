@@ -123,10 +123,12 @@ export default function Home() {
   const [hidden, setHidden] = useState<string[]>([]);
   const [filter, setFilter] = useState<PartFilter>(emptyFilter);
   const rangeRef = useRef<HTMLSpanElement>(null);
+  const [gridStart, setGridStart] = useState(0);
   const inventory = !run && scene.explode === 1;
   const grid = inventory && !scene.isolate;
   const requestedInventory = useRef(!firstLesson && urlParams.get('layout') === 'inventory');
   const updateRange = (first: number, last: number, total: number) => {
+    if (first > 0) setGridStart(Math.floor((first - 1) / 60));
     if (rangeRef.current)
       rangeRef.current.textContent = total
         ? first.toLocaleString('en-US') +
@@ -511,6 +513,14 @@ export default function Home() {
     setScene((s) => ({
       ...initial(sex),
       view: 'front',
+      angle: bones
+        ? (
+            { 'left-hand': 41, 'right-hand': -45, 'left-foot': 82, 'right-foot': -85 } as Record<
+              string,
+              number
+            >
+          )[r.id]
+        : undefined,
       only: r.elements,
       focus: r.focus,
       reset: s.reset + 1,
@@ -776,6 +786,7 @@ export default function Home() {
       )}
       {inventory && atlas && showLayers && (
         <Inventory
+          browsePage={gridStart}
           parts={inventoryParts}
           filtered={filtered}
           filter={filter}
