@@ -31,6 +31,8 @@ interface Props {
   onInventoryRange?: (first: number, last: number, total: number) => void;
   onProgress: (n: number) => void;
   onError: (s: string) => void;
+  onOrbitDelta?: (dx: number, dy: number) => void;
+  externalOrbit?: { dx: number; dy: number; key: number };
 }
 
 type MaterialId = SystemId | 'cartilage';
@@ -1067,7 +1069,14 @@ export default function AnatomyScene(props: Props) {
         dragging = true;
         if (grab?.pointer === e.pointerId) movePart(current);
         else if (panMode || amount > 0.8) nav.pan(dx, dy);
-        else nav.rotate(dx, dy);
+        else {
+          nav.rotate(dx, dy);
+          if (latest.current.onOrbitDelta) {
+            const scale =
+              Math.PI / T.MathUtils.clamp(Math.min(nav.viewport.width, nav.viewport.height), 260, 660);
+            latest.current.onOrbitDelta(-dx * scale, dy * scale);
+          }
+        }
       }
       previous.copy(current);
       requestDraw();
@@ -1137,7 +1146,8 @@ export default function AnatomyScene(props: Props) {
 
     let framingKey = '',
       scopeKey = '',
-      commandKey = latest.current.state.command?.key;
+      commandKey = latest.current.state.command?.key,
+      orbitKey = latest.current.externalOrbit?.key;
     let fittedBoxes = bounds;
     const direction = new T.Vector3();
     const lastDirection = new T.Vector3();
@@ -1320,6 +1330,11 @@ export default function AnatomyScene(props: Props) {
           if (amount > 0.8) nav.pan(0, sign * 96);
           else nav.orbit(0, sign * step);
         }
+      }
+      const extOrbit = latest.current.externalOrbit;
+      if (extOrbit && extOrbit.key !== orbitKey) {
+        orbitKey = extOrbit.key;
+        nav.orbit(extOrbit.dx, extOrbit.dy, true);
       }
       const spinning = s.rotate && amount <= EXPLORE_END && !touches.size;
       if (spinning) nav.orbit(dt * 0.26, 0);

@@ -18,11 +18,12 @@ Bring an independent science graduate to **U.S. preclinical medical school gross
 
 - **3D spatial exploration (`Body / Systems / Parts`):** Replaced the flat 2D tile Inventory dock mode with a true 3D spatial `Parts` spread (`explode = 0.65`, `spreadBy = 'part'`) so learners can orbit/rotate/move around all visible structures and click any part to pop up structured medical details. (`?layout=inventory` routes to 3D `Parts` spread.)
 - **Segmentation drag & selection control (`System / Organ / Part`, default `Organ`):** Added `grabScope` (`app/dissection.ts`, `app/scene.tsx`, `app/Inventory.tsx`) so clicking or dragging an organ or multi-head muscle moves and selects it as a single atomic unit (with single-step `Cmd/Ctrl+Z` undo and one-click Return), `System` moves an entire system together, and `Part` lets learners pull apart individual sub-meshes.
-- **Male-focused preclinical curriculum (23 total labs / 115 questions; 16 Male labs / 80 questions by default):**
+- **Male-focused preclinical curriculum (25 total labs / 125 questions; 18 Male labs / 90 questions by default):**
   - Default track is **Male labs** while female anatomy awaits a higher-fidelity full-body dataset (`All labs` toggle still includes the 7 HRA female labs).
-  - Recently added M1 / Step 1 labs: `coronary-circulation` (Female HRA), `posterior-mediastinum` (Male), `cerebral-arteries` (Male), `forearm-elbow` (Male), `leg-ankle-foot` (Male), and `retroperitoneum-aorta` (Male).
-- **Structured medical inspector (`app/medical-notes.ts`):** 164 high-yield preclinical cards (**Function, Attachments/Relations, Innervation + Spinal Levels, Blood Supply, Clinical Correlate**) integrated directly into `Details`.
-- **Built-in spaced review & active-recall lesson UX:** `streak` + `nextReview` (`[1, 3, 7, 14, 30]` days), `Review` filter + `Due` badges, JSON progress Backup/Restore, **"Try in 3D"** prompts, and final-step **Self-check** checklists. *(External Anki/plugin integrations remain deferred.)*
+  - Recently added M1 / Step 1 labs: `thyroid-neck` (Male), `male-lung-lobes` (Male), `coronary-circulation` (Female HRA), `posterior-mediastinum` (Male), `cerebral-arteries` (Male), `forearm-elbow` (Male), `leg-ankle-foot` (Male), and `retroperitoneum-aorta` (Male).
+- **Structured medical inspector (`app/medical-notes.ts`):** 220+ high-yield preclinical cards (**Function, Attachments/Relations, Innervation + Spinal Levels, Blood Supply, Clinical Correlate**) integrated directly into `Details`.
+- **Active-recall spotters, rotated review angles & spaced review:** Monochrome 3D spotters supporting both `Click in 3D` and `Type name` reverse free-recall (matched via `discovery.ts` aliases and clinical abbreviations), rotated camera angles on review repetitions, `streak` + `nextReview` (`[1, 3, 7, 14, 30]` days), `Review` filter + `Due` badges, JSON progress Backup/Restore, **"Try in 3D"** prompts, and final-step **Self-check** checklists. *(External Anki/plugin integrations remain deferred.)*
+- **Side-by-side Male vs. Female comparison view (`?compare=1`):** Split-screen dual-canvas view with synchronized camera orbit and zoom for inspecting skeletal dimorphism (pelvis, ribcage) and regional organ differences.
 - **3-axis WebGL `Slice` clipping plane & UX/data fixes:** Axial/Coronal/Sagittal slicing with clipped raycasting; `Focus` preserves `Isolate`; eye icons sync during `Isolate`; 5 misclassified male leg muscles fixed to `muscular` in `app/discovery.ts`.
 - **Per-tissue PBR rendering & distinct bone vs. hyaline-cartilage coloring:** Batched cartilage structures (costal cartilages, intervertebral discs, menisci, symphyses, and laryngeal/tracheal cartilages) render in cool blue-slate hyaline cartilage (`#8eb0c2`) with smoother sheen against warm matte ivory cortical bone (`#efe2c4`), alongside tissue-specific roughness and environment reflection profiles for muscle, moist viscera, vascular walls, neural tissue, and connective tissue.
 
@@ -50,19 +51,11 @@ Prioritized for maximum M1 / USMLE Step 1 readiness using current + near-term ge
 - **Cranial Nerves & Neck Triangles:** Anterior/posterior triangles, carotid sheath, and cranial nerve exit foramina *(pairs with Z-Anatomy for full peripheral nerve tracing)*.
 - **Brachial & Lumbosacral Plexuses:** Roots, trunks, divisions, cords, terminal branches, and classic nerve-injury patterns *(blocked on peripheral nerve meshes — prioritized under Z-Anatomy integration)*.
 
-### 2. Expand Structured Medical Inspector Cards (164 → 300+ Structures)
-- `app/medical-notes.ts` now ships **164** structured preclinical cards. Expand coverage to 300+ structures (remaining deep back/neck/hand/foot muscles, skull foramina, and visceral ligaments) and link directly to open references (OpenStax, BlueLink, Texas Tech).
+### 2. Expand Structured Medical Inspector Cards (220+ → 300+ Structures)
+- `app/medical-notes.ts` now ships **220+** structured preclinical cards. Expand coverage to 300+ structures (remaining deep back/neck/hand/foot muscles, skull foramina, and visceral ligaments) and link directly to open references (OpenStax, BlueLink, Texas Tech).
 
-### 3. Active Recall & Exam Transfer
-- **Reverse free-recall spotter mode:** Highlight a structure in 3D without choices and require typed recall (matched via `discovery.ts` aliases and medical abbreviations) before revealing feedback.
-- **Randomized review angles:** Perturb camera azimuth/elevation on spaced-review repetitions so learners prove 3D spatial understanding rather than memorizing a single static screenshot.
-
-### 4. Paired 2D Cross-Sectional Radiology
+### 3. Paired 2D Cross-Sectional Radiology
 - Sync open-licensed 2D **axial CT/MRI slices** alongside the 3D `Slice` clipping plane so learners map 3D organs directly to clinical radiology orientation (patient-right on viewer-left, vertebral level landmarks).
-
-### 5. Side-by-Side Comparison View (Male vs. Female Synchronized Orbit)
-- Split-screen dual-canvas mode with synchronized camera orbit, zoom, system toggles, and regional presets so learners can inspect male and female anatomy simultaneously.
-- High preclinical yield for **skeletal dimorphism** (pelvic inlet shape, subpubic angle, greater sciatic notch, sacral curvature, and ribcage proportions) as well as **regional organ comparison** (pelvic viscera, larynx, and thorax).
 
 ---
 

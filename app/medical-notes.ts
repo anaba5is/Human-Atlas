@@ -1773,6 +1773,596 @@ const CARDS: Record<string, MedicalCard> = {
     clinical:
       'Second most common site of berry aneurysms; an expanding PCom aneurysm classically compresses superficial parasympathetic fibers of CN III, causing a painful pupil-involving third-nerve palsy ("down and out" eye, ptosis, and fixed dilated pupil).',
   },
+
+  // ── Skull & Cranial Base ────────────────────────────────────────────────────
+  'frontal bone': {
+    summary:
+      'Unpaired anterior cranial vault bone forming the forehead, superior orbital rims, most of the orbital roofs, and the floor of the anterior cranial fossa.',
+    attachments:
+      'Articulates posteriorly with the parietal bones at the coronal suture, inferiorly with the nasal, maxillary, zygomatic, lacrimal, ethmoid, and sphenoid bones; houses the paired frontal paranasal sinuses.',
+    bloodSupply: 'Supraorbital, supratrochlear, and anterior meningeal arteries.',
+    function: 'Protects the frontal lobes and superior orbits and houses the frontal sinuses draining via the frontonasal duct into the middle nasal meatus.',
+    clinical:
+      'Supraorbital notch/foramen transmits the supraorbital nerve (CN V₁) and vessels. Frontal sinusitis can spread posteriorly through thin bone to cause epidural/subdural empyema or osteomyelitis with subperiosteal abscess (Pott puffy tumor).',
+  },
+  'parietal bone': {
+    summary:
+      'Paired quadrilateral flat bones forming the superior and lateral walls of the neurocranium (calvaria).',
+    attachments:
+      'Meet midline at the sagittal suture; articulate anteriorly with the frontal bone (coronal suture), posteriorly with the occipital bone (lambdoid suture), and inferiorly with the temporal and sphenoid bones.',
+    bloodSupply: 'Middle meningeal artery internally (grooving the inner table) and superficial temporal/occipital arteries externally.',
+    function: 'Shields the parietal and superior temporal/frontal cortices and anchors the temporalis muscle along the superior and inferior temporal lines.',
+    clinical:
+      'The pterion (H-shaped junction of frontal, parietal, greater wing of sphenoid, and squamous temporal bones) overlies the anterior branch of the middle meningeal artery; lateral trauma here causes a classic biconvex (lens-shaped) epidural hematoma.',
+  },
+  'temporal bone': {
+    summary:
+      'Paired complex bone of the lateral skull and middle/posterior cranial fossae comprising squamous, petrous, mastoid, tympanic, and styloid parts.',
+    attachments:
+      'Articulates with the mandible at the temporomandibular joint (mandibular fossa) and zygomatic bone via the zygomatic process; houses the middle and inner ear and facial canal.',
+    bloodSupply: 'Middle meningeal, stylomastoid, posterior auricular, and superficial temporal arteries.',
+    function: 'Encloses the vestibulocochlear apparatus, transmits CN VII/VIII (internal acoustic meatus) and the internal carotid artery (carotid canal), and anchors sternocleidomastoid at the mastoid process.',
+    clinical:
+      'Basilar skull fracture through the petrous temporal bone can cause hemotympanum, CSF otorrhea, CN VII/VIII palsy, and delayed mastoid ecchymosis (Battle sign). Acute otitis media can spread into the mastoid air cells (mastoiditis) or sigmoid sinus.',
+  },
+  'occipital bone': {
+    summary:
+      'Unpaired posterior cranial bone forming the back of the skull and posterior cranial fossa, pierced inferiorly by the foramen magnum.',
+    attachments:
+      'Occipital condyles articulate with C1 (atlas) at the atlanto-occipital joints; external occipital protuberance (inion) and superior/inferior nuchal lines anchor trapezius, nuchal ligament, and suboccipital muscles.',
+    bloodSupply: 'Occipital and posterior meningeal arteries.',
+    function: 'Protects the occipital lobes, cerebellum, and brainstem while transmitting the medulla/spinal cord, vertebral arteries, and spinal roots of CN XI through the foramen magnum.',
+    clinical:
+      'The hypoglossal canal (CN XII) pierces the base of the occipital condyles, and the jugular foramen (CN IX, X, XI and internal jugular vein) sits at the occipitotemporal junction. Tonsillar herniation through the foramen magnum compresses medullary cardiorespiratory centers.',
+  },
+  'sphenoid bone': {
+    summary:
+      'Unpaired butterfly-shaped keystone bone of the central cranial base composed of a central body (sella turcica and sphenoid sinus), lesser wings, greater wings, and pterygoid processes.',
+    attachments:
+      'Articulates with every other cranial bone; forms the posterior orbit, floor of the middle cranial fossa, and lateral walls of the nasopharynx.',
+    bloodSupply: 'Internal carotid (cavernous branches), middle meningeal, and maxillary (sphenopalatine) arteries.',
+    function: 'Cradles the pituitary gland in the hypophyseal fossa, forms the cavernous sinus walls, and transmits key neurovascular structures via the optic canal, superior orbital fissure, and foramina rotundum (V₂), ovale (V₃), and spinosum (middle meningeal artery).',
+    clinical:
+      'Pituitary adenomas enlarge the sella turcica and compress the overlying optic chiasm (bitemporal hemianopia) or expand laterally into the cavernous sinus (CN III, IV, V₁, V₂, VI). Transsphenoidal surgery accesses the pituitary via the sphenoid sinus.',
+  },
+  'ethmoid bone': {
+    summary:
+      'Delicate, unpaired midline pneumatic bone positioned between the orbits, forming the roof and upper lateral walls of the nasal cavity and the medial orbital walls.',
+    attachments:
+      'Comprises the cribriform plate (with crista galli anchoring falx cerebri), perpendicular plate (superior bony nasal septum), and lateral ethmoid labyrinths (ethmoid air cells, superior and middle nasal conchae, lamina papyracea).',
+    bloodSupply: 'Anterior and posterior ethmoidal arteries (from ophthalmic artery) and sphenopalatine artery.',
+    function: 'Transmits olfactory nerve filaments (CN I) through the cribriform plate and warms/humidifies inspired air via the nasal conchae.',
+    clinical:
+      'Anterior cranial fossa trauma can shear CN I fibers at the cribriform plate (anosmia) and tear the dura, producing clear CSF rhinorrhea (β₂-transferrin positive). Ethmoid sinusitis can breach the paper-thin lamina papyracea to cause orbital cellulitis.',
+  },
+  maxilla: {
+    summary:
+      'Paired fused upper jaw bones forming the central midface, anterior hard palate, floor of the orbit, lateral nasal walls, and upper alveolar arch.',
+    attachments:
+      'Houses the large maxillary paranasal sinus; articulates with the frontal, zygomatic, nasal, lacrimal, ethmoid, palatine, and vomer bones; pierced by the infraorbital foramen (CN V₂).',
+    bloodSupply: 'Maxillary artery (infraorbital, superior alveolar, and descending palatine branches) and facial artery.',
+    function: 'Supports the upper dentition, shapes the orbital floor and oral roof, and transmits masticatory forces to the cranial base.',
+    clinical:
+      'Maxillary sinus ostium sits high on the medial wall (draining into the middle meatus via the hiatus semilunaris), predisposing to fluid retention and maxillary sinusitis. High-energy midface trauma produces Le Fort I, II, or III fractures.',
+  },
+  mandible: {
+    summary:
+      'Unpaired horseshoe-shaped lower jaw bone—the largest, strongest, and only mobile bone of the facial skeleton—composed of a horizontal body and paired vertical rami.',
+    attachments:
+      'Condylar processes articulate with the temporal bone at the TMJs; coronoid processes receive temporalis; angle/ramus anchors masseter and medial pterygoid; mandibular canal transmits the inferior alveolar nerve (CN V₃).',
+    bloodSupply: 'Inferior alveolar artery (from first part of maxillary artery) and periosteal branches of the facial artery.',
+    function: 'Supports the lower dentition and executes chewing, speech, and airway positioning via the muscles of mastication.',
+    clinical:
+      'Because the mandible forms a rigid ring with the cranial base, fractures often occur in pairs ("ring rule", e.g., ipsilateral body + contralateral subcondylar neck). Inferior alveolar nerve block at the lingula anesthetizes lower teeth and chin (mental nerve).',
+  },
+  'zygomatic bone': {
+    summary:
+      'Paired diamond-shaped cheek bones forming the malar prominence, inferolateral orbital rim, and anterior portion of the zygomatic arch.',
+    attachments:
+      'Articulates with the frontal, maxillary, sphenoid, and temporal bones; anchors the masseter muscle inferiorly and zygomaticus major/minor anteriorly.',
+    bloodSupply: 'Zygomaticofacial and zygomaticotemporal branches of the lacrimal and maxillary arteries.',
+    function: 'Protects the lateral globe and transmits lateral masticatory forces from the maxilla and masseter to the cranium.',
+    clinical:
+      'Blunt lateral facial trauma causes a zygomaticomaxillary complex ("tripod") fracture involving the zygomatic arch, lateral orbital wall, and inferior orbital rim/floor, risking infraorbital nerve (CN V₂) paresthesia and trismus.',
+  },
+  'nasal bone': {
+    summary:
+      'Small paired oblong bones meeting at the internasal suture to form the bony bridge of the external nose.',
+    attachments:
+      'Articulate superiorly with the frontal bone (nasion), laterally with the frontal processes of the maxillae, posteriorly with the perpendicular plate of the ethmoid, and inferiorly with the lateral nasal cartilages.',
+    bloodSupply: 'Dorsal nasal (ophthalmic), angular (facial), and anterior ethmoidal arteries.',
+    function: 'Provides rigid structural support for the upper third of the external nose and protects the superior nasal cavity.',
+    clinical:
+      'Most frequently fractured facial bone due to its prominent, exposed central position; nasal fractures must be examined internally to rule out a septal hematoma, which can cause avascular necrosis of septal cartilage and saddle-nose deformity.',
+  },
+  vomer: {
+    summary:
+      'Thin, unpaired plow-shaped bone forming the posteroinferior portion of the bony nasal septum.',
+    attachments:
+      'Articulates superiorly with the sphenoid body (alae of vomer), anterosuperiorly with the perpendicular plate of the ethmoid and septal cartilage, and inferiorly with the nasal crests of the maxillae and palatine bones.',
+    bloodSupply: 'Sphenopalatine artery (posterior septal branches) and anterior/posterior ethmoidal arteries.',
+    function: 'Divides the posterior nasal cavity into right and left choanae and stabilizes the nasal septum.',
+    clinical:
+      'Deviations or bony spurs along the vomer–ethmoid junction can cause chronic nasal obstruction. Anterior septal mucosa (Kiesselbach plexus) is the most common site of epistaxis, whereas posterior bleeds arise from the sphenopalatine artery along the vomer.',
+  },
+  'palatine bone': {
+    summary:
+      'Paired L-shaped facial bones wedged between the maxillae and sphenoid pterygoid processes, comprising horizontal and perpendicular plates.',
+    attachments:
+      'Horizontal plates form the posterior quarter of the hard palate (bearing the greater and lesser palatine foramina); perpendicular plates form the posterior lateral nasal wall and medial wall of the pterygopalatine fossa.',
+    bloodSupply: 'Greater and lesser palatine arteries (from descending palatine branch of maxillary artery).',
+    function: 'Completes the posterior hard palate, nasal cavity floor, and a tiny posterior contribution to the orbital floor.',
+    clinical:
+      'The greater palatine foramen transmits the greater palatine nerve (CN V₂) and vessels supplying the hard palate mucosa; failure of palatal shelf fusion during weeks 6–12 of gestation produces cleft palate.',
+  },
+
+  // ── Thoracic Wall & Trunk ───────────────────────────────────────────────────
+  rib: {
+    summary:
+      'Twelve pairs of curved flat bones forming the thoracic cage: true ribs (1–7, direct sternal cartilage), false ribs (8–10, indirect via costal margin), and floating ribs (11–12).',
+    attachments:
+      'Typical ribs (3–9) articulate posteriorly with two adjacent thoracic vertebral bodies (head) and a transverse process (tubercle), and anteriorly with costal cartilage; the inferior costal groove shelters the intercostal VAN (vein, artery, nerve).',
+    bloodSupply: 'Posterior intercostal arteries (from thoracic aorta/superior intercostal) and anterior intercostal arteries (from internal thoracic/musculophrenic).',
+    function: 'Protects thoracic and upper abdominal viscera and expands thoracic volume via pump-handle (upper ribs) and bucket-handle (lower ribs) mechanics during inspiration.',
+    clinical:
+      'Middle ribs (4–9) fracture most often; fractures of ribs 1–2 imply high-energy trauma risking subclavian vessel or brachial plexus injury, while fractures of ribs 9–12 risk splenic (left) or hepatic (right) laceration. Multiple segmental fractures cause flail chest with paradoxical inward motion on inspiration.',
+  },
+  'external intercostal': {
+    summary:
+      'Most superficial layer of intercostal muscles (11 pairs) whose fibers run inferomedially ("hands in pockets"), replaced anteriorly by the external intercostal membrane.',
+    attachments:
+      'Origin: inferior border of superior rib (from rib tubercle to costochondral junction). Insertion: superior border of inferior rib.',
+    innervation: 'Intercostal nerves (anterior rami of T1–T11).',
+    bloodSupply: 'Anterior and posterior intercostal arteries.',
+    function: 'Elevates the ribs during forced inspiration and stabilizes the intercostal spaces against inward collapse.',
+    clinical:
+      'The intercostal neurovascular bundle (VAN, superior to inferior) runs in the costal groove between the internal and innermost intercostal muscles, so chest tubes and thoracentesis needles are inserted immediately above the superior border of a rib.',
+  },
+  'internal intercostal': {
+    summary:
+      'Middle layer of intercostal muscles (11 pairs) whose fibers run inferoposteriorly (perpendicular to external intercostals), replaced posteriorly by the internal intercostal membrane.',
+    attachments:
+      'Origin: costal groove of superior rib (from sternum to rib angle). Insertion: superior border of inferior rib.',
+    innervation: 'Intercostal nerves (anterior rami of T1–T11).',
+    bloodSupply: 'Anterior and posterior intercostal arteries.',
+    function: 'Interosseous part depresses the ribs during forced expiration; anterior interchondral part assists rib elevation during inspiration.',
+    clinical:
+      'During intercostal nerve block or tube thoracostomy, penetrating the internal intercostal enters the plane of the intercostal VAN before reaching the innermost intercostal and endothoracic fascia.',
+  },
+  'rectus abdominis': {
+    summary:
+      'Paired strap-like midline anterior abdominal muscles separated by the linea alba and segmented by three or four tendinous intersections.',
+    attachments:
+      'Origin: pubic symphysis and pubic crest. Insertion: xiphoid process and 5th–7th costal cartilages; enclosed within the rectus sheath.',
+    innervation: 'Thoracoabdominal nerves (T7–T11) and subcostal nerve (T12).',
+    bloodSupply: 'Superior epigastric artery (from internal thoracic) and inferior epigastric artery (from external iliac), anastomosing within the sheath.',
+    function: 'Flexes the lumbar spine, compresses abdominal viscera (Valsalva maneuver), and tilts the pelvis posteriorly.',
+    clinical:
+      'Below the arcuate line (midway between umbilicus and pubis), all aponeuroses pass anterior to rectus abdominis, leaving only transversalis fascia posteriorly—so rupture of the inferior epigastric vessels can form a large rectus sheath hematoma that does not cross midline (Fothergill sign).',
+  },
+  'internal oblique': {
+    summary:
+      'Intermediate sheet-like anterolateral abdominal wall muscle whose fibers fan superomedially (perpendicular to external oblique), with lower fibers arching over the spermatic cord to form the conjoint tendon.',
+    attachments:
+      'Origin: thoracolumbar fascia, anterior two-thirds of iliac crest, and lateral iliopectineal arch. Insertion: inferior borders of ribs 10–12, linea alba, and pecten pubis (via conjoint tendon).',
+    innervation: 'Thoracoabdominal (T7–T11), subcostal (T12), iliohypogastric (L1), and ilioinguinal (L1) nerves.',
+    bloodSupply: 'Lower posterior intercostal, subcostal, deep circumflex iliac, and epigastric arteries.',
+    function: 'Compresses abdominal contents, flexes the trunk bilaterally, and rotates/laterally flexes the trunk IPSILATERALLY.',
+    clinical:
+      'Its lowermost fibers give rise to the cremaster muscle and cremasteric fascia covering the spermatic cord (innervated by the genital branch of the genitofemoral nerve, L1–L2). The neurovascular plane of the abdominal wall lies directly deep to it.',
+  },
+  'transversus abdominis': {
+    summary:
+      'Deepest flat muscle of the anterolateral abdominal wall with horizontally oriented fibers acting as an anatomical corset.',
+    attachments:
+      'Origin: internal surfaces of costal cartilages 7–12, thoracolumbar fascia, iliac crest, and lateral iliopectineal arch. Insertion: linea alba, pubic crest, and pecten pubis (conjoint tendon).',
+    innervation: 'Thoracoabdominal (T7–T11), subcostal (T12), iliohypogastric (L1), and ilioinguinal (L1) nerves.',
+    bloodSupply: 'Lower posterior intercostal, subcostal, lumbar, and deep circumflex iliac arteries.',
+    function: 'Compresses and supports abdominal viscera and stabilizes the lumbopelvic core.',
+    clinical:
+      'The transversus abdominis plane (TAP) block deposits local anesthetic between the internal oblique and transversus abdominis to anesthetize T7–L1 somatic nerves for lower abdominal surgery.',
+  },
+  'quadratus lumborum': {
+    summary:
+      'Thick quadrilateral posterior abdominal wall muscle spanning between the 12th rib and the iliac crest lateral to psoas major.',
+    attachments:
+      'Origin: posterior iliac crest and iliolumbar ligament. Insertion: inferior border of the 12th rib and transverse processes of L1–L4.',
+    innervation: 'Anterior rami of T12 (subcostal) and L1–L4 spinal nerves.',
+    bloodSupply: 'Lumbar arteries and iliolumbar artery.',
+    function: 'Fixes and depresses the 12th rib during forced inspiration, extends the lumbar spine bilaterally, and laterally flexes the trunk/elevates the ipsilateral hip unilaterally.',
+    clinical:
+      'The kidneys, ascending/descending colon, and subcostal, iliohypogastric, and ilioinguinal nerves run directly across its anterior surface; anterior thoracolumbar fascia thickens over its upper margin as the lateral arcuate ligament of the diaphragm.',
+  },
+  'serratus posterior': {
+    summary:
+      'Pair of thin, saw-toothed intermediate (extrinsic) back muscles—serratus posterior superior (deep to rhomboids) and serratus posterior inferior (deep to latissimus dorsi).',
+    attachments:
+      'Superior: C7–T3 spinous processes to ribs 2–5. Inferior: T11–L2 spinous processes to ribs 8–12.',
+    innervation: 'Anterior rami of thoracic spinal nerves: T2–T5 intercostal nerves (superior) and T9–T12 intercostal/subcostal nerves (inferior).',
+    bloodSupply: 'Posterior intercostal arteries.',
+    function: 'Provides proprioceptive feedback to the thoracic wall and weakly assists rib elevation (superior) and lower rib depression (inferior).',
+    clinical:
+      'Unlike the true intrinsic back muscles (supplied by posterior rami), the serratus posterior muscles are embryologically hypaxial trunk wall muscles innervated by anterior rami (intercostal nerves).',
+  },
+  iliocostalis: {
+    summary:
+      'Most lateral column of the erector spinae group, subdivided regionally into iliocostalis lumborum, thoracis, and cervicis.',
+    attachments:
+      'Origin: common erector spinae tendon (sacrum, iliac crest, lumbar spinous processes) and rib angles. Insertion: angles of lower/upper ribs and transverse processes of C4–C6.',
+    innervation: 'Posterior (dorsal) rami of spinal nerves.',
+    bloodSupply: 'Posterior branches of posterior intercostal, subcostal, and lumbar arteries.',
+    function: 'Bilaterally extends the vertebral column; unilaterally produces strong lateral flexion of the spine.',
+    clinical:
+      'Forms the lateral vertical muscle bulk palpable beside the thoracolumbar spine; eccentric overload during lifting is a frequent source of paraspinal muscle strain.',
+  },
+  longissimus: {
+    summary:
+      'Largest, intermediate column of the erector spinae group extending all the way to the skull in three divisions: longissimus thoracis, cervicis, and capitis.',
+    attachments:
+      'Origin: common erector spinae tendon and transverse processes of T1–T5/C4–C7. Insertion: ribs, thoracic and cervical transverse processes, and mastoid process of the temporal bone.',
+    innervation: 'Posterior (dorsal) rami of spinal nerves.',
+    bloodSupply: 'Posterior branches of deep cervical, posterior intercostal, and lumbar arteries.',
+    function: 'Primary extensor of the vertebral column and head (bilaterally) and ipsilateral lateral flexor/rotator of the spine and head (unilaterally).',
+    clinical:
+      'Longissimus capitis is the only erector spinae component inserting on the mastoid process, assisting splenius capitis in ipsilateral head rotation.',
+  },
+
+  // ── Pelvic Floor & Perineum ─────────────────────────────────────────────────
+  pubis: {
+    summary:
+      'Anteroinferior component of the hip bone (os coxae) composed of a body, superior pubic ramus, and inferior pubic ramus framing the anterior obturator foramen.',
+    attachments:
+      'Contributes the anterior one-fifth of the acetabulum; meets the contralateral pubis at the pubic symphysis; pubic tubercle anchors the medial end of the inguinal ligament and adductor longus.',
+    bloodSupply: 'Obturator artery and pubic branches of the inferior epigastric artery.',
+    function: 'Closes the anterior pelvic ring, transmits weight forces anteriorly, and anchors the abdominal wall and medial thigh adductors.',
+    clinical:
+      'An aberrant obturator–inferior epigastric arterial anastomosis ("corona mortis") crosses the superior pubic ramus and can cause life-threatening hemorrhage in pelvic fractures or hernia repair. Straddle injuries fracture the pubic rami and risk membranous urethral rupture.',
+  },
+  ischium: {
+    summary:
+      'Posteroinferior L-shaped component of the hip bone consisting of a body, ischial spine, ischial tuberosity, and ischial ramus.',
+    attachments:
+      'Forms the posteroinferior two-fifths of the acetabulum; ischial tuberosity anchors the hamstrings and sacrotuberous ligament; ischial spine anchors the sacrospinous ligament and separates the greater and lesser sciatic foramina.',
+    bloodSupply: 'Obturator, inferior gluteal, and medial circumflex femoral arteries.',
+    function: 'Bears body weight while seated (ischial tuberosities) and anchors the posterior thigh extensors and pelvic floor ligaments.',
+    clinical:
+      'The ischial spine is palpated transvaginally as the landmark for pudendal nerve block (S2–S4) during childbirth and for grading fetal station (0 station). Adolescent sprinters can sustain avulsion fractures of the ischial tuberosity apophysis.',
+  },
+  ilium: {
+    summary:
+      'Largest, superior fan-shaped component of the hip bone forming the false pelvis (iliac fossa), iliac crest, and superior two-fifths of the acetabulum.',
+    attachments:
+      'Articulates posteriorly with the sacrum (sacroiliac joint); ASIS anchors the inguinal ligament and sartorius; AIIS anchors rectus femoris; gluteal lines anchor gluteus maximus, medius, and minimus.',
+    bloodSupply: 'Iliolumbar, superior gluteal, and deep circumflex iliac arteries.',
+    function: 'Supports the abdominal viscera, transfers axial weight from the sacrum to the hip joint, and provides broad leverage for hip abductors and flexors.',
+    clinical:
+      'The posterior superior iliac crest is the standard site for adult bone marrow biopsy and autologous bone grafting. The supracristal (Tuffier) line connecting the highest points of the iliac crests marks the L4 vertebral body for lumbar puncture.',
+  },
+  'pubic symphysis': {
+    summary:
+      'Midline secondary cartilaginous joint uniting the hyaline-covered medial surfaces of the right and left pubic bodies via an intervening fibrocartilaginous interpubic disc.',
+    attachments:
+      'Reinforced by the superior pubic ligament and inferior (arcuate) pubic ligament, blending with the aponeuroses of rectus abdominis and external oblique.',
+    bloodSupply: 'Pubic branches of the obturator, internal pudendal, and inferior epigastric arteries.',
+    function: 'Stabilizes the anterior pelvic ring while absorbing shear and compressive forces during gait.',
+    clinical:
+      'Hormonal relaxation (relaxin) widens the pubic symphysis slightly during pregnancy; excessive separation (>10 mm) or high-energy "open-book" pelvic trauma causes symphyseal diastasis and severe pelvic instability.',
+  },
+  'levator ani': {
+    summary:
+      'Broad, funnel-shaped sheet forming the bulk of the pelvic diaphragm, composed of three paired muscles: puborectalis, pubococcygeus, and iliococcygeus.',
+    attachments:
+      'Origin: posterior pubic body, tendinous arch of levator ani (over obturator internus fascia), and ischial spine. Insertion: perineal body, anococcygeal ligament, coccyx, and a U-shaped puborectalis sling around the anorectal junction.',
+    innervation: 'Nerve to levator ani (S4 anterior ramus) and inferior rectal/perineal branches of the pudendal nerve (S2–S4).',
+    bloodSupply: 'Inferior gluteal, inferior vesical, and internal pudendal arteries.',
+    function: 'Supports pelvic viscera against intra-abdominal pressure; puborectalis maintains the ~90° anorectal angle essential for fecal continence.',
+    clinical:
+      'Obstetric stretch or laceration of levator ani (especially pubococcygeus/puborectalis) during vaginal delivery is a leading cause of pelvic organ prolapse (cystocele, rectocele, uterine prolapse) and stress urinary or fecal incontinence.',
+  },
+  coccygeus: {
+    summary:
+      'Triangular posterosuperior muscle of the pelvic diaphragm (also called ischiococcygeus) lying directly posterior to iliococcygeus and anterior to the sacrospinous ligament.',
+    attachments:
+      'Origin: ischial spine. Insertion: lateral margins of the inferior sacrum (S5) and coccyx.',
+    innervation: 'Anterior rami of S4–S5 spinal nerves.',
+    bloodSupply: 'Inferior gluteal and internal pudendal arteries.',
+    function: 'Completes the posterior pelvic floor, supports the pelvic viscera, and flexes/stabilizes the coccyx.',
+    clinical:
+      'Together with levator ani, forms the pelvic diaphragm separating the pelvic cavity from the perineum; spasm can contribute to chronic pelvic floor pain (coccydynia).',
+  },
+  'obturator internus': {
+    summary:
+      'Fan-shaped muscle lining the lateral pelvic wall whose tendon makes a sharp 90° turn around the lesser sciatic notch to reach the posterior hip.',
+    attachments:
+      'Origin: internal (pelvic) surface of obturator membrane and surrounding bone. Insertion: exits via the lesser sciatic foramen to insert on the medial surface of the greater trochanter.',
+    innervation: 'Nerve to obturator internus (L5–S2, sacral plexus).',
+    bloodSupply: 'Internal pudendal and obturator arteries.',
+    function: 'Laterally rotates the extended thigh and abducts the flexed thigh; stabilizes the femoral head in the acetabulum.',
+    clinical:
+      'Its medial fascia forms the lateral wall of the ischioanal fossa and splits to form the pudendal (Alcock) canal housing the internal pudendal vessels and pudendal nerve. Pain on passive internal rotation of a flexed right hip (positive obturator sign) suggests pelvic appendicitis or abscess.',
+  },
+  'obturator externus': {
+    summary:
+      'Flat triangular deep medial-thigh muscle covering the external aspect of the obturator membrane and passing posteriorly beneath the femoral neck.',
+    attachments:
+      'Origin: external margins of obturator foramen and obturator membrane. Insertion: trochanteric fossa of the femur.',
+    innervation: 'Posterior branch of the obturator nerve (L3–L4).',
+    bloodSupply: 'Obturator artery and medial circumflex femoral artery.',
+    function: 'Laterally rotates the thigh and reinforces the inferior hip joint capsule.',
+    clinical:
+      'Unlike the other short external rotators of the hip (innervated by the sacral plexus), obturator externus is innervated by the obturator nerve (lumbar plexus). The obturator nerve splits around its superior border into anterior and posterior divisions.',
+  },
+  'internal iliac artery': {
+    summary:
+      'Principal artery of the pelvis, arising from the common iliac bifurcation at the pelvic brim (sacroiliac joint) and dividing into anterior and posterior trunks.',
+    attachments:
+      'Posterior division gives iliolumbar, lateral sacral, and superior gluteal arteries; anterior division gives umbilical/superior vesical, obturator, inferior vesical/vaginal, uterine, middle rectal, internal pudendal, and inferior gluteal arteries.',
+    function: 'Perfuses all pelvic viscera, the perineum, the gluteal region, and the medial compartment of the thigh.',
+    clinical:
+      'Rich collateral anastomoses across the pelvis allow bilateral internal iliac artery ligation or embolization to control life-threatening postpartum hemorrhage or pelvic fracture bleeding without causing visceral necrosis.',
+  },
+  'external iliac artery': {
+    summary:
+      'Larger terminal branch of the common iliac artery coursing along the pelvic brim medial to psoas major to supply the lower extremity.',
+    attachments:
+      'Gives off only two branches before passing beneath the mid-inguinal point to become the femoral artery: the inferior epigastric artery and deep circumflex iliac artery.',
+    function: 'Serves as the main arterial conduit from the abdominal aorta to the lower limb and lower anterior abdominal wall.',
+    clinical:
+      'The inferior epigastric artery (arising just proximal to the inguinal ligament) defines Hesselbach triangle laterally: direct inguinal hernias protrude MEDIAL to it, whereas indirect hernias pass LATERAL to it through the deep inguinal ring.',
+  },
+  'common iliac artery': {
+    summary:
+      'Paired large terminal branches of the abdominal aorta arising at L4 and descending inferolaterally before bifurcating into the internal and external iliac arteries at the sacroiliac joint.',
+    attachments:
+      'Crossed anteriorly by the ureters at their bifurcation ("water under the bridge" of the pelvis); gives no named collateral branches before dividing.',
+    function: 'Distributes systemic arterial blood from the abdominal aorta to the pelvis, perineum, and lower limbs.',
+    clinical:
+      'Atherosclerotic occlusion at the distal aorta and common iliac arteries causes Leriche syndrome: the classic triad of buttock/thigh claudication, absent/diminished femoral pulses, and erectile dysfunction.',
+  },
+  'common iliac vein': {
+    summary:
+      'Paired deep veins formed anterior to the sacroiliac joint by the union of the internal and external iliac veins, joining at L5 (to the right of midline) to form the inferior vena cava.',
+    attachments:
+      'Left common iliac vein is longer, courses more obliquely, and passes directly posterior to the right common iliac artery; receives the median sacral vein.',
+    function: 'Returns venous blood from the lower extremities, pelvis, and perineum to the IVC.',
+    clinical:
+      'Chronic compression of the left common iliac vein between the overlying right common iliac artery and the L5 vertebral body causes May–Thurner syndrome, predisposing to left-sided iliofemoral deep vein thrombosis (DVT).',
+  },
+
+  // ── Vessels & Lymphatics ────────────────────────────────────────────────────
+  'subclavian artery': {
+    summary:
+      'Major paired artery supplying the upper limb, neck, posterior brain, and anterior chest wall; divided into three parts relative to the anterior scalene muscle.',
+    attachments:
+      'Right arises from the brachiocephalic trunk; left arises directly from the aortic arch. Key branches ("VIT C & D"): Vertebral, Internal thoracic, Thyrocervical trunk (1st part); Costocervical trunk (2nd part); Dorsal scapular (3rd part). Becomes the axillary artery at the lateral border of the 1st rib.',
+    function: 'Perfuses the upper extremity, posterior cerebral circulation (vertebral), anterior chest wall (internal thoracic), and neck/shoulder girdle.',
+    clinical:
+      'Proximal subclavian stenosis before the vertebral origin causes subclavian steal syndrome (arm exercise reverses vertebral blood flow, causing vertebrobasilar dizziness/syncope). Compression in the scalene triangle causes arterial thoracic outlet syndrome.',
+  },
+  'axillary artery': {
+    summary:
+      'Direct continuation of the subclavian artery from the lateral border of the 1st rib to the inferior border of teres major, divided into three parts by pectoralis minor.',
+    attachments:
+      'Branches by part (1-2-3): 1st = superior thoracic; 2nd = thoracoacromial, lateral thoracic; 3rd = subscapular, anterior and posterior circumflex humeral. Surrounded tightly by the cords of the brachial plexus.',
+    function: 'Perfuses the shoulder girdle, lateral thoracic wall, breast, and upper limb (continuing as the brachial artery).',
+    clinical:
+      'If ligated between the thyrocervical trunk and subscapular artery, upper-limb perfusion survives via the rich scapular anastomosis; ligation distal to the subscapular artery risks limb ischemia. Anterior shoulder dislocation can injure the third part or axillary nerve.',
+  },
+  'femoral vein': {
+    summary:
+      'Primary deep vein of the thigh continuing the popliteal vein at the adductor hiatus and ascending through the adductor canal and femoral sheath to become the external iliac vein at the inguinal ligament.',
+    attachments:
+      'Lies medial to the femoral artery within the femoral sheath ("NAVEL" lateral-to-medial: Nerve, Artery, Vein, Empty space/Lymphatics); receives the profunda femoris vein and great saphenous vein.',
+    function: 'Drains deep and superficial venous blood from the lower extremity back to the iliac system and IVC.',
+    clinical:
+      'Proximal deep vein thrombosis (DVT) of the femoral/iliofemoral veins carries high risk for pulmonary embolism. Common site for emergent central venous access ("vein is medial to the femoral pulse").',
+  },
+  'great saphenous vein': {
+    summary:
+      'Longest superficial vein in the body, ascending from the medial dorsal venous arch of the foot along the medial leg and thigh to pierce the saphenous opening and join the femoral vein.',
+    attachments:
+      'Passes directly ANTERIOR to the medial malleolus (accompanied by the saphenous nerve) and posterior to the medial femoral/tibial condyles before draining into the femoral vein ~3–4 cm below the inguinal ligament.',
+    function: 'Drains superficial venous blood from the medial foot, leg, and thigh into the deep venous system via perforating veins and the saphenofemoral junction.',
+    clinical:
+      'Workhorse conduit for coronary artery bypass grafting (CABG) and peripheral arterial bypass (must be reversed due to venous valves). Venous cutdown anterior to the medial malleolus risks injuring the adjacent saphenous nerve. Valve incompetence produces varicose veins.',
+  },
+  'brachiocephalic trunk': {
+    summary:
+      'First and largest branch of the aortic arch, ascending superolaterally in the superior mediastinum to bifurcate behind the right sternoclavicular joint into the right common carotid and right subclavian arteries.',
+    attachments:
+      'Arises posterior to the manubrium and left brachiocephalic vein, crossing obliquely from anterior to the trachea to its right side.',
+    function: 'Supplies oxygenated blood to the right side of the head, neck, and right upper extremity.',
+    clinical:
+      'A high-riding brachiocephalic trunk crossing anterior to the lower cervical trachea is a major hemorrhagic hazard during low tracheostomy (tracheo-innominate fistula).',
+  },
+  'brachiocephalic vein': {
+    summary:
+      'Paired valveless veins formed behind each sternoclavicular joint by the union of the internal jugular and subclavian veins, merging behind the right 1st costal cartilage to form the SVC.',
+    attachments:
+      'Right brachiocephalic vein is short and vertical; left brachiocephalic vein is ~2× longer and crosses obliquely anterior to the aortic arch branches and posterior to the manubrium/thymus.',
+    function: 'Returns venous blood from the head, neck, and upper limbs—and lymph from the thoracic duct (left venous angle) and right lymphatic duct (right venous angle)—to the SVC.',
+    clinical:
+      'The left venous angle (junction of left IJV and left subclavian vein) is the termination site of the thoracic duct; central venous line placement here risks chylothorax.',
+  },
+  'splenic artery': {
+    summary:
+      'Largest and most tortuous branch of the celiac trunk, coursing leftward along the superior border of the pancreas to the splenic hilum.',
+    attachments:
+      'Runs retroperitoneally in the splenorenal ligament; gives off pancreatic branches (dorsal, greater, caudal), short gastric arteries, and the left gastroepiploic (gastroomental) artery.',
+    function: 'Perfuses the spleen, pancreatic body and tail, and the fundus and upper greater curvature of the stomach.',
+    clinical:
+      'Most common site of visceral artery aneurysm (especially in multiparous women and portal hypertension), with high rupture mortality during pregnancy. Posterior gastric ulcers can erode into the splenic artery causing massive upper GI hemorrhage.',
+  },
+  'hepatic artery': {
+    summary:
+      'Foregut arterial supply to the liver, biliary tree, stomach, and duodenum, progressing from the common hepatic artery (celiac branch) to the hepatic artery proper after giving off the gastroduodenal artery.',
+    attachments:
+      'Hepatic artery proper ascends in the hepatoduodenal ligament (free edge of lesser omentum) to the LEFT of the common bile duct and anterior to the portal vein, dividing into right and left hepatic arteries (right typically gives the cystic artery).',
+    function: 'Provides ~25% of hepatic blood volume but ~50% of hepatic oxygen delivery, plus sole arterial supply to the bile ducts.',
+    clinical:
+      'During the Pringle maneuver, compressing the hepatoduodenal ligament clamps the hepatic artery proper and portal vein to control liver hemorrhage. A posterior duodenal ulcer erodes the gastroduodenal artery (branch of common hepatic), causing severe GI bleeding.',
+  },
+  'gastric artery': {
+    summary:
+      'Arterial arcade along the lesser curvature of the stomach formed by the anastomosis of the left gastric artery (smallest branch of the celiac trunk) and right gastric artery (branch of hepatic artery proper).',
+    attachments:
+      'Courses between the two layers of the lesser omentum along the lesser curvature; the left gastric artery also sends esophageal branches superiorly through the esophageal hiatus.',
+    function: 'Perfuses the lesser curvature of the stomach and distal abdominal esophagus.',
+    clinical:
+      'Lesser-curvature gastric ulcers can erode into the left or right gastric artery causing brisk hematemesis. The accompanying left gastric (coronary) vein anastomoses with azygos esophageal veins, forming bleeding esophageal varices in portal hypertension.',
+  },
+  'mesenteric vein': {
+    summary:
+      'Major portal venous tributaries—the superior mesenteric vein (SMV, draining midgut) and inferior mesenteric vein (IMV, draining hindgut)—that deliver intestinal venous blood to the portal system.',
+    attachments:
+      'SMV ascends to the RIGHT of the SMA, crosses anterior to the 3rd duodenum, and joins the splenic vein behind the pancreatic neck to form the portal vein; IMV ascends retroperitoneally to the left of the IMA to drain into the splenic vein.',
+    function: 'Transports absorbed nutrients and venous drainage from the small intestine and colon to the liver for first-pass metabolism.',
+    clinical:
+      'In midgut malrotation/volvulus, the normal SMV-to-right-of-SMA relationship reverses on CT ("whirlpool sign"). Mesenteric venous thrombosis (hypercoagulable states, cirrhosis) causes subacute intestinal ischemia.',
+  },
+  'thoracic duct': {
+    summary:
+      'Largest lymphatic vessel in the body (~45 cm), beginning at the cisterna chyli (L1–L2) and ascending through the aortic hiatus (T12) to empty into the left venous angle.',
+    attachments:
+      'Ascends in the posterior mediastinum between the descending thoracic aorta (left) and azygos vein (right), posterior to the esophagus; crosses from right to left at T5 to arch behind the left carotid sheath into the junction of the left IJV and subclavian vein.',
+    function: 'Returns chyle (lymph and dietary chylomicrons) from the entire body EXCEPT the right head, neck, right upper limb, and right hemithorax (drained by the right lymphatic duct).',
+    clinical:
+      'Injury during esophagectomy or thoracic surgery causes milky, triglyceride-rich (>110 mg/dL) chylothorax (right-sided if injured below T5, left-sided if above T5). Gastric or abdominal malignancies metastasize via the thoracic duct to the left supraclavicular node (Virchow node).',
+  },
+  thymus: {
+    summary:
+      'Bilobed primary lymphoid organ in the anterior superior mediastinum posterior to the manubrium, largest in childhood and progressively replaced by fibrofatty tissue after puberty.',
+    attachments:
+      'Lies anterior to the great vessels, left brachiocephalic vein, and upper pericardium; derived embryologically from the 3rd pharyngeal pouches.',
+    innervation: 'Autonomic fibers via vagus and sympathetic nerves.',
+    bloodSupply: 'Internal thoracic and inferior thyroid arteries; drains primarily into the left brachiocephalic vein.',
+    function: 'Site of T-lymphocyte maturation, positive selection (cortex), and negative selection (medulla, Hassall corpuscles) establishing central immune tolerance.',
+    clinical:
+      '22q11.2 deletion (DiGeorge syndrome) causes failure of 3rd/4th pharyngeal pouch development, yielding thymic aplasia (absent thymic shadow, T-cell deficiency) and hypoparathyroidism. Thymoma is a classic anterior mediastinal mass strongly associated with myasthenia gravis.',
+  },
+
+  // ── Hand, Foot & Joints ─────────────────────────────────────────────────────
+  metacarpal: {
+    summary:
+      'Five miniature long bones (numbered 1–5 from thumb to little finger) forming the skeletal framework of the palm, each with a proximal base, shaft, and distal head (knuckle).',
+    attachments:
+      'Bases articulate with the distal carpal row (CMC joints; 1st CMC is a highly mobile saddle joint with the trapezium); heads articulate with proximal phalanges (MCP joints); shafts anchor the palmar and dorsal interossei.',
+    bloodSupply: 'Palmar and dorsal metacarpal arteries (from deep palmar and dorsal carpal arches).',
+    function: 'Forms the structural palm arches and provides lever arms for grip strength and thumb opposition.',
+    clinical:
+      'A "boxer fracture" is an angulated fracture of the 5th metacarpal neck from punching with a closed fist. A Bennett fracture is an intra-articular fracture-subluxation of the 1st metacarpal base pulled proximally by abductor pollicis longus.',
+  },
+  metatarsal: {
+    summary:
+      'Five long bones of the forefoot (numbered 1–5 from hallux to little toe) bridging the tarsus to the toes and forming the anterior pillar of the longitudinal foot arches.',
+    attachments:
+      'Bases articulate with the cuneiforms (1–3) and cuboid (4–5) at the Lisfranc (tarsometatarsal) joint; 5th metatarsal tuberosity receives fibularis brevis; 1st metatarsal head rests on two plantar sesamoids.',
+    bloodSupply: 'Dorsal and plantar metatarsal arteries (from dorsalis pedis and plantar arch).',
+    function: 'Distributes forefoot weight-bearing loads (especially 1st and 5th heads) and acts as a rigid lever during push-off.',
+    clinical:
+      'Repetitive marching/running causes 2nd or 3rd metatarsal shaft stress fractures ("march fracture"). Proximal 5th metatarsal fractures include avulsion (pseudo-Jones) and watershed-zone Jones fractures (high nonunion risk). Lisfranc fracture-dislocation disrupts midfoot stability.',
+  },
+  phalanx: {
+    summary:
+      'Miniature long bones of the digits: three per finger/toe (proximal, middle, distal) and two in the thumb and hallux (proximal and distal).',
+    attachments:
+      'Articulate at hinge interphalangeal (PIP, DIP) joints; in the hand, FDS inserts on the middle phalanx while FDP inserts on the distal phalanx; extensor expansions cover the dorsum.',
+    bloodSupply: 'Proper palmar/plantar digital arteries.',
+    function: 'Executes fine prehension, pinch, and tactile manipulation in the hand and balance/push-off in the foot.',
+    clinical:
+      'Avulsion of the terminal extensor tendon from the distal phalanx causes mallet finger; avulsion of FDP from the distal phalanx causes jersey finger (most often ring finger).',
+  },
+  carpal: {
+    summary:
+      'Eight short wrist bones arranged in proximal (scaphoid, lunate, triquetrum, pisiform) and distal (trapezium, trapezoid, capitate, hamate) rows ("Some Lovers Try Positions That They Can’t Handle").',
+    attachments:
+      'Form the concave bony floor and walls of the carpal tunnel, roofed anteriorly by the flexor retinaculum; proximal row articulates with the distal radius and TFCC.',
+    bloodSupply: 'Palmar and dorsal carpal arches from the radial and ulnar arteries.',
+    function: 'Provides multiplanar wrist flexion, extension, abduction, and adduction while protecting the flexor tendons and median nerve.',
+    clinical:
+      'Scaphoid is the most commonly fractured carpal bone (snuffbox tenderness, avascular necrosis risk); lunate is the most commonly dislocated (compresses the median nerve); hook of hamate fractures injure the ulnar nerve in Guyon canal.',
+  },
+  tarsal: {
+    summary:
+      'Seven robust hindfoot and midfoot bones—talus, calcaneus, navicular, cuboid, and medial/intermediate/lateral cuneiforms—forming the posterior and middle pillars of the foot arches.',
+    attachments:
+      'Interconnected by strong plantar ligaments (long/short plantar, spring ligament) and intrinsic muscles; talus and calcaneus form the subtalar joint for inversion/eversion.',
+    bloodSupply: 'Posterior tibial, anterior tibial (dorsalis pedis), and fibular (peroneal) arterial branches.',
+    function: 'Absorbs heel-strike impact, adapts the foot to uneven terrain, and locks into a rigid lever during push-off.',
+    clinical:
+      'Abnormal congenital fusion between two tarsal bones (tarsal coalition, most commonly calcaneonavicular or talocalcaneal) presents in adolescents with painful rigid flatfoot and recurrent ankle sprains.',
+  },
+  cuboid: {
+    summary:
+      'Cube-shaped lateral midfoot tarsal bone serving as the keystone of the lateral longitudinal arch of the foot.',
+    attachments:
+      'Articulates posteriorly with the calcaneus, medially with the lateral cuneiform and navicular, and anteriorly with the 4th and 5th metatarsals; its plantar groove transmits the fibularis longus tendon.',
+    bloodSupply: 'Lateral tarsal and plantar arterial branches.',
+    function: 'Stabilizes the lateral column of the foot and acts as a pulley for fibularis longus crossing obliquely to the 1st metatarsal.',
+    clinical:
+      'Forced plantarflexion with forefoot abduction can crush the cuboid between the calcaneus and lateral metatarsals ("nutcracker fracture"). Subluxation causes lateral midfoot pain ("cuboid syndrome").',
+  },
+  navicular: {
+    summary:
+      'Boat-shaped medial midfoot tarsal bone positioned between the talar head posteriorly and the three cuneiforms anteriorly—a key component of the medial longitudinal arch.',
+    attachments:
+      'Its prominent medial tuberosity is the primary insertion of the tibialis posterior tendon and is supported inferiorly by the plantar calcaneonavicular (spring) ligament.',
+    bloodSupply: 'Dorsalis pedis and medial plantar arteries; the central third is a relative watershed zone.',
+    function: 'Transmits weight from the talus to the medial forefoot and helps lock the transverse tarsal (Chopart) joint.',
+    clinical:
+      'Central navicular stress fractures in track athletes heal poorly due to watershed vascularity. Failure of tibialis posterior or the spring ligament allows the talar head and navicular to sag (acquired adult flatfoot).',
+  },
+  cuneiform: {
+    summary:
+      'Three wedge-shaped distal midfoot tarsal bones (medial, intermediate, and lateral) interlocking to form the transverse arch of the foot.',
+    attachments:
+      'Articulate posteriorly with the navicular, laterally with the cuboid, and anteriorly with the bases of metatarsals 1–3; the medial cuneiform receives tibialis anterior and fibularis longus.',
+    bloodSupply: 'Dorsalis pedis (dorsal tarsal) and medial plantar arteries.',
+    function: 'Locks the medial and middle columns of the midfoot (especially the recessed 2nd metatarsal base) into a rigid Roman-arch keystone.',
+    clinical:
+      'The Lisfranc ligament runs from the plantar medial cuneiform to the 2nd metatarsal base; tearing it destabilizes the entire midfoot (Lisfranc injury), visible on weight-bearing radiographs as widening between the 1st and 2nd metatarsal bases.',
+  },
+  'patellar ligament': {
+    summary:
+      'Thick, flat fibrous band (~5–6 cm) representing the distal continuation of the quadriceps femoris tendon connecting the patella to the tibia.',
+    attachments:
+      'Origin: apex and inferior margins of the patella. Insertion: tibial tuberosity; separated from the anterior tibia by the deep infrapatellar bursa and from the joint cavity by the infrapatellar (Hoffa) fat pad.',
+    bloodSupply: 'Genicular arterial anastomosis (inferior medial and lateral genicular, anterior tibial recurrent arteries).',
+    function: 'Transmits powerful quadriceps extension force across the knee joint.',
+    clinical:
+      'Tapping the patellar ligament elicits the patellar (knee-jerk) stretch reflex testing the L3–L4 (predominantly L4) femoral nerve arc. Repetitive jumping traction in adolescents causes traction apophysitis of the tibial tuberosity (Osgood–Schlatter disease); central thirds are used as ACL autografts.',
+  },
+  'calcaneal tendon': {
+    summary:
+      'Thickest and strongest tendon in the human body (Achilles tendon, ~15 cm), formed by the confluence of the gastrocnemius and soleus aponeuroses.',
+    attachments:
+      'Inserts into the middle third of the posterior surface of the calcaneus, cushioned anteriorly by the retrocalcaneal bursa.',
+    bloodSupply: 'Posterior tibial and fibular arteries; a hypovascular watershed zone sits ~2–6 cm proximal to the calcaneal insertion.',
+    function: 'Transmits plantarflexion torque from the triceps surae for walking, running, and jumping.',
+    clinical:
+      'Tapping the Achilles tendon tests the S1–S2 (tibial nerve) stretch reflex. Acute rupture occurs classically in the 2–6 cm hypovascular zone during sudden push-off, presenting with a palpable gap and a positive Thompson test (no plantarflexion when squeezing the calf).',
+  },
+  'iliotibial tract': {
+    summary:
+      'Thickened lateral longitudinal band of the fascia lata descending along the lateral thigh to stabilize the hip and knee.',
+    attachments:
+      'Receives insertions of tensor fasciae latae and ~75% of gluteus maximus proximally; inserts distally onto the anterolateral tibial tubercle (Gerdy tubercle).',
+    innervation: 'Controlled indirectly via tensor fasciae latae (superior gluteal nerve, L4–S1) and gluteus maximus (inferior gluteal nerve, L5–S2).',
+    bloodSupply: 'Lateral circumflex femoral and superior lateral genicular arteries.',
+    function: 'Resists medial knee gapping, assists hip abduction/stabilization during single-leg stance, and helps maintain knee extension.',
+    clinical:
+      'Repetitive friction of the IT band over the lateral femoral epicondyle during knee flexion (~30°) in distance runners and cyclists causes iliotibial band syndrome (localized lateral knee pain; positive Ober test).',
+  },
+  'interosseous membrane': {
+    summary:
+      'Strong fibrous syndesmotic sheet bridging parallel long bones—between the radius and ulna in the forearm and between the tibia and fibula in the leg.',
+    attachments:
+      'Forearm fibers run obliquely inferomedially from radius to ulna; leg fibers run inferolaterally from tibia to fibula; pierced proximally and distally by interosseous/tibial vessels.',
+    bloodSupply: 'Anterior and posterior interosseous arteries (forearm) and anterior tibial/fibular arteries (leg).',
+    function: 'Transfers axial compressive loads between paired bones, separates anterior and posterior osteofascial compartments, and expands surface area for deep muscle origins.',
+    clinical:
+      'In the forearm, axial wrist load from a fall on an outstretched hand transfers from radius to ulna via the interosseous membrane (disrupted in Essex–Lopresti injuries). In the leg, rigid compartments bounded by the interosseous membrane predispose to acute compartment syndrome after tibial fracture.',
+  },
 };
 
 const ALIASES: Record<string, string> = {
@@ -1852,7 +2442,60 @@ const ALIASES: Record<string, string> = {
   pca: 'posterior cerebral artery',
   acom: 'anterior communicating artery',
   pcom: 'posterior communicating artery',
+  ethmoid: 'ethmoid bone',
+  'internal abdominal oblique': 'internal oblique',
+  'transverse abdominis': 'transversus abdominis',
+  'transversus abdominalis': 'transversus abdominis',
+  'serratus posterior superior': 'serratus posterior',
+  'serratus posterior inferior': 'serratus posterior',
+  'iliocostalis cervicis': 'iliocostalis',
+  'iliocostalis thoracis': 'iliocostalis',
+  'iliocostalis lumborum': 'iliocostalis',
+  'longissimus capitis': 'longissimus',
+  'longissimus cervicis': 'longissimus',
+  'longissimus thoracis': 'longissimus',
+  pubococcygeus: 'levator ani',
+  puborectalis: 'levator ani',
+  iliococcygeus: 'levator ani',
+  'tendinous arch of levator ani': 'levator ani',
+  ischiococcygeus: 'coccygeus',
+  'brachiocephalic artery': 'brachiocephalic trunk',
+  'innominate artery': 'brachiocephalic trunk',
+  'innominate vein': 'brachiocephalic vein',
+  'common hepatic artery': 'hepatic artery',
+  'hepatic artery proper': 'hepatic artery',
+  'superior mesenteric vein': 'mesenteric vein',
+  'inferior mesenteric vein': 'mesenteric vein',
+  smv: 'mesenteric vein',
+  imv: 'mesenteric vein',
+  'metacarpal bone': 'metacarpal',
+  'metatarsal bone': 'metatarsal',
+  'carpal bone': 'carpal',
+  'tarsal bone': 'tarsal',
+  'cuboid bone': 'cuboid',
+  'navicular bone': 'navicular',
+  'navicular bone of foot': 'navicular',
+  'cuneiform bone': 'cuneiform',
+  'medial cuneiform': 'cuneiform',
+  'intermediate cuneiform': 'cuneiform',
+  'lateral cuneiform': 'cuneiform',
+  'medial cuneiform bone': 'cuneiform',
+  'intermediate cuneiform bone': 'cuneiform',
+  'lateral cuneiform bone': 'cuneiform',
+  'patellar tendon': 'patellar ligament',
+  'achilles tendon': 'calcaneal tendon',
+  achilles: 'calcaneal tendon',
+  'tendo calcaneus': 'calcaneal tendon',
+  'iliotibial band': 'iliotibial tract',
+  'it band': 'iliotibial tract',
 };
+
+const ORDINAL_RIB =
+  /^(?:(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|true|false|floating|\d+(?:st|nd|rd|th)?)\s+)?rib(?:\s+\d+)?$/;
+const ORDINAL_METACARPAL =
+  /^(?:(?:first|second|third|fourth|fifth|\d+(?:st|nd|rd|th)?)\s+)?metacarpal(?:\s+bone)?(?:\s+\d+)?$/;
+const ORDINAL_METATARSAL =
+  /^(?:(?:first|second|third|fourth|fifth|\d+(?:st|nd|rd|th)?)\s+)?metatarsal(?:\s+bone)?(?:\s+\d+)?$/;
 
 const ORDINAL_VERTEBRA =
   /^(?:(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\d+(?:st|nd|rd|th)?)\s+)?(cervical|thoracic|lumbar)\s+vertebra(?:\s+\d+)?$/;
@@ -1946,6 +2589,11 @@ export function medicalCard(name: string): MedicalCard | undefined {
   if (norm.includes('lingula') && norm.includes('bronchopulmonary segment')) return CARDS['lingula'];
   if (norm.endsWith('bronchopulmonary segment')) return CARDS['bronchopulmonary segment'];
   if (/^hilum(?:\s+(?:upper|middle|lower))?$/.test(norm)) return CARDS['hilum of lung'];
+  if (ORDINAL_RIB.test(norm)) return CARDS.rib;
+  if (ORDINAL_METACARPAL.test(norm)) return CARDS.metacarpal;
+  if (ORDINAL_METATARSAL.test(norm)) return CARDS.metatarsal;
+  if (/\bphalanx\b/.test(norm)) return CARDS.phalanx;
+  if (norm.startsWith('interosseous membrane')) return CARDS['interosseous membrane'];
 
   return undefined;
 }

@@ -6,6 +6,7 @@ import {
   Check,
   ChevronDown,
   CircleHelp,
+  Columns2,
   Compass,
   Copy,
   EyeOff,
@@ -82,6 +83,7 @@ import {
   verifiedScene,
 } from './studio';
 import AnatomyScene from './scene';
+import { Compare, parseComparePreset, type ComparePresetId } from './Compare';
 import { boneSource, boneRegions } from './osteology';
 import { cubeRotation } from './scene-math';
 
@@ -104,6 +106,7 @@ const startingRun = firstLesson
     )
   : null;
 const startBones = urlParams.get('model') === 'bonehub' && !firstLesson;
+const initialCompare = !startingRun ? parseComparePreset(urlParams.get('compare')) : null;
 const startingSex: Sex = startBones
   ? 'female'
   : (urlParams.get('body') ?? readLocal('body', 'male' as Sex)) === 'female'
@@ -133,11 +136,15 @@ export default function Home() {
   }
   const [sex, setSex] = useState<Sex>(startingSex);
   const [boneMode, setBoneMode] = useState(startBones);
+  const [compareMode, setCompareMode] = useState(!!initialCompare);
+  const [comparePreset, setComparePreset] = useState<ComparePresetId>(initialCompare ?? 'pelvis-bones');
 
   const [dark, setDark] = useState(() => readLocal('dark', false));
   const [room, setRoom] = useState(() => matchMedia(compactQuery).matches);
   const [closed, setClosed] = useState(room);
-  const [overlay, setOverlay] = useState<Overlay>(urlParams.has('course') && !startingRun ? 'library' : null);
+  const [overlay, setOverlay] = useState<Overlay>(
+    urlParams.has('course') && !startingRun && !initialCompare ? 'library' : null,
+  );
   const [run, setRun] = useState<Session | null>(startingRun);
   const [records, setRecords] = useState<RecordsByLesson>(() => readLocal('lessons', {}));
   const unit = run ? sourceLesson(run) : null;
@@ -145,7 +152,7 @@ export default function Home() {
   const pack = !!run && import.meta.env.PROD;
   const bones = boneMode && !run && sex === 'female';
   const assetKey = pack ? 'study-' + body : bones ? 'bonehub' : body;
-  const deferExplorer = !run && overlay === 'library' && urlParams.has('course');
+  const deferExplorer = compareMode || (!run && overlay === 'library' && urlParams.has('course'));
   const [asset, setAsset] = useState<Atlas | null>(null);
   const atlas = asset?.sex === body && asset === cache.get(assetKey) ? asset : null;
   const [progress, setProgress] = useState(0);
@@ -306,7 +313,8 @@ export default function Home() {
     };
   }, []);
   useLayoutEffect(() => {
-    const node = aperture.current!;
+    const node = aperture.current;
+    if (!node) return;
     const measure = () => {
       const r = node.getBoundingClientRect();
       const f = {
@@ -436,7 +444,7 @@ export default function Home() {
     }
   }, [atlas, !!run]);
   useEffect(() => {
-    if (!atlas || run) return;
+    if (!atlas || run || compareMode) return;
     const url = new URL(location.href);
     if (bones) url.searchParams.set('model', 'bonehub');
     else url.searchParams.delete('model');
@@ -720,6 +728,7 @@ export default function Home() {
       'track',
       'block',
       'lab',
+      'compare',
     ])
       url.searchParams.delete(name);
     if (next) {
@@ -734,6 +743,7 @@ export default function Home() {
   const transition = (next: Session) => {
     if (!run) priorScene.current = scene;
     urlParams.delete('course');
+    setCompareMode(false);
     setRun(next);
     setOverlay(null);
     setInspect('');
@@ -754,6 +764,36 @@ export default function Home() {
     setScene(priorScene.current);
     setInspect('');
     setOverlay(null);
+  };
+  const syncCompareUrl = (preset: ComparePresetId | null) => {
+    const url = new URL(location.href);
+    if (preset) {
+      for (const name of ['practical', 'step', 'quiz', 'region', 'body', 'layout', 'course', 'round', 'model', 'track', 'block', 'lab']) {
+        url.searchParams.delete(name);
+      }
+      url.searchParams.set('compare', preset);
+    } else {
+      url.searchParams.delete('compare');
+    }
+    history.replaceState(null, '', url);
+  };
+  const enterCompare = () => {
+    if (run) {
+      setRun(null);
+      setInspect('');
+    }
+    setOverlay(null);
+    setCompareMode(true);
+    syncCompareUrl(comparePreset);
+  };
+  const exitCompare = () => {
+    if (!compareMode) return;
+    setCompareMode(false);
+    syncCompareUrl(null);
+  };
+  const handleComparePreset = (next: ComparePresetId) => {
+    setComparePreset(next);
+    syncCompareUrl(next);
   };
   const toggleRecallMode = (next: boolean) => {
     setRecallMode(next);
@@ -826,6 +866,10 @@ export default function Home() {
         e.target instanceof HTMLSelectElement
       )
         return;
+      if (compareMode) {
+        if (e.key === '?') setOverlay('info');
+        return;
+      }
       if (!run && (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'))) {
         e.preventDefault();
         setOverlay('search');
@@ -932,11 +976,11 @@ export default function Home() {
 
   return (
     <main
-      className={`studio ${showLayers ? 'has-layers' : ''} ${detail ? 'has-detail' : ''} ${run ? 'is-studying' : ''} ${grid ? 'has-inventory' : ''} ${dissect ? 'dissecting' : ''} ${slicing ? 'slicing' : ''}`}
+      className={`studio ${compareMode ? 'is-comparing' : ''} ${!compareMode && showLayers ? 'has-layers' : ''} ${!compareMode && detail ? 'has-detail' : ''} ${!compareMode && run ? 'is-studying' : ''} ${!compareMode && grid ? 'has-inventory' : ''} ${!compareMode && dissect ? 'dissecting' : ''} ${!compareMode && slicing ? 'slicing' : ''}`}
     >
       <div className="stage-grain" aria-hidden="true" />
       <div ref={aperture} className="aperture" aria-hidden="true" />
-      {atlas && valid && (
+      {!compareMode && atlas && valid && (
         <AnatomyScene
           key={assetKey + reload}
           atlas={atlas}
@@ -954,46 +998,68 @@ export default function Home() {
       <header className="app-header">
         <button
           className="brand"
-          onClick={() => (run ? leaveStudy() : reset())}
+          onClick={() => {
+            if (compareMode) exitCompare();
+            else if (run) leaveStudy();
+            else reset();
+          }}
           title={'Reset view and layers'}
         >
           <img src="./favicon.svg" alt="" />
           <h1>Human Atlas</h1>
         </button>
         <nav className="mode-tabs" aria-label={'Explorer panels'}>
-          <button aria-pressed={!run} onClick={() => (run ? leaveStudy() : setOverlay(null))}>
+          <button
+            aria-pressed={!run && !compareMode}
+            onClick={() => {
+              if (compareMode) exitCompare();
+              else if (run) leaveStudy();
+              else setOverlay(null);
+            }}
+          >
             <Compass />
             Explore
           </button>
-          <button aria-pressed={!!run} onClick={() => openCourse(run?.lesson.id)}>
+          <button
+            aria-pressed={!!run && !compareMode}
+            onClick={() => {
+              if (compareMode) exitCompare();
+              openCourse(run?.lesson.id);
+            }}
+          >
             <GraduationCap />
             Course
           </button>
+          <button aria-pressed={compareMode} onClick={enterCompare}>
+            <Columns2 />
+            Compare
+          </button>
         </nav>
         <div className="top-actions">
-          {run ? (
-            <button
-              className="open-search link-copy"
-              onClick={share}
-              title="Copy lesson link"
-              aria-label="Copy lesson link"
-            >
-              {copied ? <Check /> : <Copy />}
-              <span>{copied ? 'Copied' : 'Copy link'}</span>
-            </button>
-          ) : (
-            <button
-              className="open-search"
-              onClick={() => setOverlay('search')}
-              title={'Search anatomy'}
-              aria-label={'Search anatomy'}
-              disabled={!atlas}
-            >
-              <Search />
-              <span>{'Search anatomy'}</span>
-              <kbd>/</kbd>
-            </button>
-          )}
+          {!compareMode &&
+            (run ? (
+              <button
+                className="open-search link-copy"
+                onClick={share}
+                title="Copy lesson link"
+                aria-label="Copy lesson link"
+              >
+                {copied ? <Check /> : <Copy />}
+                <span>{copied ? 'Copied' : 'Copy link'}</span>
+              </button>
+            ) : (
+              <button
+                className="open-search"
+                onClick={() => setOverlay('search')}
+                title={'Search anatomy'}
+                aria-label={'Search anatomy'}
+                disabled={!atlas}
+              >
+                <Search />
+                <span>{'Search anatomy'}</span>
+                <kbd>/</kbd>
+              </button>
+            ))}
           <IconButton
             className="theme"
             title={dark ? 'Light theme' : 'Dark theme'}
@@ -1006,6 +1072,10 @@ export default function Home() {
           </IconButton>
         </div>
       </header>
+      {compareMode ? (
+        <Compare initialPreset={comparePreset} onPresetChange={handleComparePreset} cache={cache} />
+      ) : (
+        <>
       {room && showLayers && atlas && (
         <button className="mobile-shade" aria-label={'Close systems'} onClick={() => setClosed(true)} />
       )}
@@ -1417,6 +1487,8 @@ export default function Home() {
             </>
           )}
         </div>
+      )}
+        </>
       )}
       {overlay === 'library' && (
         <Library

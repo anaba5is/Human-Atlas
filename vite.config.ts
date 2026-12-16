@@ -16,6 +16,11 @@ export default defineConfig({
           groups: [
             { name: 'three', test: /node_modules[\\/]three[\\/]/ },
             { name: 'react', test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/ },
+            {
+              name: 'curriculum',
+              test: /app[\\/](?:lessons|practicals|course-content|question-links|curriculum)/,
+            },
+            { name: 'medical-notes', test: /app[\\/](?:medical-notes|bone-notes)/ },
           ],
         },
       },
