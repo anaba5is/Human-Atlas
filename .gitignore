@@ -8,3 +8,9 @@
 .env*
 .vercel/
 .wrangler/
+
+# Keep local agent instructions and review prompts out of the public repo
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+docs/gemini-review.md

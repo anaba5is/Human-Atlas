@@ -1,6 +1,6 @@
 # Human Atlas Roadmap
 
-[Canonical agent instructions](../AGENTS.md) · [Course map](course-map.md) · [Attribution](../public/ATTRIBUTION.md)
+[Course map](course-map.md) · [Attribution](../public/ATTRIBUTION.md)
 
 ## North Star
 
@@ -77,4 +77,4 @@ Build a reproducible, script-driven offline asset pipeline orchestrated by local
 
 ## Keeping This Roadmap Current
 
-Whenever a sprint lands or priorities shift, update this file alongside `docs/course-map.md` and `AGENTS.md` before committing.
+Whenever a milestone lands or priorities shift, update this file alongside `docs/course-map.md` and `README.md`.

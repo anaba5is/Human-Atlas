@@ -2,11 +2,7 @@
 
 A browser-based 3D anatomy explorer with movable structures and a guided gross anatomy course. This is a study-oriented fork of [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas). The [original deployment](https://atlas.taim.best/) runs the upstream viewer.
 
-[Open Human Atlas](https://anaba5is.github.io/Human-Atlas/) · [Start the course](https://anaba5is.github.io/Human-Atlas/?course=1&track=male&block=foundations) · [Try dissection](https://anaba5is.github.io/Human-Atlas/?body=male&region=thorax&layout=explode)
-
-## Review and development
-
-The [Gemini review prompt](docs/gemini-review.md) invites an independent assessment of how well the atlas teaches anatomy. It includes an optional request to implement a change. The [project handoff](GEMINI.md) maps the code, validation commands and study workflows. The [course map](docs/course-map.md) explains the learning sequence, references and gaps in coverage.
+[Open Human Atlas](https://anaba5is.github.io/Human-Atlas/) · [Start the course](https://anaba5is.github.io/Human-Atlas/?course=1&track=male&block=foundations) · [Try dissection](https://anaba5is.github.io/Human-Atlas/?body=male&region=thorax&layout=explode) · [Course map](docs/course-map.md) · [Roadmap](docs/roadmap.md)
 
 ## Run locally
 
@@ -23,29 +19,35 @@ Open [the atlas](http://127.0.0.1:3016/) or start with the [female thorax](http:
 
 Start with [Orientation and body cavities](https://anaba5is.github.io/Human-Atlas/?course=1&track=male&block=foundations). Each of the eight blocks starts with a short reading, then a sequence of guided 3D labs and practicals. The [course map](docs/course-map.md) explains prerequisites, sources, model limitations and further study. The order draws on US medical school objectives and is independent of any individual school.
 
-- [Male labs](https://anaba5is.github.io/Human-Atlas/?course=1&track=male) is the default course route. It spans all eight blocks with 11 labs and 55 questions.
-- [All labs](https://anaba5is.github.io/Human-Atlas/?course=1&track=all) includes six complementary HRA labs. The full sequence has 40 short readings, 85 guided steps, 51 model selections and 34 applied questions.
-- [Cumulative practical](https://anaba5is.github.io/Human-Atlas/?practical=mixed&quiz=1&track=all) covers one question per lab. Five rounds cover every question. During feedback, choose **Review in 3D** to revisit the relevant teaching step without losing the current result.
+- [Male labs](https://anaba5is.github.io/Human-Atlas/?course=1&track=male) is the default course route. It spans all eight blocks with 16 labs and 80 questions.
+- [All labs](https://anaba5is.github.io/Human-Atlas/?course=1&track=all) adds seven complementary HRA female labs. The full sequence has 42 short readings, 115 guided steps, 69 model selections and 46 applied clinical questions.
+- [Cumulative practical](https://anaba5is.github.io/Human-Atlas/?practical=mixed&quiz=1&track=male) covers one question per lab. Five rounds cover every question. Built-in spaced review schedules missed and completed labs for review, and you can export or restore local progress as JSON. During feedback, choose **Review in 3D** to revisit the relevant teaching step without losing the current result.
 
 | Block | Lab | Model | Estimated time |
 | --- | --- | --- | --- |
 | Orientation and body cavities | [01 · Cavities and thoracic landmarks](https://anaba5is.github.io/Human-Atlas/?practical=thoracic-map) | male | 9 min |
 | Back and spinal cord | [02 · Vertebral landmarks and curves](https://anaba5is.github.io/Human-Atlas/?practical=spinal-column) | male | 9 min |
 | Shoulder to hand | [03 · Rotator cuff and shoulder mechanics](https://anaba5is.github.io/Human-Atlas/?practical=rotator-cuff) | male | 10 min |
-| Shoulder to hand | [04 · Wrist and carpal tunnel](https://anaba5is.github.io/Human-Atlas/?practical=wrist-hand) | male | 9 min |
-| Hip to foot | [05 · Hip stability and the thigh](https://anaba5is.github.io/Human-Atlas/?practical=hip-thigh) | male | 10 min |
-| Hip to foot | [06 · Knee restraints and injury patterns](https://anaba5is.github.io/Human-Atlas/?practical=knee-stability) | female | 9 min |
-| Lungs, heart and circulation | [07 · Trachea and bronchial branching](https://anaba5is.github.io/Human-Atlas/?practical=bronchial-tree) | male | 8 min |
-| Lungs, heart and circulation | [08 · Cardiac inflow and outflow](https://anaba5is.github.io/Human-Atlas/?practical=cardiac-flow) | male | 10 min |
-| Lungs, heart and circulation | [09 · Lobes, fissures and lung roots](https://anaba5is.github.io/Human-Atlas/?practical=lung-roots) | female | 9 min |
-| Gut, liver and kidneys | [10 · Pancreas and the portal confluence](https://anaba5is.github.io/Human-Atlas/?practical=pancreatic-relations) | male | 10 min |
-| Gut, liver and kidneys | [11 · Colonic blood supply and border zones](https://anaba5is.github.io/Human-Atlas/?practical=mesenteric-supply) | female | 10 min |
-| Gut, liver and kidneys | [12 · From papilla to renal pelvis](https://anaba5is.github.io/Human-Atlas/?practical=renal-drainage) | female | 8 min |
-| Pelvis and perineum | [13 · Bladder, prostate and seminal tract](https://anaba5is.github.io/Human-Atlas/?practical=male-pelvic-organs) | male | 9 min |
-| Pelvis and perineum | [14 · Pelvic spaces and the adnexa](https://anaba5is.github.io/Human-Atlas/?practical=pelvic-relations) | female | 10 min |
-| Head, neck and brain | [15 · Larynx and anterior neck](https://anaba5is.github.io/Human-Atlas/?practical=larynx-neck) | male | 9 min |
-| Head, neck and brain | [16 · Ventricles and CSF flow](https://anaba5is.github.io/Human-Atlas/?practical=csf-pathways) | male | 10 min |
-| Head, neck and brain | [17 · Eye movements and cranial nerves](https://anaba5is.github.io/Human-Atlas/?practical=orbital-motility) | female | 9 min |
+| Shoulder to hand | [04 · Elbow, forearm compartments and arterial supply](https://anaba5is.github.io/Human-Atlas/?practical=forearm-elbow) | male | 10 min |
+| Shoulder to hand | [05 · Wrist and carpal tunnel](https://anaba5is.github.io/Human-Atlas/?practical=wrist-hand) | male | 9 min |
+| Hip to foot | [06 · Hip stability and the thigh](https://anaba5is.github.io/Human-Atlas/?practical=hip-thigh) | male | 10 min |
+| Hip to foot | [07 · Knee restraints and injury patterns](https://anaba5is.github.io/Human-Atlas/?practical=knee-stability) | female | 9 min |
+| Hip to foot | [08 · Leg compartments, ankle mortise and pulses](https://anaba5is.github.io/Human-Atlas/?practical=leg-ankle-foot) | male | 10 min |
+| Lungs, heart and circulation | [09 · Trachea and bronchial branching](https://anaba5is.github.io/Human-Atlas/?practical=bronchial-tree) | male | 8 min |
+| Lungs, heart and circulation | [10 · Cardiac inflow and outflow](https://anaba5is.github.io/Human-Atlas/?practical=cardiac-flow) | male | 10 min |
+| Lungs, heart and circulation | [11 · Coronary circulation and ischemic territories](https://anaba5is.github.io/Human-Atlas/?practical=coronary-circulation) | female | 10 min |
+| Lungs, heart and circulation | [12 · Lobes, fissures and lung roots](https://anaba5is.github.io/Human-Atlas/?practical=lung-roots) | female | 9 min |
+| Lungs, heart and circulation | [13 · Diaphragmatic hiatuses and posterior mediastinum](https://anaba5is.github.io/Human-Atlas/?practical=posterior-mediastinum) | male | 9 min |
+| Gut, liver and kidneys | [14 · Pancreas and the portal confluence](https://anaba5is.github.io/Human-Atlas/?practical=pancreatic-relations) | male | 10 min |
+| Gut, liver and kidneys | [15 · Abdominal aorta, kidneys and retroperitoneal relations](https://anaba5is.github.io/Human-Atlas/?practical=retroperitoneum-aorta) | male | 10 min |
+| Gut, liver and kidneys | [16 · Colonic blood supply and border zones](https://anaba5is.github.io/Human-Atlas/?practical=mesenteric-supply) | female | 10 min |
+| Gut, liver and kidneys | [17 · From papilla to renal pelvis](https://anaba5is.github.io/Human-Atlas/?practical=renal-drainage) | female | 8 min |
+| Pelvis and perineum | [18 · Bladder, prostate and seminal tract](https://anaba5is.github.io/Human-Atlas/?practical=male-pelvic-organs) | male | 9 min |
+| Pelvis and perineum | [19 · Pelvic spaces and the adnexa](https://anaba5is.github.io/Human-Atlas/?practical=pelvic-relations) | female | 10 min |
+| Head, neck and brain | [20 · Larynx and anterior neck](https://anaba5is.github.io/Human-Atlas/?practical=larynx-neck) | male | 9 min |
+| Head, neck and brain | [21 · Ventricles and CSF flow](https://anaba5is.github.io/Human-Atlas/?practical=csf-pathways) | male | 10 min |
+| Head, neck and brain | [22 · Circle of Willis and stroke territories](https://anaba5is.github.io/Human-Atlas/?practical=cerebral-arteries) | male | 10 min |
+| Head, neck and brain | [23 · Eye movements and cranial nerves](https://anaba5is.github.io/Human-Atlas/?practical=orbital-motility) | female | 9 min |
 
 Tap a part during a guided step to inspect it. Clear the selected label to return to the teaching highlight. The first answer counts. Retry missed questions from the results screen. Bookmarks, last lesson positions and scores stay in local browser storage for the current origin. A shared study link identifies a lesson step or starts a fresh practical.
 
@@ -56,7 +58,9 @@ Each lesson links to written references, including [Michigan Medicine BlueLink](
 **Try the sternum exercise.** Open the [male thorax](https://anaba5is.github.io/Human-Atlas/?body=male&region=thorax&layout=explode), drag the sternum aside, and follow the line back to its original position. Drag empty space to orbit. Use **Return part** to put it back, **Cmd/Ctrl + Z** to undo a move, or **Body** to reassemble everything. **Systems** separates intact systems. **Parts** spreads individual structures. Select **Hold in place** to keep the target at its original position as the surrounding structures separate. In a teaching step, use **Move parts** to uncover a deeper structure. Tests always open in their prescribed view.
 
 - Choose a reference body. **Regions** opens a framed anatomical group. The same region stays selected when you change bodies. The anatomical inventories differ.
-- Choose a system name to show a single layer. Toggle its eye to combine systems. Press **1** for the assembled body, **2** for 3D separation, and **3** for the searchable inventory. Scroll the inventory to browse and select a tile to inspect it. Inventory sizes are normalized for comparison.
+- Choose a system name to show a single layer. Toggle its eye to combine systems. Press **1** for the assembled body, **2** for 3D system separation, and **3** for 3D spatial part separation. Use the **System / Organ / Part** toggle (defaults to **Organ**) to control whether dragging and clicking moves a whole system, an intact organ/muscle, or an individual subpart.
+- Use the **Slice** tool in the camera rail for live **Axial, Coronal, and Sagittal** WebGL cross-sections.
+- Clicking high-yield structures opens structured preclinical reference cards covering function, attachments/relations, innervation, blood supply, and clinical correlates.
 - Use **/** or **Cmd/Ctrl + K** to search English terms, US abbreviations and source identifiers. Try IVC, LAD, breastbone or FMA7235. Saved structures are available through Search for the current body.
 - Drag to orbit, scroll over a target to zoom, and Shift-drag or right-drag to pan. On touchscreens, use one finger to rotate or two fingers to pan and pinch. The hand button switches primary drag to pan.
 - Use the orientation cube or Views menu for standard projections. L and R refer to the patient. The arrow keys rotate, **+** and **−** zoom, **0** fits, **P** toggles pan and **R** resets.
