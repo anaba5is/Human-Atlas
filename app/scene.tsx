@@ -981,9 +981,8 @@ export default function AnatomyScene(props: Props) {
     }
     function movePart(current: T.Vector2) {
       if (!grab) return;
-      const area = nav.viewport;
-      const x = T.MathUtils.clamp(current.x, area.x - area.width / 2 + 6, area.x + area.width / 2 - 6);
-      const y = T.MathUtils.clamp(current.y, area.y - area.height / 2 + 6, area.y + area.height / 2 - 6);
+      const x = T.MathUtils.clamp(current.x, 6, Math.max(6, w - 6));
+      const y = T.MathUtils.clamp(current.y, 6, Math.max(6, h - 6));
       grab.delta = grab.translate(x - dragStart.x, y - dragStart.y);
       grab.moved = dragDirty = true;
     }
