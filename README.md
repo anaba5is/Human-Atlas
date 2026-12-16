@@ -1,39 +1,44 @@
 # Human Atlas
 
-An interactive 3D anatomy explorer for the browser. Take an adult human body apart into individually selectable structures, switch anatomical systems on and off, search every named structure, and read what each one does — in English or Arabic.
-
-Built with React, Three.js, and shadcn/ui. No API keys, no accounts, no backend: the whole thing is a static site.
-
-**[Open the atlas](https://atlas.taim.best)**
-
-<p align="center">
-  <img src="docs/male-reference.png" alt="The male reference body with skeleton, muscles, and vasculature shown" width="420">
-</p>
-
-<p align="center"><sub>The male reference body, with its skeleton, muscles, and vasculature shown together.</sub></p>
-
-## Features
-
-- **Two reference bodies**, adult male and adult female, switched from the header.
-- **Every mesh is selectable.** Tap a structure to isolate it and read its description.
-- **Systems as layers** — toggle them individually, or use the skeleton and organ presets.
-- **Explode the body** from assembled anatomy to a spaced inventory of every visible piece.
-- **English and Arabic**, with the interface mirroring to right-to-left and search matching either script.
-- **Search by name or source identifier**, in either language.
-- Compact controls and detail panels on phones, in portrait and landscape.
-
-The body surface and the reproductive system start switched off on both bodies. They stay listed and turn on in one tap, and searching for a structure shows it whatever its system is set to.
+A browser-based 3D anatomy explorer with short dissection lessons and practical exams. This is a study-oriented fork of [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas). The [original deployment](https://atlas.taim.best/) runs the upstream viewer.
 
 ## Run locally
 
-Requires Node.js 22.13 or newer.
+Use Node.js 22.13 or newer. The model files are included. No account or API key is required.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open <http://localhost:3016>. `npm run build` produces a static site in `dist/`.
+Open [the atlas](http://127.0.0.1:3016/) or start with the [female thorax](http://127.0.0.1:3016/?body=female&region=thorax). To test a static build, run `npm run build` followed by `npm run preview`, then visit [the preview](http://127.0.0.1:4173/). Serve the built `dist/` at the root of a static host.
+
+## Study
+
+The four English practicals use female HRA geometry. Each has five short readings, three unlabeled 3D selections and two applied multiple-choice questions. Enter through **Practicals** or use a direct link.
+
+| Practical | Time | Task |
+| --- | --- | --- |
+| [Lobes, fissures and lung roots](http://127.0.0.1:3016/?practical=lung-roots) | 9 min | Compare bronchial branches and pulmonary artery position. |
+| [Cardiac inflow and outflow](http://127.0.0.1:3016/?practical=cardiac-flow) | 10 min | Reconstruct valve relationships and reason through pressure changes. |
+| [From papilla to renal pelvis](http://127.0.0.1:3016/?practical=renal-drainage) | 8 min | Follow a collecting branch and localize an obstruction. |
+| [Pelvic spaces and the adnexa](http://127.0.0.1:3016/?practical=pelvic-relations) | 10 min | Relate the ureter, uterine artery, peritoneal reflections and ovarian attachments. |
+
+Tap a part during a guided step to inspect it. Clear the selected label to return to the teaching highlight. The first answer counts. Retry missed questions from the results screen. Bookmarks, last lesson positions and scores stay in local browser storage for the current origin. A shared study link identifies a lesson step or starts a fresh practical.
+
+Each lesson links to written references, including [Michigan Medicine BlueLink](https://sites.google.com/a/umich.edu/bluelink/resources/learning-objectives) and [Texas Tech anatomy labs](https://anatomy.ttuhscep.edu/cardiovascular_system/heart.html). These are original educational exercises. They have not undergone independent faculty review. The universities have no affiliation with this fork.
+
+## Explore
+
+- Choose a reference body. **Regions** opens a framed anatomical group. The same region stays selected when you change bodies. The anatomical inventories differ.
+- Choose a system name to show only that layer. Toggle its eye to combine systems. **Explode** spreads visible pieces for inspection.
+- Use **/** or **Cmd/Ctrl + K** to search English or Arabic terms, US abbreviations and source identifiers. Try IVC, LAD, breastbone or FMA7235. Saved structures are available through Search for the current body.
+- Drag to orbit, scroll over a target to zoom, and Shift-drag or right-drag to pan. On touchscreens, use one finger to rotate or two fingers to pan and pinch. The hand button switches primary drag to pan.
+- Use the orientation cube or Views menu for standard projections. L and R refer to the patient. The arrow keys rotate, **+** and **−** zoom, **0** fits, **P** toggles pan and **R** resets.
+- Select a structure for more detail. **F** focuses it in context, with hatching where another layer obstructs it. **H** hides it. Use **Isolate** to remove the surroundings. **Esc** dismisses a panel.
+- The help menu includes language, appearance, shortcuts and model credits.
+
+The female reference starts with a translucent body surface. **Add fitted bones & muscles** shows supplementary male-derived bones and donor leg muscles in place of the surface. These sources have different poses and should not be used for morphometric comparisons. The male lung selections show the bronchial and vascular trees. The female reference supplies lung segments. Thin serous membranes are discussed from source diagrams and are not separately selectable.
 
 ## The anatomy
 
@@ -42,7 +47,7 @@ Two reference bodies ship with the viewer. They come from separate research proj
 | | Source | Structures | Named concepts | Systems | Triangles | Download |
 | --- | --- | --- | --- | --- | --- | --- |
 | Male | BodyParts3D 4.0 | 2,234 | 3,432 | 15 | 2,288,268 | ~34 MB |
-| Female | Human Reference Atlas v1.10 | 1,220 | 1,439 | 18 | 2,765,492 | ~37 MB |
+| Female | Human Reference Atlas v1.10 | 1,220 | 1,439 | 18 | 2,765,488 | ~37 MB |
 
 The **male** body is a whole-body reference covering every modeled system, from MRI and anatomical illustration.
 
@@ -143,18 +148,14 @@ It queries Wikidata and caches the answers in `scripts/arabic-wikidata.cache.jso
 ## Validate
 
 ```sh
-npm run check
-node scripts/validate-atlas.mjs
-node scripts/validate-atlas.mjs atlas-female.json
-node scripts/validate-interactions.mjs
+npm test
 npm run build
+node scripts/validate-discovery.mjs --exhaustive
 ```
 
-Automated checks cover mesh buffers, names and concept membership, nonoverlapping exploded layouts at desktop and mobile aspect ratios for both bodies, search and inspection contracts, and tap-versus-drag handling.
+The checks cover both geometry inventories, model buffers, search and anatomical groupings, exploded layouts, gestures, camera fits and the practical questions. The practical validator raycasts the original triangle buffers at five viewport sizes and tests nearby taps against occluding structures. These checks address software behavior and visibility. Independent anatomical review and physical touchscreen testing remain separate.
 
-Browser checks have exercised selection, system controls, search, isolation, rotation, language switching, and 390×844, 320×568, and 844×390 layouts. Phone controls stay clear of the exploded inventory, and isolated structures fit the space above or beside the detail panel.
-
-Not tested: physical-device performance and real multitouch hardware.
+Use `npm run plates` to regenerate the static preview illustrations from the local geometry.
 
 ## Deploy
 

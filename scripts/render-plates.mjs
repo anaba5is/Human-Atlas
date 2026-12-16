@@ -1,0 +1,428 @@
+// Rebuild the static, transparent illustrations from the same CC BY meshes as
+// the viewer. Run with node scripts/render-plates.mjs [plate-name ...].
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { crc32, deflateSync } from 'node:zlib';
+import { getRegions, prepareAtlas } from '../app/discovery.ts';
+
+const folder = new URL('../public/plates/', import.meta.url);
+const models = new URL('../public/models/', import.meta.url);
+const selected = process.argv.slice(2);
+mkdirSync(folder, { recursive: true });
+
+// PNG with unassociated alpha. Average the covered subpixels only, to avoid
+// introducing white or dark fringes on a contrasting background.
+function writePNG(name, w, h, rgba) {
+  const u32 = (number) => {
+    const bytes = Buffer.alloc(4);
+    bytes.writeUInt32BE(number);
+    return bytes;
+  };
+  const chunk = (type, data) => {
+    const payload = Buffer.concat([Buffer.from(type), data]);
+    return Buffer.concat([u32(data.length), payload, u32(crc32(payload))]);
+  };
+  const rows = Buffer.alloc(h * (4 * w + 1));
+  for (let y = 0; y < h; y++) rgba.copy(rows, y * (4 * w + 1) + 1, y * w * 4, (y + 1) * w * 4);
+  const header = Buffer.concat([u32(w), u32(h), Buffer.from([8, 6, 0, 0, 0])]);
+  writeFileSync(
+    new URL(name + '.png', folder),
+    Buffer.concat([
+      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+      chunk('IHDR', header),
+      chunk('IDAT', deflateSync(rows, { level: 9 })),
+      chunk('IEND', Buffer.alloc(0)),
+    ]),
+  );
+}
+
+const palette = {
+  skeletal: 0xe4c598,
+  borrowed: 0xe4c598,
+  connective: 0xcbb797,
+  nervous: 0xe0aaa1,
+  brain: 0xe0aaa1,
+  sensory: 0xdddcd7,
+  cardiac: 0xc25b48,
+  arterial: 0xc74535,
+  venous: 0x4b7198,
+  respiratory: 0xd98b7e,
+  digestive: 0xd78b6e,
+  reproductive: 0xcd7f7c,
+  muscular: 0xbc685c,
+  urinary: 0xb35643,
+};
+function pigment(part) {
+  const n = Number(part.id.replace('HRAF', ''));
+  const label = part.name.toLowerCase();
+  if (n === 406 || n === 407) return 0xb16d68;
+  if (n >= 408 && n <= 415) return 0xc44c4b;
+  if (n >= 423 && n <= 426) return 0xe6bb89;
+  if (n === 428 || n === 429) return 0xe3a293;
+  if (n === 432 || n === 433) return 0xf2ce9e;
+  if (n >= 435 && n <= 441) return 0xc8675a;
+  if (n === 556) return 0xc56049;
+  if (n === 557) return 0xce7656;
+  if (n >= 558 && n <= 567) return 0xe59668;
+  if (n >= 568 && n <= 577) return 0xaa3e32;
+  if (n >= 578 && n <= 592) return 0xf2cea0;
+  if (n === 759 || n === 760) return 0xdc917c;
+  if ((n >= 746 && n <= 750) || (n >= 753 && n <= 757)) return 0xc07871;
+  if (n === 616 || n === 618) return 0xa7534a;
+  if (/trachea|cartilage|bronchus|bronchial tree/.test(label)) return 0xe5ceb5;
+  if (/pancreas/.test(label)) return 0xe4b46a;
+  if ((n >= 467 && n <= 492) || /hepatovenous segment|lobe of liver/.test(label)) return 0x974435;
+  if (/gallbladder/.test(label)) return 0x6c8c66;
+  if (/cerebell/.test(label)) return 0xc67870;
+  if (/spleen/.test(label)) return 0x9b515c;
+  if (/bladder/.test(label)) return 0xd49963;
+  if (/colon|cecum|rectum/.test(label)) return 0xbf7061;
+  return palette[part.system] ?? 0xd8a192;
+}
+
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const radians = (degrees) => (degrees * Math.PI) / 180;
+function basis(yaw, pitch, roll) {
+  const [a, b, c] = [yaw, pitch, roll].map(radians);
+  const ca = Math.cos(a),
+    sa = Math.sin(a),
+    cb = Math.cos(b),
+    sb = Math.sin(b),
+    cc = Math.cos(c),
+    sc = Math.sin(c);
+  return (x, y, z) => {
+    const horizontal = x * ca - z * sa,
+      front = x * sa + z * ca;
+    const vertical = y * cb - front * sb;
+    return [horizontal * cc - vertical * sc, -vertical * cc - horizontal * sc, y * sb + front * cb];
+  };
+}
+
+function project(
+  atlas,
+  files,
+  ids,
+  width,
+  height,
+  { yaw = 0, pitch = 0, roll = 0, fill = 0.9, kidney = false },
+) {
+  const rotate = basis(yaw, pitch, roll);
+  const visible = new Set(ids);
+  let x0 = Infinity,
+    x1 = -Infinity,
+    y0 = Infinity,
+    y1 = -Infinity,
+    z0 = Infinity,
+    z1 = -Infinity;
+  const items = atlas.parts
+    .filter((p) => visible.has(p.id))
+    .map((p) => {
+      const file = (files[p.chunk] ??= readFileSync(
+        new URL(atlas.chunks[p.chunk].url.split('/').pop(), models),
+      ));
+      const positions = new Float32Array(file.buffer, file.byteOffset + p.positions, p.vertexCount * 3);
+      const normals = new Int16Array(file.buffer, file.byteOffset + p.normals, p.vertexCount * 3);
+      const indices = new Uint32Array(file.buffer, file.byteOffset + p.indices, p.indexCount);
+      const v = new Float32Array(p.vertexCount * 6);
+      // End the specimen just below the UPJ. Keeping the entire ureter here
+      // would force the much smaller calyces out of focus.
+      const clip = kidney && p.id === 'HRAF0592' ? new Float32Array(p.vertexCount) : null;
+      for (let i = 0; i < p.vertexCount; i++) {
+        const j = i * 3;
+        const [x, y, z] = rotate(positions[j], positions[j + 1], positions[j + 2]);
+        const [nx, ny, nz] = rotate(normals[j], normals[j + 1], normals[j + 2]);
+        v.set([x, y, z, nx / 32767, ny / 32767, nz / 32767], i * 6);
+        if (clip && (clip[i] = positions[j + 1] - 0.987) < 0) continue;
+        x0 = Math.min(x, x0);
+        x1 = Math.max(x, x1);
+        y0 = Math.min(y, y0);
+        y1 = Math.max(y, y1);
+        z0 = Math.min(z, z0);
+        z1 = Math.max(z, z1);
+      }
+      const color = pigment(p);
+      return {
+        v,
+        indices,
+        clip,
+        n: Number(p.id.slice(4)),
+        rgb: [color >> 16, (color >> 8) & 255, color & 255],
+      };
+    });
+  if (!items.length) throw new Error('Empty plate');
+  const scale = fill * Math.min(width / (x1 - x0), height / (y1 - y0));
+  const center = (z0 + z1) / 2;
+  // A coronal-oblique cut through the parenchyma, oriented to the long
+  // axis of the right kidney. The collecting tree is retained in relief.
+  const [nx, ny, nz] = rotate(-0.57, 0.388, 0.724);
+  const [cx, cy, cz] = rotate(-0.066, 1.04, -0.105);
+  const plane = {
+    nx,
+    ny,
+    nz,
+    x: (cx - (x0 + x1) / 2) * scale + width / 2,
+    y: (cy - (y0 + y1) / 2) * scale + height / 2,
+    z: (cz - center - 0.012 / nz) * scale,
+  };
+  for (const item of items) {
+    const { v, n } = item;
+    for (let i = 0; i < v.length; i += 6) {
+      v[i] = (v[i] - (x0 + x1) / 2) * scale + width / 2;
+      v[i + 1] = (v[i + 1] - (y0 + y1) / 2) * scale + height / 2;
+      v[i + 2] = (v[i + 2] - center) * scale;
+    }
+    if (kidney && (n === 556 || n === 557 || (n >= 568 && n <= 577))) {
+      item.plane = plane;
+    }
+  }
+  if (kidney)
+    for (const piece of items.filter((p) => p.n >= 568 && p.n <= 577)) {
+      // The ten papillae and corresponding pyramids share the same letter
+      // sequence. Use each papilla center to orient faint medullary hatching.
+      const tip = items.find((p) => p.n === piece.n - 10).v;
+      const average = (axis) => {
+        let sum = 0;
+        for (let i = axis; i < tip.length; i += 6) sum += tip[i];
+        return (6 * sum) / tip.length;
+      };
+      piece.tip = [average(0), average(1)];
+    }
+  return items;
+}
+
+const cutDepth = (p, x, y) => p.z - ((x - p.x) * p.nx + (y - p.y) * p.ny) / p.nz;
+
+function raster(items, w, h) {
+  const z = new Float32Array(w * h).fill(-Infinity);
+  const normals = new Float32Array(w * h * 3);
+  const material = new Uint16Array(w * h);
+  const parity = new Uint8Array(w * h);
+  for (const [id, { v, indices, plane, clip }] of items.entries()) {
+    const cut = plane !== undefined;
+    if (cut) parity.fill(0);
+    for (let k = 0; k < indices.length; k += 3) {
+      const a = indices[k] * 6,
+        b = indices[k + 1] * 6,
+        c = indices[k + 2] * 6;
+      const ax = v[a],
+        ay = v[a + 1],
+        bx = v[b],
+        by = v[b + 1],
+        cx = v[c],
+        cy = v[c + 1];
+      const x0 = Math.max(0, Math.ceil(Math.min(ax, bx, cx))),
+        x1 = Math.min(w - 1, Math.floor(Math.max(ax, bx, cx)));
+      const y0 = Math.max(0, Math.ceil(Math.min(ay, by, cy))),
+        y1 = Math.min(h - 1, Math.floor(Math.max(ay, by, cy)));
+      const det = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+      if (Math.abs(det) < 1e-7) continue;
+      const ux = (cy - ay) / det,
+        uy = (ax - cx) / det,
+        vx = (ay - by) / det,
+        vy = (bx - ax) / det;
+      for (let y = y0; y <= y1; y++)
+        for (let x = x0; x <= x1; x++) {
+          const beta = (x - ax) * ux + (y - ay) * uy,
+            gamma = (x - ax) * vx + (y - ay) * vy;
+          const alpha = 1 - beta - gamma;
+          if (beta < 0 || gamma < 0 || alpha < 0) continue;
+          if (clip && alpha * clip[a / 6] + beta * clip[b / 6] + gamma * clip[c / 6] < 0) continue;
+          const i = y * w + x;
+          const depth = alpha * v[a + 2] + beta * v[b + 2] + gamma * v[c + 2];
+          if (cut && depth > cutDepth(plane, x, y)) {
+            parity[i] ^= 1;
+            continue;
+          }
+          if (depth <= z[i]) continue;
+          z[i] = depth;
+          material[i] = id;
+          for (let q = 0; q < 3; q++)
+            normals[i * 3 + q] = alpha * v[a + 3 + q] + beta * v[b + 3 + q] + gamma * v[c + 3 + q];
+        }
+    }
+    // For each closed volume, an odd number of intersections ahead of
+    // the plane means that the plane cuts through tissue at this pixel.
+    if (cut)
+      for (let i = 0; i < parity.length; i++)
+        if (parity[i]) {
+          const depth = cutDepth(plane, i % w, Math.floor(i / w));
+          if (depth < z[i] - 0.001) continue;
+          z[i] = depth;
+          material[i] = id;
+          normals[i * 3] = plane.nx;
+          normals[i * 3 + 1] = plane.ny;
+          normals[i * 3 + 2] = plane.nz;
+        }
+  }
+  return { z, normals, material };
+}
+
+// A spiral of depth samples estimates the ambient light occluded by folds,
+// adjacent organs and vessels. Store offsets once per size, in screen units.
+function kernel(w, h) {
+  const radius = Math.min(w, h) * 0.08;
+  return Array.from({ length: 60 }, (_, i) => {
+    const t = i * 2.399963,
+      d = 2 + radius * ((i + 0.5) / 60) ** 1.65;
+    const dx = Math.round(Math.cos(t) * d),
+      dy = Math.round(Math.sin(t) * d);
+    return { dx, dy, offset: dy * w + dx, r2: dx * dx + dy * dy };
+  });
+}
+
+// A fine, repeatable print grain and gentle pigment washes break up large
+// featureless surfaces. These effects are for the thumbnail illustrations only.
+function grain(x, y) {
+  let seed = Math.imul(x, 1597334677) ^ Math.imul(y, 3812015801);
+  seed = Math.imul(seed ^ (seed >>> 16), 2246822519);
+  return ((seed ^ (seed >>> 13)) >>> 0) / 4294967296 - 0.5;
+}
+
+function wash(x, y) {
+  const ix = Math.floor(x),
+    iy = Math.floor(y);
+  const u = x - ix,
+    v = y - iy,
+    tx = u * u * (3 - 2 * u),
+    ty = v * v * (3 - 2 * v);
+  return (
+    (1 - ty) * ((1 - tx) * grain(ix, iy) + tx * grain(ix + 1, iy)) +
+    ty * ((1 - tx) * grain(ix, iy + 1) + tx * grain(ix + 1, iy + 1))
+  );
+}
+
+function shade(items, w, h, samples) {
+  const { z, normals, material } = raster(items, w, h);
+  const pixels = Buffer.alloc((4 * w * h) / (samples * samples));
+  const taps = kernel(w, h);
+  const radius2 = (Math.min(w, h) * 0.095) ** 2;
+  for (let row = 0; row < h; row += samples)
+    for (let col = 0; col < w; col += samples) {
+      let r = 0,
+        g = 0,
+        b = 0,
+        count = 0;
+      for (let y = row; y < row + samples; y++)
+        for (let x = col; x < col + samples; x++) {
+          const i = y * w + x,
+            d = z[i];
+          if (d === -Infinity) continue;
+          const item = items[material[i]];
+          let nx = normals[i * 3],
+            ny = normals[i * 3 + 1],
+            nz = normals[i * 3 + 2];
+          const inv = (nz < 0 ? -1 : 1) / Math.max(0.00001, Math.sqrt(nx * nx + ny * ny + nz * nz));
+          nx *= inv;
+          ny *= inv;
+          nz *= inv;
+          let occlusion = 0,
+            shadow = 0;
+          for (const { offset, dx, dy, r2 } of taps) {
+            if (x + dx < 0 || x + dx >= w || y + dy < 0 || y + dy >= h) continue;
+            const dz = z[i + offset] - d;
+            const dot = dx * nx + dy * ny + dz * nz;
+            if (dot <= 0 || dz === -Infinity) continue;
+            const dist2 = r2 + dz * dz;
+            occlusion += Math.max(0, dot / Math.sqrt(dist2) - 0.06) / (1 + dist2 / radius2);
+            if (dx < 0 && dy < 0 && dz > 0) shadow += clamp(dz / Math.sqrt(r2) - 0.65);
+          }
+          const occluded = clamp((occlusion * 2.2) / taps.length);
+          const key = clamp(0.46 + 0.54 * (-0.44 * nx - 0.67 * ny + 0.6 * nz));
+          const edge = clamp(0.82 * nx - 0.48 * ny + 0.1 * nz) ** 3;
+          const softbox = clamp(-0.24 * nx - 0.37 * ny + 0.896 * nz) ** 24;
+          const light =
+            (0.28 + 0.84 * key + 0.23 * edge) * (1 - 0.8 * occluded) * (1 - 0.16 * clamp(shadow / 8));
+          const sheen = (35 * softbox + 37 * edge + 19 * (1 - nz) ** 3) * (1 - occluded);
+          const u = x / samples,
+            v = y / samples;
+          let pigmentWash = 0;
+          if (w > 1000) {
+            pigmentWash = 8 * grain(col, row) + 8 * wash(u / 5, v / 5) + 10 * wash(u / 19, v / 19);
+            if (item.tip) {
+              const dx = u - item.tip[0] / samples,
+                dy = v - item.tip[1] / samples;
+              const angle = Math.atan2(dy, dx);
+              pigmentWash += 8 * Math.sin(102 * angle) + 6 * Math.cos(179 * angle) + 9;
+            }
+          }
+          const { rgb } = item;
+          r += rgb[0] * light + sheen + 7 + pigmentWash;
+          g += rgb[1] * light + sheen + 2 + pigmentWash * 0.83;
+          b += rgb[2] * light + sheen + 6 * (1 - key) + pigmentWash * 0.76;
+          count++;
+        }
+      if (!count) continue;
+      const j = 4 * ((row * w) / samples / samples + col / samples);
+      pixels[j] = Math.min(255, Math.round(r / count));
+      pixels[j + 1] = Math.min(255, Math.round(g / count));
+      pixels[j + 2] = Math.min(255, Math.round(b / count));
+      pixels[j + 3] = Math.round((255 * count) / (samples * samples));
+    }
+  return pixels;
+}
+
+const framing = {
+  thorax: { yaw: 11, pitch: 3 },
+  heart: { yaw: -18, pitch: 9, roll: -9 },
+  brain: { yaw: 66, pitch: 22, roll: 3 },
+  abdomen: { yaw: 13, pitch: 11 },
+  pelvis: { yaw: -8, pitch: 17 },
+  'upper-limb': { yaw: 22, pitch: 28, roll: -28 },
+  'lower-limb': { yaw: 62, pitch: 41, roll: 43 },
+};
+
+for (const sex of ['female', 'male']) {
+  const atlas = prepareAtlas(
+    JSON.parse(readFileSync(new URL(sex === 'female' ? 'atlas-female.json' : 'atlas.json', models))),
+  );
+  const files = [];
+  const regions = getRegions(atlas);
+  const render = (name, ids, pose, cover = false) => {
+    if (selected.length && !selected.includes(name)) return;
+    const [w, h, ss] = cover ? [640, 460, 3] : [180, 180, 4];
+    const items = project(atlas, files, ids, w * ss, h * ss, pose);
+    writePNG(name, w, h, shade(items, w * ss, h * ss, ss));
+    console.log(name, items.length, 'meshes');
+  };
+  if (sex === 'female') {
+    const pick = (predicate) =>
+      atlas.parts.filter((p) => p.id.startsWith('HRAF') && predicate(+p.id.slice(4))).map((p) => p.id);
+    render(
+      'lung-roots',
+      pick((n) => (n >= 739 && n <= 765) || (n >= 773 && n <= 808)),
+      { yaw: -16, pitch: 10, roll: 0, fill: 0.86 },
+      true,
+    );
+    render(
+      'cardiac-flow',
+      [...regions.find((r) => r.id === 'heart').elements, ...pick((n) => [733, 735, 738].includes(n))],
+      { yaw: 12, pitch: 18, roll: 0, fill: 0.86 },
+      true,
+    );
+    render(
+      'renal-drainage',
+      pick((n) => n >= 556 && n <= 592),
+      { yaw: -31, pitch: 24, roll: 15, fill: 0.86, kidney: true },
+      true,
+    );
+    render(
+      'pelvic-relations',
+      pick((n) => (n >= 408 && n <= 415) || [425, 426, 432, 433, 435, 436, 437, 438, 441].includes(n)),
+      { yaw: -176, pitch: 28, roll: 0, fill: 0.86 },
+      true,
+    );
+  }
+  for (const region of regions) {
+    // Keep eyes and extraocular muscles in the interactive region, but omit
+    // them from the small brain thumbnail to avoid disconnected silhouettes.
+    const ids =
+      region.id === 'brain'
+        ? region.elements.filter((id) =>
+            ['brain', 'nervous'].includes(atlas.parts.find((p) => p.id === id)?.system),
+          )
+        : region.elements;
+    // Shoulder abduction differs between the two reference poses.
+    const pose =
+      sex === 'female' && region.id === 'upper-limb' ? { yaw: 18, pitch: 12, roll: -5 } : framing[region.id];
+    render(sex + '-' + region.id, ids, pose);
+  }
+}

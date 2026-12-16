@@ -1,134 +1,756 @@
-import {useEffect,useRef} from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import * as T from 'three';
-import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
-import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import {createExplosionLayout} from './explosion-layout';
-import {decodeModelResponse} from './model-download';
-import {PointerTap} from './pointer-tap';
-import {SYSTEMS,type Atlas,type SceneState} from './anatomy';
-interface Props {atlas:Atlas;state:SceneState;onSelect:(id:string)=>void;onProgress:(n:number)=>void;onError:(s:string)=>void}
-export default function AnatomyScene({atlas,state,onSelect,onProgress,onError}:Props){
- const host=useRef<HTMLDivElement>(null),latest=useRef(state),select=useRef(onSelect);
- latest.current=state;select.current=onSelect;
- useEffect(()=>{
-  const el=host.current!;let disposed=false,frame=0,dirty=true,ready=false,lastView='',lastReset=-1,lastIsolate='',layoutKey='',amount=0;
-  let lastState:SceneState|null=null;
-  const abort=new AbortController();
-  let renderer:T.WebGLRenderer;
-  try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}catch{onError('This browser could not start the 3D viewer. Please try a browser with WebGL enabled.');return;}
-  renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<768?1.5:2));renderer.setClearColor('#f2f3f3');renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;el.appendChild(renderer.domElement);
-  renderer.domElement.setAttribute('aria-label','Interactive human anatomy. Drag to orbit, pinch or scroll to zoom, and tap a structure to inspect it.');
-  const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.005,100),controls=new OrbitControls(camera,renderer.domElement);
-  camera.position.set(1.4,1.05,3.6);controls.target.set(0,.85,0);controls.enableDamping=true;controls.dampingFactor=.085;controls.minDistance=.07;controls.maxDistance=40;controls.maxPolarAngle=Math.PI*.96;controls.addEventListener('change',()=>{dirty=true;});
-  const pmrem=new T.PMREMGenerator(renderer),room=new RoomEnvironment(),env=pmrem.fromScene(room,.04);scene.environment=env.texture;room.dispose();pmrem.dispose();
-  scene.add(new T.HemisphereLight(0xffffff,0xa7acb2,1.05));
-  const key=new T.DirectionalLight(0xfffaf4,2.3);key.position.set(-2,4,3);scene.add(key);
-  const rim=new T.DirectionalLight(0xe9f0ff,1.8);rim.position.set(2,2,-3);scene.add(rim);
-  const ground=new T.Mesh(new T.CircleGeometry(30,96),new T.MeshStandardMaterial({color:0xd5d9dc,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.019;scene.add(ground);
-  const platform=new T.Mesh(new T.CylinderGeometry(.68,.7,.028,100),new T.MeshStandardMaterial({color:0xeeeeec,metalness:.12,roughness:.67}));platform.position.y=-.016;scene.add(platform);
-  const ring=new T.Mesh(new T.RingGeometry(.63,.632,128),new T.MeshBasicMaterial({color:0x8c969f,transparent:true,opacity:.4,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.001;scene.add(ring);
-  const innerRing=new T.Mesh(new T.RingGeometry(.55,.551,128),new T.MeshBasicMaterial({color:0xa4aeb8,transparent:true,opacity:.16,side:T.DoubleSide}));innerRing.rotation.x=-Math.PI/2;innerRing.position.y=.001;scene.add(innerRing);
-  const width=T.MathUtils.ceilPowerOfTwo(atlas.parts.length),data=new Float32Array(width*4),partTexture=new T.DataTexture(data,width,1,T.RGBAFormat,T.FloatType);partTexture.needsUpdate=true;
-  const selectedData=new Uint8Array(width*4),selectionTexture=new T.DataTexture(selectedData,width,1);selectionTexture.needsUpdate=true;
-  const materials:T.Material[]=[],geometries:T.BufferGeometry[]=[],pickers:(T.Mesh|undefined)[]=[],centers=atlas.parts.map(p=>new T.Vector3().fromArray(p.bounds[0]).add(new T.Vector3().fromArray(p.bounds[1])).multiplyScalar(.5));
-  const offsets:T.Vector3[]=[],bounds=atlas.parts.map(p=>new T.Box3(new T.Vector3().fromArray(p.bounds[0]),new T.Vector3().fromArray(p.bounds[1])));
-  let packingWidth=1,packingHeight=1;
-  const markerPositions=new Float32Array(atlas.parts.length*3),markerGeometry=new T.BufferGeometry();markerGeometry.setAttribute('position',new T.BufferAttribute(markerPositions,3));
-  const markerMaterial=new T.PointsMaterial({color:0x64748b,size:5,sizeAttenuation:false,transparent:true,opacity:.72,depthTest:false});
-  markerMaterial.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif (distance(gl_PointCoord, vec2(0.5)) > 0.5) discard;');};
-  const markers=new T.Points(markerGeometry,markerMaterial);markers.frustumCulled=false;markers.renderOrder=10;markers.visible=false;scene.add(markers);
-  const hover=document.createElement('div');hover.className='part-hover';hover.setAttribute('role','tooltip');hover.hidden=true;el.appendChild(hover);
-  type Target={index:number;x:number;y:number;left:number;right:number;top:number;bottom:number};let targets:Target[]=[];
-  const projected=new T.Vector3();
-  const findTarget=(x:number,y:number,radius:number)=>{
-   let best=-1,score=Infinity;
-   for(const t of targets){const dx=Math.max(t.left-x,0,x-t.right),dy=Math.max(t.top-y,0,y-t.bottom),distance=Math.hypot(dx,dy);if(distance>radius)continue;const candidate=distance+Math.hypot(t.x-x,t.y-y)*.025;if(candidate<score){score=candidate;best=t.index;}}
-   return best;
-  };
-  const materialFor=(system:string)=>{
-   const m=new T.MeshStandardMaterial({color:SYSTEMS.find(s=>s.id===system)?.color??'#aebbb8',metalness:.08,roughness:.53,side:T.DoubleSide,transparent:system==='integumentary',opacity:system==='integumentary'?.1:1,depthWrite:system!=='integumentary'});
-   m.onBeforeCompile=shader=>{
-    shader.uniforms.partState={value:partTexture};shader.uniforms.selectionState={value:selectionTexture};shader.uniforms.stateWidth={value:width};
-    shader.vertexShader='attribute float partIndex; uniform sampler2D partState; uniform sampler2D selectionState; uniform float stateWidth; varying float partVisible; varying float partSelected;\n'+shader.vertexShader;
-    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvec2 stateUv = vec2((partIndex + 0.5) / stateWidth, 0.5); vec4 state = texture2D(partState, stateUv); transformed += state.xyz; partVisible = state.w; partSelected = texture2D(selectionState, stateUv).r;');
-    shader.fragmentShader='varying float partVisible; varying float partSelected;\n'+shader.fragmentShader;
-    shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif (partVisible < 0.5) discard;');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.85, 0.78), partSelected * 0.75);');
-   };materials.push(m);return m;
-  };
-  const mats=new Map(SYSTEMS.map(s=>[s.id,materialFor(s.id)]));
-  let loaded=0;
-  const loadChunk=async(ci:number)=>{
-   const chunk=atlas.chunks[ci],compressed=!!chunk.gzip&&typeof DecompressionStream!=='undefined';const response=await fetch(compressed?chunk.gzip!:chunk.url,{signal:abort.signal});const buffer=await decodeModelResponse(response,chunk.bytes,compressed);if(disposed)return;
-   const groups=new Map<string,T.BufferGeometry[]>();
-   atlas.parts.forEach((p,i)=>{
-    if(p.chunk!==ci)return;
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(buffer,p.positions,p.vertexCount*3),3));
-    // GPU normalized signed-short normals keep the complete atlas compact in memory.
-    g.setAttribute('normal',new T.BufferAttribute(new Int16Array(buffer,p.normals,p.vertexCount*3),3,true));g.setIndex(new T.BufferAttribute(new Uint32Array(buffer,p.indices,p.indexCount),1));
-    g.boundingBox=bounds[i].clone();g.computeBoundingSphere();const pick=new T.Mesh(g);pick.matrixAutoUpdate=false;pickers[i]=pick;geometries.push(g);
-    g.setAttribute('partIndex',new T.BufferAttribute(new Float32Array(p.vertexCount).fill(i),1));
-    const list=groups.get(p.system)??[];list.push(g);groups.set(p.system,list);
-   });
-   groups.forEach((gs,system)=>{const geometry=mergeGeometries(gs,false);if(!geometry)throw new Error('Could not assemble anatomy geometry.');geometries.push(geometry);const mesh=new T.Mesh(geometry,mats.get(system as never));mesh.frustumCulled=false;scene.add(mesh);});
-   lastState=null;loaded++;onProgress(Math.round(loaded/atlas.chunks.length*100));dirty=true;
-  };
-  (async()=>{try{let cursor=0;await Promise.all(Array.from({length:3},async()=>{while(cursor<atlas.chunks.length){const i=cursor++;await loadChunk(i);}}));if(!disposed){ready=true;dirty=true;}}catch(e){if(!disposed)onError(e instanceof Error?e.message:'Could not load the anatomy.');}})();
-  const fit=(view:string,extent=0)=>{
-   const aspect=camera.aspect,mobile=el.clientWidth<768,normalDistance=mobile?Math.max(4.5,1.8*el.clientHeight/Math.max(160,el.clientHeight-350)/(2*Math.tan(T.MathUtils.degToRad(camera.fov/2)))):4;
-   const reservedHeight=mobile?350:270;const availableAspect=Math.max(.35,(el.clientWidth-(mobile?40:340))/Math.max(160,el.clientHeight-reservedHeight));const atlasDistance=Math.max(packingHeight,packingWidth/availableAspect)/(2*Math.tan(T.MathUtils.degToRad(camera.fov/2)))*(el.clientHeight/Math.max(160,el.clientHeight-reservedHeight))*1.08;
-   const distance=T.MathUtils.lerp(normalDistance,Math.max(.2,atlasDistance),extent);if(extent>.8)view='front';
-   const direction=view==='front'?new T.Vector3(0,.02,1):view==='back'?new T.Vector3(0,.02,-1):view==='side'?new T.Vector3(1,.02,0):new T.Vector3(.35,.06,1).normalize();
-   controls.target.set(extent>.1&&el.clientWidth>767?-packingWidth*.12:0,extent>.1||mobile?.85:.68,0);camera.position.copy(controls.target).addScaledVector(direction,distance);controls.update();dirty=true;
-  };
-  const resize=()=>{layoutKey='';lastState=null;renderer.setPixelRatio(Math.min(devicePixelRatio,el.clientWidth<768||el.clientHeight<600?1.5:2));camera.aspect=el.clientWidth/el.clientHeight;camera.updateProjectionMatrix();renderer.setSize(el.clientWidth,el.clientHeight);fit(latest.current.view,amount);};const observer=new ResizeObserver(resize);observer.observe(el);
-  const raycaster=new T.Raycaster(),pointer=new T.Vector2(),tap=new PointerTap(),worldBox=new T.Box3(),hitPoint=new T.Vector3();
-  const down=(e:PointerEvent)=>{hover.hidden=true;tap.down(e.pointerId,e.clientX,e.clientY,e.pointerType==='touch'?12:5);};
-  const move=(e:PointerEvent)=>{tap.move(e.pointerId,e.clientX,e.clientY);if(e.buttons||amount<.5||e.pointerType==='touch'){hover.hidden=true;return;}const rect=el.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,index=findTarget(x,y,12);hover.hidden=index<0;renderer.domElement.style.cursor=index<0?'grab':'pointer';if(index>=0){hover.textContent=atlas.parts[index].name;hover.style.left=`${Math.max(8,Math.min(x+14,el.clientWidth-260))}px`;hover.style.top=`${Math.max(8,Math.min(y+18,el.clientHeight-55))}px`;}};
-  const cancel=(e:PointerEvent)=>tap.cancel(e.pointerId);
-  const up=(e:PointerEvent)=>{
-   const validTap=tap.up(e.pointerId,e.clientX,e.clientY);if(!validTap||!ready)return;const rect=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);raycaster.setFromCamera(pointer,camera);
-   let nearest=Infinity,found=-1;const hasSolid=atlas.parts.some((p,i)=>p.system!=='integumentary'&&data[i*4+3]>.5);
-   pickers.forEach((mesh,i)=>{if(!mesh||data[i*4+3]<.5||(hasSolid&&atlas.parts[i].system==='integumentary'))return;worldBox.copy(bounds[i]).translate(mesh.position);if(!raycaster.ray.intersectBox(worldBox,hitPoint))return;const hits=raycaster.intersectObject(mesh,false);if(hits[0]&&hits[0].distance<nearest){nearest=hits[0].distance;found=i;}});
-   if(found<0&&amount>.45)found=findTarget(e.clientX-rect.left,e.clientY-rect.top,e.pointerType==='touch'?24:16);if(found>=0){hover.hidden=true;select.current(atlas.parts[found].id);}
-  };
-  renderer.domElement.addEventListener('pointerdown',down);renderer.domElement.addEventListener('pointermove',move);renderer.domElement.addEventListener('pointerup',up);renderer.domElement.addEventListener('pointercancel',cancel);
-  const clock=new T.Clock();let lastExtent=-1;
-  const animate=()=>{
-   if(disposed)return;frame=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),s=latest.current;
-   const changed=lastState?.visible!==s.visible||lastState?.selected!==s.selected||lastState?.isolate!==s.isolate;
-   const moving=Math.abs(amount-s.explode)>.0001;
-   if(moving){amount=T.MathUtils.damp(amount,s.explode,8,dt);dirty=true;}
-   if(changed||moving||lastExtent<0){
-    const visible=new Set(s.visible),selection=new Set(s.selected);
-    const visibleParts=atlas.parts.filter(p=>s.isolate?selection.has(p.id):visible.has(p.system)||selection.has(p.id));
-    const nextLayoutKey=visibleParts.map(p=>p.id).join(',')+':'+camera.aspect.toFixed(3);
-    if(nextLayoutKey!==layoutKey){const layout=createExplosionLayout(visibleParts,camera.aspect);packingWidth=layout.width;packingHeight=layout.height;atlas.parts.forEach((p,i)=>{const cell=layout.cells.get(p.id);offsets[i]=cell?new T.Vector3(cell.x,cell.y+.85,0):centers[i].clone();});layoutKey=nextLayoutKey;if(amount>.05&&!s.isolate)fit(s.view,Math.max(0,(amount-.3)/.7));}
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { createExplosionLayout } from './explosion-layout';
+import { decodeModelResponse } from './model-download';
+import { PointerTap } from './pointer-tap';
+import { Navigation, type Insets } from './scene-math';
+import { SYSTEMS, type Atlas, type SceneState, type SystemId } from './anatomy';
+import { displayName } from './discovery';
 
-    atlas.parts.forEach((p,i)=>{
-     const c=centers[i],destination=offsets[i];let dx=0,dy=0,dz=0;
-     if(amount<=.45){const t=amount/.45;const group=SYSTEMS.findIndex(sys=>sys.id===p.system);const angle=group/SYSTEMS.length*Math.PI*2;dx=Math.sin(angle)*t*.48;dy=(c.y-.85)*t*.28;dz=Math.cos(angle)*t*.48;}
-     else {const t=(amount-.45)/.55,group=SYSTEMS.findIndex(sys=>sys.id===p.system),angle=group/SYSTEMS.length*Math.PI*2;dx=T.MathUtils.lerp(Math.sin(angle)*.48,destination.x-c.x,t);dy=T.MathUtils.lerp((c.y-.85)*.28,destination.y-c.y,t);dz=T.MathUtils.lerp(Math.cos(angle)*.48,-c.z,t);}
-     const selected=selection.has(p.id);data.set([dx,dy,dz,(s.isolate?selected:visible.has(p.system)||selected)?1:0],i*4);selectedData[i*4]=selected?255:0;
-     markerPositions.set(data[i*4+3]>.5?[c.x+dx,c.y+dy,c.z+dz]:[10000,10000,10000],i*3);const mesh=pickers[i];if(mesh){mesh.position.set(dx,dy,dz);mesh.updateMatrix();mesh.updateMatrixWorld(true);}
-    });partTexture.needsUpdate=true;selectionTexture.needsUpdate=true;markerGeometry.attributes.position.needsUpdate=true;lastState=s;lastExtent=amount;dirty=true;
-   }
-   if(s.view!==lastView||s.reset!==lastReset){fit(s.view,amount);lastView=s.view;lastReset=s.reset;}
-   if(moving&&!s.isolate)fit(amount>.5?'front':s.view,Math.max(0,(amount-.3)/.7));
-   const isolateKey=s.isolate?s.selected.join(',')+':'+s.reset+':'+s.inspectorOpen+':'+camera.aspect:'';
-   if(isolateKey!==lastIsolate||(s.isolate&&moving)){
-    if(s.isolate){const box=new T.Box3();atlas.parts.forEach((p,i)=>{if(s.selected.includes(p.id))box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});
-     if(!box.isEmpty()){const center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());const w=el.clientWidth,h=el.clientHeight,mobile=w<768,landscape=w>h&&h<=600;let left=20,right=w-20,top=mobile?175:110,bottom=h-170;if(s.inspectorOpen){if(landscape){right=w-335;top=100;bottom=h-125;}else if(mobile){const sheet=document.querySelector('.detail-sheet')?.getBoundingClientRect(),header=document.querySelector('.identity')?.getBoundingClientRect();top=(header?.bottom??94)+16;bottom=(sheet?.top??h*.58-139)-16;}else{right=w-370;left=w>1100?285:25;}}const availableWidth=Math.max(150,right-left),availableHeight=Math.max(40,bottom-top);camera.setViewOffset(w,h,w/2-(left+right)/2,h/2-(top+bottom)/2,w,h);const distance=Math.max(.07,Math.max(size.y*h/availableHeight,size.x*w/availableWidth/camera.aspect,size.z)/(2*Math.tan(T.MathUtils.degToRad(camera.fov/2)))*1.35);controls.maxDistance=Math.max(40,distance*2);controls.target.copy(center);camera.position.copy(center).add(new T.Vector3(.2,.1,1).normalize().multiplyScalar(distance));controls.update();dirty=true;}
-    }else if(lastIsolate){camera.clearViewOffset();fit(s.view,amount);}
-    lastIsolate=isolateKey;
-   }
-   controls.enableRotate=amount<.8;controls.mouseButtons.LEFT=amount<.8?T.MOUSE.ROTATE:T.MOUSE.PAN;controls.touches.ONE=amount<.8?T.TOUCH.ROTATE:T.TOUCH.PAN;ground.visible=platform.visible=ring.visible=innerRing.visible=amount<.5&&!s.isolate;markers.visible=amount>.75;controls.autoRotate=s.rotate&&!s.isolate&&amount<.4;controls.autoRotateSpeed=.65;controls.update();if(controls.autoRotate)dirty=true;
-   if(dirty){renderer.render(scene,camera);targets=[];if(amount>.45){const hasSolid=atlas.parts.some((p,i)=>p.system!=='integumentary'&&data[i*4+3]>.5);atlas.parts.forEach((p,i)=>{if(data[i*4+3]<.5||(hasSolid&&p.system==='integumentary'))return;let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;for(let corner=0;corner<8;corner++){projected.set(p.bounds[(corner&1)?1:0][0]+data[i*4],p.bounds[(corner&2)?1:0][1]+data[i*4+1],p.bounds[(corner&4)?1:0][2]+data[i*4+2]).project(camera);const x=(projected.x+1)*el.clientWidth/2,y=(1-projected.y)*el.clientHeight/2;left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);}projected.copy(centers[i]).add(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])).project(camera);if(projected.z< -1||projected.z>1)return;targets.push({index:i,x:(projected.x+1)*el.clientWidth/2,y:(1-projected.y)*el.clientHeight/2,left,right,top,bottom});});}dirty=false;}
+interface Props {
+  atlas: Atlas;
+  state: SceneState;
+  framing?: Insets;
+  onSelect: (id: string) => void;
+  onDirection?: (x: number, y: number, z: number) => void;
+  onProgress: (n: number) => void;
+  onError: (s: string) => void;
+}
 
-  };animate();
-  const contextLost=(e:Event)=>{e.preventDefault();onError('The 3D session was paused by your device. Reload to continue.');};renderer.domElement.addEventListener('webglcontextlost',contextLost);
-  return()=>{disposed=true;abort.abort();cancelAnimationFrame(frame);observer.disconnect();controls.dispose();geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());scene.traverse(o=>{if(o instanceof T.Mesh&&!geometries.includes(o.geometry)){o.geometry.dispose();const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose());}});env.dispose();partTexture.dispose();selectionTexture.dispose();markerGeometry.dispose();markerMaterial.dispose();hover.remove();renderer.dispose();renderer.domElement.remove();};
- },[atlas]);
- return <div className="scene" ref={host}/>;
+const palette: Partial<Record<SystemId, string>> = {
+  skeletal: '#eee0c1',
+  muscular: '#a64336',
+  cardiac: '#a63432',
+  arterial: '#bd3a31',
+  venous: '#376389',
+  respiratory: '#c78985',
+  integumentary: '#ba886b',
+  connective: '#b0baaf',
+  'donor-muscle': '#ab564b',
+};
+const neutral = new T.Color('#aba69d');
+const selectedColor = new T.Color('#009c8d');
+const emptyInsets: Insets = { left: 0, right: 0, top: 0, bottom: 0 };
+
+// Shadows fade to transparent paper rather than ending at an opaque floor.
+function contactShadow() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const context = canvas.getContext('2d')!;
+  const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gradient.addColorStop(0, 'rgba(53,33,25,.35)');
+  gradient.addColorStop(0.48, 'rgba(61,40,28,.12)');
+  gradient.addColorStop(1, 'rgba(61,40,28,0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 128, 128);
+  const texture = new T.CanvasTexture(canvas);
+  texture.colorSpace = T.SRGBColorSpace;
+  const mesh = new T.Mesh(
+    new T.PlaneGeometry(0.9, 0.52),
+    new T.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, toneMapped: false }),
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.set(0, -0.003, 0.04);
+  return mesh;
+}
+
+function makeMaterial(id: SystemId, color: string, partState: T.DataTexture, selectionState: T.DataTexture) {
+  const skin = id === 'integumentary';
+  const material = new T.MeshStandardMaterial({
+    color: palette[id] ?? color,
+    roughness: 0.62,
+    metalness: 0,
+    envMapIntensity: 0.42,
+    side: T.DoubleSide,
+    transparent: skin,
+    opacity: skin ? 0.09 : 1,
+    depthWrite: !skin,
+  });
+  // The atlas is batched by system. Per-part transforms, visibility and marking
+  // stay independent, so moving a highlight never changes the exercise scene.
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, {
+      partState: { value: partState },
+      selectionState: { value: selectionState },
+      stateWidth: { value: partState.image.width },
+      selectedColor: { value: selectedColor },
+    });
+    shader.vertexShader =
+      `
+      attribute float partIndex;
+      uniform sampler2D partState;
+      uniform sampler2D selectionState;
+      uniform float stateWidth;
+      varying float partSelected;
+    ` + shader.vertexShader;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <begin_vertex>',
+        `
+      #include <begin_vertex>
+      vec2 stateUv=vec2((partIndex+0.5)/stateWidth,0.5);
+      vec4 part=texture2D(partState,stateUv);
+      transformed+=part.xyz;
+      partSelected=texture2D(selectionState,stateUv).r;
+    `,
+      )
+      .replace(
+        '#include <project_vertex>',
+        `
+      #include <project_vertex>
+      if(part.w<0.5) gl_Position=vec4(2.0,2.0,2.0,1.0);
+    `,
+      );
+    shader.fragmentShader =
+      'varying float partSelected; uniform vec3 selectedColor;\n' + shader.fragmentShader;
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <color_fragment>',
+        `
+      #include <color_fragment>
+      diffuseColor.rgb=mix(diffuseColor.rgb,selectedColor,partSelected);
+      diffuseColor.a=max(diffuseColor.a,partSelected*0.68);
+    `,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `
+      #include <emissivemap_fragment>
+      totalEmissiveRadiance+=selectedColor*partSelected*0.17;
+    `,
+      );
+  };
+  return material;
+}
+
+// Only used for a focused structure still surrounded by its neighbors. Mark
+// its already visible pixels first, then hatch hidden pixels exactly once.
+// Both passes share the batch's buffers. Neither participates in picking.
+function focusPass(selection: T.DataTexture, mask: boolean) {
+  const material = new T.ShaderMaterial({
+    uniforms: { marks: { value: selection }, width: { value: selection.image.width }, dpr: { value: 1 } },
+    vertexShader: `
+      attribute float partIndex;
+      uniform sampler2D marks;
+      uniform float width;
+      void main() {
+        float selected=texture2D(marks,vec2((partIndex+.5)/width,.5)).r;
+        vec4 eye=modelViewMatrix*vec4(position,1.);
+        gl_Position=selected>.5 ? projectionMatrix*eye : vec4(2.,2.,2.,1.);
+      }
+    `,
+    fragmentShader: `
+      uniform float dpr;
+      void main() {
+        float diagonal=mod((gl_FragCoord.x-gl_FragCoord.y)/dpr,7.);
+        float stripe=1.-smoothstep(1.,2.2,abs(diagonal-3.5));
+        gl_FragColor=vec4(.025,.68,.61,.16+.44*stripe);
+      }
+    `,
+    transparent: true,
+    side: T.DoubleSide,
+    depthWrite: false,
+    colorWrite: !mask,
+    depthFunc: mask ? T.LessEqualDepth : T.GreaterDepth,
+    stencilWrite: true,
+    stencilRef: mask ? 1 : 0,
+    stencilFunc: mask ? T.AlwaysStencilFunc : T.EqualStencilFunc,
+    stencilZPass: mask ? T.ReplaceStencilOp : T.IncrementStencilOp,
+  });
+  material.forceSinglePass = true;
+  return material;
+}
+
+export default function AnatomyScene(props: Props) {
+  const host = useRef<HTMLDivElement>(null);
+  const latest = useRef(props);
+  const redraw = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
+    latest.current = props;
+    redraw.current?.();
+  });
+  const { atlas } = props;
+  useEffect(() => {
+    const el = host.current!;
+    let renderer: T.WebGLRenderer;
+    try {
+      renderer = new T.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        stencil: true,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      latest.current.onError(
+        'This browser could not start the 3D viewer. Please try a browser with WebGL enabled.',
+      );
+      return;
+    }
+    let disposed = false,
+      ready = false,
+      frame = 0,
+      lastTime = 0,
+      loaded = 0;
+    const abort = new AbortController();
+    const signal = abort.signal;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const nav = new Navigation();
+    const { camera } = nav;
+    const scene = new T.Scene();
+    const canvas = renderer.domElement;
+    renderer.setClearColor(0, 0);
+    renderer.outputColorSpace = T.SRGBColorSpace;
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.94;
+    canvas.setAttribute(
+      'aria-label',
+      'Interactive human anatomy. Drag to orbit, Shift-drag to pan, pinch or scroll to zoom, and tap a structure to inspect it.',
+    );
+    canvas.style.touchAction = 'none';
+    el.appendChild(canvas);
+
+    const pmrem = new T.PMREMGenerator(renderer);
+    const room = new RoomEnvironment();
+    const environment = pmrem.fromScene(room, 0.04);
+    scene.environment = environment.texture;
+    room.dispose();
+    pmrem.dispose();
+    scene.add(new T.HemisphereLight(0xfffaf4, 0xbdb1a4, 1.05));
+    const key = new T.DirectionalLight(0xfff7ea, 2.35);
+    key.position.set(-2.4, 3.3, 4.3);
+    const rim = new T.DirectionalLight(0xe8f2ff, 1.85);
+    rim.position.set(2.8, 2.4, -3.8);
+    const shadow = contactShadow();
+    scene.add(key, rim, shadow);
+
+    const { parts } = atlas;
+    const width = T.MathUtils.ceilPowerOfTwo(parts.length);
+    const data = new Float32Array(width * 4);
+    const selectedData = new Uint8Array(width * 4);
+    const partTexture = new T.DataTexture(data, width, 1, T.RGBAFormat, T.FloatType);
+    const selectionTexture = new T.DataTexture(selectedData, width, 1);
+    const materials = new Map(
+      SYSTEMS.map((system) => [
+        system.id,
+        makeMaterial(system.id, system.color, partTexture, selectionTexture),
+      ]),
+    );
+    const normalColors = new Map([...materials].map(([id, m]) => [id, m.color.clone()]));
+    const geometries: T.BufferGeometry[] = [];
+    const maskMaterial = focusPass(selectionTexture, true);
+    const hatchMaterial = focusPass(selectionTexture, false);
+    const batches: { indices: number[]; mesh: T.Mesh; mask: T.Mesh; hatch: T.Mesh }[] = [];
+    const pickingMaterial = new T.MeshBasicMaterial({ side: T.DoubleSide });
+    const pickers: (T.Mesh | undefined)[] = [];
+    const bounds = parts.map(
+      (p) => new T.Box3(new T.Vector3().fromArray(p.bounds[0]), new T.Vector3().fromArray(p.bounds[1])),
+    );
+    const translated = bounds.map((b) => b.clone());
+    const byId = new Map(parts.map((p, i) => [p.id, bounds[i]]));
+    const centers = bounds.map((b) => b.getCenter(new T.Vector3()));
+    const offsets = centers.map((c) => c.clone());
+    const spread = parts.map((p, i) => {
+      const angle = (SYSTEMS.findIndex((s) => s.id === p.system) / SYSTEMS.length) * Math.PI * 2;
+      return new T.Vector3(Math.sin(angle) * 0.48, (centers[i].y - 0.85) * 0.28, Math.cos(angle) * 0.48);
+    });
+    const markersGeometry = new T.BufferGeometry();
+    const markerPositions = new Float32Array(parts.length * 3);
+    markersGeometry.setAttribute('position', new T.BufferAttribute(markerPositions, 3));
+    const markerMaterial = new T.PointsMaterial({
+      color: 0x52706d,
+      size: 5,
+      sizeAttenuation: false,
+      transparent: true,
+      opacity: 0.68,
+      depthTest: false,
+    });
+    markerMaterial.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <clipping_planes_fragment>',
+        '#include <clipping_planes_fragment>\nif(distance(gl_PointCoord,vec2(.5))>.5) discard;',
+      );
+    };
+    const markers = new T.Points(markersGeometry, markerMaterial);
+    markers.frustumCulled = false;
+    markers.renderOrder = 10;
+    scene.add(markers);
+
+    function requestDraw() {
+      if (!disposed && !frame) frame = requestAnimationFrame(draw);
+    }
+    redraw.current = requestDraw;
+
+    let lastParts: SceneState | undefined;
+    async function loadChunk(ci: number) {
+      const chunk = atlas.chunks[ci];
+      const compressed = !!chunk.gzip && typeof DecompressionStream !== 'undefined';
+      const response = await fetch(compressed ? chunk.gzip! : chunk.url, { signal });
+      const buffer = await decodeModelResponse(response, chunk.bytes, compressed);
+      if (disposed || latest.current.atlas !== atlas) return;
+      const groups = new Map<SystemId, number[]>();
+      parts.forEach((p, i) => {
+        if (p.chunk !== ci) return;
+        const g = new T.BufferGeometry();
+        g.setAttribute(
+          'position',
+          new T.BufferAttribute(new Float32Array(buffer, p.positions, p.vertexCount * 3), 3),
+        );
+        g.setAttribute(
+          'normal',
+          new T.BufferAttribute(new Int16Array(buffer, p.normals, p.vertexCount * 3), 3, true),
+        );
+        g.setAttribute('partIndex', new T.BufferAttribute(new Float32Array(p.vertexCount).fill(i), 1));
+        g.setIndex(new T.BufferAttribute(new Uint32Array(buffer, p.indices, p.indexCount), 1));
+        g.boundingBox = bounds[i].clone();
+        g.computeBoundingSphere();
+        const picker = new T.Mesh(g, pickingMaterial);
+        picker.matrixAutoUpdate = false;
+        pickers[i] = picker;
+        geometries.push(g);
+        const group = groups.get(p.system) ?? [];
+        group.push(i);
+        groups.set(p.system, group);
+      });
+      for (const [system, indices] of groups) {
+        const geometry = mergeGeometries(
+          indices.map((i) => pickers[i]!.geometry),
+          false,
+        );
+        if (!geometry) throw new Error('Could not assemble anatomy geometry.');
+        geometries.push(geometry);
+        const mesh = new T.Mesh(geometry, materials.get(system));
+        const mask = new T.Mesh(geometry, maskMaterial),
+          hatch = new T.Mesh(geometry, hatchMaterial);
+        mask.renderOrder = 1;
+        hatch.renderOrder = 2;
+        mesh.frustumCulled = mask.frustumCulled = hatch.frustumCulled = false;
+        batches.push({ mesh, mask, hatch, indices });
+        scene.add(mesh, mask, hatch);
+      }
+      lastParts = undefined;
+      loaded++;
+      latest.current.onProgress(Math.round((loaded / atlas.chunks.length) * 100));
+      requestDraw();
+    }
+    (async () => {
+      try {
+        let cursor = 0;
+        await Promise.all(
+          Array.from({ length: 3 }, async () => {
+            while (!disposed && cursor < atlas.chunks.length) await loadChunk(cursor++);
+          }),
+        );
+        ready = true;
+        requestDraw();
+      } catch (error) {
+        if (!disposed)
+          latest.current.onError(error instanceof Error ? error.message : 'Could not load the anatomy.');
+      }
+    })();
+
+    let amount = 0,
+      hasSolid = false,
+      visibleIndices: number[] = [];
+    const delta = new T.Vector3();
+    function updateParts(s: SceneState, repack: boolean) {
+      const only = s.only ? new Set(s.only) : null;
+      const hidden = new Set(s.hidden);
+      const selection = new Set(s.selected);
+      const systems = new Set(s.visible);
+      visibleIndices = [];
+      parts.forEach((p, i) => {
+        const shown = s.isolate
+          ? selection.has(p.id)
+          : !hidden.has(p.id) && (only ? only.has(p.id) : selection.has(p.id) || systems.has(p.system));
+        data[i * 4 + 3] = shown ? 1 : 0;
+        selectedData[i * 4] = shown && selection.has(p.id) ? 255 : 0;
+        if (shown) visibleIndices.push(i);
+      });
+      hasSolid = visibleIndices.some((i) => parts[i].system !== 'integumentary');
+      nav.setVisible(
+        visibleIndices
+          .filter((i) => !hasSolid || parts[i].system !== 'integumentary')
+          .map((i) => translated[i]),
+      );
+      if (repack) {
+        const layout = createExplosionLayout(
+          visibleIndices.map((i) => parts[i]),
+          nav.aspect,
+        );
+        for (const i of visibleIndices) {
+          const cell = layout.cells.get(parts[i].id)!;
+          offsets[i].set(cell.x, cell.y + 0.85, 0).sub(centers[i]);
+        }
+      }
+      for (const [id, material] of materials) {
+        material.color.copy(s.monochrome ? neutral : normalColors.get(id)!);
+        if (id === 'integumentary') material.opacity = hasSolid ? 0.09 : 0.88;
+      }
+      const showHidden = s.focus?.length && !s.hideHints && !s.monochrome && !s.isolate && amount === 0;
+      for (const batch of batches) {
+        batch.mesh.visible = batch.indices.some((i) => data[i * 4 + 3] === 1);
+        batch.mask.visible = batch.hatch.visible =
+          !!showHidden && batch.indices.some((i) => selectedData[i * 4] > 0);
+      }
+      let count = 0;
+      for (const i of visibleIndices) {
+        if (amount <= 0.45) delta.copy(spread[i]).multiplyScalar(amount / 0.45);
+        else delta.lerpVectors(spread[i], offsets[i], (amount - 0.45) / 0.55);
+        delta.toArray(data, i * 4);
+        translated[i].copy(bounds[i]).translate(delta);
+        const picker = pickers[i];
+        if (picker) {
+          picker.position.copy(delta);
+          picker.updateMatrix();
+          picker.updateMatrixWorld(true);
+        }
+        if (amount > 0.75) {
+          translated[i].getCenter(delta).toArray(markerPositions, count * 3);
+          count++;
+        }
+      }
+      markers.visible = count > 0;
+      markersGeometry.setDrawRange(0, count);
+      if (count) markersGeometry.attributes.position.needsUpdate = true;
+      shadow.visible =
+        !s.isolate &&
+        !s.only &&
+        !s.focus?.length &&
+        amount < 0.04 &&
+        visibleIndices.some((i) => bounds[i].min.y < 0.04) &&
+        visibleIndices.some((i) => bounds[i].max.y > 1.3);
+      partTexture.needsUpdate = true;
+      selectionTexture.needsUpdate = true;
+      lastParts = s;
+    }
+
+    const raycaster = new T.Raycaster();
+    const pointer = new T.Vector2();
+    const hitPoint = new T.Vector3();
+    const intersections: T.Intersection[] = [];
+    const projected = new T.Vector3();
+    let w = 0,
+      h = 0;
+    // Check nearest bounding boxes first. Distant triangles cannot displace a
+    // closer true hit, and hidden anatomy never competes for a quiz answer.
+    function pick(x: number, y: number, nearby = 0) {
+      if (!ready) return;
+      pointer.set((x / w) * 2 - 1, 1 - (y / h) * 2);
+      raycaster.setFromCamera(pointer, camera);
+      const candidates: { i: number; distance: number }[] = [];
+      let fallback = -1,
+        best = nearby;
+      for (const i of visibleIndices) {
+        if (hasSolid && parts[i].system === 'integumentary') continue;
+        const box = translated[i];
+        if (raycaster.ray.intersectBox(box, hitPoint)) {
+          candidates.push({
+            i,
+            distance: box.containsPoint(camera.position) ? 0 : hitPoint.distanceTo(camera.position),
+          });
+        }
+        if (nearby && amount > 0.45) {
+          box.getCenter(projected).project(camera);
+          const score = Math.hypot(((projected.x - pointer.x) * w) / 2, ((projected.y - pointer.y) * h) / 2);
+          if (score < best && Math.abs(projected.z) <= 1) {
+            best = score;
+            fallback = i;
+          }
+        }
+      }
+      candidates.sort((a, b) => a.distance - b.distance);
+      let nearest = Infinity,
+        index = -1;
+      const point = new T.Vector3();
+      for (const { i, distance } of candidates) {
+        if (distance > nearest) break;
+        intersections.length = 0;
+        raycaster.intersectObject(pickers[i]!, false, intersections);
+        if (intersections.length && intersections[0].distance < nearest) {
+          index = i;
+          point.copy(intersections[0].point);
+          nearest = intersections[0].distance;
+        }
+      }
+      if (index >= 0) return { index, point };
+      if (fallback >= 0) return { index: fallback, point: translated[fallback].getCenter(point) };
+    }
+
+    const hover = document.createElement('div');
+    hover.className = 'part-hover';
+    hover.setAttribute('role', 'tooltip');
+    hover.hidden = true;
+    el.appendChild(hover);
+    let hoverTimer = 0;
+    function hideHover() {
+      window.clearTimeout(hoverTimer);
+      hover.hidden = true;
+    }
+    function position(e: MouseEvent) {
+      const rect = canvas.getBoundingClientRect();
+      return new T.Vector2(e.clientX - rect.left, e.clientY - rect.top);
+    }
+    function showHover(e: PointerEvent) {
+      hideHover();
+      const { state } = latest.current;
+      if (e.pointerType === 'touch' || e.buttons || state.hideHints || state.rotate) return;
+      const { x, y } = position(e);
+      hoverTimer = window.setTimeout(() => {
+        const current = latest.current.state;
+        if (disposed || current.hideHints || current.rotate || touches.size) return;
+        const hit = pick(x, y, 12);
+        if (!hit) return;
+        hover.textContent = displayName(
+          parts[hit.index].name,
+          document.documentElement.lang === 'ar' ? 'ar' : 'en',
+        );
+        hover.hidden = false;
+        hover.style.left = Math.max(8, Math.min(x + 14, w - hover.offsetWidth - 8)) + 'px';
+        hover.style.top =
+          Math.max(8, y + hover.offsetHeight + 25 > h ? y - hover.offsetHeight - 10 : y + 16) + 'px';
+      }, 160);
+    }
+
+    const tap = new PointerTap();
+    const touches = new Map<number, T.Vector2>();
+    const dragStart = new T.Vector2();
+    let dragging = false,
+      panMode = false;
+    let pinch: ReturnType<Navigation['beginPinch']> | undefined;
+    function syncPointers() {
+      pinch = undefined;
+      if (touches.size === 2) {
+        const [a, b] = touches.values();
+        const x = (a.x + b.x) / 2,
+          y = (a.y + b.y) / 2;
+        pinch = nav.beginPinch(x, y, a.distanceTo(b), pick(x, y)?.point);
+      } else if (touches.size === 1) {
+        const [remaining] = touches.values();
+        dragStart.copy(remaining);
+        dragging = false;
+      } else if (!touches.size) {
+        canvas.style.cursor = '';
+      }
+    }
+    function down(e: PointerEvent) {
+      hideHover();
+      canvas.setPointerCapture(e.pointerId);
+      tap.down(e.pointerId, e.clientX, e.clientY, e.pointerType === 'touch' ? 12 : 5);
+      const start = position(e);
+      if (touches.size === 0) {
+        panMode = !!(e.button || e.shiftKey || e.ctrlKey || e.metaKey || latest.current.state.pan);
+      }
+      touches.set(e.pointerId, start);
+      syncPointers();
+      canvas.style.cursor = panMode ? 'move' : 'grabbing';
+    }
+    function move(e: PointerEvent) {
+      const previous = touches.get(e.pointerId);
+      if (!previous) {
+        showHover(e);
+        return;
+      }
+      tap.move(e.pointerId, e.clientX, e.clientY);
+      const current = position(e);
+      // Tolerate the same finger drift as PointerTap. A tap should never
+      // nudge the model out from beneath the user's fingertip.
+      const dx = current.x - previous.x,
+        dy = current.y - previous.y;
+      if (pinch) {
+        const [a, b] = touches.values();
+        const other = previous === a ? b : a;
+        pinch((current.x + other.x) / 2, (current.y + other.y) / 2, current.distanceTo(other));
+      } else if (touches.size === 1) {
+        if (!dragging && current.distanceTo(dragStart) <= (e.pointerType === 'touch' ? 12 : 5)) return;
+        dragging = true;
+        if (panMode || amount > 0.8) nav.pan(dx, dy);
+        else nav.rotate(dx, dy);
+      }
+      previous.copy(current);
+      requestDraw();
+    }
+    function up(e: PointerEvent) {
+      const isTap = tap.up(e.pointerId, e.clientX, e.clientY);
+      touches.delete(e.pointerId);
+      syncPointers();
+      requestDraw();
+      if (!isTap || e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey) return;
+      const { x, y } = position(e);
+      const hit = pick(x, y, e.pointerType === 'touch' ? 24 : 14);
+      if (hit) latest.current.onSelect(parts[hit.index].id);
+    }
+    function cancel(e: PointerEvent) {
+      if (!touches.delete(e.pointerId)) return;
+      tap.cancel(e.pointerId);
+      syncPointers();
+      requestDraw();
+    }
+    const wheelAnchor = new T.Vector2();
+    let wheelTime = -Infinity,
+      wheelPoint: T.Vector3 | undefined;
+    function wheel(e: WheelEvent) {
+      if (!e.deltaY) return;
+      e.preventDefault();
+      hideHover();
+      const cursor = position(e);
+      if (e.deltaY < 0 && (e.timeStamp - wheelTime > 180 || wheelAnchor.distanceTo(cursor) > 10)) {
+        wheelPoint = pick(cursor.x, cursor.y)?.point;
+        wheelAnchor.copy(cursor);
+      }
+      wheelTime = e.deltaY < 0 ? e.timeStamp : -Infinity;
+      const pixels = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? h : 1);
+      const scale = Math.exp(T.MathUtils.clamp(pixels * (e.ctrlKey ? 0.009 : 0.0021), -0.5, 0.5));
+      nav.zoom(scale, cursor.x, cursor.y, wheelPoint);
+      requestDraw();
+    }
+    canvas.addEventListener('pointerdown', down, { signal });
+    canvas.addEventListener('pointermove', move, { signal });
+    canvas.addEventListener('pointerup', up, { signal });
+    canvas.addEventListener('pointercancel', cancel, { signal });
+    canvas.addEventListener('lostpointercapture', cancel, { signal });
+    canvas.addEventListener('pointerleave', hideHover, { signal });
+    canvas.addEventListener('wheel', wheel, { passive: false, signal });
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
+    canvas.addEventListener(
+      'webglcontextlost',
+      (e) => {
+        e.preventDefault();
+        latest.current.onError('The 3D session was paused by your device. Reload to continue.');
+      },
+      { signal },
+    );
+
+    let framingKey = '',
+      scopeKey = '',
+      commandKey = latest.current.state.command?.key;
+    let fittedBoxes = bounds;
+    const direction = new T.Vector3();
+    const lastDirection = new T.Vector3();
+    function draw(time: number) {
+      frame = 0;
+      if (disposed || latest.current.atlas !== atlas) return;
+      const dt = T.MathUtils.clamp((time - lastTime) / 1000, 0.001, 0.05);
+      lastTime = time;
+      const { state: s, framing = emptyInsets, onDirection } = latest.current;
+      const { clientWidth, clientHeight } = el;
+      if (!clientWidth || !clientHeight) return;
+      const resized = w !== clientWidth || h !== clientHeight;
+      if (resized) {
+        w = clientWidth;
+        h = clientHeight;
+        renderer.setPixelRatio(Math.min(devicePixelRatio, w < 768 || h < 600 ? 1.5 : 2));
+        hatchMaterial.uniforms.dpr.value = renderer.getPixelRatio();
+        renderer.setSize(w, h, false);
+      }
+      const nextFrame = [w, h, framing.left, framing.right, framing.top, framing.bottom].join(':');
+      const reframe = nextFrame !== framingKey;
+      if (reframe) {
+        nav.resize(w, h, framing);
+        framingKey = nextFrame;
+      }
+      const requested = s.isolate || s.only ? 0 : T.MathUtils.clamp(s.explode, 0, 1);
+      const wasMoving = amount !== requested;
+      const repack = amount === 0 && requested > 0;
+      if (wasMoving) {
+        amount = T.MathUtils.damp(amount, requested, 10, dt);
+        if (s.only || s.isolate || reducedMotion.matches || Math.abs(amount - requested) < 0.0003)
+          amount = requested;
+      }
+      const partsChanged =
+        lastParts?.visible !== s.visible ||
+        lastParts?.selected !== s.selected ||
+        lastParts?.only !== s.only ||
+        lastParts?.hidden !== s.hidden ||
+        lastParts?.isolate !== s.isolate ||
+        lastParts?.monochrome !== s.monochrome ||
+        lastParts?.focus !== s.focus ||
+        lastParts?.hideHints !== s.hideHints;
+      if (partsChanged || wasMoving || (reframe && amount > 0)) {
+        updateParts(s, amount > 0 && (repack || reframe || partsChanged));
+        hideHover();
+      }
+      if (s.hideHints && !hover.hidden) hideHover();
+      if (!touches.size) canvas.style.cursor = s.pan || amount > 0.8 ? 'move' : '';
+
+      // Framing follows the chosen region. Multiple accepted meshes, highlights
+      // and toggled landmarks can all change without moving the learner's view.
+      const focus = s.isolate ? s.selected : s.focus?.length ? s.focus : s.only;
+      const focused = !s.hideHints && !s.isolate && !!s.focus?.length && !!s.selected.length;
+      const kind = focused
+        ? 'context'
+        : s.isolate || s.only
+          ? 'detail'
+          : amount > 0
+            ? 'inventory'
+            : focus
+              ? 'context'
+              : 'body';
+      // Presets and new regions increment reset. A layer switch within the
+      // current region should retain the same orbit, magnification and pan.
+      const targetKey = s.only && !s.isolate && !s.hideHints && !focused ? 'region' : focus?.join(',');
+      const nextKey = [kind, s.view, s.angle, s.reset, targetKey].join(':');
+      const command = s.command?.key !== commandKey ? s.command?.type : undefined;
+      commandKey = s.command?.key;
+      const newScope = nextKey !== scopeKey || command === 'fit';
+      if (reframe || newScope || wasMoving || (amount > 0 && partsChanged)) {
+        const keepPose = reframe && !newScope && !wasMoving && !amount;
+        if (!keepPose) {
+          if (kind === 'inventory') fittedBoxes = visibleIndices.map((i) => translated[i]);
+          else if (focus) fittedBoxes = focus.map((id) => byId.get(id)).filter((b): b is T.Box3 => !!b);
+          else fittedBoxes = visibleIndices.map((i) => bounds[i]);
+          if (!fittedBoxes.length) fittedBoxes = bounds;
+        }
+        nav.fit(fittedBoxes, kind, amount > 0.45 ? 'front' : s.view, amount > 0.45 ? 0 : s.angle, keepPose);
+        scopeKey = nextKey;
+        wheelTime = -Infinity;
+        hideHover();
+      }
+      if (command) {
+        const step = T.MathUtils.degToRad(15);
+        if (command === 'in' || command === 'out') nav.zoom(command === 'in' ? 0.78 : 1 / 0.78);
+        if (command === 'left' || command === 'right') nav.orbit(command === 'left' ? -step : step, 0);
+        if (command === 'up' || command === 'down') nav.orbit(0, command === 'up' ? step : -step);
+      }
+      const spinning = s.rotate && amount < 0.4 && !touches.size;
+      if (spinning) nav.orbit(dt * 0.26, 0);
+      const moving = nav.step(dt, reducedMotion.matches);
+      camera.getWorldDirection(direction).negate();
+      if (onDirection && direction.distanceToSquared(lastDirection) > 1e-12) {
+        onDirection(direction.x, direction.y, direction.z);
+        lastDirection.copy(direction);
+      }
+      renderer.render(scene, camera);
+      if (moving || spinning || amount !== requested) requestDraw();
+    }
+    const observer = new ResizeObserver(requestDraw);
+    observer.observe(el);
+    requestDraw();
+    return () => {
+      disposed = true;
+      redraw.current = null;
+      abort.abort();
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      hideHover();
+      hover.remove();
+      for (const geometry of geometries) geometry.dispose();
+      for (const material of materials.values()) material.dispose();
+      maskMaterial.dispose();
+      hatchMaterial.dispose();
+      pickingMaterial.dispose();
+      shadow.geometry.dispose();
+      shadow.material.map?.dispose();
+      shadow.material.dispose();
+      markersGeometry.dispose();
+      markerMaterial.dispose();
+      environment.dispose();
+      selectionTexture.dispose();
+      partTexture.dispose();
+      renderer.dispose();
+      canvas.remove();
+    };
+  }, [atlas]);
+  return <div className="scene" ref={host} />;
 }

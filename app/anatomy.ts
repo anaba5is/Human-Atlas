@@ -55,8 +55,26 @@ export const edition = (sex:Sex) => EDITIONS.find(e=>e.sex===sex) ?? EDITIONS[0]
 /** Systems a reference body starts with switched off, on top of those left out of
  * DEFAULT_VISIBLE for every body. They stay listed, so a reader can switch them on. */
 export const defaultVisible = (sex:Sex):SystemId[] => {const off=edition(sex).hidden;return DEFAULT_VISIBLE.filter(id=>!off.includes(id));};
-export type View = 'three-quarter'|'front'|'back'|'side';
-export interface SceneState {inspectorOpen?:boolean;explode:number;visible:SystemId[];selected:string[];isolate:boolean;view:View;rotate:boolean;reset:number}
+export type View = 'three-quarter'|'front'|'back'|'side'|'superior'|'inferior';
+export type CameraCommand = 'in'|'out'|'fit'|'left'|'right'|'up'|'down';
+export interface SceneState {
+ inspectorOpen?: boolean;
+ explode: number;
+ visible: SystemId[];
+ selected: string[];
+ isolate: boolean;
+ view: View;
+ rotate: boolean;
+ reset: number;
+ focus?: string[];
+ only?: string[];
+ hidden?: string[];
+ command?: {key:number;type:CameraCommand};
+ angle?: number;
+ monochrome?: boolean;
+ hideHints?: boolean;
+ pan?: boolean;
+}
 export const DEFAULT_VISIBLE:SystemId[] = ['cardiac','sensory','skeletal','muscular','arterial','venous','nervous','brain','respiratory','digestive','urinary','lymphatic','endocrine','reproductive','connective'];
 export const EXPLANATIONS:Record<string,string> = {
  'heart':'A muscular pump in the chest. Its right side sends blood to the lungs; its left side sends blood through the systemic circulation.',
@@ -97,11 +115,11 @@ export const EXPLANATIONS:Record<string,string> = {
  'pectineus':'A short muscle at the top of the inner thigh that both flexes and draws in the hip.',
  'rectus femoris':'The only part of the quadriceps that crosses the hip as well as the knee: it flexes the hip and straightens the knee.',
  'vastus lateralis':'The largest head of the quadriceps, on the outer thigh, straightening the knee.',
- 'vastus medialis':'The inner head of the quadriceps, whose lower fibres help hold the kneecap in its groove.',
+ 'vastus medialis':'The inner head of the quadriceps, whose lower fibers help hold the kneecap in its groove.',
  'vastus intermedius':'The head of the quadriceps lying directly on the front of the femur, beneath the other three.',
  'sartorius':'The longest muscle in the body, running across the thigh from the hip bone to the inner side of the knee.',
  'gracilis':'A strap-like muscle down the inner thigh, drawing the leg inward and helping bend the knee.',
- 'adductor longus':'The most forward of the adductors, drawing the thigh towards the midline.',
+ 'adductor longus':'The most forward of the adductors, drawing the thigh toward the midline.',
  'adductor brevis':'A short adductor lying behind adductor longus.',
  'adductor magnus':'The largest adductor, spanning from the pelvis to nearly the whole length of the femur.',
  'biceps femoris long':'The long head of biceps femoris, one of the hamstrings, extending the hip and bending the knee.',
@@ -125,7 +143,7 @@ export const EXPLANATIONS:Record<string,string> = {
  'temporal bone':'The bone at the side of the skull. It houses the middle and inner ear and carries the joint for the jaw.',
  'occipital bone':'The bone at the back and base of the skull. Its large opening lets the brainstem pass into the spinal canal.',
  'sphenoid bone':'The wing-shaped bone at the base of the skull. It cradles the pituitary gland and forms part of each eye socket.',
- 'ethmoid':'A light bone between the eye sockets. It forms part of the nasal cavity and carries the nerve fibres of smell.',
+ 'ethmoid':'A light bone between the eye sockets. It forms part of the nasal cavity and carries the nerve fibers of smell.',
  'vomer':'The thin bone forming the lower back part of the partition between the two halves of the nose.',
  'maxilla':'The upper jaw bone. It carries the upper teeth and forms the floor of the eye socket and much of the hard palate.',
  'mandible':'The lower jaw, the only freely moving bone of the skull. It carries the lower teeth and hinges at the temporal bone.',
@@ -134,7 +152,7 @@ export const EXPLANATIONS:Record<string,string> = {
  'nasal bone':'One of the paired bones forming the bridge of the nose.',
  'hyoid bone':'A U-shaped bone in the neck that touches no other bone. Slung from muscles and ligaments, it anchors the tongue and the larynx.',
  'major alar cartilage':'The curved cartilage shaping the tip and nostril rim of the nose.',
- 'rib':'One of the curved bones of the chest wall. Ribs run from the thoracic spine towards the sternum, shielding the heart and lungs and moving with each breath.',
+ 'rib':'One of the curved bones of the chest wall. Ribs run from the thoracic spine toward the sternum, shielding the heart and lungs and moving with each breath.',
  'costal cartilage':'The bar of cartilage joining a rib to the sternum. Its springiness lets the chest wall expand during breathing.',
  'clavicle':'The collarbone. It props the shoulder out from the trunk and is the only bony link between the arm and the chest.',
  'scapula':'The shoulder blade. It glides across the back of the ribcage and carries the socket for the head of the humerus.',
@@ -147,7 +165,7 @@ export const EXPLANATIONS:Record<string,string> = {
  'pisiform':'A pea-sized bone sitting on the triquetral, embedded in a wrist tendon.',
  'trapezium':'The wrist bone under the thumb, whose saddle-shaped joint gives the thumb its wide range of movement.',
  'trapezoid':'A small wedge-shaped bone in the second row of the wrist.',
- 'capitate':'The largest wrist bone, sitting at the centre of the second row.',
+ 'capitate':'The largest wrist bone, sitting at the center of the second row.',
  'hamate':'A wrist bone with a hook-shaped process, on the little-finger side of the second row.',
  'calcaneus':'The heel bone, the largest bone of the foot. It takes the first impact of each step and anchors the Achilles tendon.',
  'talus':'The bone linking the foot to the leg. It carries the whole weight of the body down into the heel and the arch of the foot.',
@@ -172,7 +190,7 @@ export const EXPLANATIONS:Record<string,string> = {
  'bronchopulmonary segment':'A wedge of lung supplied by a single segmental bronchus and its artery. Segments can be removed individually in surgery.',
  'thymus lobe':'One of the two lobes of the thymus, where developing T lymphocytes mature.',
  'hilum of spleen':'The notch on the spleen where its artery, vein, and nerves enter and leave.',
- 'efferent lymph node':'The vessel carrying filtered lymph out of a lymph node towards the next node or the bloodstream.',
+ 'efferent lymph node':'The vessel carrying filtered lymph out of a lymph node toward the next node or the bloodstream.',
  'arytenoid cartilage':'A paired cartilage of the larynx. Rotating it swings the vocal folds together and apart.',
  'corniculate cartilage':'A small cartilage capping each arytenoid at the back of the larynx.',
  'tracheal cartilage':'The C-shaped rings in the wall of the trachea that keep the airway from collapsing.',
@@ -227,23 +245,26 @@ export const EXPLANATIONS:Record<string,string> = {
  'cornea':'The clear front window of the eye. Its curvature does most of the focusing before light reaches the lens.',
  'lens':'The transparent body behind the iris. Changing its shape shifts focus between near and distant objects.',
  'iris':'The coloured ring of muscle around the pupil. It widens and narrows the pupil to control how much light enters.',
- 'pupil':'The opening at the centre of the iris through which light enters the eye.',
+ 'pupil':'The opening at the center of the iris through which light enters the eye.',
  'sclera':'The tough white outer coat of the eyeball. It holds the eye in shape and anchors the eye muscles.',
  'optic choroid':'The vascular layer between the retina and the sclera, supplying the outer retina with blood.',
  'ciliary body':'The ring of tissue behind the iris. Its muscle changes the shape of the lens, and it produces the aqueous humour.',
  'vitreous humor':'The clear gel filling the eye behind the lens. It holds the retina against the back of the eye.',
  'aqueous humor':'The watery fluid in front of the lens. It nourishes the cornea and lens and sets the pressure inside the eye.',
  'macula lutea':'The small central area of the retina responsible for sharp, detailed vision.',
- 'fovea':'The pit at the centre of the macula, where cone photoreceptors are packed most densely and vision is sharpest.',
+ 'fovea':'The pit at the center of the macula, where cone photoreceptors are packed most densely and vision is sharpest.',
  'optic disc':'The point where the optic nerve leaves the retina. It carries no photoreceptors, which is why it produces the blind spot.',
- 'ora serrata of retina':'The serrated border where the retina ends towards the front of the eye.',
+ 'ora serrata of retina':'The serrated border where the retina ends toward the front of the eye.',
  'schlemm\'s canal':'A channel encircling the front of the eye that drains aqueous humour back into the bloodstream.',
  'trabecular meshwork':'The filter through which aqueous humour leaves the eye. Resistance here helps set the pressure inside the eye.',
  'bulbar conjunctiva':'The thin transparent membrane covering the white of the eye.',
- 'suspensory ligament of lens':'The fine fibres holding the lens in place and passing on the pull of the ciliary muscle.',
+ 'suspensory ligament of lens':'The fine fibers holding the lens in place and passing on the pull of the ciliary muscle.',
  'cardiac chamber':'The four chambers of the heart: two atria that receive blood and two ventricles that pump it out.',
  'left ventricle':'The thick-walled chamber that pumps oxygenated blood into the aorta and out to the body.',
  'right ventricle':'The chamber that pumps blood into the pulmonary trunk and on to the lungs.',
+ 'mediastinum':'The central compartment of the thorax between the pleural sacs. This view shows selected contents, including the heart and great vessels. The boundaries are not modeled.',
+ 'left atrium':'The chamber receiving oxygenated blood from the pulmonary veins and passing it to the left ventricle.',
+ 'right atrium':'The chamber receiving returning blood from the venae cavae and passing it to the right ventricle.',
  'left cardiac atrium':'The chamber receiving oxygenated blood from the pulmonary veins and passing it to the left ventricle.',
  'right cardiac atrium':'The chamber receiving returning blood from the venae cavae and passing it to the right ventricle.',
  'interventricular septum':'The muscular wall between the two ventricles, keeping oxygenated and deoxygenated blood apart.',
@@ -258,7 +279,7 @@ export const EXPLANATIONS:Record<string,string> = {
  'inferior vena cava':'The large vein returning blood from the abdomen, pelvis, and legs to the right atrium.',
  'hepatic portal vein':'The vein carrying nutrient-rich blood from the intestines and spleen into the liver.',
  'pulmonary trunk':'The vessel leaving the right ventricle. It divides into the left and right pulmonary arteries.',
- 'coronary sinus':'The wide vein on the back of the heart, returning most of the heart muscle own blood into the right atrium.',
+ 'coronary sinus':'The wide vein on the back of the heart, returning most of the venous blood from the heart muscle into the right atrium.',
  'celiac trunk':'A short artery from the abdominal aorta supplying the stomach, liver, and spleen.',
  'superior mesenteric artery':'The artery supplying the small intestine and the first part of the colon.',
  'inferior mesenteric artery':'The artery supplying the last part of the colon and the upper rectum.',
@@ -284,7 +305,7 @@ export const EXPLANATIONS:Record<string,string> = {
  'fibula':'The slender bone beside the tibia. It carries little weight but steadies the ankle and anchors muscles.',
  'patella':'The kneecap. It rides in the quadriceps tendon and improves the leverage of that muscle as the knee straightens.',
  'knee joint':'The hinge between the femur and the tibia. Cartilage, menisci, and ligaments let it bend and straighten while bearing weight.',
- 'intervertebral disk':'The pad between two vertebral bodies. A tough outer ring and a soft centre absorb load and let the spine bend.',
+ 'intervertebral disk':'The pad between two vertebral bodies. A tough outer ring and a soft center absorb load and let the spine bend.',
  'intervertebral joint':'The junction between two vertebrae, formed by the disk in front and the paired facet joints behind.',
  'meniscus':'A C-shaped wedge of cartilage in the knee. It deepens the joint surface and spreads load across it.',
  'anterior cruciate ligament of knee':'A ligament inside the knee that stops the tibia sliding forward on the femur.',
@@ -293,23 +314,23 @@ export const EXPLANATIONS:Record<string,string> = {
  'patellar ligament':'The band joining the kneecap to the tibia, carrying on the pull of the quadriceps.',
  'fibular collateral ligament':'The cord on the outer side of the knee that resists the joint opening sideways.',
  'optic nerve':'The nerve carrying visual signals from the retina back to the brain.',
- 'optic chiasm':'The crossing where fibres from the inner half of each retina pass to the opposite side of the brain.',
+ 'optic chiasm':'The crossing where fibers from the inner half of each retina pass to the opposite side of the brain.',
  'dura mater':'The tough outer membrane enclosing the brain and spinal cord.',
- 'brain hemisphere':'One half of the cerebrum. Its cortex and deep nuclei handle sensation, movement, and thought largely for the opposite side of the body.',
+ 'brain hemisphere':'Structures on one side of the brain. This atlas grouping includes regions of the cerebellum and brainstem as well as the cerebral hemisphere.',
  'hippocampus':'A curved structure in the temporal lobe, essential for forming new memories and for finding your way through space.',
  'thalamus':'A pair of deep nuclei that relay almost all sensory and motor signals on their way to the cortex.',
  'hypothalamus':'A small region under the thalamus. It regulates temperature, hunger, thirst, sleep, and the hormone output of the pituitary.',
- 'corpus callosum':'The broad band of fibres joining the two cerebral hemispheres and carrying traffic between them.',
+ 'corpus callosum':'The broad band of fibers joining the two cerebral hemispheres and carrying traffic between them.',
  'amygdaloid complex':'A group of nuclei in the temporal lobe involved in emotion, especially fear, and in emotional memory.',
  'putamen':'A deep nucleus of the basal ganglia, taking part in the control and learning of movement.',
- 'claustrum':'A thin sheet of grey matter beside the insula, widely connected to the cortex; its function is not settled.',
+ 'claustrum':'A thin sheet of gray matter beside the insula, widely connected to the cortex; its function is not settled.',
  'fornix':'The arched fibre bundle carrying output from the hippocampus to the hypothalamus and other targets.',
  'substantia nigra':'A midbrain nucleus whose dopamine neurons help control movement. Their loss underlies Parkinson disease.',
  'olfactory bulb':'The forward extension of the brain that receives input from the nose and begins the processing of smell.',
  'cerebellar vermis':'The narrow midline strip of the cerebellum, involved in posture and the control of the trunk.',
- 'nipple':'The raised centre of the breast, where the lactiferous ducts open onto the surface.',
+ 'nipple':'The raised center of the breast, where the lactiferous ducts open onto the surface.',
  'areola':'The circle of pigmented skin around the nipple, carrying small glands that lubricate it during feeding.',
- 'mammary lobes':'The glandular units of the breast. Each drains through its own duct towards the nipple.',
+ 'mammary lobes':'The glandular units of the breast. Each drains through its own duct toward the nipple.',
  'main lactiferous ducts':'The channels carrying milk from the lobes of the breast to the nipple.',
  'subcutaneous abdominal adipose tissue':'The fat layer under the skin of the abdomen, storing energy and insulating the body.',
  'amnion':'The innermost membrane around the fetus, enclosing the amniotic fluid.',

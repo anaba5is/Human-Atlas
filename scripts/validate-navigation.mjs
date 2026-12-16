@@ -1,0 +1,194 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { Box3, Vector3, Euler } from 'three';
+import { Navigation, cubeRotation } from '../app/scene-math.ts';
+
+const frames = [
+  [1440, 900, { left: 305, right: 82, top: 88, bottom: 122 }],
+  [1240, 760, { left: 257, right: 390, top: 72, bottom: 108 }],
+  [390, 844, { left: 12, right: 54, top: 95, bottom: 142 }],
+  [320, 568, { left: 10, right: 44, top: 78, bottom: 120 }],
+  [844, 390, { left: 50, right: 245, top: 78, bottom: 64 }],
+];
+
+function screenPoint(camera, point, [w, h]) {
+  const p = point.clone().project(camera);
+  assert(Math.abs(p.z) < 1, 'Target clipped by depth range');
+  return [((1 + p.x) * w) / 2, ((1 - p.y) * h) / 2];
+}
+
+function checkBounds(camera, boxes, frame) {
+  const [w, h, { left, right, top, bottom }] = frame;
+  const point = new Vector3();
+  let x0 = Infinity,
+    x1 = -Infinity,
+    y0 = Infinity,
+    y1 = -Infinity;
+  for (const { min, max } of boxes) {
+    for (let i = 0; i < 8; i++) {
+      point.set(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z);
+      const [x, y] = screenPoint(camera, point, frame);
+      assert(x > left && x < w - right && y > top && y < h - bottom, 'Content outside camera insets');
+      x0 = Math.min(x0, x);
+      x1 = Math.max(x1, x);
+      y0 = Math.min(y0, y);
+      y1 = Math.max(y1, y);
+    }
+  }
+  return [(x1 - x0) / (w - left - right), (y1 - y0) / (h - top - bottom)];
+}
+
+function settle(nav) {
+  for (let i = 0; i < 140; i++) {
+    if (!nav.step(1 / 60)) return;
+  }
+  assert.fail('An idle camera should settle and stop drawing');
+}
+
+let fits = 0;
+for (const file of ['atlas.json', 'atlas-female.json']) {
+  const { parts } = JSON.parse(readFileSync(new URL('../public/models/' + file, import.meta.url)));
+  const boxes = parts.map((p) => new Box3(...p.bounds.map((a) => new Vector3().fromArray(a))));
+  const nav = new Navigation();
+  for (const frame of frames) {
+    nav.resize(...frame);
+    for (const view of ['front', 'three-quarter', 'side', 'back']) {
+      nav.fit(boxes, 'body', view);
+      settle(nav);
+      const [width, height] = checkBounds(nav.camera, boxes, frame);
+      assert(Math.max(width, height) > 0.85, 'Body framed too loosely');
+      assert(Math.max(width, height) < 0.945, 'Body framed too tightly');
+      fits++;
+    }
+    // A small target can clip even when a full body fits comfortably.
+    for (const box of boxes) {
+      nav.fit([box], 'detail', 'front', 25);
+      nav.step(0, true);
+      checkBounds(nav.camera, [box], frame);
+      fits++;
+    }
+  }
+}
+
+const nav = new Navigation();
+const frame = frames[1];
+const box = new Box3(new Vector3(-0.14, 0.84, -0.12), new Vector3(0.14, 1.14, 0.07));
+nav.resize(...frame);
+nav.fit([box], 'detail', 'three-quarter', 0);
+const front = nav.camera.position.clone();
+for (const [face, view, angle, normal] of [
+  ['A', 'front', 0, [0, 0, 1]],
+  ['P', 'back', 180, [0, 0, -1]],
+  ['L', 'side', 90, [1, 0, 0]],
+  ['R', 'side', -90, [-1, 0, 0]],
+  ['S', 'superior', undefined, [0, -1, 0]],
+  ['I', 'inferior', undefined, [0, 1, 0]],
+]) {
+  nav.fit([box], 'detail', view, angle);
+  settle(nav);
+  const v = nav.camera.getWorldDirection(new Vector3()).negate();
+  const { pitch, yaw } = cubeRotation(v.x, v.y, v.z);
+  const faceInView = new Vector3(...normal).applyEuler(new Euler(pitch, yaw, 0));
+  assert(faceInView.z > 0.999, 'Orientation cube mislabeled ' + face);
+}
+for (const [view, sign] of [
+  ['superior', 1],
+  ['inferior', -1],
+]) {
+  nav.fit([box], 'detail', view);
+  settle(nav);
+  checkBounds(nav.camera, [box], frame);
+  assert(nav.camera.getWorldDirection(new Vector3()).y * sign < -0.999);
+}
+nav.fit([box], 'detail', 'front');
+settle(nav);
+const direction = () => nav.camera.getWorldDirection(new Vector3());
+assert(direction().distanceTo(new Vector3(0, 0, -1)) < 1e-6, 'An explicit zero angle must be respected');
+
+// A cursor-anchored zoom preserves a point on the near surface, even with
+// different left and right insets. Reopening a panel keeps the manual orbit.
+const anchor = new Vector3(0.045, 1.04, 0.07);
+const pixel = screenPoint(nav.camera, anchor, frame);
+nav.zoom(0.6, ...pixel, anchor);
+settle(nav);
+const zoomed = screenPoint(nav.camera, anchor, frame);
+assert(Math.hypot(pixel[0] - zoomed[0], pixel[1] - zoomed[1]) < 0.01);
+nav.orbit(0.31, 0.1);
+settle(nav);
+const manual = direction();
+nav.resize(...frames[2]);
+nav.fit([box], 'detail', 'front', 0, true);
+settle(nav);
+assert(direction().distanceTo(manual) < 1e-6, 'Resize reset the view');
+nav.pan(1e5, -1e5);
+nav.rotate(3000, 3000);
+nav.zoom(0.00001);
+settle(nav);
+assert(Math.abs(direction().y) < 0.99, 'Camera flipped');
+assert(nav.camera.position.toArray().every(Number.isFinite));
+nav.resize(...frame);
+nav.fit([box], 'detail', 'front');
+settle(nav);
+assert(nav.camera.position.distanceTo(front) < 1e-6, 'Reset left a residual pan or zoom offset');
+// Panning across the central gap between two distant parts should recover a
+// visible part at high magnification instead of leaving the whole view blank.
+const pair = [-1, 1].map((x) =>
+  new Box3().setFromCenterAndSize(new Vector3(x, 0, 0), new Vector3(0.1, 0.1, 0.1)),
+);
+nav.fit(pair, 'detail', 'front');
+nav.setVisible(pair);
+nav.zoom(0.1);
+settle(nav);
+assert(Math.abs(nav.camera.position.x) > 0.75);
+
+// One finger moves before the other. Even a pure pan therefore generates
+// alternating increases and decreases in reported pinch separation.
+const phone = [390, 844, { left: 12, right: 12, top: 95, bottom: 350 }];
+let gestures = 0;
+for (const angle of [0, 25, -40]) {
+  for (const samples of [1, 5, 10, 50]) {
+    for (const spread of [0, 20, -15]) {
+      for (const first of [0, 1]) {
+        const touch = new Navigation();
+        touch.resize(...phone);
+        touch.fit([box], 'detail', 'front', angle);
+        touch.zoom(0.55);
+        settle(touch);
+        const hit = box
+          .getCenter(new Vector3())
+          .addScaledVector(touch.camera.getWorldDirection(new Vector3()), -0.035);
+        const [x, y] = screenPoint(touch.camera, hit, phone);
+        const fingers = [
+          [x - 50, y],
+          [x + 50, y],
+        ];
+        const pinch = touch.beginPinch(x, y, 100, hit);
+        const before = touch.camera.position.distanceTo(box.getCenter(new Vector3()));
+        for (let n = 1; n <= samples; n++) {
+          for (const i of [first, 1 - first]) {
+            const side = i === 0 ? -1 : 1;
+            const t = n / samples;
+            fingers[i] = [x + 50 * t + side * (50 + spread * t), y - 10 * t];
+            const [[ax, ay], [bx, by]] = fingers;
+            pinch((ax + bx) / 2, (ay + by) / 2, Math.hypot(ax - bx, ay - by));
+            touch.step(1 / 120);
+          }
+        }
+        settle(touch);
+        const [endX, endY] = screenPoint(touch.camera, hit, phone);
+        assert(Math.hypot(endX - x - 50, endY - y + 10) < 0.01, 'Touch anchor moved away from the fingers');
+        const direction = touch.camera.getWorldDirection(new Vector3());
+        const after = hit.clone().sub(touch.camera.position).dot(direction);
+        assert(Math.abs(after - ((before - 0.035) * 100) / (100 + 2 * spread)) < 1e-6, 'Pinch scale drifted');
+        gestures++;
+      }
+    }
+  }
+}
+console.log(
+  'Navigation verified in ' +
+    fits +
+    ' camera fits and ' +
+    gestures +
+    ' two-finger gestures, including cursor zoom, resize, orbit limits and reset.',
+);

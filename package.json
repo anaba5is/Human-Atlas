@@ -6,13 +6,20 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "dev": "vite --host 0.0.0.0 --port 3016",
+    "dev": "vite --host 127.0.0.1 --port 3016",
     "build": "vite build",
     "build:vercel": "vite build",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "validate": "node scripts/validate-atlas.mjs && node scripts/validate-atlas.mjs atlas-female.json && node scripts/validate-interactions.mjs && node scripts/validate-discovery.mjs && node scripts/validate-navigation.mjs && node scripts/validate-practicals.mjs",
+    "test": "npm run check && npm run validate",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "plates": "node scripts/render-plates.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.7.0",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "@shadcn/react": "0.3.0",
     "@types/three": "^0.159.0",
     "class-variance-authority": "0.7.1",

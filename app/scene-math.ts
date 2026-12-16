@@ -1,0 +1,279 @@
+import { Box3, MathUtils, PerspectiveCamera, Vector3 } from 'three';
+import type { View } from './anatomy';
+
+export type Insets = { left: number; right: number; top: number; bottom: number };
+type Aperture = { x: number; y: number; width: number; height: number; focal: number };
+type Pose = { center: Vector3; distance: number; yaw: number; pitch: number };
+const radians = MathUtils.degToRad;
+const clamp = MathUtils.clamp;
+const limit = radians(79);
+const pose = (): Pose => ({ center: new Vector3(), distance: 1, yaw: 0, pitch: 0 });
+
+// The model uses Y up. The CSS cube uses Y down.
+export function cubeRotation(x: number, y: number, z: number) {
+  return { pitch: -Math.asin(clamp(y, -1, 1)), yaw: -Math.atan2(x, z) };
+}
+
+// All coordinates are CSS pixels, including on high-DPI devices. The canvas still
+// spans the whole stage. Only its optical center moves to the unoccupied region.
+export function aperture(width: number, height: number, insets: Insets, fov: number): Aperture {
+  const { left, right, top, bottom } = insets;
+  return {
+    x: clamp((width + left - right) / 2, 0, width),
+    y: clamp((height + top - bottom) / 2, 0, height),
+    width: Math.max(1, width - left - right),
+    height: Math.max(1, height - top - bottom),
+    focal: height / (2 * Math.tan(radians(fov) / 2)),
+  };
+}
+
+function axes({ yaw, pitch }: Pose) {
+  const front = new Vector3().setFromSphericalCoords(1, Math.PI / 2 - pitch, yaw);
+  const right = new Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  return { front, right, up: new Vector3().crossVectors(front, right) };
+}
+
+// For each frustum plane, find the corner nearest to it. This bounds every
+// mesh, including its depth, without pretending the whole body is a sphere.
+export function fitDistance(boxes: readonly Box3[], frame: Aperture, view: Pose, fill: number) {
+  const { front, right, up } = axes(view);
+  const { center } = view;
+  let required = 0.008;
+  const normal = new Vector3();
+  for (const axis of [right, up]) {
+    const scale = (2 * frame.focal) / (fill * (axis === right ? frame.width : frame.height));
+    for (const side of [-1, 1]) {
+      normal.copy(front).addScaledVector(axis, side * scale);
+      const { x, y, z } = normal;
+      for (const { min, max } of boxes) {
+        const depth =
+          x * ((x < 0 ? min.x : max.x) - center.x) +
+          y * ((y < 0 ? min.y : max.y) - center.y) +
+          z * ((z < 0 ? min.z : max.z) - center.z);
+        required = Math.max(required, depth);
+      }
+    }
+  }
+  return required;
+}
+
+type Scope = 'body' | 'context' | 'detail' | 'inventory';
+export class Navigation {
+  private current = pose();
+  private goal = pose();
+  private bounds = new Box3();
+  private visible: readonly Box3[] = [];
+  private closest = new Vector3();
+  private center = new Vector3();
+  private fitted = 1;
+  private frame: Aperture;
+  private width = 1;
+  private height = 1;
+  private shiftX = 0;
+  private shiftY = 0;
+  private speed = 16;
+  private initialized = false;
+  private kind: Scope = 'body';
+  readonly camera = new PerspectiveCamera(34, 1, 0.0005, 120);
+
+  constructor() {
+    this.frame = aperture(1, 1, { left: 0, right: 0, top: 0, bottom: 0 }, this.camera.fov);
+  }
+
+  resize(width: number, height: number, reserved: Insets) {
+    this.width = Math.max(1, width);
+    this.height = Math.max(1, height);
+    this.frame = aperture(this.width, this.height, reserved, this.camera.fov);
+  }
+
+  get aspect() {
+    return this.frame.width / this.frame.height;
+  }
+
+  setVisible(boxes: readonly Box3[]) {
+    this.visible = boxes;
+  }
+
+  fit(boxes: readonly Box3[], kind: Scope, view: View, angle?: number, keepPose = false) {
+    if (!boxes.length) return;
+    const goal = this.goal;
+    const relative = goal.distance / this.fitted;
+    this.kind = kind;
+    this.bounds.makeEmpty();
+    for (const box of boxes) this.bounds.union(box);
+    this.bounds.getCenter(this.center);
+    if (!keepPose) {
+      goal.center.copy(this.center);
+      const yaw =
+        angle ?? { front: 0, 'three-quarter': 23, side: 90, back: 180, superior: 0, inferior: 0 }[view];
+      const turn = radians(yaw) - this.current.yaw;
+      goal.yaw = this.current.yaw + Math.atan2(Math.sin(turn), Math.cos(turn));
+      goal.pitch =
+        view === 'superior'
+          ? radians(89.95)
+          : view === 'inferior'
+            ? radians(-89.95)
+            : angle === undefined && view === 'three-quarter'
+              ? radians(3)
+              : 0;
+    }
+    const fill = kind === 'body' ? 0.937 : kind === 'inventory' ? 0.95 : kind === 'context' ? 0.68 : 0.875;
+    this.fitted = fitDistance(boxes, this.frame, { ...goal, center: this.center }, fill);
+    if (kind === 'context') {
+      // A tiny nerve or valve should retain its neighbors in an in-place focus.
+      this.fitted = Math.max(
+        this.fitted,
+        (0.24 * this.frame.focal) / Math.min(this.frame.width, this.frame.height),
+      );
+    }
+    goal.distance = this.fitted * (keepPose ? clamp(relative, 0.01, 3) : 1);
+    this.speed = 13;
+    if (!this.initialized) {
+      this.initialized = true;
+      this.step(0, true);
+    }
+  }
+
+  orbit(yaw: number, pitch: number, immediate = false) {
+    this.goal.yaw += yaw;
+    const pitchLimit = Math.max(Math.abs(this.goal.pitch), limit);
+    this.goal.pitch = clamp(this.goal.pitch + pitch, -pitchLimit, pitchLimit);
+    this.speed = immediate ? 40 : 16;
+  }
+
+  rotate(dx: number, dy: number) {
+    const scale = Math.PI / clamp(Math.min(this.frame.width, this.frame.height), 260, 660);
+    this.orbit(-dx * scale, dy * scale, true);
+  }
+
+  private clampCenter() {
+    const { center, distance } = this.goal;
+    if (!this.bounds.isEmpty()) this.bounds.clampPoint(center, center);
+    // At high magnification an overall body box contains empty space, e.g.
+    // beside the head. Keep at least one visible part within reach.
+    if (!this.visible.length || distance > this.fitted * 0.7) return;
+    const margin = (0.3 * Math.min(this.frame.width, this.frame.height) * distance) / this.frame.focal;
+    let nearest = Infinity,
+      owner = this.visible[0];
+    for (const box of this.visible) {
+      const gap = box.distanceToPoint(center);
+      if (gap <= margin) return;
+      if (gap < nearest) {
+        nearest = gap;
+        owner = box;
+      }
+    }
+    owner.clampPoint(center, this.closest);
+    center.lerp(this.closest, 1 - margin / nearest);
+  }
+
+  pan(dx: number, dy: number) {
+    const { right, up } = axes(this.goal);
+    const scale = this.goal.distance / this.frame.focal;
+    this.goal.center.addScaledVector(right, -dx * scale).addScaledVector(up, dy * scale);
+    this.clampCenter();
+    this.speed = 40;
+  }
+
+  private zoomLimit(distance: number) {
+    const min = this.kind === 'inventory' ? 0.08 : clamp(this.fitted / 55, 0.003, 0.05);
+    return clamp(distance, min, this.fitted * 2.8);
+  }
+
+  // Browsers report the two fingers independently. Compute each new pose
+  // from the start of the gesture so interleaved updates cannot accumulate
+  // false zoom or pan, even when the focal point is on the near surface.
+  beginPinch(x: number, y: number, span: number, hit?: Vector3) {
+    const { yaw, pitch, distance } = this.current;
+    const origin = this.current.center.clone();
+    const { front, right, up } = axes(this.current);
+    const { focal } = this.frame;
+    const anchor =
+      hit ??
+      origin
+        .clone()
+        .addScaledVector(right, ((x - this.frame.x) * distance) / focal)
+        .addScaledVector(up, ((this.frame.y - y) * distance) / focal);
+    const depth = distance + origin.dot(front) - anchor.dot(front);
+    const initial = Math.max(4, span);
+    return (nextX: number, nextY: number, nextSpan: number) => {
+      const goal = this.goal;
+      goal.yaw = yaw;
+      goal.pitch = pitch;
+      goal.distance = this.zoomLimit((distance * initial) / Math.max(4, nextSpan));
+      const ratio = goal.distance / distance;
+      const scale = (depth * ratio) / focal;
+      goal.center
+        .copy(origin)
+        .lerp(anchor, 1 - ratio)
+        .addScaledVector(right, (x - nextX) * scale)
+        .addScaledVector(up, (nextY - y) * scale);
+      this.clampCenter();
+      this.speed = 40;
+    };
+  }
+
+  zoom(factor: number, x?: number, y?: number, point?: Vector3) {
+    const goal = this.goal;
+    const next = this.zoomLimit(goal.distance * factor);
+    if (next === goal.distance) return;
+    if (x !== undefined && y !== undefined && next < goal.distance) {
+      // An actual hit anchors the surface under the cursor. If the pointer is
+      // between structures, use the focus plane instead of moving into space.
+      const t = 1 - next / goal.distance;
+      if (point) goal.center.lerp(point, t);
+      else {
+        const { right, up } = axes(goal);
+        const scale = (goal.distance - next) / this.frame.focal;
+        goal.center
+          .addScaledVector(right, (x - this.frame.x) * scale)
+          .addScaledVector(up, (this.frame.y - y) * scale);
+      }
+    } else if (next > goal.distance) {
+      // On the way out, naturally return to a centered overall view.
+      goal.center.lerp(
+        this.center,
+        clamp((next - goal.distance) / Math.max(0.001, this.fitted - goal.distance), 0, 1),
+      );
+    }
+    goal.distance = next;
+    this.clampCenter();
+    this.speed = 19;
+  }
+
+  step(dt: number, snap = false) {
+    const goal = this.goal,
+      current = this.current;
+    const t = snap ? 1 : 1 - Math.exp(-this.speed * dt);
+    const mix = (a: number, b: number, epsilon: number) =>
+      Math.abs(a - b) < epsilon || snap ? b : MathUtils.lerp(a, b, t);
+    const epsilon = Math.min(goal.distance, current.distance) * 0.00005;
+    current.distance = mix(current.distance, goal.distance, epsilon);
+    current.yaw = mix(current.yaw, goal.yaw, 0.0001);
+    current.pitch = mix(current.pitch, goal.pitch, 0.0001);
+    if (current.center.distanceToSquared(goal.center) < epsilon * epsilon || snap)
+      current.center.copy(goal.center);
+    else current.center.lerp(goal.center, t);
+    const tx = this.width / 2 - this.frame.x,
+      ty = this.height / 2 - this.frame.y;
+    this.shiftX = mix(this.shiftX, tx, 0.05);
+    this.shiftY = mix(this.shiftY, ty, 0.05);
+    const { camera } = this;
+    camera.near = clamp(current.distance * 0.002, 0.0001, 0.007);
+    camera.far = Math.max(120, current.distance * 3);
+    camera.setViewOffset(this.width, this.height, this.shiftX, this.shiftY, this.width, this.height);
+    camera.position
+      .setFromSphericalCoords(current.distance, Math.PI / 2 - current.pitch, current.yaw)
+      .add(current.center);
+    camera.lookAt(current.center);
+    camera.updateMatrixWorld();
+    return (
+      current.distance !== goal.distance ||
+      current.yaw !== goal.yaw ||
+      current.pitch !== goal.pitch ||
+      !current.center.equals(goal.center) ||
+      this.shiftX !== tx ||
+      this.shiftY !== ty
+    );
+  }
+}

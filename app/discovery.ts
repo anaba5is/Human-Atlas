@@ -1,0 +1,657 @@
+import type { Atlas, Concept, Part } from './anatomy';
+import type { Language } from './i18n';
+import arabicTerms from './terms-ar.json' with { type: 'json' };
+
+// These are view-level corrections. Keep the original files, identifiers, geometry,
+// and source names intact so a selection can always be traced to its dataset.
+const prepared = new WeakMap<Atlas, Atlas>();
+
+/** Expand source concepts or individual mesh IDs, preserving order and avoiding
+ * duplicates. Never introduce a part from a different reference body. */
+function selection(atlas: Atlas) {
+  const ids = new Set(atlas.parts.map((p) => p.id));
+  const groups = new Map(atlas.concepts.map((c) => [c.id, c.elements]));
+  return (...keys: string[]) =>
+    [...new Set(keys.flatMap((k) => groups.get(k) ?? [k]))].filter((id) => ids.has(id));
+}
+
+// The BP3D "heart" concept omits the *shared* ventricular wall (FJ2428).
+// There are no separate right/left wall meshes. Never assign it to one chamber.
+const maleHeart = ['FMA7088', 'FJ2428'];
+const maleGreatVessels = [
+  'FMA3736',
+  'FMA3768',
+  'FMA4720',
+  'FJ3441',
+  'FMA8612', // ascending aorta, arch, SVC, upper IVC, pulmonary trunk
+  'FJ2924',
+  'FJ3019', // proximal left and right pulmonary arteries
+  'FJ2925',
+  'FJ2933',
+  'FJ2944',
+  'FJ2950',
+  'FJ2955',
+  'FJ3020',
+  'FJ3040', // pulmonary venous roots
+];
+const femaleHeart = [
+  'HRA:heart',
+  'HRA:cardiac_vein',
+  'HRA:superior_vena_cava',
+  'HRAF0715',
+  'HRA:pulmonary_vein',
+  'HRA:pulmonary_artery',
+  'HRA:ascending_aorta',
+  'HRA:aortic_arch',
+  // Coronary arteries and branches. HRA:arteries_of_heart also includes the neck
+  // branches and the abdominal aorta, which would distort a heart close-up.
+  'HRAF0717',
+  'HRAF0718',
+  'HRAF0719',
+  'HRAF0720',
+  'HRAF0721',
+  'HRAF0722',
+  'HRAF0723',
+  'HRAF0724',
+  'HRAF0725',
+];
+const maleAbdomen = [
+  'FMA7148',
+  'FMA7197',
+  'FMA7202',
+  'FMA7198',
+  'FMA7196',
+  'FMA7203',
+  'FMA9604',
+  'FMA7200',
+  'FMA7201',
+  'FMA14541',
+  'FMA14542',
+];
+const malePelvis = ['FMA16580', 'FMA15900', 'FMA14544', 'FMA9600', 'FMA19667'];
+
+// Third, fourth and lateral ventricles, plus the interventricular foramen,
+// belong to the cerebral ventricular system. The source classed them as cardiac.
+// https://www.ncbi.nlm.nih.gov/books/NBK532932/
+const cerebral = new Set(['FJ1730', 'FJ1731', 'FJ1752', 'FJ1767', 'FJ1814']);
+
+export function prepareAtlas(atlas: Atlas): Atlas {
+  const cached = prepared.get(atlas);
+  if (cached) return cached;
+  const pick = selection(atlas);
+  let parts = atlas.parts;
+  const replacements = new Map<string, string[]>();
+  const replace = (ids: string[], keys: string[]) => {
+    const elements = pick(...keys);
+    if (elements.length) for (const id of ids) replacements.set(id, elements);
+  };
+  if (atlas.sex === 'female') {
+    // The HRA has separate labels for the manubrium, pubis and ischium.
+    // https://openstax.org/books/anatomy-and-physiology/pages/8-3-the-pelvic-girdle-and-pelvis
+    replace(['HRA:sternum'], ['HRA:sternum', 'HRA:manubrium']);
+    replace(['HRA:pelvis'], ['HRA:pelvis', 'HRA:pubis', 'HRA:ischium']);
+    replace(['HRA:aorta'], ['HRA:ascending_aorta', 'HRA:aortic_arch', 'HRA:descending_aorta']);
+    replace(
+      ['HRA:cardiac_chamber'],
+      ['HRA:right_cardiac_atrium', 'HRA:right_ventricle', 'HRA:left_cardiac_atrium', 'HRA:left_ventricle'],
+    );
+  } else {
+    parts = parts.map((p): Part => {
+      if (cerebral.has(p.id)) return { ...p, system: 'nervous' };
+      if (/papillary muscle of (left|right) ventricle$/i.test(p.name)) return { ...p, system: 'cardiac' };
+      if (/levator scapulae$/i.test(p.name)) return { ...p, system: 'muscular' };
+      if (/iliotibial tract$/i.test(p.name)) return { ...p, system: 'connective' };
+      return p;
+    });
+    // https://anatomy.ttuhscep.edu/cardiovascular_system/heart.html
+    // FMA7235 includes two aortic cusps. FMA7241 selects exactly the two
+    // mitral leaflets. The atrial cavities and walls also have discrete IDs.
+    replace(['FMA7235'], ['FMA7241']);
+    replace(['FMA7096'], ['FJ2439', 'FJ2424']);
+    replace(['FMA7097'], ['FJ2438', 'FJ2425']);
+    replace(['FMA7088'], maleHeart);
+    replace(['FMA50801'], ['FMA50801', 'FJ1752']);
+
+    // The source's broad vascular hierarchy reaches the brain and extremities
+    // from the superior mediastinum. Pick representative contents, never the
+    // whole downstream arterial tree. These are not meshes of cavity boundaries.
+    // https://anatomy.ttuhscep.edu/cardiovascular_system/thorax_wall_ans.html
+    const superior = ['FMA3768', 'FJ3417', 'FJ3482', 'FJ3583', 'FMA4720', 'FMA9607'];
+    const middle = [...maleHeart, 'FMA3736', 'FMA8612', 'FJ2924', 'FJ3019'];
+    const posterior = ['FJ1931', 'FJ3416', 'FJ3434'];
+    const inferior = [...middle, ...posterior, 'FMA9607'];
+    const mediastinum = [...superior, ...inferior];
+    replace(['FMA9826', 'FMA79273'], mediastinum);
+    replace(['FMA9827', 'FMA79274'], superior);
+    replace(['FMA9828', 'FMA79275'], inferior);
+    replace(['FMA9839', 'FMA79278'], middle);
+    replace(['FMA9840', 'FMA79277'], posterior);
+    const contents = [...mediastinum, 'FMA7309', 'FMA7310', 'FMA7394', 'FMA7395', 'FMA7396', 'FMA7131'];
+    replace(['FMA79269', 'FMA85008'], contents);
+    replace(['FMA9576'], [...contents, 'FMA7480', 'FMA9140', 'FMA13295']);
+    // Source region labels otherwise return a few wall structures and omit
+    // most relevant viscera. Provide the same sampled contents as the presets.
+    replace(['FMA9577'], maleAbdomen);
+    replace(['FMA9578'], malePelvis);
+  }
+  const concepts = atlas.concepts.map((c) => {
+    let elements = replacements.get(c.id) ?? c.elements;
+    // BP3D puts two abdominal meshes, below the lung bases by the right
+    // kidney, in the right upper lobe tree. Omit them from lung selections.
+    if (
+      atlas.sex !== 'female' &&
+      /lung|pulmonary|pulmopleural|thorax|bronchopulmonary|respiratory/.test(c.name)
+    ) {
+      elements = elements.filter((id) => id !== 'FJ2041' && id !== 'FJ2044');
+    }
+    return elements === c.elements || !elements.length ? c : { ...c, elements };
+  });
+  const result = { ...atlas, parts, concepts };
+  prepared.set(atlas, result);
+  prepared.set(result, result);
+  return result;
+}
+
+export interface Region {
+  id: string;
+  title: string;
+  description: string;
+  elements: string[];
+  focus?: string[];
+}
+
+/** Deliberately small, readable teaching views. Only the explicitly labeled
+ * female upper-limb view uses adapted bones from the other reference body. */
+export function getRegions(raw: Atlas, language: Language = 'en'): Region[] {
+  const atlas = prepareAtlas(raw);
+  const pick = selection(atlas);
+  const female = atlas.sex === 'female';
+  const t = (en: string, ar: string) => (language === 'ar' ? ar : en);
+  const heart = female ? pick(...femaleHeart) : pick(...maleHeart, ...maleGreatVessels);
+  const thorax = female
+    ? pick(
+        ...heart,
+        'HRA:lungs',
+        'HRA:tracheobronchial_tree',
+        'HRA:sternum',
+        ...atlas.parts.filter((p) => /^Thoracic vertebra \d+$/.test(p.name)).map((p) => p.id),
+      )
+    : pick(
+        ...heart,
+        'FMA7309',
+        'FMA7310',
+        'FMA7394',
+        'FMA7395',
+        'FMA7396',
+        'FMA7485',
+        'FMA9140',
+        'FMA13295',
+        'FMA7131',
+      );
+  const brain = female ? pick('HRA:brain', 'HRA:eyes') : pick('FMA50801', 'FMA54449', 'FMA54450');
+  const abdomen = female
+    ? pick(
+        'HRA:liver',
+        'HRA:gallbladder',
+        'HRA:pancreas',
+        'HRA:spleen',
+        'HRA:kidney',
+        'HRA:small_intestine',
+        'HRA:colon',
+        'HRA:renal_artery',
+        'HRA:renal_vein',
+      )
+    : pick(...maleAbdomen);
+  const pelvis = female
+    ? pick(
+        'HRA:pelvis',
+        'HRA:urinary_bladder',
+        'HRA:rectum',
+        'HRA:uterus',
+        'HRA:ovary',
+        'HRA:fallopian_tube',
+        'HRA:cervix',
+        'HRA:vagina',
+      )
+    : pick(...malePelvis);
+  const parts = new Map(atlas.parts.map((p) => [p.id, p]));
+  const bone = (id: string) => parts.get(id)?.system === 'skeletal';
+  const arm = female
+    ? pick('BORROWED:arm').filter((id) => /\bright\b/i.test(parts.get(id)!.name))
+    : pick('FMA7185').filter(bone);
+  const leg = female ? pick('HRA:lower_limb_R') : pick('FMA7187').filter(bone);
+  return [
+    {
+      id: 'thorax',
+      title: t('Thorax', 'الصدر'),
+      elements: thorax,
+      description: female
+        ? t(
+            'Heart, lungs and airways between the sternum and spine.',
+            'القلب والرئتان والمجاري الهوائية بين القص والعمود الفقري.',
+          )
+        : t(
+            'Heart, diaphragm and lung branches. Lung surfaces are absent.',
+            'القلب والحجاب الحاجز وتفرعات الرئتين. لا تظهر أسطح الرئتين.',
+          ),
+    },
+    {
+      id: 'heart',
+      title: t('Heart', 'القلب'),
+      elements: heart,
+      description: t('Heart chambers, valves and great vessels.', 'حجرات القلب وصماماته والأوعية الكبيرة.'),
+    },
+    {
+      id: 'brain',
+      title: t('Brain', 'الدماغ'),
+      elements: brain,
+      description: t('Brain regions with the eyes as landmarks.', 'مناطق الدماغ مع العينين لتحديد الاتجاه.'),
+    },
+    {
+      id: 'abdomen',
+      title: t('Abdomen', 'البطن'),
+      elements: abdomen,
+      description: female
+        ? t('Liver, kidneys and bowel. Stomach unavailable.', 'الكبد والكليتان والأمعاء. المعدة غير متاحة.')
+        : t(
+            'Stomach, kidneys and bowel with liver vessels and ducts.',
+            'المعدة والكليتان والأمعاء مع أوعية الكبد وقنواته.',
+          ),
+    },
+    {
+      id: 'pelvis',
+      title: t('Pelvis', 'الحوض'),
+      elements: pelvis,
+      description: female
+        ? t(
+            'Pelvic bones, bladder, rectum, uterus and ovaries.',
+            'عظام الحوض والمثانة والمستقيم والرحم والمبيضان.',
+          )
+        : t('Pelvic bones, bladder, rectum and prostate.', 'عظام الحوض والمثانة والمستقيم والبروستاتا.'),
+    },
+    {
+      id: 'upper-limb',
+      title: female
+        ? t('Upper limb · male-derived', 'الطرف العلوي · من نموذج ذكر')
+        : t('Upper limb', 'الطرف العلوي'),
+      elements: arm,
+      description: female
+        ? t(
+            'Right shoulder to hand. Bones adapted from the male model.',
+            'من الكتف الأيمن إلى اليد. العظام مقتبسة من نموذج الذكر.',
+          )
+        : t('Bones of the right shoulder, arm, forearm and hand.', 'عظام الكتف والعضد والساعد واليد اليمنى.'),
+    },
+    {
+      id: 'lower-limb',
+      title: t('Lower limb', 'الطرف السفلي'),
+      elements: leg,
+      description: female
+        ? t(
+            'Right femur, knee and leg bones. Foot omitted.',
+            'عظم الفخذ الأيمن والركبة وعظام الساق دون القدم.',
+          )
+        : t('Bones from the right hip to the toes.', 'العظام من الورك الأيمن إلى أصابع القدم.'),
+    },
+  ].filter((region) => region.elements.length);
+}
+
+// Keep names in the source record unchanged. The display and search layers
+// reconcile common differences in laterality, terminology and US spelling.
+const preferred = new Map(
+  Object.entries({
+    'left lungs (left)': 'Left lung',
+    'lungs (right)': 'Right lung',
+    'left cardiac atrium': 'Left atrium',
+    'right cardiac atrium': 'Right atrium',
+    'upper lobe of right lung': 'Right upper lobe of lung',
+    'lower lobe of right lung': 'Right lower lobe of lung',
+    'middle lobe of lung': 'Right middle lobe of lung',
+    'upper lobe of left lung': 'Left upper lobe of lung',
+    'lower lobe of left lung': 'Left lower lobe of lung',
+    'arch of aorta': 'Aortic arch',
+    'anterior interventricular branch of left coronary artery': 'Left anterior descending artery',
+    'circumflex branch of left coronary artery': 'Left circumflex artery',
+    'cardiac chamber': 'Heart chambers',
+    valve: 'Heart valves',
+    colon: 'Large intestine',
+    'kidney calyx (left)': 'Left renal calyx',
+    'vermiform appendix': 'Appendix',
+    caecum: 'Cecum',
+    'inferior vena cava a': 'Inferior vena cava (upper segment)',
+    'inferior vena cava b': 'Inferior vena cava (lower segment)',
+    'descending aorta a': 'Descending aorta (upper segment)',
+    'descending aorta b': 'Descending aorta (lower segment)',
+  }),
+);
+
+function englishName(name: string): string {
+  const original = name.trim();
+  const key = original.toLowerCase();
+  const fixed = preferred.get(key);
+  if (fixed) return fixed;
+  const side = /^(.*) \((left|right)\)$/.exec(key);
+  if (side) {
+    const label = side[2] === 'left' ? 'Left' : 'Right';
+    const base = side[1]
+      .replace(/^lung (upper|middle|lower) lobe$/, '$1 lobe of lung')
+      .replace(/^pulmonary vein (superior|inferior)$/, '$1 pulmonary vein');
+    return label + ' ' + base;
+  }
+  return original.charAt(0).toUpperCase() + original.slice(1).replace(/oesophag/g, 'esophag');
+}
+
+const translations: Record<string, string> = arabicTerms;
+
+export function displayName(name: string, language: Language): string {
+  const label = englishName(name);
+  const key = name.toLowerCase().trim();
+  const ar = language === 'ar';
+  let result = label;
+  if (ar) {
+    // Prefer the singular lung name over the source's duplicated plural.
+    const translation = key === 'lungs (right)' ? translations['right lung'] : translations[key];
+    result = translation ?? translations[label.toLowerCase()] ?? label;
+  }
+  if (
+    key === 'right lung' ||
+    key === 'left lung' ||
+    /^(upper|lower|middle) lobe of (right |left )?lung$/.test(key)
+  ) {
+    return result + (ar ? ' (مسالك هوائية وأوعية)' : ' (airways and vessels)');
+  }
+  if (key.endsWith('mediastinum')) return result + (ar ? ' (تراكيب مختارة)' : ' (selected structures)');
+  if (key === 'peritoneum' || key === 'visceral peritoneum') {
+    return result + (ar ? ' (مساريقا مختارة)' : ' (selected mesenteries)');
+  }
+  return result;
+}
+
+// Aliases expand a specific known structure, never a query substring. In
+// particular, "RA" must not rewrite "radius", nor should "ilium" match "ileum".
+// https://training.seer.cancer.gov/abstracting/additional/abbreviations/all.html
+// https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy
+const synonyms = new Map<string, string[]>(
+  Object.entries({
+    'inferior vena cava': ['IVC'],
+    'superior vena cava': ['SVC'],
+    'right atrium': ['RA', 'right cardiac atrium'],
+    'left atrium': ['LA', 'left cardiac atrium'],
+    'right ventricle': ['RV', 'right cardiac ventricle'],
+    'left ventricle': ['LV', 'left cardiac ventricle'],
+    'mitral valve': ['MV', 'bicuspid valve', 'left atrioventricular valve', 'left AV valve'],
+    'tricuspid valve': ['TV', 'right atrioventricular valve', 'right AV valve'],
+    'pulmonary valve': ['pulmonic valve', 'pulmonary semilunar valve'],
+    'aortic valve': ['aortic semilunar valve'],
+    'right coronary artery': ['RCA'],
+    'left coronary artery': ['LCA'],
+    'left anterior descending artery': ['LAD', 'LAD artery', 'anterior interventricular artery'],
+    'left circumflex artery': ['LCx', 'circumflex branch of left coronary artery'],
+    'aortic arch': ['arch of aorta', 'arch of the aorta'],
+    'pulmonary trunk': ['main pulmonary artery', 'MPA'],
+    'pulmonary artery': ['pulmonary arteries'],
+    'pulmonary vein': ['pulmonary veins'],
+    'right pulmonary artery': ['RPA'],
+    'left pulmonary artery': ['LPA'],
+    'right superior pulmonary vein': ['RSPV'],
+    'right inferior pulmonary vein': ['RIPV'],
+    'left superior pulmonary vein': ['LSPV'],
+    'left inferior pulmonary vein': ['LIPV'],
+    'internal jugular vein': ['IJV'],
+    'common carotid artery': ['CCA'],
+    'internal carotid artery': ['ICA'],
+    'hepatic portal vein': ['portal vein'],
+    'interventricular septum': ['IVS', 'ventricular septum'],
+    heart: ['cardiac', 'human heart'],
+    trachea: ['windpipe'],
+    larynx: ['voice box'],
+    esophagus: ['food pipe', 'oesophagus'],
+    'right main bronchus': ['right mainstem bronchus', 'right primary bronchus'],
+    'left main bronchus': ['left mainstem bronchus', 'left primary bronchus'],
+    'right upper lobe of lung': ['RUL', 'upper lobe of right lung'],
+    'right middle lobe of lung': ['RML', 'middle lobe of right lung'],
+    'right lower lobe of lung': ['RLL', 'lower lobe of right lung'],
+    'left upper lobe of lung': ['LUL', 'upper lobe of left lung'],
+    'left lower lobe of lung': ['LLL', 'lower lobe of left lung'],
+    thorax: ['chest'],
+    'rib cage': ['thoracic cage', 'ribcage'],
+    sternum: ['breastbone', 'breast bone'],
+    'vertebral column': ['spine', 'backbone', 'spinal column'],
+    brainstem: ['brain stem'],
+    'pituitary gland': ['hypophysis'],
+    'cerebral hemisphere': ['brain hemisphere'],
+    'interventricular foramen': ['foramen of Monro'],
+    'urinary bladder': ['bladder'],
+    kidney: ['kidneys', 'renal'],
+    'adrenal gland': ['suprarenal gland', 'adrenals'],
+    'large intestine': ['large bowel', 'colon'],
+    'shoulder arm and hand male derived': ['upper limb', 'upper extremity'],
+    'small intestine': ['small bowel'],
+    gallbladder: ['gall bladder'],
+    appendix: ['vermiform appendix'],
+    cecum: ['caecum'],
+    ovary: ['ovaries'],
+    uterus: ['womb'],
+    'fallopian tube': ['uterine tube', 'fallopian tubes', 'oviduct'],
+    prostate: ['prostate gland'],
+    testis: ['testicle', 'testes'],
+    'mammary gland': ['breast'],
+    clavicle: ['collarbone', 'collar bone'],
+    scapula: ['shoulder blade'],
+    humerus: ['upper arm bone'],
+    mandible: ['lower jaw', 'jawbone'],
+    maxilla: ['upper jaw'],
+    coccyx: ['tailbone'],
+    pelvis: ['pelvic bones'],
+    'hip bone': ['hip', 'coxal bone'],
+    atlas: ['C1', 'cervical vertebra 1', 'first cervical vertebra'],
+    axis: ['C2', 'cervical vertebra 2', 'second cervical vertebra'],
+    'cervical vertebra 1': ['atlas', 'first cervical vertebra'],
+    'cervical vertebra 2': ['axis', 'second cervical vertebra'],
+    lungs: ['lung'],
+    'iliotibial tract': ['IT band', 'iliotibial band'],
+    femur: ['thigh bone', 'thighbone'],
+    patella: ['kneecap', 'knee cap'],
+    tibia: ['shinbone', 'shin bone'],
+    fibula: ['calf bone'],
+    calcaneus: ['heel bone'],
+    'calcaneal tendon': ['Achilles tendon'],
+    'anterior cruciate ligament of knee': ['ACL', 'anterior cruciate ligament'],
+    'posterior cruciate ligament of knee': ['PCL', 'posterior cruciate ligament'],
+    'tibial collateral ligament': ['MCL', 'medial collateral ligament of knee'],
+    'fibular collateral ligament': ['LCL', 'lateral collateral ligament of knee'],
+  }),
+);
+
+// A complete abbreviation should not compete with an unrelated substring
+// such as "LAD" in "bladder". Prefix searches remain open while typing.
+const abbreviations = new Set(
+  [...synonyms.values()]
+    .flat()
+    .filter((alias) => /^[A-Z]{2}[A-Za-z]*$/.test(alias))
+    .map((alias) => alias.toLowerCase()),
+);
+
+function normalize(text: string) {
+  return text
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640.]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ')
+    .trim()
+    .replace(/(^| )ال(?=[\u0600-\u06ff])/g, '$1')
+    .replace(/^fma (\d+)/, 'fma$1')
+    .replace(/^rt /, 'right ')
+    .replace(/^lt /, 'left ');
+}
+
+const ordinals = [
+  'first',
+  'second',
+  'third',
+  'fourth',
+  'fifth',
+  'sixth',
+  'seventh',
+  'eighth',
+  'ninth',
+  'tenth',
+  'eleventh',
+  'twelfth',
+];
+
+function aliases(label: string): string[] {
+  const alternatives = [...(synonyms.get(label) ?? [])];
+  const side = /^(left|right) (.+)$/.exec(label);
+  if (side) {
+    for (const alias of synonyms.get(side[2]) ?? []) alternatives.push(side[1] + ' ' + alias);
+    if (side[2] === 'lung') alternatives.push(side[1] + ' lungs');
+  }
+  const vertebra = /^(?:(\w+) )?(cervical|thoracic|lumbar) vertebra(?: (\d+))?$/.exec(label);
+  if (vertebra) {
+    const n = Number(vertebra[3]) || ordinals.indexOf(vertebra[1]) + 1;
+    if (n)
+      alternatives.push(
+        vertebra[2][0] + n,
+        vertebra[2] + ' vertebra ' + n,
+        ordinals[n - 1] + ' ' + vertebra[2] + ' vertebra',
+      );
+  }
+  return alternatives;
+}
+
+interface Entry {
+  concept: Concept;
+  id: string;
+  terms: string[];
+  label: string;
+}
+
+// For a whole region or group without an equivalent source label, offer
+// its named structures individually. A missing organ must never acquire a
+// substitute mesh. Each result still carries the original concept ID.
+const collections = new Map<string, string[]>([
+  ['thorax', ['thorax', 'heart', 'lungs', 'left lung', 'right lung', 'sternum', 'trachea', 'diaphragm']],
+  [
+    'abdomen',
+    ['abdomen', 'stomach', 'liver', 'pancreas', 'spleen', 'kidney', 'small intestine', 'large intestine'],
+  ],
+  ['heart valves', ['heart valves', 'tricuspid valve', 'pulmonary valve', 'mitral valve', 'aortic valve']],
+  ['heart chambers', ['heart chambers', 'right atrium', 'right ventricle', 'left atrium', 'left ventricle']],
+  ['atria', ['right atrium', 'left atrium']],
+  [
+    'ventricles',
+    [
+      'right ventricle',
+      'left ventricle',
+      'left lateral ventricle',
+      'right lateral ventricle',
+      'third ventricle',
+      'fourth ventricle',
+    ],
+  ],
+  [
+    'hip',
+    ['hip bone', 'left hip bone', 'right hip bone', 'ilium', 'ischium', 'pubis', 'muscles of the hip donor'],
+  ],
+  ['forearm', ['right forearm', 'left forearm', 'right radius', 'right ulna', 'left radius', 'left ulna']],
+]);
+const collectionNames = new Map([
+  ['chest', 'thorax'],
+  ['valves', 'heart valves'],
+  ['heart valve', 'heart valves'],
+  ['cardiac valves', 'heart valves'],
+  ['chambers', 'heart chambers'],
+  ['cardiac chambers', 'heart chambers'],
+]);
+const indexes = new WeakMap<Atlas, Entry[]>();
+
+function indexFor(atlas: Atlas): Entry[] {
+  let entries = indexes.get(atlas);
+  if (!entries) {
+    entries = atlas.concepts.map((concept) => {
+      const label = normalize(englishName(concept.name));
+      const name = concept.name.toLowerCase().trim();
+      const terms = [label, name, displayName(name, 'ar'), translations[name], ...aliases(label)]
+        .filter(Boolean)
+        .map(normalize);
+      return { concept, id: normalize(concept.id), label, terms: [...new Set(terms)] };
+    });
+    indexes.set(atlas, entries);
+  }
+  return entries;
+}
+
+/** Exact ID/name/alias, phrase prefix, complete word, then partial matches.
+ * Both scripts remain searchable regardless of the current interface language. */
+export function searchAtlas(raw: Atlas, query: string, language: Language, limit = 80): Concept[] {
+  const atlas = prepareAtlas(raw);
+  const max = Math.max(0, Math.floor(limit));
+  if (!max) return [];
+  if (!query.trim()) {
+    const names =
+      atlas.sex === 'female'
+        ? ['heart', 'lungs', 'brain', 'kidney', 'liver', 'uterus', 'ovary', 'urinary bladder']
+        : ['heart', 'brain', 'diaphragm', 'trachea', 'liver', 'stomach', 'kidney', 'urinary bladder'];
+    return names
+      .map((name) => atlas.concepts.find((c) => c.name.toLowerCase() === name))
+      .filter((c): c is Concept => !!c)
+      .slice(0, max);
+  }
+  const q = normalize(query);
+  if (!q) return [];
+  const collection = collections.get(collectionNames.get(q) ?? q);
+  const entries = indexFor(atlas);
+  if (collection) {
+    return collection
+      .map((label) => entries.find((entry) => entry.label === label)?.concept)
+      .filter((c): c is Concept => !!c)
+      .slice(0, max);
+  }
+  const tokens = q.split(' ');
+  const rawId = query.trim().toLowerCase();
+  const part = /^(fj|hraf|bm|vhf)\d/.test(rawId)
+    ? atlas.parts.find((p) => p.id.toLowerCase() === rawId)
+    : undefined;
+  const identifier = /^(?:fma|hra|borrowed|vhf)/.test(q);
+  const found: { entry: Entry; score: number }[] = [];
+  for (const entry of entries) {
+    if (entry.id === q || (part && entry.concept.id === part.conceptId)) return [entry.concept];
+    let score = identifier && entry.id.startsWith(q) ? 5 : Infinity;
+    for (const term of entry.terms) {
+      if (term === q) {
+        score = 0;
+        break;
+      }
+      if (term.startsWith(q + ' ')) score = Math.min(score, 1);
+      else if (term.endsWith(' ' + q)) score = Math.min(score, 2);
+      else if (term.startsWith(q)) score = Math.min(score, 3);
+      else if (term.includes(' ' + q)) score = Math.min(score, 4);
+      else if (term.includes(q)) score = Math.min(score, 6);
+      else if (tokens.length > 1 && tokens.every((token) => (' ' + term).includes(' ' + token))) {
+        score = Math.min(score, 7);
+      }
+    }
+    if (score < Infinity) found.push({ entry, score });
+  }
+  // Prefer a direct name in the current language over an equally good alias.
+  found.sort(
+    (a, b) =>
+      a.score - b.score ||
+      (a.score === 0
+        ? Number(normalize(displayName(b.entry.concept.name, language)) === q) -
+          Number(normalize(displayName(a.entry.concept.name, language)) === q)
+        : 0) ||
+      a.entry.label.length - b.entry.label.length,
+  );
+  const exactOnly = found[0]?.score === 0 && (abbreviations.has(q) || /^[ctl]\d{1,2}$/.test(q));
+  return found
+    .slice(0, max)
+    .filter((match) => !exactOnly || match.score === 0)
+    .map((match) => match.entry.concept);
+}

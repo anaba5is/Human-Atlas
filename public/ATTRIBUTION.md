@@ -71,3 +71,12 @@ Adaptations: terms the join misses are composed from a base term it found, addin
 Standard Arabic medical references, including the Unified Medical Dictionary (WHO EMRO and Librairie du Liban), were consulted to check individual terms. No term list was extracted from them: they carry no open licence, and only the individual factual equivalences were used, not the compilation. Structures the vocabulary does not cover are shown in English rather than guessed at.
 
 Interface text, system descriptions, and the per-structure descriptions in Arabic were written for this project and carry the same licence as the rest of the source.
+## Human Atlas study fork
+
+This version adapts [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas) and retains the upstream [MIT notice](/licenses/Human-Atlas.txt). The original model binaries and source manifests are unchanged. The viewer regroups selected structures at runtime, including the male heart, atria, mitral leaflets, lung branches and selected mediastinal contents, and the female sternum, pelvic bones and aorta. It also corrects selected system memberships and provides search synonyms. See `app/discovery.ts` for the mapping rules. These are display adaptations, and the source geometry remains subject to the licenses above.
+
+The illustrations in `public/plates` are orthographic renderings of the credited BodyParts3D and HuBMAP Human Reference Atlas meshes. The renderer in `scripts/render-plates.mjs` uses custom lighting and colors, selects subsets of each region, omits the eyes from the brain thumbnails and sections the right HRA kidney to expose its collecting system. The female upper-limb thumbnail shows the fitted BodyParts3D male bones described above.
+
+Guided lessons and questions use the female HRA anatomical reference. Written educational sources are linked in each lesson, with the complete list in `app/practicals.ts`. No medical school, publisher or data provider has endorsed this adaptation.
+
+The interface bundles [Geist](/licenses/Geist-OFL.txt), [Newsreader](/licenses/Newsreader-OFL.txt) and [IBM Plex Sans Arabic](/licenses/IBM-Plex-Sans-Arabic-OFL.txt) through Fontsource under the SIL Open Font License 1.1.
