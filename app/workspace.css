@@ -775,3 +775,60 @@
   line-height: 1.54;
   color: var(--ink);
 }
+
+/* Keep hit targets stationary while the selected surface moves. */
+@media (prefers-reduced-motion: no-preference) {
+  .spread-options.float,
+  .slice-bar.float {
+    transform-origin: bottom center;
+    animation: dock-open 160ms ease-out;
+  }
+  .search-modal[open] .search-input input {
+    animation: reveal-query 190ms ease-out;
+  }
+  @keyframes dock-open {
+    from { opacity: 0; scale: .975; translate: 0 4px; }
+  }
+  @keyframes reveal-query {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
+  }
+}
+
+@media (min-width: 980px) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports selector(:has(button)) {
+    :is(.spread-method, .slice-axes, .course-nav .track-select) {
+      --slots: 2;
+      --pad: 2px;
+      --space: 1px;
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: repeat(var(--slots), 1fr);
+    }
+    .spread-method.grab-scope, .slice-bar .slice-axes { --slots: 3; }
+    .course-nav .track-select { --pad: 3px; --space: 3px; }
+    :is(.spread-method, .slice-axes, .course-nav .track-select)::before {
+      content: '';
+      position: absolute;
+      inset: var(--pad) auto var(--pad) var(--pad);
+      width: calc((100% - 2 * var(--pad) + var(--space)) / var(--slots) - var(--space));
+      border-radius: 6px;
+      background: var(--surface);
+      box-shadow: var(--shadow-float);
+      pointer-events: none;
+      z-index: -1;
+      transition: transform 190ms cubic-bezier(.2,.8,.2,1);
+    }
+    :is(.spread-method, .slice-axes, .course-nav .track-select):has(> :nth-child(2)[aria-pressed=true])::before {
+      transform: translateX(calc(100% + var(--space)));
+    }
+    :is(.grab-scope, .slice-axes):has(> :nth-child(3)[aria-pressed=true])::before {
+      transform: translateX(calc(200% + 2 * var(--space)));
+    }
+    :is(.spread-method, .slice-axes, .course-nav .track-select) > button[aria-pressed=true] {
+      background: transparent;
+      box-shadow: none;
+    }
+  }
+}
