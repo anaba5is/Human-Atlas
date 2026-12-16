@@ -1,10 +1,10 @@
-# Human Atlas Roadmap
+# Anatomy Studio Roadmap
 
 [Course map](course-map.md) · [Attribution](../public/ATTRIBUTION.md)
 
 ## North Star
 
-Bring an independent science graduate to **U.S. preclinical medical school gross anatomy standards** (AAA / USMLE Step 1 aligned: spatial relationships, structure–function reasoning, cross-sectional orientation, and clinical correlation) on a laptop, while evolving Human Atlas into an open-source educational platform.
+Bring an independent science graduate to **U.S. preclinical medical school gross anatomy standards** (AAA / USMLE Step 1 aligned: spatial relationships, structure–function reasoning, cross-sectional orientation, and clinical correlation) on a laptop, while evolving Anatomy Studio into an open-source educational platform.
 
 ---
 

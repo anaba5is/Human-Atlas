@@ -58,7 +58,7 @@ Adaptations: each borrowed region is placed by a least-squares fit of a uniform 
 
 These bones are a placeholder for shape and position. They are one man's anatomy shown on a woman's body: they carry none of the skeletal differences between the sexes outside the pelvis, which is the female source's own, and the borrowed arms keep the donor's posture rather than the posture of the female body surface. They should be removed once a complete female source is available.
 
-## Human Atlas study fork
+## Anatomy Studio adaptations
 
 This version adapts [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas) and retains the upstream [MIT notice](./licenses/Human-Atlas.txt). The original model buffers are unchanged. The two explorer manifests append fitted parts, concept IDs and chunk references. The viewer regroups selected structures at runtime, including the male heart, atria, mitral leaflets, lung branches and selected mediastinal contents, and the female sternum, pelvic bones and aorta. The nine BodyParts3D hepatovenous segment meshes are displayed with the digestive system and grouped with the liver. The viewer also corrects selected system memberships and provides search synonyms. See `app/discovery.ts` for the mapping rules. These are display adaptations, and the source geometry remains subject to the licenses above.
 
@@ -92,4 +92,4 @@ The additional geometry below is adapted under [CC BY 4.0](https://creativecommo
 - Jakob Wasserthal and collaborators, University Hospital Basel. [TotalSegmentator dataset](https://zenodo.org/records/10047292) and [publication](https://doi.org/10.1148/ryai.230024). Combined labels by YongchengYAO, [TotalSegmentator CT Lite](https://huggingface.co/datasets/YongchengYAO/TotalSegmentator-CT-Lite/tree/6f14b84ecf8ad7592fd7ad06c57c26d34ee61067). Case s1045 supplies the male thyroid. Case s1159 supplies the female stomach, esophagus, thyroid and both adrenal glands. The adaptation extracts surfaces from label volumes, smooths and simplifies them, and fits each to neighboring anatomy. No CT images are distributed.
 - BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. The female diaphragm is a fitted adaptation of the male diaphragm FJ3131. The display adjusts its scale, position and surface for the dimensions of the female thorax.
 
-The supplemental meshes are packed in separate binary chunks with recalculated normals. The corresponding region illustrations render the same geometry. See the [reproduction notes](https://github.com/anaba5is/Human-Atlas/blob/main/docs/organ-sources.md).
+The supplemental meshes are packed in separate binary chunks with recalculated normals. The corresponding region illustrations render the same geometry. See the [reproduction notes](https://github.com/anaba5is/anatomy-studio/blob/main/docs/organ-sources.md).

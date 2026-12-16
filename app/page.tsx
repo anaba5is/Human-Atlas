@@ -1012,7 +1012,7 @@ export default function Home() {
           title={'Reset view and layers'}
         >
           <img src="./favicon.svg" alt="" />
-          <h1>Human Atlas</h1>
+          <h1>Anatomy Studio</h1>
         </button>
         <nav className="mode-tabs" aria-label={'Explorer panels'}>
           <button
@@ -1522,7 +1522,7 @@ export default function Home() {
       {overlay === 'info' && (
         <Modal label={'About this atlas'} kind="info-modal" onClose={closeOverlay}>
           <div className="dialog-heading">
-            <span className="overline">{'Human Atlas'}</span>
+            <span className="overline">{'Anatomy Studio'}</span>
             <Close label={'Close'} onClick={closeOverlay} />
           </div>
           <h2>{'Viewer guide'}</h2>

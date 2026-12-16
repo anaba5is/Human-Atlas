@@ -155,7 +155,7 @@ export function Library({
   };
   const exportProgress = () => {
     const payload = {
-      app: 'Human-Atlas',
+      app: 'Anatomy-Studio',
       version: 1,
       exportedAt: new Date().toISOString(),
       records,
@@ -164,7 +164,7 @@ export function Library({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `human-atlas-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `anatomy-studio-progress-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
     showBackupNote('Backup downloaded');
@@ -508,7 +508,7 @@ export function Library({
       <div className="course-note">
         <span>
           <a
-            href="https://github.com/anaba5is/Human-Atlas/blob/main/docs/course-map.md"
+            href="https://github.com/anaba5is/anatomy-studio/blob/main/docs/course-map.md"
             target="_blank"
             rel="noreferrer"
           >

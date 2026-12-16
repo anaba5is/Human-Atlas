@@ -1,70 +1,70 @@
 # Regional gross anatomy course map
 
-Start with the [first reading](https://anaba5is.github.io/Human-Atlas/?course=1&track=all&block=foundations). Each block has short readings followed by one to five model-based labs. Read the block once, then do one lab at a time. Before turning on a label, name the structure, give one relationship and predict what would change if its function were lost.
+Start with the [first reading](https://anaba5is.github.io/anatomy-studio/?course=1&track=all&block=foundations). Each block has short readings followed by one to five model-based labs. Read the block once, then do one lab at a time. Before turning on a label, name the structure, give one relationship and predict what would change if its function were lost.
 
-The **full course** includes 23 labs with 115 guided steps and 115 questions. Of these, 69 ask you to identify a structure on a model and 46 ask you to apply a concept. The listed lab times add up to 217 minutes before reading and review. The [male model track](https://anaba5is.github.io/Human-Atlas/?course=1&track=male) includes 16 labs across all eight blocks, totaling 152 minutes. The numbers below follow the full sequence.
+The **full course** includes 23 labs with 115 guided steps and 115 questions. Of these, 69 ask you to identify a structure on a model and 46 ask you to apply a concept. The listed lab times add up to 217 minutes before reading and review. The [male model track](https://anaba5is.github.io/anatomy-studio/?course=1&track=male) includes 16 labs across all eight blocks, totaling 152 minutes. The numbers below follow the full sequence.
 
 The teaching sequence draws on [Michigan Medicine’s first-year anatomy objectives](https://sites.google.com/a/umich.edu/bluelink/resources/learning-objectives) and Texas Tech’s regional laboratory materials. Each block links the model exercise to a written reference and distinguishes what you can identify in 3D from what you need to infer. The comparisons are educational. Each school sets its own requirements.
 
-## 01 · [Orientation and body cavities](https://anaba5is.github.io/Human-Atlas/?course=1&track=all&block=foundations)
+## 01 · [Orientation and body cavities](https://anaba5is.github.io/anatomy-studio/?course=1&track=all&block=foundations)
 
-[Lab 01 · Cavities and thoracic landmarks](https://anaba5is.github.io/Human-Atlas/?practical=thoracic-map)
+[Lab 01 · Cavities and thoracic landmarks](https://anaba5is.github.io/anatomy-studio/?practical=thoracic-map)
 
 **On the model** — Start with the patient’s right and left. Locate the sternum, vertebral column and diaphragm. Rotate the view and describe the boundaries of the mediastinum. This establishes the coordinate system used throughout the course.
 
 **Use the reading** — Compare the major body cavities in [OpenStax figures 1.15 and 1.17](https://openstax.org/books/anatomy-and-physiology-2e/pages/1-6-anatomical-terminology) with [Texas Tech’s pleura and pericardium guide](https://anatomy.ttuhscep.edu/cardiovascular_system/thorax_wall_ans.html). The model provides landmarks for the membranes. Use the diagrams to distinguish visceral and parietal layers and explain where air collects in a pneumothorax.
 
-## 02 · [Back and spinal cord](https://anaba5is.github.io/Human-Atlas/?course=1&track=all&block=back)
+## 02 · [Back and spinal cord](https://anaba5is.github.io/anatomy-studio/?course=1&track=all&block=back)
 
-[Lab 02 · Vertebral landmarks and curves](https://anaba5is.github.io/Human-Atlas/?practical=spinal-column)
+[Lab 02 · Vertebral landmarks and curves](https://anaba5is.github.io/anatomy-studio/?practical=spinal-column)
 
-**On the model** — Identify the atlas and axis, locate a rib articulation and distinguish the vertebral canal from an intervertebral foramen. Compare the usual five lumbar levels with the six labels in the [independent BoneHub reference](https://anaba5is.github.io/Human-Atlas/?body=female&model=bonehub).
+**On the model** — Identify the atlas and axis, locate a rib articulation and distinguish the vertebral canal from an intervertebral foramen. Compare the usual five lumbar levels with the six labels in the [independent BoneHub reference](https://anaba5is.github.io/anatomy-studio/?body=female&model=bonehub).
 
 **Use the reading** — Follow [Texas Tech’s spinal cord guide](https://anatomy.ttuhscep.edu/schemes/spinalcord_tables.html) from root to mixed spinal nerve. Use the [University at Buffalo disk herniation diagrams](https://ubneuro-ccohan.webapps.buffalo.edu/lectures/DiscHerniation2.pdf#page=2) to compare an exiting root with a traveling root. The skeletal lab tests bony landmarks. Root compression and meningeal layers require the accompanying sectional views.
 
-## 03 · [Shoulder to hand](https://anaba5is.github.io/Human-Atlas/?course=1&track=all&block=upper-limb)
+## 03 · [Shoulder to hand](https://anaba5is.github.io/anatomy-studio/?course=1&track=all&block=upper-limb)
 
-[Lab 03 · Rotator cuff and shoulder mechanics](https://anaba5is.github.io/Human-Atlas/?practical=rotator-cuff) · [Lab 04 · Elbow, forearm compartments and arterial supply](https://anaba5is.github.io/Human-Atlas/?practical=forearm-elbow) · [Lab 05 · Wrist and carpal tunnel](https://anaba5is.github.io/Human-Atlas/?practical=wrist-hand)
+[Lab 03 · Rotator cuff and shoulder mechanics](https://anaba5is.github.io/anatomy-studio/?practical=rotator-cuff) · [Lab 04 · Elbow, forearm compartments and arterial supply](https://anaba5is.github.io/anatomy-studio/?practical=forearm-elbow) · [Lab 05 · Wrist and carpal tunnel](https://anaba5is.github.io/anatomy-studio/?practical=wrist-hand)
 
 **On the model** — Follow the cuff from scapula to humerus and relate each muscle’s position to rotation. At the wrist, use the thumb to find the radial side, then identify the carpal arch and its fibrous roof.
 
 **Use the reading** — Trace the cord and branch relationships in [Michigan Medicine’s shoulder and brachial plexus objectives](https://sites.google.com/a/umich.edu/bluelink/curricula/m1-foundational-anatomy/sequence-7-neuroanatomy/shoulder-brachial-plexus-arm-2021/shoulder-brachial-plexus-arm-2021-written-learning-objectives). Compare the tendons in [Texas Tech’s forearm and wrist guide](https://anatomy.ttuhscep.edu/musculoskeletal_system/forearm_ans.html) with the [American Academy of Family Physicians discussion of sensory sparing](https://www.aafp.org/pubs/afp/issues/2016/1215/p993.html). Explain why compression at the wrist can spare sensation over the base of the thumb. The complete plexus and every cutaneous territory need separate study.
 
-## 04 · [Hip to foot](https://anaba5is.github.io/Human-Atlas/?course=1&track=all&block=lower-limb)
+## 04 · [Hip to foot](https://anaba5is.github.io/anatomy-studio/?course=1&track=all&block=lower-limb)
 
-[Lab 06 · Hip stability and the thigh](https://anaba5is.github.io/Human-Atlas/?practical=hip-thigh) · [Lab 07 · Knee restraints and injury patterns](https://anaba5is.github.io/Human-Atlas/?practical=knee-stability) · [Lab 08 · Leg compartments, ankle mortise and pulses](https://anaba5is.github.io/Human-Atlas/?practical=leg-ankle-foot)
+[Lab 06 · Hip stability and the thigh](https://anaba5is.github.io/anatomy-studio/?practical=hip-thigh) · [Lab 07 · Knee restraints and injury patterns](https://anaba5is.github.io/anatomy-studio/?practical=knee-stability) · [Lab 08 · Leg compartments, ankle mortise and pulses](https://anaba5is.github.io/anatomy-studio/?practical=leg-ankle-foot)
 
 **On the model** — Predict which side of the pelvis drops during single-leg stance, then follow muscles across the hip and knee. The female knee lab adds the meniscus, collateral restraints and the directions of tibial translation checked by the cruciate ligaments.
 
 **Use the reading** — Pair [Texas Tech’s gluteal muscle and nerve relationships](https://anatomy.ttuhscep.edu/musculoskeletal_system/gluteal_ans.html) with [its lower-limb nerve tables](https://anatomy.ttuhscep.edu/anatomytables/nerves_lowerlimb.html). Then use [MedlinePlus on common fibular nerve dysfunction](https://medlineplus.gov/ency/article/000791.htm) to account for foot drop. The foot example extends the lesson through nerve function. There is no dedicated ankle or gait laboratory.
 
-## 05 · [Lungs, heart and circulation](https://anaba5is.github.io/Human-Atlas/?course=1&track=all&block=thorax)
+## 05 · [Lungs, heart and circulation](https://anaba5is.github.io/anatomy-studio/?course=1&track=all&block=thorax)
 
-[Lab 09 · Trachea and bronchial branching](https://anaba5is.github.io/Human-Atlas/?practical=bronchial-tree) · [Lab 10 · Cardiac inflow and outflow](https://anaba5is.github.io/Human-Atlas/?practical=cardiac-flow) · [Lab 11 · Coronary circulation and ischemic territories](https://anaba5is.github.io/Human-Atlas/?practical=coronary-circulation) · [Lab 12 · Lobes, fissures and lung roots](https://anaba5is.github.io/Human-Atlas/?practical=lung-roots) · [Lab 13 · Diaphragmatic hiatuses and posterior mediastinum](https://anaba5is.github.io/Human-Atlas/?practical=posterior-mediastinum)
+[Lab 09 · Trachea and bronchial branching](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree) · [Lab 10 · Cardiac inflow and outflow](https://anaba5is.github.io/anatomy-studio/?practical=cardiac-flow) · [Lab 11 · Coronary circulation and ischemic territories](https://anaba5is.github.io/anatomy-studio/?practical=coronary-circulation) · [Lab 12 · Lobes, fissures and lung roots](https://anaba5is.github.io/anatomy-studio/?practical=lung-roots) · [Lab 13 · Diaphragmatic hiatuses and posterior mediastinum](https://anaba5is.github.io/anatomy-studio/?practical=posterior-mediastinum)
 
 **On the model** — Trace the trachea through successive bronchial branches, then follow inflow and outflow through the heart. The female lung lab adds the lobes and hilar relationships. In Explore, both models have lung surfaces. The male bronchial lab isolates the native branches for clarity. See the [fitted organ notes](organ-sources.md) before comparing donor anatomy.
 
 **Use the reading** — Compare [Michigan Medicine’s ventilation pathway](https://sites.google.com/a/umich.edu/bluelink/curricula/m1-foundational-anatomy/sequence-2-cardiology/pulmonary-anatomy-pleura-lungs-posterior-mediastinum/lungs-and-ventilation-pathway-written-learning-objectives) with [NHLBI’s blood-flow sequence](https://www.nhlbi.nih.gov/health/heart/blood-flow). Follow the path from one pulmonary capillary to the left ventricle. Use [Texas Tech’s thoracic lymphatic tables](https://anatomy.ttuhscep.edu/anatomytables/lymph_thorax.html) to distinguish hilar nodes from vascular structures. Gas exchange, pressure curves and lymph drainage require additional diagrams and physiology.
 
-## 06 · [Gut, liver and kidneys](https://anaba5is.github.io/Human-Atlas/?course=1&track=all&block=abdomen)
+## 06 · [Gut, liver and kidneys](https://anaba5is.github.io/anatomy-studio/?course=1&track=all&block=abdomen)
 
-[Lab 14 · Pancreas and the portal confluence](https://anaba5is.github.io/Human-Atlas/?practical=pancreatic-relations) · [Lab 15 · Colonic blood supply and border zones](https://anaba5is.github.io/Human-Atlas/?practical=mesenteric-supply) · [Lab 16 · Abdominal aorta, kidneys and retroperitoneal relations](https://anaba5is.github.io/Human-Atlas/?practical=retroperitoneum-aorta) · [Lab 17 · From papilla to renal pelvis](https://anaba5is.github.io/Human-Atlas/?practical=renal-drainage)
+[Lab 14 · Pancreas and the portal confluence](https://anaba5is.github.io/anatomy-studio/?practical=pancreatic-relations) · [Lab 15 · Colonic blood supply and border zones](https://anaba5is.github.io/anatomy-studio/?practical=mesenteric-supply) · [Lab 16 · Abdominal aorta, kidneys and retroperitoneal relations](https://anaba5is.github.io/anatomy-studio/?practical=retroperitoneum-aorta) · [Lab 17 · From papilla to renal pelvis](https://anaba5is.github.io/anatomy-studio/?practical=renal-drainage)
 
 **On the model** — Locate the pancreas behind the stomach, then trace the portal confluence. The female bowel lab adds colonic arterial territories and potential border zones. The kidney lab follows one pyramid into the collecting system and down to the ureter.
 
 **Use the reading** — Compare the [Michigan Medicine pancreas objectives](https://sites.google.com/a/umich.edu/bluelink/curricula/m1-foundational-anatomy/sequence-5-gastrointestinal/duodenum-pancreas-and-abdominal-aorta/s10-learning-objectives) with [Texas Tech’s abdominal arteries](https://anatomy.ttuhscep.edu/anatomytables/arteries_abdomen.html) and [OpenStax kidney anatomy](https://openstax.org/books/anatomy-and-physiology-2e/pages/25-3-gross-anatomy-of-the-kidney). Explain how venous drainage, digestive secretions and urine follow three different paths. Nephron transport, liver histology and hormonal feedback require separate study.
 
-## 07 · [Pelvis and perineum](https://anaba5is.github.io/Human-Atlas/?course=1&track=all&block=pelvis)
+## 07 · [Pelvis and perineum](https://anaba5is.github.io/anatomy-studio/?course=1&track=all&block=pelvis)
 
-[Lab 18 · Bladder, prostate and seminal tract](https://anaba5is.github.io/Human-Atlas/?practical=male-pelvic-organs) · [Lab 19 · Pelvic spaces and the adnexa](https://anaba5is.github.io/Human-Atlas/?practical=pelvic-relations)
+[Lab 18 · Bladder, prostate and seminal tract](https://anaba5is.github.io/anatomy-studio/?practical=male-pelvic-organs) · [Lab 19 · Pelvic spaces and the adnexa](https://anaba5is.github.io/anatomy-studio/?practical=pelvic-relations)
 
 **On the model** — Trace the male bladder outlet and the relationship of the ductus deferens to the ureter. Reuse the bladder and rectum as landmarks on the female reference to orient the uterus, ovaries and uterine tubes.
 
 **Use the reading** — Use [Michigan Medicine’s pelvic cavity objectives](https://sites.google.com/a/umich.edu/bluelink/curricula/m1-foundational-anatomy/sequence-5-gastrointestinal/pelvic-cavity/learning-objectives) and [Texas Tech’s pelvic floor tables](https://anatomy.ttuhscep.edu/anatomytables/muscles_pelvis_perineum.html) to reconstruct the floor supporting these organs. Compare the [seminal tract](https://anatomy.ttuhscep.edu/schemes/malerepro_ans.html) with the [urinary tract](https://anatomy.ttuhscep.edu/schemes/urinary_tables.html). The labs use neighboring organs to infer peritoneal pouches. They do not display every fascial plane, autonomic pathway or perineal muscle.
 
-## 08 · [Head, neck and brain](https://anaba5is.github.io/Human-Atlas/?course=1&track=all&block=head-neck)
+## 08 · [Head, neck and brain](https://anaba5is.github.io/anatomy-studio/?course=1&track=all&block=head-neck)
 
-[Lab 20 · Larynx and anterior neck](https://anaba5is.github.io/Human-Atlas/?practical=larynx-neck) · [Lab 21 · Ventricles and CSF flow](https://anaba5is.github.io/Human-Atlas/?practical=csf-pathways) · [Lab 22 · Circle of Willis and stroke territories](https://anaba5is.github.io/Human-Atlas/?practical=cerebral-arteries) · [Lab 23 · Eye movements and cranial nerves](https://anaba5is.github.io/Human-Atlas/?practical=orbital-motility)
+[Lab 20 · Larynx and anterior neck](https://anaba5is.github.io/anatomy-studio/?practical=larynx-neck) · [Lab 21 · Ventricles and CSF flow](https://anaba5is.github.io/anatomy-studio/?practical=csf-pathways) · [Lab 22 · Circle of Willis and stroke territories](https://anaba5is.github.io/anatomy-studio/?practical=cerebral-arteries) · [Lab 23 · Eye movements and cranial nerves](https://anaba5is.github.io/anatomy-studio/?practical=orbital-motility)
 
 **On the model** — Reconstruct the laryngeal framework, then trace cerebrospinal fluid through the ventricular spaces. The female orbital lab adds the muscles that move the eye and asks how eye position changes their vertical actions.
 
@@ -72,7 +72,7 @@ The teaching sequence draws on [Michigan Medicine’s first-year anatomy objecti
 
 ## Check what transfers
 
-Try the [cumulative practical](https://anaba5is.github.io/Human-Atlas/?practical=mixed&quiz=1&track=all) after a break. For any missed question, write down the landmark that would distinguish the correct answer from your choice. Return to the relevant lab, rotate the model and make the distinction again. A score measures this question set only.
+Try the [cumulative practical](https://anaba5is.github.io/anatomy-studio/?practical=mixed&quiz=1&track=all) after a break. For any missed question, write down the landmark that would distinguish the correct answer from your choice. Return to the relevant lab, rotate the model and make the distinction again. A score measures this question set only.
 
 For a different view of the same anatomy, use [Michigan Medicine’s practice practicals](https://sites.google.com/a/umich.edu/bluelink/resources/practice-practicals). These external resources may include real donor images. For microscopic structure use [Michigan Histology](https://histology.medicine.umich.edu/). For development start with [OpenStax on embryonic development](https://openstax.org/books/anatomy-and-physiology-2e/pages/28-2-embryonic-development). For additional nervous system anatomy use [UTHealth Houston’s Neuroanatomy Online](https://nba.uth.tmc.edu/neuroanatomy/).
 

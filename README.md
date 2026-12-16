@@ -1,8 +1,8 @@
-# Human Atlas
+# Anatomy Studio
 
 An interactive browser-based 3D human anatomy explorer paired with a structured preclinical gross anatomy curriculum. Inspect, dissect, and slice whole-body 3D models alongside guided regional labs, active-recall practicals, and structured medical reference cards.
 
-[Live Demo](https://anaba5is.github.io/Human-Atlas/) · [Start Course](https://anaba5is.github.io/Human-Atlas/?course=1&track=male&block=foundations) · [Compare View](https://anaba5is.github.io/Human-Atlas/?compare=1) · [Course Map](docs/course-map.md) · [Roadmap](docs/roadmap.md)
+[Live Demo](https://anaba5is.github.io/anatomy-studio/) · [Start Course](https://anaba5is.github.io/anatomy-studio/?course=1&track=male&block=foundations) · [Compare View](https://anaba5is.github.io/anatomy-studio/?compare=1) · [Course Map](docs/course-map.md) · [Roadmap](docs/roadmap.md)
 
 ## Key Features
 
