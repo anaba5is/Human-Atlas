@@ -1,7 +1,175 @@
-import type { SceneState } from './anatomy';
+import {
+  systemName,
+  type Atlas,
+  type Concept,
+  type GrabScope,
+  type MoveHistoryEntry,
+  type Part,
+  type SceneState,
+  type SystemId,
+} from './anatomy.ts';
 
 export type Offset = [number, number, number];
 export const clearMoves = { offsets: undefined, moveHistory: undefined, anchor: undefined };
+
+const ORGAN_CONCEPT_IDS = [
+  // Male BodyParts3D
+  'FMA7197', // liver
+  'FMA7088', // heart
+  'FMA7485', // sternum
+  'FMA7198', // pancreas
+  'FMA50801', // brain
+  'FMA7309', // right lung
+  'FMA7310', // left lung
+  'FMA7148', // stomach
+  'FMA7202', // gallbladder
+  'FMA7196', // spleen
+  'FMA7204', // right kidney
+  'FMA7205', // left kidney
+  'FMA15900', // urinary bladder
+  'FMA9600', // prostate
+  'FMA7394', // trachea
+  'FMA7131', // esophagus
+  'FMA55097', // larynx
+  'FMA7201', // large intestine
+  'FMA7200', // small intestine
+  'FMA14541', // cecum / large intestine
+  'FMA14542', // appendix / small intestine
+  // Female HRA
+  'HRA:liver',
+  'HRA:heart',
+  'HRA:brain',
+  'HRA:lungs',
+  'HRA:pancreas',
+  'HRA:spleen',
+  'HRA:gallbladder',
+  'HRA:left_kidney',
+  'HRA:right_kidney',
+  'HRA:urinary_bladder',
+  'HRA:uterus',
+  'HRA:rectum',
+  'HRA:sternum',
+  'HRA:pelvis',
+  'HRA:colon',
+  'HRA:small_intestine',
+] as const;
+
+const MUSCLE_HEAD_RE =
+  /^(?:long|short|lateral|medial|humeral|ulnar|clavicular|acromial|spinal|abdominal|sternal|sternocostal|costal|oblique|straight|transverse|anterior|posterior|superior|inferior|superficial|deep)\s+(?:head|part|belly)\s+of\s+/i;
+
+const systemFamily = (system: SystemId): SystemId =>
+  system === 'borrowed' ? 'skeletal' : system === 'donor-muscle' ? 'muscular' : system;
+
+type GroupIndex = {
+  partById: Map<string, Part>;
+  organByPart: Map<string, Concept>;
+  muscleByPart: Map<string, Concept>;
+};
+
+const groupCache = new WeakMap<Atlas, GroupIndex>();
+
+function getGroupIndex(atlas: Atlas): GroupIndex {
+  const cached = groupCache.get(atlas);
+  if (cached) return cached;
+
+  const partById = new Map<string, Part>();
+  for (const p of atlas.parts) partById.set(p.id, p);
+
+  const conceptById = new Map<string, Concept>();
+  const conceptByLowerName = new Map<string, Concept>();
+  for (const c of atlas.concepts) {
+    conceptById.set(c.id, c);
+    const key = c.name.toLowerCase();
+    if (!conceptByLowerName.has(key)) conceptByLowerName.set(key, c);
+  }
+
+  const organByPart = new Map<string, Concept>();
+  for (const conceptId of ORGAN_CONCEPT_IDS) {
+    const concept = conceptById.get(conceptId);
+    if (!concept) continue;
+    for (const el of concept.elements) {
+      if (!organByPart.has(el)) organByPart.set(el, concept);
+    }
+  }
+
+  const muscleGroups = new Map<string, { label: string; ids: string[] }>();
+  for (const p of atlas.parts) {
+    if (p.system !== 'muscular' && p.system !== 'donor-muscle') continue;
+    const match = p.name.match(MUSCLE_HEAD_RE);
+    if (!match) continue;
+    const label = p.name.slice(match[0].length).trim();
+    const key = label.toLowerCase();
+    const existing = muscleGroups.get(key);
+    if (existing) existing.ids.push(p.id);
+    else muscleGroups.set(key, { label, ids: [p.id] });
+  }
+
+  const muscleByPart = new Map<string, Concept>();
+  for (const [key, { label, ids }] of muscleGroups) {
+    if (ids.length < 2) continue;
+    const existing = conceptByLowerName.get(key);
+    const concept: Concept = {
+      id: existing?.id ?? 'MUSCLE:' + key,
+      name: existing?.name ?? label,
+      elements: ids,
+    };
+    for (const id of ids) muscleByPart.set(id, concept);
+  }
+
+  const index: GroupIndex = { partById, organByPart, muscleByPart };
+  groupCache.set(atlas, index);
+  return index;
+}
+
+export function resolveGroup(
+  atlas: Atlas,
+  partId: string,
+  scope: GrabScope,
+  visibleSet?: Set<string>,
+): { concept: Concept; ids: string[] } {
+  const { partById, organByPart, muscleByPart } = getGroupIndex(atlas);
+  const part = partById.get(partId);
+  if (!part) return { concept: { id: partId, name: partId, elements: [partId] }, ids: [partId] };
+
+  if (scope === 'part') {
+    return { concept: { id: part.conceptId, name: part.name, elements: [part.id] }, ids: [part.id] };
+  }
+
+  if (scope === 'system') {
+    const fam = systemFamily(part.system);
+    const ids = atlas.parts
+      .filter((p) => systemFamily(p.system) === fam && (!visibleSet || visibleSet.has(p.id)))
+      .map((p) => p.id);
+    const elements = ids.length ? ids : [part.id];
+    const name = systemName(fam) || systemName(part.system) || fam;
+    return { concept: { id: 'SYS:' + fam, name, elements }, ids: elements };
+  }
+
+  // scope === 'organ' (default)
+  const organ = organByPart.get(part.id);
+  if (organ) {
+    const ids = visibleSet ? organ.elements.filter((id) => visibleSet.has(id)) : organ.elements;
+    if (ids.length) {
+      return {
+        concept: ids.length === organ.elements.length ? organ : { ...organ, elements: ids },
+        ids,
+      };
+    }
+  }
+
+  const muscle = muscleByPart.get(part.id);
+  if (muscle) {
+    const ids = visibleSet ? muscle.elements.filter((id) => visibleSet.has(id)) : muscle.elements;
+    if (ids.length > 1) {
+      return {
+        concept: ids.length === muscle.elements.length ? muscle : { ...muscle, elements: ids },
+        ids,
+      };
+    }
+  }
+
+  return { concept: { id: part.conceptId, name: part.name, elements: [part.id] }, ids: [part.id] };
+}
 
 export function movePiece(scene: SceneState, id: string, offset: Offset): SceneState {
   if (scene.isolate || scene.hideHints || scene.explode === 1 || !offset.every(Number.isFinite)) return scene;
@@ -15,27 +183,97 @@ export function movePiece(scene: SceneState, id: string, offset: Offset): SceneS
   return { ...scene, offsets, moveHistory, rotate: false };
 }
 
+export function moveGroup(scene: SceneState, ids: string[], delta: Offset): SceneState {
+  if (
+    scene.isolate ||
+    scene.hideHints ||
+    scene.explode === 1 ||
+    !ids.length ||
+    !delta.every(Number.isFinite) ||
+    delta.every((n) => n === 0)
+  )
+    return scene;
+  const unique = Array.from(new Set(ids));
+  const offsets = { ...scene.offsets };
+  const batch: { id: string; previous?: Offset }[] = [];
+  for (const id of unique) {
+    const previous = offsets[id];
+    const next: Offset = [
+      (previous?.[0] ?? 0) + delta[0],
+      (previous?.[1] ?? 0) + delta[1],
+      (previous?.[2] ?? 0) + delta[2],
+    ];
+    batch.push({ id, previous });
+    if (next.every((n) => Math.abs(n) < 1e-6)) delete offsets[id];
+    else offsets[id] = next;
+  }
+  const entry: MoveHistoryEntry =
+    batch.length === 1
+      ? { id: batch[0].id, previous: batch[0].previous }
+      : { id: batch[0].id, previous: batch[0].previous, batch };
+  const moveHistory = [...(scene.moveHistory ?? []), entry].slice(-80);
+  return { ...scene, offsets, moveHistory, rotate: false };
+}
+
+export function restoreGroup(scene: SceneState, ids: string[]): SceneState {
+  if (scene.isolate || scene.hideHints || scene.explode === 1 || !ids.length) return scene;
+  const unique = Array.from(new Set(ids)).filter((id) => !!scene.offsets?.[id]);
+  if (!unique.length) return scene;
+  const offsets = { ...scene.offsets };
+  const batch: { id: string; previous?: Offset }[] = [];
+  for (const id of unique) {
+    batch.push({ id, previous: offsets[id] });
+    delete offsets[id];
+  }
+  const entry: MoveHistoryEntry =
+    batch.length === 1
+      ? { id: batch[0].id, previous: batch[0].previous }
+      : { id: batch[0].id, previous: batch[0].previous, batch };
+  const moveHistory = [...(scene.moveHistory ?? []), entry].slice(-80);
+  return { ...scene, offsets, moveHistory, rotate: false };
+}
+
 export function undoMove(scene: SceneState): SceneState {
   const event = scene.moveHistory?.at(-1);
   if (!event) return scene;
   const offsets = { ...scene.offsets };
-  if (event.previous) offsets[event.id] = event.previous;
+  if (event.batch?.length) {
+    for (const item of event.batch) {
+      if (item.previous) offsets[item.id] = item.previous;
+      else delete offsets[item.id];
+    }
+  } else if (event.previous) offsets[event.id] = event.previous;
   else delete offsets[event.id];
   return { ...scene, offsets, moveHistory: scene.moveHistory?.slice(0, -1) };
 }
+
 export function held(scene: SceneState) {
   return !!scene.selected.length && scene.selected.every((id) => scene.anchor?.includes(id));
 }
+
 export function holdSelection(scene: SceneState): SceneState {
   if (!scene.selected.length) return scene;
   if (held(scene)) return { ...scene, anchor: undefined };
+  const selectedSet = new Set(scene.selected);
   const offsets = { ...scene.offsets };
   for (const id of scene.selected) delete offsets[id];
+  const moveHistory = scene.moveHistory?.flatMap((h) => {
+    if (h.batch?.length) {
+      const remaining = h.batch.filter((item) => !selectedSet.has(item.id));
+      if (!remaining.length) return [];
+      return [
+        remaining.length === 1
+          ? { id: remaining[0].id, previous: remaining[0].previous }
+          : { id: remaining[0].id, previous: remaining[0].previous, batch: remaining },
+      ];
+    }
+    return selectedSet.has(h.id) ? [] : [h];
+  });
   return {
     ...scene,
     anchor: scene.selected,
     offsets,
-    moveHistory: scene.moveHistory?.filter((h) => !scene.selected.includes(h.id)),
+    moveHistory,
   };
 }
 

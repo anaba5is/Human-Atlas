@@ -418,6 +418,8 @@
   padding: 5px;
   max-width: 100%;
   border-radius: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 .spread-options button {
   height: 31px;

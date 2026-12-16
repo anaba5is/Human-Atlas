@@ -202,6 +202,7 @@ export function SeparationDock({
 }) {
   const open = !!scene.dissection && scene.explode !== 1;
   const bySystem = systems > 1 && scene.spreadBy === 'system';
+  const grabScope = scene.grabScope ?? 'organ';
   const percent = Math.min(100, Math.round((scene.explode / EXPLORE_END) * 100));
   const moved = Object.keys(scene.offsets ?? {}).length;
   return (
@@ -228,7 +229,7 @@ export function SeparationDock({
           <i />
           <button
             aria-pressed={!!scene.moveParts && !scene.pan}
-            title="Drag individual structures (M)"
+            title="Drag structures in 3D (M)"
             onClick={() => update({ moveParts: true, pan: false, rotate: false })}
           >
             <Move />
@@ -242,6 +243,25 @@ export function SeparationDock({
             <Orbit />
             Orbit
           </button>
+          <i />
+          <div className="spread-method grab-scope" role="group" aria-label="Grab scope">
+            {(
+              [
+                ['system', 'System', 'Move entire system'],
+                ['organ', 'Organ', 'Move whole organ or muscle'],
+                ['part', 'Part', 'Move individual subpart'],
+              ] as const
+            ).map(([scope, label, tip]) => (
+              <button
+                key={scope}
+                title={tip}
+                aria-pressed={grabScope === scope}
+                onClick={() => update({ grabScope: scope })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <i />
           <IconButton title="Undo last move (⌘/Ctrl Z)" disabled={!scene.moveHistory?.length} onClick={undo}>
             <Undo2 />

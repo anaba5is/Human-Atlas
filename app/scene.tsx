@@ -16,6 +16,7 @@ import { PointerTap } from './pointer-tap';
 import { Navigation, partDrag, type Insets } from './scene-math';
 import { SYSTEMS, type Atlas, type SceneState, type SystemId } from './anatomy';
 import { displayName } from './discovery';
+import { resolveGroup } from './dissection';
 
 interface Props {
   atlas: Atlas;
@@ -23,6 +24,7 @@ interface Props {
   framing?: Insets;
   onSelect: (id: string) => void;
   onMovePart?: (id: string, offset: [number, number, number]) => void;
+  onMoveGroup?: (ids: string[], delta: [number, number, number]) => void;
   onDirection?: (x: number, y: number, z: number) => void;
   onInventoryRange?: (first: number, last: number, total: number) => void;
   onProgress: (n: number) => void;
@@ -559,8 +561,12 @@ export default function AnatomyScene(props: Props) {
     type Grab = {
       pointer: number;
       index: number;
+      indices: number[];
+      baseByIndex: Map<number, T.Vector3>;
+      primaryBase: T.Vector3;
+      groupCenter: T.Vector3;
       translate: ReturnType<typeof partDrag>;
-      offset: T.Vector3;
+      delta: T.Vector3;
       snap: number;
       moved: boolean;
     };
@@ -573,14 +579,15 @@ export default function AnatomyScene(props: Props) {
       const hidden = new Set(s.hidden);
       const selection = new Set(s.selected);
       const systems = new Set(s.visible);
-      const active = grab?.moved ? grab.index : undefined;
+      const activeGrab = grab?.moved ? grab : undefined;
       visibleIndices = [];
       parts.forEach((p, i) => {
         const shown = s.isolate
           ? selection.has(p.id)
           : !hidden.has(p.id) && (only ? only.has(p.id) : selection.has(p.id) || systems.has(p.system));
         data[i * 4 + 3] = shown ? 1 : 0;
-        selectedData[i * 4] = shown && (active === undefined ? selection.has(p.id) : i === active) ? 255 : 0;
+        selectedData[i * 4] =
+          shown && (activeGrab ? activeGrab.baseByIndex.has(i) : selection.has(p.id)) ? 255 : 0;
         selectedData[i * 4 + 1] = 255;
         if (shown) visibleIndices.push(i);
       });
@@ -647,7 +654,7 @@ export default function AnatomyScene(props: Props) {
         !s.isolate &&
         !s.clip &&
         amount === 0 &&
-        active === undefined &&
+        !activeGrab &&
         !s.dissection;
       for (const batch of batches) {
         batch.mesh.visible = batch.indices.some((i) => data[i * 4 + 3] === 1);
@@ -657,15 +664,28 @@ export default function AnatomyScene(props: Props) {
       const dissecting = !s.isolate && !s.hideHints && amount <= EXPLORE_END;
       const recent = s.moveHistory?.at(-1)?.id;
       const lastMoved = recent && s.offsets?.[recent] ? indexById.get(recent) : undefined;
-      const primary = active ?? indexById.get(s.selected[0]) ?? lastMoved;
+      const primary = activeGrab?.index ?? indexById.get(s.selected[0]) ?? lastMoved;
+      const movedCount = s.offsets ? Object.keys(s.offsets).length : 0;
+      const historyHeads =
+        movedCount > 12
+          ? new Set(
+              (s.moveHistory ?? [])
+                .map((h) => h.id)
+                .filter((id) => !!s.offsets?.[id]),
+            )
+          : undefined;
       guides.start();
       for (const i of visibleIndices) {
         const cell = collection?.cells.get(parts[i].id);
         const scale = cell ? T.MathUtils.lerp(1, cell.scale, fraction) : 1;
         delta.copy(spread[i]).multiplyScalar(i === skinIndex ? 0 : Math.min(1, amount / EXPLORE_END));
         const saved = dissecting ? s.offsets?.[parts[i].id] : undefined;
-        if (active === i && grab) delta.add(grab.offset);
-        else if (saved) delta.add(guideEnd.fromArray(saved));
+        const grabbedBase = activeGrab?.baseByIndex.get(i);
+        if (grabbedBase && activeGrab) {
+          delta.add(grabbedBase).add(activeGrab.delta);
+        } else if (saved) {
+          delta.add(guideEnd.fromArray(saved));
+        }
         if (cell) {
           // A single uniform scale preserves each part's proportions. The GPU,
           // bounds and raycasters all use exactly this affine transform.
@@ -686,9 +706,31 @@ export default function AnatomyScene(props: Props) {
           picker.updateMatrix();
           picker.updateMatrixWorld(true);
         }
-        if (dissecting && (saved || i === primary || (selection.size <= 4 && selection.has(parts[i].id)))) {
-          guides.link(centers[i], guideEnd.copy(centers[i]).add(delta), i === primary ? picker : undefined);
-          if (saved || active === i) nav.include(translated[i]);
+        if (dissecting) {
+          if (grabbedBase && activeGrab) {
+            nav.include(translated[i]);
+            if (i === activeGrab.index) {
+              const origin = activeGrab.indices.length > 1 ? activeGrab.groupCenter : centers[i];
+              guides.link(
+                origin,
+                guideEnd.copy(origin).add(delta),
+                activeGrab.indices.length === 1 ? picker : undefined,
+              );
+            }
+          } else {
+            if (saved) nav.include(translated[i]);
+            const drawGuide =
+              i === primary ||
+              (saved && (!historyHeads || historyHeads.has(parts[i].id))) ||
+              (selection.size <= 4 && selection.has(parts[i].id));
+            if (drawGuide) {
+              guides.link(
+                centers[i],
+                guideEnd.copy(centers[i]).add(delta),
+                i === primary && (!selection.size || selection.size === 1) ? picker : undefined,
+              );
+            }
+          }
         }
       }
       guides.finish();
@@ -829,7 +871,13 @@ export default function AnatomyScene(props: Props) {
           const hit = currentCell ?? pick(x, y, 12);
           if (!hit) return;
           if (!currentCell) canvas.style.cursor = moveEnabled(current) ? 'move' : 'pointer';
-          hover.textContent = displayName(parts[hit.index].name, 'en');
+          let hoverName = parts[hit.index].name;
+          if (!currentCell && !current.isolate && amount <= EXPLORE_END) {
+            const visibleSet = new Set(visibleIndices.map((i) => parts[i].id));
+            hoverName = resolveGroup(atlas, parts[hit.index].id, current.grabScope ?? 'organ', visibleSet)
+              .concept.name;
+          }
+          hover.textContent = displayName(hoverName, 'en');
           hover.hidden = false;
           hover.style.left = Math.max(8, Math.min(x + 14, w - hover.offsetWidth - 8)) + 'px';
           hover.style.top =
@@ -851,11 +899,20 @@ export default function AnatomyScene(props: Props) {
       if (!held?.moved) return;
       dragDirty = true;
       if (commit) {
-        const { x, y, z } = held.offset;
-        latest.current.onMovePart?.(
-          parts[held.index].id,
-          held.offset.length() < held.snap ? [0, 0, 0] : [x, y, z],
-        );
+        const finalPrimary = held.primaryBase.clone().add(held.delta);
+        const snapToZero = finalPrimary.length() < held.snap;
+        const moveDelta: [number, number, number] = snapToZero
+          ? [-held.primaryBase.x, -held.primaryBase.y, -held.primaryBase.z]
+          : [held.delta.x, held.delta.y, held.delta.z];
+        const ids = held.indices.map((i) => parts[i].id);
+        if (latest.current.onMoveGroup) {
+          latest.current.onMoveGroup(ids, moveDelta);
+        } else if (latest.current.onMovePart) {
+          latest.current.onMovePart(
+            parts[held.index].id,
+            snapToZero ? [0, 0, 0] : [finalPrimary.x, finalPrimary.y, finalPrimary.z],
+          );
+        }
       }
       requestDraw();
     }
@@ -864,7 +921,7 @@ export default function AnatomyScene(props: Props) {
       const area = nav.viewport;
       const x = T.MathUtils.clamp(current.x, area.x - area.width / 2 + 6, area.x + area.width / 2 - 6);
       const y = T.MathUtils.clamp(current.y, area.y - area.height / 2 + 6, area.y + area.height / 2 - 6);
-      grab.offset = grab.translate(x - dragStart.x, y - dragStart.y);
+      grab.delta = grab.translate(x - dragStart.x, y - dragStart.y);
       grab.moved = dragDirty = true;
     }
     function syncPointers() {
@@ -889,20 +946,37 @@ export default function AnatomyScene(props: Props) {
       const start = position(e);
       if (touches.size === 0) {
         panMode = !!(e.button || e.shiftKey || e.ctrlKey || e.metaKey || latest.current.state.pan);
-        const { state, onMovePart } = latest.current;
-        if (!panMode && onMovePart && moveEnabled(state) && amount <= EXPLORE_END) {
+        const { state, onMovePart, onMoveGroup } = latest.current;
+        if (!panMode && (onMoveGroup || onMovePart) && moveEnabled(state) && amount <= EXPLORE_END) {
           const hit = pick(start.x, start.y);
           if (hit) {
             nav.hold();
-            const offset = new T.Vector3().fromArray(state.offsets?.[parts[hit.index].id] ?? [0, 0, 0]);
-            const translate = partDrag(camera, w, h, hit.point, offset);
+            const visibleSet = new Set(visibleIndices.map((i) => parts[i].id));
+            const scope = state.hideHints ? 'part' : (state.grabScope ?? 'organ');
+            const group = resolveGroup(atlas, parts[hit.index].id, scope, visibleSet);
+            const resolvedIndices = group.ids
+              .map((id) => indexById.get(id))
+              .filter((i): i is number => i !== undefined);
+            const indices = resolvedIndices.length ? resolvedIndices : [hit.index];
+            const baseByIndex = new Map(
+              indices.map((i) => [i, new T.Vector3().fromArray(state.offsets?.[parts[i].id] ?? [0, 0, 0])]),
+            );
+            const primaryBase = baseByIndex.get(hit.index) ?? new T.Vector3();
+            const groupCenter = new T.Vector3();
+            for (const i of indices) groupCenter.add(centers[i]);
+            groupCenter.divideScalar(indices.length);
+            const translate = partDrag(camera, w, h, hit.point, new T.Vector3());
             grab = {
               pointer: e.pointerId,
               index: hit.index,
+              indices,
+              baseByIndex,
+              primaryBase,
+              groupCenter,
               translate,
-              offset,
+              delta: new T.Vector3(),
               moved: false,
-              snap: translate(5, 0).distanceTo(offset),
+              snap: translate(5, 0).length(),
             };
           }
         }

@@ -31,7 +31,17 @@ import {
   Undo2,
   X,
 } from 'lucide-react';
-import { clearMoves, movePiece, holdSelection, undoMove, spread, type Offset } from './dissection';
+import {
+  clearMoves,
+  moveGroup,
+  movePiece,
+  holdSelection,
+  resolveGroup,
+  restoreGroup,
+  undoMove,
+  spread,
+  type Offset,
+} from './dissection';
 import { registerAtlasTools } from './agent-tools';
 import {
   type Atlas,
@@ -166,8 +176,9 @@ export default function Home() {
         : { ...s, hideHints: false, moveParts: true, pan: false, rotate: false },
     );
   }
-  const latestMove = scene.moveHistory?.at(-1)?.id;
-  const lastPart = latestMove && scene.offsets?.[latestMove] ? latestMove : undefined;
+  const latestEntry = scene.moveHistory?.at(-1);
+  const lastMovedIds = latestEntry?.batch?.map((b) => b.id) ?? (latestEntry ? [latestEntry.id] : []);
+  const lastPart = latestEntry && lastMovedIds.some((id) => !!scene.offsets?.[id]) ? latestEntry.id : undefined;
   const grid = inventory && !scene.isolate;
   const requestedLayout = useRef(!firstLesson ? urlParams.get('layout') : null);
   const updateRange = (first: number, last: number, total: number) => {
@@ -428,8 +439,16 @@ export default function Home() {
       if (run) setInspect(displayName(parts.get(id)!.name));
     }
   }
-  function restoreOne(id: string) {
-    setScene((s) => movePiece(s, id, [0, 0, 0]));
+  function onMoveGroup(ids: string[], delta: Offset) {
+    if (!run || run.phase === 'learn') {
+      const validIds = ids.filter((id) => parts.has(id));
+      if (!validIds.length) return;
+      setScene((s) => moveGroup(s, validIds, delta));
+      if (run) setInspect(displayName(parts.get(validIds[0])!.name));
+    }
+  }
+  function restoreSelection(ids: string[]) {
+    setScene((s) => restoreGroup(s, ids));
   }
   function restoreAll() {
     setScene((s) => ({ ...s, ...clearMoves }));
@@ -493,6 +512,16 @@ export default function Home() {
       pan: false,
     }));
   };
+  const selectExactPart = (id: string) => {
+    const p = parts.get(id);
+    if (!p) return;
+    if ((scene.dissection || scene.explode > 0) && !scene.isolate) {
+      setChosen({ id: p.conceptId, name: p.name, elements: [id] });
+      setScene((s) => ({ ...s, selected: [id], rotate: false }));
+      return;
+    }
+    choose({ id: p.conceptId, name: p.name, elements: [id] }, scene.isolate);
+  };
   const selectPart = (id: string) => {
     const p = parts.get(id);
     if (!p) return;
@@ -504,12 +533,17 @@ export default function Home() {
       }
       return;
     }
-    if ((scene.dissection || scene.explode > 0) && !scene.isolate) {
-      setChosen({ id: p.conceptId, name: p.name, elements: [id] });
-      setScene((s) => ({ ...s, selected: [id], rotate: false }));
+    if (scene.isolate || !atlas) {
+      selectExactPart(id);
       return;
     }
-    choose({ id: p.conceptId, name: p.name, elements: [id] }, scene.isolate);
+    const group = resolveGroup(atlas, id, scene.grabScope ?? 'organ', new Set(visible));
+    if (scene.dissection || scene.explode > 0) {
+      setChosen(group.concept);
+      setScene((s) => ({ ...s, selected: group.ids, rotate: false }));
+      return;
+    }
+    choose(group.concept, scene.isolate);
   };
   useEffect(() => {
     if (!atlas || run) return;
@@ -844,6 +878,7 @@ export default function Home() {
           onInventoryRange={updateRange}
           onSelect={selectPart}
           onMovePart={onMovePart}
+          onMoveGroup={onMoveGroup}
           onProgress={setProgress}
           onError={setError}
         />
@@ -1055,13 +1090,13 @@ export default function Home() {
 
           scene={scene}
           onClose={clear}
-          onSelect={selectPart}
+          onSelect={selectExactPart}
           pinned={pinned}
           pin={bookmark}
           hide={hideChosen}
           focus={frameSelected}
           anchor={() => setScene(holdSelection)}
-          restorePart={() => restoreOne(chosen.elements[0])}
+          restorePart={() => restoreSelection(chosen.elements)}
           isolate={() =>
             setScene((s) => ({
               ...s,
@@ -1102,12 +1137,16 @@ export default function Home() {
       )}
       {dissect && lastPart && parts.has(lastPart) && !scene.selected.includes(lastPart) && (
         <div className="dissection-notice float">
-          <button title="Inspect moved part" onClick={() => selectPart(lastPart)}>
-            {displayName(parts.get(lastPart)!.name)}
+          <button title="Inspect moved structure" onClick={() => selectPart(lastPart)}>
+            {displayName(
+              atlas && lastMovedIds.length > 1
+                ? resolveGroup(atlas, lastPart, scene.grabScope ?? 'organ', new Set(visible)).concept.name
+                : parts.get(lastPart)!.name,
+            )}
           </button>
-          <button onClick={() => restoreOne(lastPart)}>
+          <button onClick={() => restoreSelection(lastMovedIds)}>
             <Undo2 />
-            Return part
+            {lastMovedIds.length > 1 ? 'Return group' : 'Return part'}
           </button>
         </div>
       )}

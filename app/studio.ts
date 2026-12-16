@@ -26,6 +26,7 @@ export function initial(sex: Sex): SceneState {
     isolate: false,
     reset: 0,
     explode: 0,
+    grabScope: 'organ',
     view: 'three-quarter',
   };
 }

@@ -539,10 +539,14 @@ export function Details({
             <button className="outline" onClick={anchor} aria-pressed={held(scene)}>
               {held(scene) ? 'Release anchor' : 'Hold in place'}
             </button>
-            {scene.offsets?.[first.id] && (
+            {concept.elements.some((el) => !!scene.offsets?.[el]) && (
               <button className="outline" onClick={restorePart}>
                 <Undo2 />
-                Return part
+                {concept.elements.length > 1
+                  ? concept.id.startsWith('SYS:')
+                    ? 'Return system'
+                    : 'Return organ'
+                  : 'Return part'}
               </button>
             )}
           </div>

@@ -53,11 +53,18 @@ export const defaultVisible = (sex:Sex):SystemId[] => {const off=edition(sex).hi
 export type View = 'three-quarter'|'front'|'back'|'side'|'superior'|'inferior';
 export type CameraCommand = 'in'|'out'|'fit'|'left'|'right'|'up'|'down';
 export type ClipAxis = 'x'|'y'|'z';
+export type GrabScope = 'system'|'organ'|'part';
+export type MoveHistoryEntry = {
+ id:string;
+ previous?:[number,number,number];
+ batch?:{id:string;previous?:[number,number,number]}[];
+};
 export interface ClipPlane {axis:ClipAxis;position:number;flip?:boolean}
 export interface SceneState {
  spreadBy?: 'system'|'part';
+ grabScope?: GrabScope;
  dissection?: boolean;
- moveHistory?: {id:string;previous?:[number,number,number]}[];
+ moveHistory?: MoveHistoryEntry[];
  moveParts?: boolean;
  offsets?: Record<string,[number,number,number]>;
  anchor?: string[];
