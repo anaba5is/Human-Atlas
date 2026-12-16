@@ -1414,7 +1414,7 @@ export default function Home() {
             )}
           </div>
         )}
-        {run?.phase !== 'learn' && (
+        {run?.phase !== 'learn' && !scene.dissection && !scene.clip && (
           <div className="gestures">
             <span>
               <Orbit />

@@ -218,24 +218,6 @@ export function SeparationDock({
     <div className="dissection-tools">
       {open && (
         <div className="spread-options float" aria-label="Dissection controls">
-          <div className="spread-method">
-            <button
-              title={groupHint}
-              aria-pressed={bySystem}
-              disabled={!canGroup}
-              onClick={() => update({ spreadBy: 'system' })}
-            >
-              {grouped}
-            </button>
-            <button
-              title="Separate individual structures"
-              aria-pressed={!bySystem}
-              onClick={() => update({ spreadBy: 'part' })}
-            >
-              Parts
-            </button>
-          </div>
-          <i />
           <button
             aria-pressed={!!scene.moveParts && !scene.pan}
             title="Drag structures in 3D (M)"

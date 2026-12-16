@@ -1002,49 +1002,6 @@
   background: var(--warm);
   color: var(--accent);
 }
-.study-protocol {
-  margin: 16px 0 6px;
-  padding: 12px 15px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--soft);
-}
-.study-protocol strong {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 8px;
-}
-.study-protocol ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px 14px;
-  font-size: 12.5px;
-  color: var(--body);
-}
-.study-protocol li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.study-protocol li span {
-  display: inline-grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--mint);
-  color: var(--teal);
-  font-size: 10.5px;
-  font-weight: 620;
-  flex-shrink: 0;
-}
 .course-note {
   display: flex;
   align-items: center;
@@ -1095,18 +1052,6 @@
 /* Active 3D prompt and pre-practical self-check */
 .cue.try-3d {
   border-left: 3px solid var(--teal);
-}
-.cue.try-3d .cue-body {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-.cue.try-3d .cue-body strong {
-  font-size: 10.5px;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--teal);
 }
 .self-check {
   margin-top: 12px;

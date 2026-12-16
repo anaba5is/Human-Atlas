@@ -176,7 +176,13 @@ export function Study({
               : 'Lab ' + labNumber(lesson.id) + ' · ' + lesson.title}
           </span>
           <h2>
-            {isLearn ? step.title : isResult ? `${count - missed.length} of ${count} correct` : q.prompt}
+            {isLearn
+              ? step.title
+              : isResult
+                ? `${count - missed.length} of ${count} correct`
+                : recallMode && q.correctIds?.length
+                  ? q.prompt.replace(/^Select /, 'Name ')
+                  : q.prompt}
           </h2>
         </div>
         {isLearn ? (
@@ -186,10 +192,7 @@ export function Study({
             {step.cue && (
               <div className="cue try-3d">
                 <Crosshair />
-                <div className="cue-body">
-                  <strong>Try in 3D</strong>
-                  <span>{step.cue}</span>
-                </div>
+                <span>{step.cue}</span>
               </div>
             )}
             {inspect && (
@@ -308,8 +311,8 @@ export function Study({
         ) : (
           <>
             {q.correctIds?.length ? (
-              <>
-                {!response && (
+              !response && (
+                <>
                   <div className="recall-toggle" role="group" aria-label="Answer mode">
                     <button
                       type="button"
@@ -330,49 +333,41 @@ export function Study({
                       Type name
                     </button>
                   </div>
-                )}
-                {!response && recallMode ? (
-                  <form
-                    className="recall-form"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (!ready || !recallInput.trim()) return;
-                      answerRecall(recallInput);
-                    }}
-                  >
+                  {recallMode ? (
+                    <form
+                      className="recall-form"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!ready || !recallInput.trim()) return;
+                        answerRecall(recallInput);
+                      }}
+                    >
+                      <div className="recall-input-row">
+                        <input
+                          ref={recallInputRef}
+                          type="text"
+                          value={recallInput}
+                          onChange={(e) => setRecallInput(e.target.value)}
+                          placeholder="Type the highlighted structure"
+                          aria-label="Structure name"
+                          autoComplete="off"
+                          autoCorrect="off"
+                          spellCheck={false}
+                          disabled={!ready}
+                        />
+                        <button className="primary" type="submit" disabled={!ready || !recallInput.trim()}>
+                          Check
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
                     <div className="cue pick-cue">
-                      <Crosshair />
-                      The target structure is highlighted in teal. Name it below.
+                      <MousePointer2 />
+                      Select your answer on the 3D model. Rotate or zoom to inspect it.
                     </div>
-                    <div className="recall-input-row">
-                      <input
-                        ref={recallInputRef}
-                        type="text"
-                        value={recallInput}
-                        onChange={(e) => setRecallInput(e.target.value)}
-                        placeholder="Type the highlighted structure..."
-                        aria-label="Structure name"
-                        autoComplete="off"
-                        autoCorrect="off"
-                        spellCheck={false}
-                        disabled={!ready}
-                      />
-                      <button className="primary" type="submit" disabled={!ready || !recallInput.trim()}>
-                        Check
-                      </button>
-                    </div>
-                  </form>
-                ) : (
-                  <div className="cue pick-cue">
-                    <MousePointer2 />
-                    {response
-                      ? reviewing
-                        ? 'Showing the teaching view.'
-                        : 'The correct target is highlighted.'
-                      : 'Select your answer on the 3D model. Rotate or zoom to inspect it.'}
-                  </div>
-                )}
-              </>
+                  )}
+                </>
+              )
             ) : (
               <div className="options">
                 {q.options?.map((choice, i) => (

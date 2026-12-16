@@ -1172,7 +1172,7 @@ const CARDS: Record<string, MedicalCard> = {
       'Rests directly on the posterior knee capsule and popliteus muscle; gives off five genicular arteries forming the periarticular knee anastomosis.',
     function: 'Supplies the knee joint and bifurcates to perfuse the entire leg and foot.',
     clinical:
-      'Posterior knee dislocation carries a ~30–40% risk of popliteal artery intimal tear or transection—always check pedal pulses and ABI. Popliteal artery aneurysm is the most common peripheral arterial aneurysm and risks distal thromboembolism.',
+      'Posterior knee dislocation carries a ~30–40% risk of popliteal artery intimal tear or transection; always check pedal pulses and ABI. Popliteal artery aneurysm is the most common peripheral arterial aneurysm and risks distal thromboembolism.',
   },
   'anterior tibial artery': {
     summary:
@@ -1462,7 +1462,7 @@ const CARDS: Record<string, MedicalCard> = {
       'Narrow anterior arch and tall posterior lamina; articulates with the inferior horns of the thyroid cartilage laterally and the arytenoid cartilages superiorly.',
     function: 'Maintains patency of the subglottic airway and provides the stable structural foundation of the larynx.',
     clinical:
-      'Marks the C6 vertebral level—where the pharynx becomes the esophagus and the larynx becomes the trachea. Posterior pressure on the cricoid (Sellick maneuver) compresses the esophagus against C6.',
+      'Marks the C6 vertebral level, where the pharynx becomes the esophagus and the larynx becomes the trachea. Posterior pressure on the cricoid (Sellick maneuver) compresses the esophagus against C6.',
   },
   epiglottis: {
     summary:
@@ -1485,7 +1485,7 @@ const CARDS: Record<string, MedicalCard> = {
   },
   'posterior cricoarytenoid': {
     summary:
-      'Paired fan-shaped intrinsic laryngeal muscles on the posterior surface of the cricoid lamina—the sole abductors of the vocal folds.',
+      'Paired fan-shaped intrinsic laryngeal muscles on the posterior surface of the cricoid lamina, serving as the sole abductors of the vocal folds.',
     attachments:
       'Origin: posterior surface of cricoid lamina. Insertion: muscular process of the ipsilateral arytenoid cartilage.',
     innervation: 'Recurrent laryngeal nerve (CN X).',
@@ -1695,7 +1695,7 @@ const CARDS: Record<string, MedicalCard> = {
     summary:
       'Hindbrain structure occupying the posterior cranial fossa beneath the tentorium cerebelli, organized into a midline vermis and two lateral hemispheres connected via three cerebellar peduncles.',
     attachments:
-      'Deep nuclei (lateral to medial: Dentate, Emboliform, Globose, Fastigial—"Don’t Eat Greasy Food") project primarily to contralateral motor cortex via the superior cerebellar peduncle.',
+      'Deep nuclei (lateral to medial: Dentate, Emboliform, Globose, Fastigial; "Don’t Eat Greasy Food") project primarily to contralateral motor cortex via the superior cerebellar peduncle.',
     bloodSupply: 'SCA (superior), AICA (anteroinferior), and PICA (posteroinferior).',
     function: 'Coordinates IPSILATERAL motor precision, timing, balance, posture, and motor learning.',
     clinical:
@@ -1847,7 +1847,7 @@ const CARDS: Record<string, MedicalCard> = {
   },
   mandible: {
     summary:
-      'Unpaired horseshoe-shaped lower jaw bone—the largest, strongest, and only mobile bone of the facial skeleton—composed of a horizontal body and paired vertical rami.',
+      'Unpaired horseshoe-shaped lower jaw bone (the largest, strongest, and only mobile bone of the facial skeleton), composed of a horizontal body and paired vertical rami.',
     attachments:
       'Condylar processes articulate with the temporal bone at the TMJs; coronoid processes receive temporalis; angle/ramus anchors masseter and medial pterygoid; mandibular canal transmits the inferior alveolar nerve (CN V₃).',
     bloodSupply: 'Inferior alveolar artery (from first part of maxillary artery) and periosteal branches of the facial artery.',
@@ -1938,7 +1938,7 @@ const CARDS: Record<string, MedicalCard> = {
     bloodSupply: 'Superior epigastric artery (from internal thoracic) and inferior epigastric artery (from external iliac), anastomosing within the sheath.',
     function: 'Flexes the lumbar spine, compresses abdominal viscera (Valsalva maneuver), and tilts the pelvis posteriorly.',
     clinical:
-      'Below the arcuate line (midway between umbilicus and pubis), all aponeuroses pass anterior to rectus abdominis, leaving only transversalis fascia posteriorly—so rupture of the inferior epigastric vessels can form a large rectus sheath hematoma that does not cross midline (Fothergill sign).',
+      'Below the arcuate line (midway between umbilicus and pubis), all aponeuroses pass anterior to rectus abdominis, leaving only transversalis fascia posteriorly, so rupture of the inferior epigastric vessels can form a large rectus sheath hematoma that does not cross midline (Fothergill sign).',
   },
   'internal oblique': {
     summary:
@@ -1975,7 +1975,7 @@ const CARDS: Record<string, MedicalCard> = {
   },
   'serratus posterior': {
     summary:
-      'Pair of thin, saw-toothed intermediate (extrinsic) back muscles—serratus posterior superior (deep to rhomboids) and serratus posterior inferior (deep to latissimus dorsi).',
+      'Pair of thin, saw-toothed intermediate (extrinsic) back muscles: serratus posterior superior (deep to rhomboids) and serratus posterior inferior (deep to latissimus dorsi).',
     attachments:
       'Superior: C7–T3 spinous processes to ribs 2–5. Inferior: T11–L2 spinous processes to ribs 8–12.',
     innervation: 'Anterior rami of thoracic spinal nerves: T2–T5 intercostal nerves (superior) and T9–T12 intercostal/subcostal nerves (inferior).',
@@ -2180,7 +2180,7 @@ const CARDS: Record<string, MedicalCard> = {
       'Paired valveless veins formed behind each sternoclavicular joint by the union of the internal jugular and subclavian veins, merging behind the right 1st costal cartilage to form the SVC.',
     attachments:
       'Right brachiocephalic vein is short and vertical; left brachiocephalic vein is ~2× longer and crosses obliquely anterior to the aortic arch branches and posterior to the manubrium/thymus.',
-    function: 'Returns venous blood from the head, neck, and upper limbs—and lymph from the thoracic duct (left venous angle) and right lymphatic duct (right venous angle)—to the SVC.',
+    function: 'Returns venous blood from the head, neck, and upper limbs, plus lymph from the thoracic duct (left venous angle) and right lymphatic duct (right venous angle), to the SVC.',
     clinical:
       'The left venous angle (junction of left IJV and left subclavian vein) is the termination site of the thoracic duct; central venous line placement here risks chylothorax.',
   },
@@ -2213,7 +2213,7 @@ const CARDS: Record<string, MedicalCard> = {
   },
   'mesenteric vein': {
     summary:
-      'Major portal venous tributaries—the superior mesenteric vein (SMV, draining midgut) and inferior mesenteric vein (IMV, draining hindgut)—that deliver intestinal venous blood to the portal system.',
+      'Major portal venous tributaries, the superior mesenteric vein (SMV, draining midgut) and inferior mesenteric vein (IMV, draining hindgut), that deliver intestinal venous blood to the portal system.',
     attachments:
       'SMV ascends to the RIGHT of the SMA, crosses anterior to the 3rd duodenum, and joins the splenic vein behind the pancreatic neck to form the portal vein; IMV ascends retroperitoneally to the left of the IMA to drain into the splenic vein.',
     function: 'Transports absorbed nutrients and venous drainage from the small intestine and colon to the liver for first-pass metabolism.',
@@ -2284,7 +2284,7 @@ const CARDS: Record<string, MedicalCard> = {
   },
   tarsal: {
     summary:
-      'Seven robust hindfoot and midfoot bones—talus, calcaneus, navicular, cuboid, and medial/intermediate/lateral cuneiforms—forming the posterior and middle pillars of the foot arches.',
+      'Seven robust hindfoot and midfoot bones (talus, calcaneus, navicular, cuboid, and medial/intermediate/lateral cuneiforms) forming the posterior and middle pillars of the foot arches.',
     attachments:
       'Interconnected by strong plantar ligaments (long/short plantar, spring ligament) and intrinsic muscles; talus and calcaneus form the subtalar joint for inversion/eversion.',
     bloodSupply: 'Posterior tibial, anterior tibial (dorsalis pedis), and fibular (peroneal) arterial branches.',
@@ -2304,7 +2304,7 @@ const CARDS: Record<string, MedicalCard> = {
   },
   navicular: {
     summary:
-      'Boat-shaped medial midfoot tarsal bone positioned between the talar head posteriorly and the three cuneiforms anteriorly—a key component of the medial longitudinal arch.',
+      'Boat-shaped medial midfoot tarsal bone positioned between the talar head posteriorly and the three cuneiforms anteriorly, forming a key component of the medial longitudinal arch.',
     attachments:
       'Its prominent medial tuberosity is the primary insertion of the tibialis posterior tendon and is supported inferiorly by the plantar calcaneonavicular (spring) ligament.',
     bloodSupply: 'Dorsalis pedis and medial plantar arteries; the central third is a relative watershed zone.',
@@ -2355,7 +2355,7 @@ const CARDS: Record<string, MedicalCard> = {
   },
   'interosseous membrane': {
     summary:
-      'Strong fibrous syndesmotic sheet bridging parallel long bones—between the radius and ulna in the forearm and between the tibia and fibula in the leg.',
+      'Strong fibrous syndesmotic sheet bridging parallel long bones: between the radius and ulna in the forearm and between the tibia and fibula in the leg.',
     attachments:
       'Forearm fibers run obliquely inferomedially from radius to ulna; leg fibers run inferolaterally from tibia to fibula; pierced proximally and distally by interosseous/tibial vessels.',
     bloodSupply: 'Anterior and posterior interosseous arteries (forearm) and anterior tibial/fibular arteries (leg).',

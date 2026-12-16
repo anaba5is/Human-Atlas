@@ -410,23 +410,6 @@ export function Library({
                     <img alt="" src={`./plates/${lead.id}.png`} />
                   </div>
                   <div className="chapter-systems">{block.systems.join('  ·  ')}</div>
-                  <div className="study-protocol" aria-label="Preclinical study protocol">
-                    <strong>Preclinical study protocol</strong>
-                    <ol>
-                      <li>
-                        <span>1</span>3D Dissection
-                      </li>
-                      <li>
-                        <span>2</span>Practical Spotter
-                      </li>
-                      <li>
-                        <span>3</span>Cadaver/BlueLink &amp; Cross-Sectional Transfer
-                      </li>
-                      <li>
-                        <span>4</span>Spaced Review
-                      </li>
-                    </ol>
-                  </div>
                   {block.sections.map((section) => (
                     <section key={section.title}>
                       <h3>{section.title}</h3>

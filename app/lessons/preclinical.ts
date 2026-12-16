@@ -22,7 +22,7 @@ function choice(
 }
 
 // 1. Coronary circulation and ischemic territories (HRA Female v1.10)
-// Note: This HRA specimen is left-dominant — HRAF0722 is a posterior descending
+// Note: This HRA specimen is left-dominant: HRAF0722 is a posterior descending
 // branch arising from the left circumflex artery rather than the RCA.
 const heartChambers = hra(615, 616, 617, 618, 619);
 const greatVessels = hra(730, 729, 727);

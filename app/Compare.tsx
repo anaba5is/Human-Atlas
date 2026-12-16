@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link2, Mars, RotateCcw, Unlink2, Venus, X } from 'lucide-react';
+import { ChevronDown, Link2, Mars, RotateCcw, Unlink2, Venus, X } from 'lucide-react';
 import { DEFAULT_VISIBLE, type Atlas, type Part, type SceneState, type View, systemName } from './anatomy';
 import { displayName, getRegions, prepareAtlas } from './discovery';
 import { medicalCard } from './medical-notes';
@@ -17,33 +17,33 @@ interface ComparePreset {
 const PRESETS: ComparePreset[] = [
   {
     id: 'pelvis-bones',
-    label: 'Pelvis · Skeletal',
+    label: 'Pelvis',
     femaleSource: 'hra',
-    note: 'Compare the wider female pelvic inlet, broader subpubic angle (>80–90°), shorter/wider sacrum, and wider greater sciatic notch.',
+    note: 'Female pelvis: wider inlet, broader subpubic angle (>80°), shorter sacrum, and wider greater sciatic notch.',
   },
   {
     id: 'skeleton',
-    label: 'Whole Skeleton',
+    label: 'Skeleton',
     femaleSource: 'bonehub',
-    note: 'Male BodyParts3D skeleton vs. independent Visible Human Female CT skeleton (BoneHub, separate scan pose, 6 labeled lumbar vertebrae).',
+    note: 'Male BodyParts3D skeleton vs. Visible Human Female CT skeleton (BoneHub, separate scan pose, 6 lumbar vertebrae).',
   },
   {
     id: 'pelvic-organs',
-    label: 'Pelvic Viscera',
+    label: 'Viscera',
     femaleSource: 'hra',
-    note: 'Compare male pelvic viscera (bladder, rectum, prostate) with female pelvic viscera (bladder, rectum, uterus, ovaries, uterine tubes).',
+    note: 'Male bladder, rectum, and prostate compared with female bladder, rectum, uterus, ovaries, and uterine tubes.',
   },
   {
     id: 'thorax',
-    label: 'Thorax & Lungs',
+    label: 'Thorax',
     femaleSource: 'hra',
-    note: 'Compare thoracic viscera, heart, lungs, airways, and diaphragm across the male BodyParts3D and female HRA references.',
+    note: 'Heart, lungs, airways, and diaphragm across male BodyParts3D and female HRA references.',
   },
   {
     id: 'abdomen',
     label: 'Abdomen',
     femaleSource: 'hra',
-    note: 'Compare abdominal organs (liver, stomach, pancreas, spleen, kidneys, and bowel) across the male and female references.',
+    note: 'Liver, stomach, pancreas, spleen, kidneys, and bowel across male and female references.',
   },
 ];
 
@@ -269,15 +269,20 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
             ))}
           </div>
           <div className="compare-controls" role="group" aria-label="Synchronized views">
-            {VIEWS.map((v) => (
-              <button
-                key={v.id}
-                aria-pressed={view === v.id}
-                onClick={() => applyView(v.id)}
+            <label className="compare-view-select">
+              <select
+                aria-label="Synchronized camera projection"
+                value={view}
+                onChange={(e) => applyView(e.target.value as View)}
               >
-                {v.label}
-              </button>
-            ))}
+                {VIEWS.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden="true" />
+            </label>
             <button onClick={resetAll} title="Reset both views">
               <RotateCcw />
               <span>Reset</span>
@@ -290,7 +295,7 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
               title={syncOrbit ? 'Orbit synchronized between both panes' : 'Orbit panes independently'}
             >
               {syncOrbit ? <Link2 /> : <Unlink2 />}
-              <span>Sync orbit</span>
+              <span>Sync</span>
             </button>
           </div>
         </div>

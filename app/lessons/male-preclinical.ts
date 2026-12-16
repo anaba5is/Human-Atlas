@@ -66,7 +66,7 @@ export const forearmElbow: Practical = {
       text: 'The highlighted brachial artery descends along the medial arm and enters the cubital fossa between pronator teres medially and brachioradialis laterally, lying medial to the biceps tendon and lateral to the median nerve. Near the neck of the radius, it bifurcates into the radial artery laterally and the ulnar artery medially.',
       cue: 'Follow the highlighted brachial artery down to its fork into the radial and ulnar branches.',
       clinical:
-        'A displaced supracondylar humerus fracture (classically from a fall on an outstretched hand in children) can injure or compress the brachial artery—risking Volkmann ischemic contracture of the anterior flexors—and damage the adjacent median nerve.',
+        'A displaced supracondylar humerus fracture (classically from a fall on an outstretched hand in children) can injure or compress the brachial artery (risking Volkmann ischemic contracture of the anterior flexors) and damage the adjacent median nerve.',
       only: [...elbowBones, ...pronatorTeres, ...bp(1487), ...elbowArteries],
       highlight: bp(2271),
       focus: bp(2271),
@@ -74,7 +74,7 @@ export const forearmElbow: Practical = {
     },
     {
       title: 'Organize the anterior flexor-pronator compartment',
-      text: 'Anterior forearm muscles arise largely from the medial epicondyle (common flexor origin) to flex the wrist and digits or pronate the radius across the ulna. Most—including the highlighted pronator teres and distal pronator quadratus plus flexor carpi radialis—are innervated by the median nerve; flexor carpi ulnaris and the ulnar half of flexor digitorum profundus are the key exceptions innervated by the ulnar nerve.',
+      text: 'Anterior forearm muscles arise largely from the medial epicondyle (common flexor origin) to flex the wrist and digits or pronate the radius across the ulna. Most (including the highlighted pronator teres and distal pronator quadratus plus flexor carpi radialis) are innervated by the median nerve; flexor carpi ulnaris and the ulnar half of flexor digitorum profundus are the key exceptions innervated by the ulnar nerve.',
       cue: 'Compare the proximal oblique pronator teres with the distal square pronator quadratus bridging radius and ulna.',
       clinical:
         'Repetitive wrist flexion and pronation inflames the common flexor origin at the medial epicondyle ("golfer’s elbow"), while median nerve entrapment between the two heads of pronator teres causes proximal forearm pain and palmar sensory loss.',
@@ -87,7 +87,7 @@ export const forearmElbow: Practical = {
       text: 'Posterior forearm muscles arise largely from the lateral epicondyle (common extensor origin) and are innervated exclusively by the radial nerve and its deep branch (posterior interosseous nerve). Brachioradialis flexes the mid-pronated elbow despite its radial innervation; the highlighted extensor carpi radialis longus, brevis and extensor carpi ulnaris extend the wrist while the deep supinator wraps around the proximal radius.',
       cue: 'Rotate posteriorly to follow the highlighted wrist extensors from the lateral epicondyle toward the wrist.',
       clinical:
-        'Overuse of the wrist extensors—especially extensor carpi radialis brevis—causes lateral epicondylitis ("tennis elbow"). A midshaft humerus fracture injuring the radial nerve paralyzes this entire compartment and produces wrist drop.',
+        'Overuse of the wrist extensors, especially extensor carpi radialis brevis, causes lateral epicondylitis ("tennis elbow"). A midshaft humerus fracture injuring the radial nerve paralyzes this entire compartment and produces wrist drop.',
       only: [...elbowBones, ...posteriorExtensors],
       highlight: bp(1490, 1489, 1472),
       angle: 160,
@@ -147,7 +147,7 @@ export const forearmElbow: Practical = {
         'Brachialis (musculocutaneous nerve)',
       ],
       1,
-      'Lateral epicondylitis ("tennis elbow") reflects tendinopathy at the common extensor origin—most prominently extensor carpi radialis brevis in the radial-nerve-innervated posterior compartment.',
+      'Lateral epicondylitis ("tennis elbow") reflects tendinopathy at the common extensor origin, most prominently extensor carpi radialis brevis in the radial-nerve-innervated posterior compartment.',
     ),
   ],
   sources: [
@@ -332,7 +332,7 @@ export const retroperitoneumAorta: Practical = {
       text: 'Because the inferior vena cava lies to the right of the abdominal aorta, the right renal vein is short and enters the IVC directly. In contrast, the highlighted left renal vein is much longer and must cross anterior to the abdominal aorta and directly inferior to the origin of the superior mesenteric artery to reach the IVC.',
       cue: 'Inspect the highlighted left renal vein passing directly in front of the aorta beneath the SMA origin.',
       clinical:
-        'Entrapment of the left renal vein between the aorta and SMA causes nutcracker syndrome (hematuria and left flank pain). Because the left gonadal vein drains perpendicularly into the left renal vein—whereas the right drains directly into the IVC—elevated left renal venous pressure also explains why varicoceles predominate on the left and why a new left varicocele in an older man warrants evaluation for renal cell carcinoma.',
+        'Entrapment of the left renal vein between the aorta and SMA causes nutcracker syndrome (hematuria and left flank pain). Because the left gonadal vein drains perpendicularly into the left renal vein (whereas the right drains directly into the IVC), elevated left renal venous pressure also explains why varicoceles predominate on the left and why a new left varicocele in an older man warrants evaluation for renal cell carcinoma.',
       only: vesselsOnly,
       highlight: bp(3477),
       focus: bp(1932, 1928, 3477, 3659),
@@ -452,14 +452,14 @@ export const thyroidNeck: Practical = {
       text: 'The highlighted butterfly-shaped thyroid gland spans C5–T1 in the anterior neck. Its narrow midline isthmus bridges tracheal rings 2–4 immediately inferior to the cricoid cartilage, while its right and left lobes hug the anterolateral trachea and lower larynx. Because pretracheal fascia invests both the trachea and thyroid, the gland elevates during swallowing.',
       cue: 'Trace the highlighted thyroid isthmus below the cricoid arch and compare both lateral lobes flanking the trachea.',
       clinical:
-        'A midline neck mass that elevates with swallowing or tongue protrusion suggests a thyroglossal duct cyst—a persistent tract along the thyroid’s embryonic descent from the foramen cecum of the tongue.',
+        'A midline neck mass that elevates with swallowing or tongue protrusion suggests a thyroglossal duct cyst, a persistent tract along the thyroid’s embryonic descent from the foramen cecum of the tongue.',
       only: neckCore,
       highlight: thyroidGland,
       angle: 0,
     },
     {
       title: 'Locate the cricothyroid membrane for airway access',
-      text: 'Immediately above the cricoid arch and below the inferior border of the thyroid cartilage lies the highlighted median cricothyroid ligament (cricothyroid membrane). Sitting just beneath the skin and superficial cervical fascia, it provides the fastest, most avascular entry into the subglottic airway—safely superior to the vascular thyroid isthmus.',
+      text: 'Immediately above the cricoid arch and below the inferior border of the thyroid cartilage lies the highlighted median cricothyroid ligament (cricothyroid membrane). Sitting just beneath the skin and superficial cervical fascia, it provides the fastest, most avascular entry into the subglottic airway, safely superior to the vascular thyroid isthmus.',
       cue: 'Find the laryngeal prominence of the thyroid cartilage, drop down to the cricoid arch and inspect the highlighted gap between them.',
       clinical:
         'In a "can’t intubate, can’t ventilate" upper airway emergency, an emergent cricothyrotomy pierces the lower half of the median cricothyroid ligament to bypass glottic obstruction while avoiding the small cricothyroid arteries superiorly and the thyroid isthmus inferiorly.',
@@ -492,7 +492,7 @@ export const thyroidNeck: Practical = {
     },
     {
       title: 'Orient the strap muscles and hyoid bone',
-      text: 'Superficial to the thyroid gland, the paired infrahyoid (strap) muscles—represented here by the highlighted sternohyoid muscles—run vertically from the manubrium to the U-shaped hyoid bone at C3. Innervated by the ansa cervicalis (C1–C3), they depress and stabilize the hyoid and larynx during swallowing and speech.',
+      text: 'Superficial to the thyroid gland, the paired infrahyoid (strap) muscles (represented here by the highlighted sternohyoid muscles) run vertically from the manubrium to the U-shaped hyoid bone at C3. Innervated by the ansa cervicalis (C1–C3), they depress and stabilize the hyoid and larynx during swallowing and speech.',
       cue: 'Trace the highlighted sternohyoid bands downward from the hyoid bone over the anterior surface of the thyroid gland.',
       only: neckWithStraps,
       highlight: sternohyoids,
@@ -603,7 +603,7 @@ export const maleLungLobes: Practical = {
     },
     {
       title: 'Isolate the right middle lobe between its fissures',
-      text: 'The highlighted right middle lobe forms an anterior wedge bounded superiorly by the horizontal fissure (near the 4th costal cartilage) and posteroinferiorly by the oblique fissure. It consists of two bronchopulmonary segments—lateral and medial—and sits directly adjacent to the right border of the heart.',
+      text: 'The highlighted right middle lobe forms an anterior wedge bounded superiorly by the horizontal fissure (near the 4th costal cartilage) and posteroinferiorly by the oblique fissure. It consists of two bronchopulmonary segments (lateral and medial) and sits directly adjacent to the right border of the heart.',
       cue: 'Rotate anterolaterally to trace the highlighted medial and lateral segments wedged beneath the right upper lobe.',
       clinical:
         'Consolidation of the right middle lobe obliterates the sharp right heart border on a PA chest radiograph (classic right-sided silhouette sign), whereas right lower lobe pneumonia spares the right heart border and blurs the right hemidiaphragm instead.',
@@ -623,7 +623,7 @@ export const maleLungLobes: Practical = {
     },
     {
       title: 'Map a bronchopulmonary segment as a surgical unit',
-      text: 'Each lung lobe is subdivided into pyramid-shaped bronchopulmonary segments (10 on the right, 8–10 on the left) separated by thin connective-tissue septa. Each segment—such as the highlighted superior segment of the right lower lobe—receives its own central segmental bronchus and pulmonary artery branch, while pulmonary veins course peripherally in the intersegmental planes.',
+      text: 'Each lung lobe is subdivided into pyramid-shaped bronchopulmonary segments (10 on the right, 8–10 on the left) separated by thin connective-tissue septa. Each segment, such as the highlighted superior segment of the right lower lobe, receives its own central segmental bronchus and pulmonary artery branch, while pulmonary veins course peripherally in the intersegmental planes.',
       cue: 'Rotate posteriorly to see how the highlighted superior segment caps the apex of the right lower lobe behind the oblique fissure.',
       clinical:
         'Because intersegmental pulmonary veins delineate the surgical boundary between adjacent segments, thoracic surgeons can resect a single diseased bronchopulmonary segment (segmentectomy) without compromising blood flow or ventilation to neighboring segments.',

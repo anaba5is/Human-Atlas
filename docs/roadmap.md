@@ -47,9 +47,9 @@ Prioritized for maximum M1 / USMLE Step 1 readiness using current + near-term ge
 
 ### 1. Next Priority Regional Labs (Male-First Until Higher-Fidelity Female/Full-Body Source Lands)
 - **Coronary & Great-Vessel Variants (Male) / Pericardial Reflections:** Extend Block 05 on the male model and pair with cross-sectional thoracic CT landmarks.
-- **Abdominal Wall & Inguinal Canal:** Rectus sheath, arcuate line, Hesselbach's triangle, direct vs. indirect hernia paths *(requires parametric helper geometry or Z-Anatomy fascial/ligament assets — `atlas.json` currently has external oblique + epigastric vessels but lacks rectus abdominis / internal oblique / transversus)*.
+- **Abdominal Wall & Inguinal Canal:** Rectus sheath, arcuate line, Hesselbach's triangle, direct vs. indirect hernia paths *(requires parametric helper geometry or Z-Anatomy fascial/ligament assets; `atlas.json` currently has external oblique + epigastric vessels but lacks rectus abdominis, internal oblique, and transversus)*.
 - **Cranial Nerves & Neck Triangles:** Anterior/posterior triangles, carotid sheath, and cranial nerve exit foramina *(pairs with Z-Anatomy for full peripheral nerve tracing)*.
-- **Brachial & Lumbosacral Plexuses:** Roots, trunks, divisions, cords, terminal branches, and classic nerve-injury patterns *(blocked on peripheral nerve meshes — prioritized under Z-Anatomy integration)*.
+- **Brachial & Lumbosacral Plexuses:** Roots, trunks, divisions, cords, terminal branches, and classic nerve-injury patterns *(blocked on peripheral nerve meshes; prioritized under Z-Anatomy integration)*.
 
 ### 2. Expand Structured Medical Inspector Cards (220+ → 300+ Structures)
 - `app/medical-notes.ts` now ships **220+** structured preclinical cards. Expand coverage to 300+ structures (remaining deep back/neck/hand/foot muscles, skull foramina, and visceral ligaments) and link directly to open references (OpenStax, BlueLink, Texas Tech).
@@ -61,7 +61,7 @@ Prioritized for maximum M1 / USMLE Step 1 readiness using current + near-term ge
 
 ## Long-Term 3D Asset & Local Agent Rendering Pipeline
 
-To close the verified anatomical gaps (peripheral nerves, plexuses, ligaments, lymphatics, serous planes) and elevate visual clarity to medical-illustration quality without sacrificing browser FPS:
+To close the verified anatomical gaps (peripheral nerves, plexuses, ligaments, lymphatics, serous planes) and improve visual clarity without reducing browser FPS:
 
 ### 1. Next-Generation Open Anatomical Datasets
 - **Z-Anatomy (CC BY-SA 4.0, Blender):** Full-body anatomical upgrade adding peripheral nerves, brachial/lumbosacral plexuses, joint ligaments, fasciae, thyroid/endocrine organs, and lymphatic networks.
@@ -72,7 +72,7 @@ To close the verified anatomical gaps (peripheral nerves, plexuses, ligaments, l
 ### 2. Local Agent + Headless Blender (`bpy`) PBR Pipeline
 Build a reproducible, script-driven offline asset pipeline orchestrated by local coding agents:
 - **Automated geometry cleanup & retopology:** Manifold repair, normal consistency, anatomical coordinate normalization, and adaptive decimation tuned per structure size.
-- **Per-tissue PBR material library:** Physically grounded, distinguishable tissue shaders—moist viscera, fibrous striated muscle, matte porous bone, translucent cartilage, distinct arterial/venous vessels, and pale-yellow peripheral nerves.
+- **Per-tissue PBR material library:** Distinguishable tissue shaders for moist viscera, fibrous striated muscle, matte porous bone, translucent cartilage, distinct arterial/venous vessels, and pale-yellow peripheral nerves.
 - **Cycles vertex-AO baking:** Bake ambient occlusion into vertex attributes offline in Blender Cycles so deep crevices, sulci, and vascular grooves read clearly in WebGL at **zero runtime FPS cost**.
 - **Web delivery optimization:** Quantization and `meshoptimizer` compression integrated with `scripts/pack-lessons.mjs` to keep per-lab downloads fast on laptops.
 - **Offline Cycles hero plates:** Extend `npm run plates` with optional headless Cycles renders for high-clarity course illustrations and documentation figures.

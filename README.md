@@ -8,7 +8,7 @@ An interactive browser-based 3D human anatomy explorer paired with a structured 
 
 - **Interactive 3D exploration & dissection:** Switch between `Body`, `Systems`, and 3D spatial `Parts` spread; drag or select by `System`, `Organ`, or `Part` with atomic `Cmd/Ctrl + Z` undo and one-click return; inspect live `Axial`, `Coronal`, and `Sagittal` WebGL cross-sections with `Slice`.
 
-- **Per-tissue PBR rendering:** Physically grounded shading across tissue classes, including matte ivory cortical bone contrasted against smooth blue-slate hyaline cartilage.
+- **Per-tissue PBR rendering:** Distinct PBR shading per tissue class, including matte ivory cortical bone and smooth blue-slate hyaline cartilage.
 
 - **Preclinical gross anatomy course:** 8 regional blocks, 25 guided 3D labs, and 125 questions (18 Male labs / 90 questions by default, plus 7 complementary Female HRA labs). Includes monochrome 3D spotters with `Click in 3D` and `Type name` reverse free-recall modes, rotated review angles, built-in spaced review, and JSON progress backup.
 
@@ -20,7 +20,7 @@ An interactive browser-based 3D human anatomy explorer paired with a structured 
 
 ## Quick Start
 
-Requires **Node.js 22.13+** (CI uses Node 24). All 3D models are bundled in the repository—no account or API keys required.
+Requires **Node.js 22.13+** (CI uses Node 24). All 3D models are bundled in the repository; no account or API keys are required.
 
 ```sh
 npm ci
@@ -47,4 +47,4 @@ Full source citations, registration methodology, and adaptation records live in 
 
 - **Application code:** [MIT License](LICENSE), originally derived from [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas).
 - **Anatomical data:** **CC BY 4.0** (attribution must remain with redistributed data).
-- **Educational notice:** Study and reference tool only—not intended for clinical diagnosis or surgical guidance.
+- **Educational notice:** Study and reference tool only; not intended for clinical diagnosis or surgical guidance.
