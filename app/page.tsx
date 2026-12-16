@@ -203,6 +203,7 @@ export default function Home() {
         : '';
   };
   const [fullscreen, setFullscreen] = useState(false);
+  const [draggingPart, setDraggingPart] = useState(false);
   const [copied, setCopied] = useState(false);
   const [frame, setFrame] = useState({ top: 72, left: 20, right: 20, bottom: 100 });
   const aperture = useRef<HTMLDivElement>(null);
@@ -464,6 +465,10 @@ export default function Home() {
     if (value === 1) {
       if (!inventory) setFilter(emptyFilter);
       if (!room) setClosed(false);
+    } else if (value > 0) {
+      setClosed(true);
+    } else if (!sliding && !room) {
+      setClosed(false);
     }
     setScene((s) => {
       const next = spread(s, value, sliding && value === 0 && !!s.dissection);
@@ -976,7 +981,7 @@ export default function Home() {
 
   return (
     <main
-      className={`studio ${compareMode ? 'is-comparing' : ''} ${!compareMode && showLayers ? 'has-layers' : ''} ${!compareMode && detail ? 'has-detail' : ''} ${!compareMode && run ? 'is-studying' : ''} ${!compareMode && grid ? 'has-inventory' : ''} ${!compareMode && dissect ? 'dissecting' : ''} ${!compareMode && slicing ? 'slicing' : ''}`}
+      className={`studio ${compareMode ? 'is-comparing' : ''} ${!compareMode && showLayers ? 'has-layers' : ''} ${!compareMode && detail ? 'has-detail' : ''} ${!compareMode && run ? 'is-studying' : ''} ${!compareMode && grid ? 'has-inventory' : ''} ${!compareMode && dissect ? 'dissecting' : ''} ${!compareMode && slicing ? 'slicing' : ''} ${draggingPart ? 'dragging-part' : ''}`}
     >
       <div className="stage-grain" aria-hidden="true" />
       <div ref={aperture} className="aperture" aria-hidden="true" />
@@ -991,6 +996,7 @@ export default function Home() {
           onSelect={selectPart}
           onMovePart={onMovePart}
           onMoveGroup={onMoveGroup}
+          onDraggingPart={setDraggingPart}
           onProgress={setProgress}
           onError={setError}
         />

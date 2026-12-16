@@ -1248,3 +1248,13 @@
     max-width: 240px;
   }
 }
+
+.studio.dragging-part .layers,
+.studio.dragging-part .details,
+.studio.dragging-part .open-layers,
+.studio.dragging-part .slice-dock,
+.studio.dragging-part .dissection-notice {
+  opacity: 0.06;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}

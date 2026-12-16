@@ -27,6 +27,7 @@ interface Props {
   onSelect: (id: string) => void;
   onMovePart?: (id: string, offset: [number, number, number]) => void;
   onMoveGroup?: (ids: string[], delta: [number, number, number]) => void;
+  onDraggingPart?: (active: boolean) => void;
   onDirection?: (x: number, y: number, z: number) => void;
   onInventoryRange?: (first: number, last: number, total: number) => void;
   onProgress: (n: number) => void;
@@ -959,6 +960,7 @@ export default function AnatomyScene(props: Props) {
     function releasePart(commit = false) {
       const held = grab;
       grab = undefined;
+      if (held?.moved) latest.current.onDraggingPart?.(false);
       if (!held?.moved) return;
       dragDirty = true;
       if (commit) {
@@ -984,6 +986,7 @@ export default function AnatomyScene(props: Props) {
       const x = T.MathUtils.clamp(current.x, 6, Math.max(6, w - 6));
       const y = T.MathUtils.clamp(current.y, 6, Math.max(6, h - 6));
       grab.delta = grab.translate(x - dragStart.x, y - dragStart.y);
+      if (!grab.moved) latest.current.onDraggingPart?.(true);
       grab.moved = dragDirty = true;
     }
     function syncPointers() {
