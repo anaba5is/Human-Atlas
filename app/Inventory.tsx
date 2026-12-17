@@ -16,7 +16,7 @@ import {
 import { type Atlas, type SceneState, type Part, type SystemId, systemName, SYSTEMS } from './anatomy';
 import { displayName, searchAtlas } from './discovery';
 import { SystemGlyph, IconButton } from './controls';
-import { EXPLORE_END, inventoryOrder } from './explosion-layout';
+import { SYSTEM_SPREAD, EXPLORE_END, inventoryOrder } from './explosion-layout';
 
 export type PartFilter = { query: string; system: SystemId | '' };
 export const emptyFilter: PartFilter = { query: '', system: '' };
@@ -283,7 +283,7 @@ export function SeparationDock({
           title={groupHint + ' (2)'}
           aria-pressed={!!open && bySystem}
           disabled={!available || !canGroup}
-          onClick={() => change(0.35, 'system')}
+          onClick={() => change(SYSTEM_SPREAD, 'system')}
         >
           <Layers3 />
           <span>{grouped}</span>

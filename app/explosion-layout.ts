@@ -2,6 +2,7 @@ import type { Atlas, Part } from './anatomy';
 
 export const CELL = 0.12;
 export const EXPLORE_END = 0.65;
+export const SYSTEM_SPREAD = EXPLORE_END * 0.65;
 export interface LayoutCell {
   x: number;
   y: number;
@@ -165,13 +166,15 @@ export function separation(
     const moving = [...systems]
       .filter((key) => !stationary.has(key))
       .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
-    const radius = Math.max(span[0] * 0.88, span[1] * 0.42, span[2] * 0.8);
+    // A wider, tilted ring leaves room between systems even head-on,
+    // where front and rear layers otherwise project onto the same spot.
+    const radius = Math.max(span[0] * 1.08, span[1] * 0.52, span[2]);
     const vectors = new Map(
       moving.map((key, i) => {
         const slots = Math.ceil(moving.length / 2);
         const angle = Math.PI * (i % 2) + (Math.PI * Math.floor(i / 2)) / slots;
         const depth = Math.sin(angle);
-        return [key, [radius * Math.cos(angle), radius * 0.11 * depth, radius * 0.88 * depth]];
+        return [key, [radius * Math.cos(angle), radius * 0.32 * depth, radius * 0.82 * depth]];
       }),
     );
     return parts.map((p) => vectors.get(family(p)) ?? [0, 0, 0]);

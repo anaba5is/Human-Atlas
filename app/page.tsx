@@ -58,7 +58,7 @@ import {
 } from './anatomy';
 
 import { displayName, getRegions, prepareAtlas, nativeCatalog } from './discovery';
-import { EXPLORE_END } from './explosion-layout';
+import { SYSTEM_SPREAD, EXPLORE_END } from './explosion-layout';
 import { Inventory, SeparationDock, type PartFilter, filterParts, emptyFilter } from './Inventory';
 import { Close, IconButton, Modal, ViewCube } from './controls';
 import { Details, Layers, SearchDialog } from './Explore';
@@ -455,7 +455,7 @@ export default function Home() {
       const mode = requestedLayout.current;
       requestedLayout.current = null;
       if (mode === 'inventory' || mode === 'parts') changeLayout(EXPLORE_END, false, 'part');
-      else if (mode === 'explode' || mode === 'systems') changeLayout(0.35, false, 'system');
+      else if (mode === 'explode' || mode === 'systems') changeLayout(SYSTEM_SPREAD, false, 'system');
     }
   }, [atlas, !!run]);
   useEffect(() => {
@@ -980,7 +980,7 @@ export default function Home() {
       if (!run && !scene.isolate && ['1', '2', '3'].includes(e.key)) {
         e.preventDefault();
         if (e.key === '1') changeLayout(0);
-        else if (e.key === '2') changeLayout(0.35, false, 'system');
+        else if (e.key === '2') changeLayout(SYSTEM_SPREAD, false, 'system');
         else changeLayout(EXPLORE_END, false, 'part');
         return;
       }

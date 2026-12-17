@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Box3, Vector3, Euler } from 'three';
 import { Navigation, cubeRotation, partDrag } from '../app/scene-math.ts';
-import { CELL, createExplosionLayout, inventoryAt } from '../app/explosion-layout.ts';
+import { CELL, createExplosionLayout, inventoryAt, SYSTEM_SPREAD, EXPLORE_END, separation } from '../app/explosion-layout.ts';
 
 const frames = [
   [1440, 900, { left: 305, right: 82, top: 88, bottom: 122 }],
@@ -322,4 +322,23 @@ for (const fps of [30, 60, 120]) {
   flight.fit([a], 'detail', 'front');
   assert.equal(flight.step(0, true), false);
   assert.equal(flight.camera.position.x, 0);
+}
+
+// Exercise the same translated boxes and insets used by the system spread.
+for (const file of ['atlas.json', 'atlas-female.json']) {
+  const { parts } = JSON.parse(readFileSync(new URL('../public/models/' + file, import.meta.url)));
+  const shifts = separation(parts, 'system');
+  for (const amount of [SYSTEM_SPREAD / EXPLORE_END, 1]) {
+    const boxes = parts.map((p, i) => new Box3(...p.bounds.map(v => new Vector3(...v)))
+      .translate(new Vector3(...shifts[i]).multiplyScalar(amount)));
+    for (const frame of frames) {
+      for (const view of ['front', 'side', 'three-quarter']) {
+        const camera = new Navigation();
+        camera.resize(...frame);
+        camera.fit(boxes, 'separated', view);
+        settle(camera);
+        checkBounds(camera.camera, boxes, frame);
+      }
+    }
+  }
 }
