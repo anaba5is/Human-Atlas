@@ -1,14 +1,15 @@
 # /// script
 # requires-python = ">=3.11,<3.14"
-# dependencies = ["numpy==2.4.6", "scipy==1.17.1", "nibabel==5.5.0", "scikit-image==0.26.0"]
+# dependencies = ["numpy==2.4.6", "scipy==1.17.1"]
 # ///
-"""Register BoneHub Visible Human Female CT bones and s1159 female costal
-cartilages onto the native HRA Female reference body (Milestone 9A).
+"""Register BoneHub Visible Human Female CT bones and build landmark-anchored
+bilateral costal cartilages onto the native HRA Female reference body (Milestone 9A).
 
 Replaces the 180 cross-sex borrowed male BodyParts3D bones (BM* / BORROWED:*)
 in public/models/atlas-female.json with 106 same-specimen Visible Human Female
 CT bones from BoneHub Educational Atlas (CC BY 4.0) plus bilateral female
-costal cartilages from TotalSegmentator CT Lite case s1159 (CC BY 4.0).
+costal cartilages anchored directly to the registered BoneHub ribs 1-10 and
+native HRA Female sternum/manubrium.
 
 Run from the repository root:
   PYTHONPATH=/tmp/atlas-gut-scout/libs python3 scripts/import-female-bonehub-skeleton.py
@@ -18,23 +19,19 @@ from __future__ import annotations
 
 import argparse
 import gzip
-import hashlib
 import json
 from pathlib import Path
 
-import nibabel as nib
 import numpy as np
-from scipy import ndimage as nd
 from scipy.ndimage import distance_transform_edt, map_coordinates
 from scipy.optimize import least_squares
 from scipy.spatial import ConvexHull, cKDTree
 from scipy.spatial.transform import Rotation as R
-from skimage.measure import marching_cubes
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "public/models"
 WELD = 1e5  # 0.01 mm quantization, matching scripts/audit-anatomy.mjs
-S1159_SHA256 = "450ea4f3aae5bc9e51d0c069007aa8e11aa277d3b8789ede65e2bb491c10eb16"
+COSTAL_FITTED_SOURCE = "Landmark-anchored to BoneHub Female ribs and HRA sternum (CC BY 4.0)"
 
 
 class AtlasReader:
@@ -305,104 +302,307 @@ def compute_normals_i16(v: np.ndarray, f: np.ndarray) -> np.ndarray:
     return np.round(np.clip(vn, -1.0, 1.0) * 32767.0).astype("<i2")
 
 
-def extract_s1159_costal_cartilages(
-    ct_path: Path,
+def rib_anterior_tip(v: np.ndarray, sgn: float) -> tuple[np.ndarray, np.ndarray, float, float]:
+    """Find the seated anterior/sternal tip, forward tangent, and cross-section
+    height/width (in mm) of a registered BoneHub rib."""
+    cx, cz = 0.0, -105.0
+    ang = np.arctan2(v[:, 2] - cz, (v[:, 0] - cx) * sgn)
+    ang = np.where(ang < -2.2, ang + 2 * np.pi, ang)
+    max_ang = float(np.percentile(ang, 99.5))
+    tip_raw = v[ang >= max_ang - 0.06].mean(0)
+    d = np.linalg.norm(v - tip_raw, axis=1)
+    prev = v[(d >= 10.0) & (d <= 24.0)].mean(0)
+    tang = normalize(tip_raw - prev)
+
+    # Project local vertices onto tang to locate the true end-face and seated centroid
+    s = (v - tip_raw) @ tang
+    local = d < 22.0
+    s_max = float(np.percentile(s[local], 98))
+    seat_mask = local & (s >= s_max - 8.0) & (s <= s_max - 2.0)
+    p_seat = v[seat_mask].mean(0) if seat_mask.sum() >= 5 else tip_raw - 3.0 * tang
+    back_mask = local & (s >= s_max - 22.0) & (s <= s_max - 12.0)
+    if back_mask.sum() >= 5:
+        tang = normalize(p_seat - v[back_mask].mean(0))
+
+    ring = v[local & (s >= s_max - 14.0) & (s <= s_max - 3.0)]
+    rel = ring - ring.mean(0)
+    rel_perp = rel - np.outer(rel @ tang, tang)
+    up = normalize(np.array([0.0, 1.0, 0.0]) - tang[1] * tang)
+    out = normalize(np.cross(tang, up))
+    h = float(np.percentile(rel_perp @ up, 95) - np.percentile(rel_perp @ up, 5))
+    w = float(np.percentile(rel_perp @ out, 95) - np.percentile(rel_perp @ out, 5))
+    return p_seat, tang, h, w
+
+
+def sternal_border_point(
+    verts: np.ndarray,
+    y_target: float,
+    sgn: float,
+    band: float = 5.0,
+    inset_mm: float = 3.5,
+) -> np.ndarray:
+    """Return the lateral sternal border point at y_target inset slightly medially."""
+    m = np.abs(verts[:, 1] - y_target) <= band
+    if m.sum() < 5:
+        m = np.abs(verts[:, 1] - y_target) <= band * 2.0
+    sub = verts[m]
+    lat_coord = sub[:, 0] * sgn
+    lat_mask = lat_coord >= np.percentile(lat_coord, 85)
+    edge_pt = sub[lat_mask].mean(0)
+    edge_pt[0] -= sgn * inset_mm
+    edge_pt[1] = y_target
+    return edge_pt
+
+
+def cubic_bezier(
+    p0: np.ndarray, p1: np.ndarray, p2: np.ndarray, p3: np.ndarray, t: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    u = 1.0 - t
+    pts = (
+        (u ** 3)[:, None] * p0
+        + (3.0 * u ** 2 * t)[:, None] * p1
+        + (3.0 * u * t ** 2)[:, None] * p2
+        + (t ** 3)[:, None] * p3
+    )
+    dpts = (
+        (3.0 * u ** 2)[:, None] * (p1 - p0)
+        + (6.0 * u * t)[:, None] * (p2 - p1)
+        + (3.0 * t ** 2)[:, None] * (p3 - p2)
+    )
+    return pts, dpts
+
+
+def build_capped_elliptical_tube(
+    pts: np.ndarray,
+    dpts: np.ndarray,
+    ry_arr: np.ndarray,
+    rz_arr: np.ndarray,
+    n_circ: int = 20,
+    n_cap: int = 4,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Build a closed, manifold, outward-facing elliptical tube with smooth dome end-caps."""
+    m_len = len(pts)
+    t_vec = np.array([normalize(d) for d in dpts])
+    u_vec = np.zeros_like(t_vec)
+    v_vec = np.zeros_like(t_vec)
+    u0 = np.array([0.0, 1.0, 0.0])
+    if abs(np.dot(u0, t_vec[0])) > 0.9:
+        u0 = np.array([0.0, 0.0, 1.0])
+    u_vec[0] = normalize(u0 - np.dot(u0, t_vec[0]) * t_vec[0])
+    v_vec[0] = normalize(np.cross(t_vec[0], u_vec[0]))
+    for i in range(1, m_len):
+        ui = u_vec[i - 1] - np.dot(u_vec[i - 1], t_vec[i]) * t_vec[i]
+        if np.linalg.norm(ui) < 1e-8:
+            ui = np.array([0.0, 1.0, 0.0]) - t_vec[i, 1] * t_vec[i]
+        y_proj = np.array([0.0, 1.0, 0.0]) - t_vec[i, 1] * t_vec[i]
+        if np.linalg.norm(y_proj) > 0.25:
+            ui = normalize(0.7 * normalize(ui) + 0.3 * normalize(y_proj))
+        else:
+            ui = normalize(ui)
+        u_vec[i] = ui
+        v_vec[i] = normalize(np.cross(t_vec[i], u_vec[i]))
+
+    theta = np.linspace(0.0, 2.0 * np.pi, n_circ, endpoint=False)
+    cos_t = np.cos(theta)
+    sin_t = np.sin(theta)
+
+    rings = []
+    cap_len0 = min(0.5 * (ry_arr[0] + rz_arr[0]) * 0.65, 2.8)
+    start_pole = pts[0] - t_vec[0] * cap_len0
+    for k in range(1, n_cap):
+        phi = (k / n_cap) * (np.pi / 2.0)
+        center = pts[0] - t_vec[0] * (cap_len0 * np.cos(phi))
+        s_rad = np.sin(phi)
+        ring = (
+            center[None, :]
+            + (s_rad * ry_arr[0] * cos_t)[:, None] * u_vec[0][None, :]
+            + (s_rad * rz_arr[0] * sin_t)[:, None] * v_vec[0][None, :]
+        )
+        rings.append(ring)
+
+    for i in range(m_len):
+        ring = (
+            pts[i][None, :]
+            + (ry_arr[i] * cos_t)[:, None] * u_vec[i][None, :]
+            + (rz_arr[i] * sin_t)[:, None] * v_vec[i][None, :]
+        )
+        rings.append(ring)
+
+    cap_len1 = min(0.5 * (ry_arr[-1] + rz_arr[-1]) * 0.65, 2.8)
+    for k in range(1, n_cap):
+        phi = (k / n_cap) * (np.pi / 2.0)
+        center = pts[-1] + t_vec[-1] * (cap_len1 * np.sin(phi))
+        c_rad = np.cos(phi)
+        ring = (
+            center[None, :]
+            + (c_rad * ry_arr[-1] * cos_t)[:, None] * u_vec[-1][None, :]
+            + (c_rad * rz_arr[-1] * sin_t)[:, None] * v_vec[-1][None, :]
+        )
+        rings.append(ring)
+    end_pole = pts[-1] + t_vec[-1] * cap_len1
+
+    n_rings = len(rings)
+    verts = np.vstack([start_pole[None, :], *rings, end_pole[None, :]])
+    faces = []
+    r0_base = 1
+    for j in range(n_circ):
+        jn = (j + 1) % n_circ
+        faces.append([0, r0_base + jn, r0_base + j])
+    for r in range(n_rings - 1):
+        b0 = 1 + r * n_circ
+        b1 = 1 + (r + 1) * n_circ
+        for j in range(n_circ):
+            jn = (j + 1) % n_circ
+            faces.append([b0 + j, b0 + jn, b1 + jn])
+            faces.append([b0 + j, b1 + jn, b1 + j])
+    end_idx = len(verts) - 1
+    r_last_base = 1 + (n_rings - 1) * n_circ
+    for j in range(n_circ):
+        jn = (j + 1) % n_circ
+        faces.append([end_idx, r_last_base + j, r_last_base + jn])
+
+    faces_arr = np.array(faces, dtype=np.uint32)
+    pa, pb, pc = verts[faces_arr[:, 0]], verts[faces_arr[:, 1]], verts[faces_arr[:, 2]]
+    vol = float(np.sum(np.einsum("ij,ij->i", pa, np.cross(pb - pa, pc - pa))) / 6.0)
+    if vol < 0:
+        faces_arr = faces_arr[:, [0, 2, 1]].copy()
+    return verts, faces_arr
+
+
+def build_landmark_costal_cartilages(
     hra: AtlasReader,
     bh_reg_ribs: dict[str, np.ndarray],
-    skin_v: np.ndarray,
-    skin_f: np.ndarray,
+    thorax_sdf,
 ) -> list[tuple[str, str, np.ndarray, np.ndarray]]:
-    """Extract female costal cartilages (label 117) from TotalSegmentator CT Lite
-    case s1159 (CC BY 4.0) and register between HRA Female sternum and registered
-    BoneHub ribs 1-7."""
-    raw_bytes = ct_path.read_bytes()
-    assert hashlib.sha256(raw_bytes).hexdigest() == S1159_SHA256, "s1159 checksum mismatch"
-    ct = nib.as_closest_canonical(nib.load(str(ct_path)))
-    data = np.asarray(ct.dataobj)
-    scale = np.array(ct.header.get_zooms(), dtype=np.float64)
-    assert np.allclose(scale, 1.5)
+    """Build smooth, closed, landmark-anchored bilateral female costal cartilages
+    connecting registered BoneHub ribs 1-10 directly to native HRA Female
+    manubrium (HRAF0824) and sternum (HRAF0823)."""
+    man_v = hra.pts_mm("HRAF0824")
+    ste_v = hra.pts_mm("HRAF0823")
 
-    def to_atlas_mm(ijk: np.ndarray) -> np.ndarray:
-        return (ijk * scale)[:, [0, 2, 1]] * np.array([-1.0, 1.0, 1.0])
+    y_man_top = float(man_v[:, 1].max())
+    y_man_bot = float(man_v[:, 1].min())
+    y_ste_top = float(ste_v[:, 1].max())
+    y_ste_bot = float(ste_v[:, 1].min())
+    y_angle = 0.5 * (y_man_bot + y_ste_top)
 
-    # Landmark alignment from s1159 sternum (116) + anterior ribs 1-7 (left 92-98, right 104-110)
-    # to HRA Female sternum + anterior ends of registered BoneHub ribs 1-7.
-    stern_pts = to_atlas_mm(np.argwhere(data == 116))
-    hra_stern = hra.group_mm(["HRAF0823", "HRAF0824"])
+    y_notch = {
+        1: y_man_bot + 0.62 * (y_man_top - y_man_bot),
+        2: y_angle,
+        3: y_angle - 0.24 * (y_angle - y_ste_bot),
+        4: y_angle - 0.46 * (y_angle - y_ste_bot),
+        5: y_angle - 0.66 * (y_angle - y_ste_bot),
+        6: y_angle - 0.82 * (y_angle - y_ste_bot),
+        7: y_angle - 0.93 * (y_angle - y_ste_bot),
+    }
 
-    src_lm = [
-        stern_pts.mean(0),
-        stern_pts[stern_pts[:, 1] > np.percentile(stern_pts[:, 1], 85)].mean(0),
-        stern_pts[stern_pts[:, 1] < np.percentile(stern_pts[:, 1], 15)].mean(0),
-    ]
-    dst_lm = [
-        hra_stern.mean(0),
-        hra_stern[hra_stern[:, 1] > np.percentile(hra_stern[:, 1], 85)].mean(0),
-        hra_stern[hra_stern[:, 1] < np.percentile(hra_stern[:, 1], 15)].mean(0),
-    ]
-    for idx_off, side_name in [(92, "LEFT"), (104, "RIGHT")]:
-        for rib_n in range(1, 8):
-            lbl = idx_off + (rib_n - 1)
-            pts_ct = to_atlas_mm(np.argwhere(data == lbl))
-            if len(pts_ct) < 10:
-                continue
-            pts_bh = bh_reg_ribs[f"BH:RIB_{rib_n}_{side_name}"]
-            # Anterior-most 15% of each rib (where costal cartilage attaches)
-            ant_ct = pts_ct[pts_ct[:, 2] > np.percentile(pts_ct[:, 2], 85)].mean(0)
-            ant_bh = pts_bh[pts_bh[:, 2] > np.percentile(pts_bh[:, 2], 85)].mean(0)
-            src_lm.append(ant_ct)
-            dst_lm.append(ant_bh)
-
-    m_cc = procrustes_similarity(np.array(src_lm), np.array(dst_lm), allow_scale=True)
-
-    # Extract label 117 mask, split into Left and Right relative to s1159 sternum midline X
-    cc_mask = data == 117
-    cc_ijk = np.argwhere(cc_mask)
-    cc_mm = to_atlas_mm(cc_ijk)
-    mid_x = float(stern_pts[:, 0].mean())
-
-    # Build thoracic skin SDF to guarantee zero protrusion
-    thorax_sdf = build_skin_sdf(skin_v, skin_f, [-210, 1020, -220], [210, 1460, 110], 2.5)
-
+    t_grid = np.linspace(0.0, 1.0, 28)
     out_meshes: list[tuple[str, str, np.ndarray, np.ndarray]] = []
-    for side, cond in [("LEFT", cc_mm[:, 0] >= mid_x), ("RIGHT", cc_mm[:, 0] < mid_x)]:
-        sub_ijk = cc_ijk[cond]
-        lo = sub_ijk.min(0) - 4
-        hi = sub_ijk.max(0) + 5
-        vol = np.zeros(hi - lo, dtype=np.float32)
-        rel = sub_ijk - lo
-        vol[rel[:, 0], rel[:, 1], rel[:, 2]] = 1.0
-        # Keep connected components >= 15 voxels to avoid tiny noise specks
-        lab, nlab = nd.label(vol > 0.5)
-        counts = np.bincount(lab.ravel())
-        keep_ids = np.where(counts[1:] >= 15)[0] + 1
-        vol = np.isin(lab, keep_ids).astype(np.float32)
-        # Smooth slightly for clean organic cartilage surface; pick an isovalue with 0 non-manifold edges
-        field = nd.gaussian_filter(vol, 1.05)
-        verts_ijk, faces = None, None
-        for lvl in (0.45, 0.48, 0.42, 0.50, 0.40):
-            v_cand, f_cand, _, _ = marching_cubes(field, lvl, allow_degenerate=False)
-            vm_cand = apply_mat(m_cc, to_atlas_mm(v_cand + lo))
-            _, _, st = clean_and_orient_mesh(vm_cand / 1000.0, f_cand)
-            verts_ijk, faces = v_cand, f_cand
-            if st["bnd"] == 0 and st["nm"] == 0 and st["flip"] == 0:
-                break
-        verts_mm = apply_mat(m_cc, to_atlas_mm(verts_ijk + lo))
 
-        # Check skin containment and refine gently if needed
-        if thorax_sdf(verts_mm).max() > -1.0:
-            m_ref = refine_similarity(
-                verts_mm,
-                thorax_sdf,
-                np.eye(3, 4),
-                verts_mm.mean(0),
-                verts_mm.mean(0),
-                margin=2.5,
-                ar=0.3,
-                sc=0.04,
-                tr=3.0,
-            )
-            verts_mm = apply_mat(m_ref, verts_mm)
+    for side, sgn in [("LEFT", 1.0), ("RIGHT", -1.0)]:
+        ribs = {
+            n: rib_anterior_tip(bh_reg_ribs[f"BH:RIB_{n}_{side}"], sgn)
+            for n in range(1, 11)
+        }
+        all_v: list[np.ndarray] = []
+        all_f: list[np.ndarray] = []
+        v_off = 0
+        curves: dict[int, tuple[np.ndarray, np.ndarray]] = {}
+
+        # True ribs 1-7: smooth tubular cartilage bars from rib tip to sternal notch
+        for n in range(1, 8):
+            p_seat, tang, rib_h, rib_w = ribs[n]
+            if n == 1:
+                dst = sternal_border_point(man_v, y_notch[1], sgn, band=5.0, inset_mm=5.0)
+                p0 = p_seat - 2.0 * tang
+                p3 = dst
+                dist = float(np.linalg.norm(p3 - p0))
+                p1 = p0 + tang * (0.35 * dist)
+                in_dir = normalize(np.array([-sgn, 0.05, 0.15]))
+                p2 = p3 - in_dir * (0.35 * dist)
+            else:
+                verts_st = man_v if n == 2 and y_notch[2] > y_ste_top else ste_v
+                dst = sternal_border_point(verts_st, y_notch[n], sgn, band=5.0, inset_mm=3.5)
+                p0 = p_seat
+                p3 = dst
+                chord = p3 - p0
+                dist = float(np.linalg.norm(chord))
+                if n <= 3:
+                    t0 = normalize(np.array([tang[0], tang[1] * 0.45, tang[2]]))
+                    p1 = p0 + t0 * (0.34 * dist)
+                    in_dir = normalize(np.array([-sgn, 0.0, 0.25]))
+                    p2 = p3 - in_dir * (0.34 * dist)
+                elif n <= 5:
+                    t0 = normalize(np.array([tang[0], tang[1] * 0.30, tang[2]]))
+                    p1 = p0 + t0 * (0.32 * dist)
+                    in_dir = normalize(np.array([-sgn * 0.92, 0.28, 0.25]))
+                    p2 = p3 - in_dir * (0.36 * dist)
+                elif n == 6:
+                    t0 = normalize(np.array([tang[0], max(tang[1] * 0.15, -0.08), tang[2]]))
+                    p1 = p0 + t0 * (0.34 * dist)
+                    in_dir = normalize(np.array([-sgn * 0.82, 0.50, 0.26]))
+                    p2 = p3 - in_dir * (0.40 * dist)
+                else:
+                    t0 = normalize(0.55 * np.array([tang[0], 0.12, tang[2]]) + 0.45 * normalize(chord))
+                    p1 = p0 + t0 * (0.36 * dist)
+                    in_dir = normalize(np.array([-sgn * 0.76, 0.58, 0.28]))
+                    p2 = p3 - in_dir * (0.40 * dist)
+
+            pts, dpts = cubic_bezier(p0, p1, p2, p3, t_grid)
+            curves[n] = (pts, dpts)
+
+            ry0 = float(np.clip(0.42 * rib_h, 4.5, 5.8))
+            rz0 = float(np.clip(0.42 * rib_w, 2.7, 3.5))
+            if n == 1:
+                ry0 = float(np.clip(0.45 * rib_h, 5.4, 6.2))
+                rz0 = float(np.clip(0.45 * rib_w, 3.2, 3.8))
+            ry_arr = ry0 + (ry0 * 0.80 - ry0) * t_grid
+            rz_arr = rz0 + (rz0 * 0.85 - rz0) * t_grid
+
+            v_bar, f_bar = build_capped_elliptical_tube(pts, dpts, ry_arr, rz_arr, n_circ=20, n_cap=4)
+            all_v.append(v_bar)
+            all_f.append(f_bar + v_off)
+            v_off += len(v_bar)
+
+        # False ribs 8-10: sweep superiorly and medially to form a continuous costal arch
+        for n, parent_n, u_join, ry_max, rz_max in [
+            (8, 7, 0.52, 4.8, 3.0),
+            (9, 8, 0.55, 4.3, 2.7),
+            (10, 9, 0.55, 3.8, 2.5),
+        ]:
+            p_seat, tang, rib_h, rib_w = ribs[n]
+            p_pts, p_dpts = curves[parent_n]
+            idx = int(round(u_join * (len(p_pts) - 1)))
+            dst = p_pts[idx] + np.array([0.0, -1.2, 0.0])
+            parent_dir = normalize(p_dpts[idx])
+
+            p0 = p_seat
+            p3 = dst
+            chord = p3 - p0
+            dist = float(np.linalg.norm(chord))
+
+            t0 = normalize(0.45 * np.array([tang[0], 0.15, tang[2]]) + 0.55 * normalize(chord))
+            p1 = p0 + t0 * (0.36 * dist)
+            t_end = normalize(0.70 * parent_dir + 0.30 * normalize(chord))
+            p2 = p3 - t_end * (0.38 * dist)
+
+            pts, dpts = cubic_bezier(p0, p1, p2, p3, t_grid)
+            curves[n] = (pts, dpts)
+
+            ry0 = float(np.clip(0.38 * rib_h, 3.8, ry_max))
+            rz0 = float(np.clip(0.40 * rib_w, 2.4, rz_max))
+            ry_arr = ry0 + (ry0 * 0.78 - ry0) * t_grid
+            rz_arr = rz0 + (rz0 * 0.82 - rz0) * t_grid
+
+            v_bar, f_bar = build_capped_elliptical_tube(pts, dpts, ry_arr, rz_arr, n_circ=20, n_cap=4)
+            all_v.append(v_bar)
+            all_f.append(f_bar + v_off)
+            v_off += len(v_bar)
+
+        verts_mm = np.vstack(all_v)
+        faces = np.vstack(all_f)
+        max_sdf = float(thorax_sdf(verts_mm).max())
+        assert max_sdf < -1.0, f"Costal cartilage {side} approaches skin: max SDF {max_sdf:.2f} mm"
 
         pid = f"BH:COSTAL_CARTILAGES_{side}"
         name = f"{'Left' if side == 'LEFT' else 'Right'} costal cartilages"
@@ -412,13 +612,7 @@ def extract_s1159_costal_cartilages(
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--ct-mask",
-        type=Path,
-        default=Path("/tmp/atlas-gut-scout/s1159.nii.gz"),
-        help="Path to TotalSegmentator CT Lite female case s1159 NIfTI mask",
-    )
-    args = parser.parse_args()
+    parser.parse_args()
 
     bh = AtlasReader(MODELS / "bonehub.json")
     hra = AtlasReader(MODELS / "atlas-female.json")
@@ -487,14 +681,17 @@ def main():
     print(f"[Ribs] 24 BoneHub ribs registered; max skin SDF = {thorax_sdf(np.vstack(list(bh_reg_ribs.values()))).max():.2f} mm")
 
     # ------------------------------------------------------------------
-    # 1b. Female Costal Cartilages from s1159 label 107 (CC BY 4.0)
+    # 1b. Female Costal Cartilages (landmark-anchored to ribs 1-10 & sternum)
     # ------------------------------------------------------------------
-    cc_meshes = extract_s1159_costal_cartilages(args.ct_mask, hra, bh_reg_ribs, skin_v, skin_f)
+    cc_meshes = build_landmark_costal_cartilages(hra, bh_reg_ribs, thorax_sdf)
     cc_ids = []
     for pid, name, vm, f in cc_meshes:
         cc_ids.append(pid)
         registered[pid] = (name, vm * 1000.0, f)
-    print(f"[Costal Cartilages] {len(cc_ids)} meshes extracted from s1159 label 117")
+    print(
+        f"[Costal Cartilages] {len(cc_ids)} landmark-anchored bilateral meshes built; "
+        f"max skin SDF = {max(float(thorax_sdf(registered[p][1]).max()) for p in cc_ids):.2f} mm"
+    )
 
     # ------------------------------------------------------------------
     # 2. Skull (Cranium + Maxilla, Mandible)
@@ -937,21 +1134,22 @@ def main():
         normals = compute_normals_i16(v_m, f_clean)
         lo = v_m.min(0).astype(float).round(8).tolist()
         hi = v_m.max(0).astype(float).round(8).tolist()
-        new_parts.append(
-            {
-                "id": pid,
-                "name": name,
-                "conceptId": pid,
-                "system": "skeletal",
-                "chunk": chunk_idx,
-                "positions": put_bytes(v_m.astype("<f4")),
-                "normals": put_bytes(normals),
-                "indices": put_bytes(f_clean.astype("<u4")),
-                "vertexCount": int(len(v_m)),
-                "indexCount": int(f_clean.size),
-                "bounds": [lo, hi],
-            }
-        )
+        part_entry = {
+            "id": pid,
+            "name": name,
+            "conceptId": pid,
+            "system": "skeletal",
+            "chunk": chunk_idx,
+            "positions": put_bytes(v_m.astype("<f4")),
+            "normals": put_bytes(normals),
+            "indices": put_bytes(f_clean.astype("<u4")),
+            "vertexCount": int(len(v_m)),
+            "indexCount": int(f_clean.size),
+            "bounds": [lo, hi],
+        }
+        if pid.startswith("BH:COSTAL_CARTILAGES_"):
+            part_entry["fittedSource"] = COSTAL_FITTED_SOURCE
+        new_parts.append(part_entry)
 
     print(
         f"[Topology] {len(new_parts)} exported meshes: "

@@ -13,7 +13,7 @@ This audit measures the shipped geometry. It finds coverage gaps, mixed sources 
 | registered | Additional geometry aligned to this reference | 112 | 191 |
 | approximate | Cross-sex donor or landmark-only alignment | 0 | 1 |
 
-Native geometry carries 81.0% of male triangles and 79.3% of female triangles.
+Native geometry carries 81.0% of male triangles and 80.2% of female triangles.
 
 Male lymphatic meshes: 18. Female muscular meshes: 19. Separate female lower-limb donor meshes: 76.
 
@@ -139,13 +139,13 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 | Meshes with non-manifold edges | 242 | 46 |
 | Meshes with inconsistent face winding | 0 | 4 |
 | Closed meshes with inverted normals | 0 | 2 |
-| Meshes with small detached fragments | 242 | 35 |
+| Meshes with small detached fragments | 242 | 34 |
 | Degenerate triangles | 3,411 | 564 |
 | Meshes under 60 triangles | 5 | 23 |
 
 Detached fragments include structures that are legitimately multi-part, such as intercostal muscles in separate spaces. Holes and non-manifold edges are the actionable defects; holes in the HuBMAP lung segments are walls stored once and shared with a neighbor.
 
-Triangle budget: male 2,438,505 of 6,681,030 source triangles (63.5% removed); female 2,910,530 of 7,786,935 (62.6% removed). The male source is already BodyParts3D's 99% reduction set.
+Triangle budget: male 2,438,505 of 6,681,030 source triangles (63.5% removed); female 2,878,142 of 7,786,935 (63.0% removed). The male source is already BodyParts3D's 99% reduction set.
 
 ### Male: largest topology defects
 

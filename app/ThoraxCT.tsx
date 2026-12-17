@@ -80,6 +80,35 @@ const LEVEL_LANDMARKS: Record<string, string> = {
   L5: 'Common iliac vessels, IVC confluence, lumbosacral junction',
 };
 
+const MAMMARY_IDS = new Set([
+  'HRAF0004',
+  'HRAF0005',
+  'HRAF0006',
+  'HRAF0007',
+  'HRAF0008',
+  'HRAF0009',
+  'HRAF0010',
+  'HRAF0011',
+  'HRAF0012',
+  'HRAF0013',
+  'HRAF0014',
+  'HRAF0015',
+  'HRAF0016',
+  'HRAF0017',
+  'HRAF0018',
+  'HRAF0019',
+]);
+
+function isOuterSkin(part: Part): boolean {
+  if (MAMMARY_IDS.has(part.id)) return false;
+  return (
+    part.id === 'HRAF0003' ||
+    part.id === 'FJ2810' ||
+    /^skin$/i.test(part.name) ||
+    part.system === 'integumentary'
+  );
+}
+
 let cachedThorax: CTManifest | null = null;
 let cachedAbdomen: CTManifest | null = null;
 let loadedOnce = false;
@@ -178,11 +207,11 @@ export function ThoraxCT({
       if (p) visParts.push(p);
     }
     if (!visParts.length) return null;
-    const hasSolid = visParts.some((p) => p.system !== 'integumentary');
+    const hasSolid = visParts.some((p) => !isOuterSkin(p));
     let minY = Infinity;
     let maxY = -Infinity;
     for (const p of visParts) {
-      if (hasSolid && p.system === 'integumentary') continue;
+      if (hasSolid && isOuterSkin(p)) continue;
       const oy = offsets?.[p.id]?.[1] ?? 0;
       if (p.bounds[0][1] + oy < minY) minY = p.bounds[0][1] + oy;
       if (p.bounds[1][1] + oy > maxY) maxY = p.bounds[1][1] + oy;

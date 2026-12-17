@@ -100,16 +100,59 @@ interface Props {
   externalOrbit?: { dx: number; dy: number; key: number };
 }
 
-type MaterialId = SystemId | 'cartilage';
+type MaterialId =
+  | SystemId
+  | 'cartilage'
+  | 'mammary-fat'
+  | 'mammary-gland'
+  | 'mammary-duct'
+  | 'mammary-areola';
 
 const CARTILAGE_SYSTEMS = new Set<SystemId>(['skeletal', 'borrowed', 'connective', 'respiratory']);
 const CARTILAGE_PATTERN = /cartilage|intervertebral dis[ck]|menisc|symphysis|nucleus pulposus/i;
+const MAMMARY_FAT_IDS = new Set(['HRAF0004', 'HRAF0012']);
+const MAMMARY_GLAND_IDS = new Set(['HRAF0008', 'HRAF0018']);
+const MAMMARY_DUCT_IDS = new Set(['HRAF0009', 'HRAF0010', 'HRAF0016', 'HRAF0017']);
+const MAMMARY_AREOLA_IDS = new Set([
+  'HRAF0005',
+  'HRAF0006',
+  'HRAF0007',
+  'HRAF0013',
+  'HRAF0014',
+  'HRAF0015',
+]);
+const MAMMARY_LIGAMENT_IDS = new Set(['HRAF0011', 'HRAF0019']);
+
+function isMammaryPart(part: Part): boolean {
+  return (
+    MAMMARY_FAT_IDS.has(part.id) ||
+    MAMMARY_GLAND_IDS.has(part.id) ||
+    MAMMARY_DUCT_IDS.has(part.id) ||
+    MAMMARY_AREOLA_IDS.has(part.id) ||
+    MAMMARY_LIGAMENT_IDS.has(part.id)
+  );
+}
+
+function isOuterSkin(part: Part): boolean {
+  if (isMammaryPart(part)) return false;
+  return (
+    part.id === 'HRAF0003' ||
+    part.id === 'FJ2810' ||
+    /^skin$/i.test(part.name) ||
+    part.system === 'integumentary'
+  );
+}
 
 function isCartilage(part: Part): boolean {
   return CARTILAGE_SYSTEMS.has(part.system) && CARTILAGE_PATTERN.test(part.name);
 }
 
 function materialKey(part: Part): MaterialId {
+  if (MAMMARY_FAT_IDS.has(part.id)) return 'mammary-fat';
+  if (MAMMARY_GLAND_IDS.has(part.id)) return 'mammary-gland';
+  if (MAMMARY_DUCT_IDS.has(part.id)) return 'mammary-duct';
+  if (MAMMARY_AREOLA_IDS.has(part.id)) return 'mammary-areola';
+  if (MAMMARY_LIGAMENT_IDS.has(part.id)) return 'connective';
   return isCartilage(part) ? 'cartilage' : part.system;
 }
 
@@ -137,6 +180,10 @@ const PBR_PROFILES: Partial<Record<MaterialId, PbrProfile>> = {
   nervous: { roughness: 0.42, envMapIntensity: 0.52 },
   brain: { roughness: 0.42, envMapIntensity: 0.52 },
   connective: { roughness: 0.58, envMapIntensity: 0.42 },
+  'mammary-fat': { roughness: 0.56, envMapIntensity: 0.44 },
+  'mammary-gland': { roughness: 0.44, envMapIntensity: 0.52 },
+  'mammary-duct': { roughness: 0.4, envMapIntensity: 0.56 },
+  'mammary-areola': { roughness: 0.54, envMapIntensity: 0.44 },
 };
 
 const palette: Partial<Record<MaterialId, string>> = {
@@ -150,6 +197,10 @@ const palette: Partial<Record<MaterialId, string>> = {
   integumentary: '#ba886b',
   connective: '#b0baaf',
   'donor-muscle': '#ab564b',
+  'mammary-fat': '#e4c794',
+  'mammary-gland': '#d48d88',
+  'mammary-duct': '#e8cfc0',
+  'mammary-areola': '#b67b67',
 };
 const neutral = new T.Color('#aba69d');
 const selectedColor = new T.Color('#009c8d');
@@ -358,6 +409,7 @@ function contactShadow() {
 
 function makeMaterial(id: MaterialId, color: string, partState: T.DataTexture, selectionState: T.DataTexture) {
   const skin = id === 'integumentary';
+  const translucent = skin || id === 'mammary-fat';
   const { roughness, envMapIntensity } = PBR_PROFILES[id] ?? DEFAULT_PBR;
   const material = new T.MeshStandardMaterial({
     color: palette[id] ?? color,
@@ -365,9 +417,9 @@ function makeMaterial(id: MaterialId, color: string, partState: T.DataTexture, s
     metalness: 0,
     envMapIntensity,
     side: T.DoubleSide,
-    transparent: skin,
-    opacity: skin ? 0.09 : 1,
-    depthWrite: !skin,
+    transparent: translucent,
+    opacity: skin ? 0.09 : id === 'mammary-fat' ? 0.36 : 1,
+    depthWrite: !translucent,
   });
   if (skin) material.defines = { ...material.defines, ATLAS_SKIN: 1 };
   // The atlas is batched by system. Per-part transforms, visibility and marking
@@ -563,6 +615,10 @@ export default function AnatomyScene(props: Props) {
         ],
       ),
       ['cartilage', makeMaterial('cartilage', '#8eb0c2', partTexture, selectionTexture)],
+      ['mammary-fat', makeMaterial('mammary-fat', '#e4c794', partTexture, selectionTexture)],
+      ['mammary-gland', makeMaterial('mammary-gland', '#d48d88', partTexture, selectionTexture)],
+      ['mammary-duct', makeMaterial('mammary-duct', '#e8cfc0', partTexture, selectionTexture)],
+      ['mammary-areola', makeMaterial('mammary-areola', '#b67b67', partTexture, selectionTexture)],
     ]);
     const normalColors = new Map([...materials].map(([id, m]) => [id, m.color.clone()]));
     const clipPlane = new T.Plane(new T.Vector3(0, -1, 0), 0);
@@ -781,10 +837,10 @@ export default function AnatomyScene(props: Props) {
         selectedData[i * 4 + 2] = 0;
         if (shown) visibleIndices.push(i);
       });
-      hasSolid = amount <= EXPLORE_END && visibleIndices.some((i) => parts[i].system !== 'integumentary');
+      hasSolid = amount <= EXPLORE_END && visibleIndices.some((i) => !isOuterSkin(parts[i]));
       nav.setVisible(
         visibleIndices
-          .filter((i) => !hasSolid || parts[i].system !== 'integumentary')
+          .filter((i) => !hasSolid || !isOuterSkin(parts[i]))
           .map((i) => translated[i]),
       );
       const members = visibleIndices.join(',');
@@ -823,7 +879,9 @@ export default function AnatomyScene(props: Props) {
         layoutKey = '';
       }
       const fraction = T.MathUtils.smoothstep(amount, EXPLORE_END, 1);
-      const skinAlone = !visibleIndices.some((i) => parts[i].system !== 'integumentary');
+      const skinAlone = !visibleIndices.some((i) => !isOuterSkin(parts[i]));
+      const mammaryFatAlone =
+        visibleIndices.length > 0 && visibleIndices.every((i) => materialKey(parts[i]) === 'mammary-fat');
       // The envelope is one continuous mesh. Leaving it between separated
       // bones and muscles would draw a second, ghost-sized body.
       if (skinIndex !== undefined && !skinAlone && !selectedData[skinIndex * 4]) {
@@ -837,6 +895,8 @@ export default function AnatomyScene(props: Props) {
           material.opacity = skinAlone
             ? 0.88
             : T.MathUtils.lerp(T.MathUtils.clamp(alpha, 0, 1), 0.94, fraction);
+        } else if (id === 'mammary-fat') {
+          material.opacity = mammaryFatAlone ? 0.86 : T.MathUtils.lerp(0.36, 0.9, fraction);
         }
       }
       const showHidden =
@@ -978,7 +1038,7 @@ export default function AnatomyScene(props: Props) {
       clipBounds.makeEmpty();
       if (shouldClip && s.clip) {
         for (const i of visibleIndices) {
-          if (hasSolid && parts[i].system === 'integumentary') continue;
+          if (hasSolid && isOuterSkin(parts[i])) continue;
           clipBounds.union(translated[i]);
         }
         if (clipBounds.isEmpty()) {
@@ -1039,7 +1099,7 @@ export default function AnatomyScene(props: Props) {
       let fallback = -1,
         best = nearby;
       for (const i of visibleIndices) {
-        if (hasSolid && parts[i].system === 'integumentary') continue;
+        if (hasSolid && isOuterSkin(parts[i])) continue;
         const box = translated[i];
         if (raycaster.ray.intersectBox(box, hitPoint)) {
           candidates.push({
