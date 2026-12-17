@@ -6,6 +6,7 @@ export const reviewMap: Record<string, number[]> = {
   'thoracic-map': [2, 4, 3, 2, 5],
   'pericardium-pleural-spaces': [1, 4, 5, 3, 4],
   'spinal-column': [2, 2, 5, 3, 1],
+  'back-muscles-spinal-cord': [1, 2, 4, 4, 5],
   'rotator-cuff': [3, 4, 5, 4, 4],
   'brachial-plexus-nerves': [1, 3, 2, 1, 3],
   'forearm-elbow': [2, 3, 4, 3, 5],
@@ -43,6 +44,8 @@ export const connections: Record<string, string> = {
     'Compare the somatic pain-sensitive parietal pleura and costodiaphragmatic recess with the inelastic fibrous pericardium to explain both safe thoracentesis entry above a rib and acute cardiac tamponade.',
   'spinal-column':
     'On a scan showing loss of disc height, compare adjacent intervertebral foramina to explain how an exiting nerve can lose space.',
+  'back-muscles-spinal-cord':
+    'Contrast extrinsic back muscles supplied by CN XI or ventral rami with intrinsic dorsal-ramus extensors, then use the L1-L2 conus medullaris and L4 supracristal line to explain safe lumbar puncture and L4-L5 versus L5-S1 disc herniation.',
   'rotator-cuff':
     'After a fracture at the surgical neck of the humerus, use the axillary nerve’s course to predict which shoulder movements could weaken together.',
   'brachial-plexus-nerves':

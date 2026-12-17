@@ -718,6 +718,27 @@ for (const sex of ['female', 'male']) {
       { yaw: -22, pitch: 10, roll: 0, lower: 1.12, fill: 0.87 },
       true,
     );
+    render(
+      'back-muscles-spinal-cord',
+      [
+        'FJ1521M',
+        'FJ1554M',
+        'FJ1520M',
+        'ZA:nerve-accessory-l',
+        'ZA:nerve-sciatic-r',
+        ...bp(
+          1527, 1528, 1526, 1535, 1534, 1533, 1544, 1545, 1538,
+          3279, 3309,
+          3176, 3177, 3161, 3164, 3167, 3170, 3172,
+          3158, 3160, 3163, 3166, 3169, 3171, 3173, 3174, 3175, 3154, 3155, 3156,
+          3157, 3159, 3162, 3165, 3168,
+          3210, 3211, 3212, 3214, 3215, 3216, 3217,
+          3393, 3152, 3288,
+        ),
+      ],
+      { yaw: 168, pitch: 8, roll: 0, lower: 0.84, fill: 0.87 },
+      true,
+    );
   }
   for (const region of regions) {
     // Keep eyes and extraocular muscles in the interactive region, but omit

@@ -45,6 +45,7 @@ import { boneSource } from './osteology';
 import { getHdStatus, subscribeHdStatus } from './scene';
 import type { Region } from './studio';
 import { abdomenLayers } from './abdomen-layers';
+import { lowerLimbLayers, upperLimbLayers } from './limb-layers';
 import { thoraxLayers } from './thorax-layers';
 
 type LayerProps = {
@@ -62,6 +63,10 @@ type LayerProps = {
   setThoraxDepth: (depth?: number) => void;
   abdomenDepth?: number;
   setAbdomenDepth: (depth?: number) => void;
+  upperLimbDepth?: number;
+  setUpperLimbDepth: (depth?: number) => void;
+  lowerLimbDepth?: number;
+  setLowerLimbDepth: (depth?: number) => void;
   collapsed: boolean;
   setSex: (s: Sex) => void;
   toggle: (id: SystemId, solo: boolean) => void;
@@ -93,6 +98,10 @@ export function Layers({
   setThoraxDepth,
   abdomenDepth,
   setAbdomenDepth,
+  upperLimbDepth,
+  setUpperLimbDepth,
+  lowerLimbDepth,
+  setLowerLimbDepth,
   collapsed,
   setSex,
   toggle,
@@ -121,6 +130,8 @@ export function Layers({
   const fitted = selectedPreset !== 'native';
   const layers = thoraxLayers(sex);
   const abdLayers = abdomenLayers(sex);
+  const upperLayers = upperLimbLayers(sex);
+  const lowerLayers = lowerLimbLayers(sex);
   return (
     <aside className={`layers panel ${collapsed ? 'collapsed' : ''}`} aria-label={'Anatomical layers'}>
       <div className="body-picker" role="group" aria-label={'Reference body'}>
@@ -389,6 +400,148 @@ export function Layers({
                             type="button"
                             disabled={abdomenDepth === undefined}
                             onClick={() => setAbdomenDepth(undefined)}
+                          >
+                            Restore
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {!bones && upperLayers.length > 0 && activeRegion === 'upper-limb' && r.id === 'upper-limb' && (
+                      <div className="thorax-peel" role="group" aria-label="Upper limb layers">
+                        <div className="thorax-peel-head">
+                          <span>Upper limb layers</span>
+                          <button
+                            type="button"
+                            className="thorax-peel-name"
+                            title="Advance to next upper limb layer"
+                            onClick={() =>
+                              setUpperLimbDepth(
+                                upperLimbDepth === undefined ? 0 : (upperLimbDepth + 1) % upperLayers.length,
+                              )
+                            }
+                          >
+                            {upperLimbDepth !== undefined
+                              ? `${upperLimbDepth + 1}/${upperLayers.length} ${upperLayers[upperLimbDepth].title}`
+                              : `0/${upperLayers.length} Default`}
+                          </button>
+                        </div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={upperLayers.length}
+                          step={1}
+                          value={upperLimbDepth === undefined ? 0 : upperLimbDepth + 1}
+                          aria-label="Upper limb dissection depth"
+                          aria-valuetext={
+                            upperLimbDepth !== undefined
+                              ? `${upperLimbDepth + 1} of ${upperLayers.length}, ${upperLayers[upperLimbDepth].title}`
+                              : 'Default upper limb view'
+                          }
+                          onChange={(e) =>
+                            setUpperLimbDepth(
+                              e.currentTarget.value === '0' ? undefined : Number(e.currentTarget.value) - 1,
+                            )
+                          }
+                        />
+                        {upperLimbDepth !== undefined && (
+                          <small aria-live="polite">{upperLayers[upperLimbDepth]?.summary}</small>
+                        )}
+                        <div className="thorax-peel-actions">
+                          <button
+                            type="button"
+                            disabled={upperLimbDepth === undefined}
+                            onClick={() => setUpperLimbDepth(upperLimbDepth ? upperLimbDepth - 1 : undefined)}
+                          >
+                            Back
+                          </button>
+                          <button
+                            type="button"
+                            disabled={upperLimbDepth === upperLayers.length - 1}
+                            onClick={() =>
+                              setUpperLimbDepth(
+                                upperLimbDepth === undefined
+                                  ? 0
+                                  : Math.min(upperLayers.length - 1, upperLimbDepth + 1),
+                              )
+                            }
+                          >
+                            {upperLimbDepth === undefined ? 'Start' : 'Deeper'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={upperLimbDepth === undefined}
+                            onClick={() => setUpperLimbDepth(undefined)}
+                          >
+                            Restore
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {!bones && lowerLayers.length > 0 && activeRegion === 'lower-limb' && r.id === 'lower-limb' && (
+                      <div className="thorax-peel" role="group" aria-label="Lower limb layers">
+                        <div className="thorax-peel-head">
+                          <span>Lower limb layers</span>
+                          <button
+                            type="button"
+                            className="thorax-peel-name"
+                            title="Advance to next lower limb layer"
+                            onClick={() =>
+                              setLowerLimbDepth(
+                                lowerLimbDepth === undefined ? 0 : (lowerLimbDepth + 1) % lowerLayers.length,
+                              )
+                            }
+                          >
+                            {lowerLimbDepth !== undefined
+                              ? `${lowerLimbDepth + 1}/${lowerLayers.length} ${lowerLayers[lowerLimbDepth].title}`
+                              : `0/${lowerLayers.length} Default`}
+                          </button>
+                        </div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={lowerLayers.length}
+                          step={1}
+                          value={lowerLimbDepth === undefined ? 0 : lowerLimbDepth + 1}
+                          aria-label="Lower limb dissection depth"
+                          aria-valuetext={
+                            lowerLimbDepth !== undefined
+                              ? `${lowerLimbDepth + 1} of ${lowerLayers.length}, ${lowerLayers[lowerLimbDepth].title}`
+                              : 'Default lower limb view'
+                          }
+                          onChange={(e) =>
+                            setLowerLimbDepth(
+                              e.currentTarget.value === '0' ? undefined : Number(e.currentTarget.value) - 1,
+                            )
+                          }
+                        />
+                        {lowerLimbDepth !== undefined && (
+                          <small aria-live="polite">{lowerLayers[lowerLimbDepth]?.summary}</small>
+                        )}
+                        <div className="thorax-peel-actions">
+                          <button
+                            type="button"
+                            disabled={lowerLimbDepth === undefined}
+                            onClick={() => setLowerLimbDepth(lowerLimbDepth ? lowerLimbDepth - 1 : undefined)}
+                          >
+                            Back
+                          </button>
+                          <button
+                            type="button"
+                            disabled={lowerLimbDepth === lowerLayers.length - 1}
+                            onClick={() =>
+                              setLowerLimbDepth(
+                                lowerLimbDepth === undefined
+                                  ? 0
+                                  : Math.min(lowerLayers.length - 1, lowerLimbDepth + 1),
+                              )
+                            }
+                          >
+                            {lowerLimbDepth === undefined ? 'Start' : 'Deeper'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={lowerLimbDepth === undefined}
+                            onClick={() => setLowerLimbDepth(undefined)}
                           >
                             Restore
                           </button>

@@ -89,6 +89,12 @@ import { Compare, parseComparePreset, type ComparePresetId } from './Compare';
 import { boneSource, boneRegions } from './osteology';
 import { cubeRotation } from './scene-math';
 import { abdomenLayers, abdomenLayerElements } from './abdomen-layers';
+import {
+  lowerLimbLayers,
+  lowerLimbLayerElements,
+  upperLimbLayers,
+  upperLimbLayerElements,
+} from './limb-layers';
 import { thoraxLayers, thoraxLayerElements } from './thorax-layers';
 import { ThoraxCT } from './ThoraxCT';
 import { BrandMark } from './BrandMark';
@@ -173,6 +179,8 @@ export default function Home() {
   const [regionId, setRegionId] = useState<string>();
   const [thoraxDepth, setThoraxDepth] = useState<number | undefined>(undefined);
   const [abdomenDepth, setAbdomenDepth] = useState<number | undefined>(undefined);
+  const [upperLimbDepth, setUpperLimbDepth] = useState<number | undefined>(undefined);
+  const [lowerLimbDepth, setLowerLimbDepth] = useState<number | undefined>(undefined);
   const [regionTab, setRegionTab] = useState(false);
   const [presetId, setPresetId] = useState('default');
   const [pins, setPins] = useState<Record<Sex, Concept[]>>(() => readLocal('pins', { male: [], female: [] }));
@@ -410,6 +418,8 @@ export default function Home() {
     setRegionId(undefined);
     setThoraxDepth(undefined);
     setAbdomenDepth(undefined);
+    setUpperLimbDepth(undefined);
+    setLowerLimbDepth(undefined);
     setPresetId('default');
   };
   const clear = () => {
@@ -423,6 +433,8 @@ export default function Home() {
     setRegionId(undefined);
     setThoraxDepth(undefined);
     setAbdomenDepth(undefined);
+    setUpperLimbDepth(undefined);
+    setLowerLimbDepth(undefined);
     setPresetId('default');
     pendingRegion.current = undefined;
     setFilter(emptyFilter);
@@ -442,6 +454,8 @@ export default function Home() {
     setRegionId(undefined);
     setThoraxDepth(undefined);
     setAbdomenDepth(undefined);
+    setUpperLimbDepth(undefined);
+    setLowerLimbDepth(undefined);
     setPresetId('default');
     setScene(initial(next));
     setSex(next);
@@ -558,6 +572,8 @@ export default function Home() {
     setRegionId(undefined);
     setThoraxDepth(undefined);
     setAbdomenDepth(undefined);
+    setUpperLimbDepth(undefined);
+    setLowerLimbDepth(undefined);
     setHidden([]);
     setFilter(emptyFilter);
     setPresetId(nativeOnly ? 'native' : 'default');
@@ -574,6 +590,8 @@ export default function Home() {
       setRegionId(undefined);
       setThoraxDepth(undefined);
       setAbdomenDepth(undefined);
+      setUpperLimbDepth(undefined);
+      setLowerLimbDepth(undefined);
       setHidden([]);
       setPresetId('default');
     } else if (isolate) setHidden((old) => old.filter((id) => !c.elements.includes(id)));
@@ -637,6 +655,8 @@ export default function Home() {
     setRegionId(undefined);
     setThoraxDepth(undefined);
     setAbdomenDepth(undefined);
+    setUpperLimbDepth(undefined);
+    setLowerLimbDepth(undefined);
     setHidden([]);
     setPresetId(preset);
     setScene((s) => ({
@@ -673,6 +693,8 @@ export default function Home() {
         setChosen(null);
         setThoraxDepth(undefined);
         setAbdomenDepth(undefined);
+        setUpperLimbDepth(undefined);
+        setLowerLimbDepth(undefined);
         setScene((s) => ({ ...s, only: withinRegion, selected: [], isolate: false, focus: region.elements }));
         return;
       }
@@ -720,6 +742,8 @@ export default function Home() {
     setRegionId(r.id);
     setThoraxDepth(undefined);
     setAbdomenDepth(undefined);
+    setUpperLimbDepth(undefined);
+    setLowerLimbDepth(undefined);
     setPresetId('region');
     setScene((s) => ({
       ...initial(sex),
@@ -753,6 +777,8 @@ export default function Home() {
     setChosen(null);
     setHidden([]);
     setAbdomenDepth(undefined);
+    setUpperLimbDepth(undefined);
+    setLowerLimbDepth(undefined);
     if (depth === undefined) {
       const thoraxRegion = regions.find((r) => r.id === 'thorax');
       setThoraxDepth(undefined);
@@ -784,6 +810,8 @@ export default function Home() {
     setChosen(null);
     setHidden([]);
     setThoraxDepth(undefined);
+    setUpperLimbDepth(undefined);
+    setLowerLimbDepth(undefined);
     if (depth === undefined) {
       const abdomenRegion = regions.find((r) => r.id === 'abdomen');
       setAbdomenDepth(undefined);
@@ -802,6 +830,76 @@ export default function Home() {
       nativeOnly: presetId === 'native',
     });
     setAbdomenDepth(clamped);
+    setScene((s) => ({
+      ...s,
+      ...clearMoves,
+      only: nextElements,
+      selected: [],
+      isolate: false,
+      focus: undefined,
+    }));
+  };
+  const setUpperLimbLayer = (depth?: number) => {
+    const layers = upperLimbLayers(sex);
+    if (!atlas || bones || !layers.length || regionId !== 'upper-limb') return;
+    setChosen(null);
+    setHidden([]);
+    setThoraxDepth(undefined);
+    setAbdomenDepth(undefined);
+    setLowerLimbDepth(undefined);
+    if (depth === undefined) {
+      const upperRegion = regions.find((r) => r.id === 'upper-limb');
+      setUpperLimbDepth(undefined);
+      setScene((s) => ({
+        ...s,
+        ...clearMoves,
+        only: upperRegion?.elements ?? s.only,
+        selected: [],
+        isolate: false,
+        focus: upperRegion?.focus,
+      }));
+      return;
+    }
+    const clamped = Math.max(0, Math.min(layers.length - 1, Math.round(depth)));
+    const nextElements = upperLimbLayerElements(atlas, clamped, {
+      nativeOnly: presetId === 'native',
+    });
+    setUpperLimbDepth(clamped);
+    setScene((s) => ({
+      ...s,
+      ...clearMoves,
+      only: nextElements,
+      selected: [],
+      isolate: false,
+      focus: undefined,
+    }));
+  };
+  const setLowerLimbLayer = (depth?: number) => {
+    const layers = lowerLimbLayers(sex);
+    if (!atlas || bones || !layers.length || regionId !== 'lower-limb') return;
+    setChosen(null);
+    setHidden([]);
+    setThoraxDepth(undefined);
+    setAbdomenDepth(undefined);
+    setUpperLimbDepth(undefined);
+    if (depth === undefined) {
+      const lowerRegion = regions.find((r) => r.id === 'lower-limb');
+      setLowerLimbDepth(undefined);
+      setScene((s) => ({
+        ...s,
+        ...clearMoves,
+        only: lowerRegion?.elements ?? s.only,
+        selected: [],
+        isolate: false,
+        focus: lowerRegion?.focus,
+      }));
+      return;
+    }
+    const clamped = Math.max(0, Math.min(layers.length - 1, Math.round(depth)));
+    const nextElements = lowerLimbLayerElements(atlas, clamped, {
+      nativeOnly: presetId === 'native',
+    });
+    setLowerLimbDepth(clamped);
     setScene((s) => ({
       ...s,
       ...clearMoves,
@@ -1232,6 +1330,10 @@ export default function Home() {
           setThoraxDepth={setThoraxLayer}
           abdomenDepth={abdomenDepth}
           setAbdomenDepth={setAbdomenLayer}
+          upperLimbDepth={upperLimbDepth}
+          setUpperLimbDepth={setUpperLimbLayer}
+          lowerLimbDepth={lowerLimbDepth}
+          setLowerLimbDepth={setLowerLimbLayer}
           collapsed={!showLayers}
           skinOpacity={scene.skinOpacity ?? 0.12}
           setSkinOpacity={(value) => setScene((s) => ({ ...s, skinOpacity: value }))}

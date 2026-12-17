@@ -116,6 +116,19 @@
     "indices": 34380,
     "indexType": "u16"
   },
+  "ZA:nerve-median-l": {
+    "file": "za-nerve-median-l.bin.gz",
+    "verts": 2672,
+    "tris": 5272,
+    "baseTris": 1548,
+    "sourceTris": 22752,
+    "bytes": 79728,
+    "gzipBytes": 64572,
+    "positions": 0,
+    "normals": 32064,
+    "indices": 48096,
+    "indexType": "u16"
+  },
   "ZA:nerve-median-r": {
     "file": "za-nerve-median-r.bin.gz",
     "verts": 2672,
@@ -127,6 +140,19 @@
     "positions": 0,
     "normals": 32064,
     "indices": 48096,
+    "indexType": "u16"
+  },
+  "ZA:nerve-ulnar-l": {
+    "file": "za-nerve-ulnar-l.bin.gz",
+    "verts": 2400,
+    "tris": 4736,
+    "baseTris": 1380,
+    "sourceTris": 21024,
+    "bytes": 71616,
+    "gzipBytes": 58090,
+    "positions": 0,
+    "normals": 28800,
+    "indices": 43200,
     "indexType": "u16"
   },
   "ZA:nerve-ulnar-r": {
@@ -142,6 +168,19 @@
     "indices": 43200,
     "indexType": "u16"
   },
+  "ZA:nerve-radial-l": {
+    "file": "za-nerve-radial-l.bin.gz",
+    "verts": 3464,
+    "tris": 6844,
+    "baseTris": 1728,
+    "sourceTris": 29664,
+    "bytes": 103416,
+    "gzipBytes": 83919,
+    "positions": 0,
+    "normals": 41568,
+    "indices": 62352,
+    "indexType": "u16"
+  },
   "ZA:nerve-radial-r": {
     "file": "za-nerve-radial-r.bin.gz",
     "verts": 3464,
@@ -153,6 +192,71 @@
     "positions": 0,
     "normals": 41568,
     "indices": 62352,
+    "indexType": "u16"
+  },
+  "ZA:nerve-axillary-r": {
+    "file": "za-nerve-axillary-r.bin.gz",
+    "verts": 930,
+    "tris": 1848,
+    "baseTris": 576,
+    "sourceTris": 4320,
+    "bytes": 27828,
+    "gzipBytes": 22207,
+    "positions": 0,
+    "normals": 11160,
+    "indices": 16740,
+    "indexType": "u16"
+  },
+  "ZA:nerve-musculocutaneous-r": {
+    "file": "za-nerve-musculocutaneous-r.bin.gz",
+    "verts": 680,
+    "tris": 1352,
+    "baseTris": 544,
+    "sourceTris": 3168,
+    "bytes": 20352,
+    "gzipBytes": 16611,
+    "positions": 0,
+    "normals": 8160,
+    "indices": 12240,
+    "indexType": "u16"
+  },
+  "ZA:nerve-suprascapular-r": {
+    "file": "za-nerve-suprascapular-r.bin.gz",
+    "verts": 1070,
+    "tris": 2120,
+    "baseTris": 448,
+    "sourceTris": 4896,
+    "bytes": 31980,
+    "gzipBytes": 25357,
+    "positions": 0,
+    "normals": 12840,
+    "indices": 19260,
+    "indexType": "u16"
+  },
+  "ZA:nerve-long-thoracic-r": {
+    "file": "za-nerve-long-thoracic-r.bin.gz",
+    "verts": 860,
+    "tris": 1712,
+    "baseTris": 688,
+    "sourceTris": 4032,
+    "bytes": 25752,
+    "gzipBytes": 20622,
+    "positions": 0,
+    "normals": 10320,
+    "indices": 15480,
+    "indexType": "u16"
+  },
+  "ZA:nerve-sciatic-l": {
+    "file": "za-nerve-sciatic-l.bin.gz",
+    "verts": 1050,
+    "tris": 2088,
+    "baseTris": 840,
+    "sourceTris": 4896,
+    "bytes": 31428,
+    "gzipBytes": 25675,
+    "positions": 0,
+    "normals": 12600,
+    "indices": 18900,
     "indexType": "u16"
   },
   "ZA:nerve-sciatic-r": {
@@ -168,6 +272,19 @@
     "indices": 18900,
     "indexType": "u16"
   },
+  "ZA:nerve-femoral-l": {
+    "file": "za-nerve-femoral-l.bin.gz",
+    "verts": 2860,
+    "tris": 5680,
+    "baseTris": 1124,
+    "sourceTris": 13248,
+    "bytes": 85560,
+    "gzipBytes": 68879,
+    "positions": 0,
+    "normals": 34320,
+    "indices": 51480,
+    "indexType": "u16"
+  },
   "ZA:nerve-femoral-r": {
     "file": "za-nerve-femoral-r.bin.gz",
     "verts": 2860,
@@ -179,6 +296,71 @@
     "positions": 0,
     "normals": 34320,
     "indices": 51480,
+    "indexType": "u16"
+  },
+  "ZA:nerve-obturator-r": {
+    "file": "za-nerve-obturator-r.bin.gz",
+    "verts": 1370,
+    "tris": 2720,
+    "baseTris": 808,
+    "sourceTris": 6336,
+    "bytes": 40980,
+    "gzipBytes": 32789,
+    "positions": 0,
+    "normals": 16440,
+    "indices": 24660,
+    "indexType": "u16"
+  },
+  "ZA:nerve-tibial-r": {
+    "file": "za-nerve-tibial-r.bin.gz",
+    "verts": 3104,
+    "tris": 6112,
+    "baseTris": 1736,
+    "sourceTris": 26208,
+    "bytes": 92544,
+    "gzipBytes": 73985,
+    "positions": 0,
+    "normals": 37248,
+    "indices": 55872,
+    "indexType": "u16"
+  },
+  "ZA:nerve-common-fibular-r": {
+    "file": "za-nerve-common-fibular-r.bin.gz",
+    "verts": 680,
+    "tris": 1352,
+    "baseTris": 544,
+    "sourceTris": 3168,
+    "bytes": 20352,
+    "gzipBytes": 16672,
+    "positions": 0,
+    "normals": 8160,
+    "indices": 12240,
+    "indexType": "u16"
+  },
+  "ZA:nerve-deep-fibular-r": {
+    "file": "za-nerve-deep-fibular-r.bin.gz",
+    "verts": 1780,
+    "tris": 3544,
+    "baseTris": 800,
+    "sourceTris": 8352,
+    "bytes": 53304,
+    "gzipBytes": 42860,
+    "positions": 0,
+    "normals": 21360,
+    "indices": 32040,
+    "indexType": "u16"
+  },
+  "ZA:nerve-superficial-fibular-r": {
+    "file": "za-nerve-superficial-fibular-r.bin.gz",
+    "verts": 3910,
+    "tris": 7776,
+    "baseTris": 964,
+    "sourceTris": 18144,
+    "bytes": 117036,
+    "gzipBytes": 92767,
+    "positions": 0,
+    "normals": 46920,
+    "indices": 70380,
     "indexType": "u16"
   },
   "ZA:nerve-trigeminal-r": {
@@ -205,6 +387,45 @@
     "positions": 0,
     "normals": 39648,
     "indices": 59472,
+    "indexType": "u16"
+  },
+  "ZA:nerve-glossopharyngeal-r": {
+    "file": "za-nerve-glossopharyngeal-r.bin.gz",
+    "verts": 1528,
+    "tris": 3028,
+    "baseTris": 608,
+    "sourceTris": 13388,
+    "bytes": 45672,
+    "gzipBytes": 35910,
+    "positions": 0,
+    "normals": 18336,
+    "indices": 27504,
+    "indexType": "u16"
+  },
+  "ZA:nerve-accessory-r": {
+    "file": "za-nerve-accessory-r.bin.gz",
+    "verts": 1744,
+    "tris": 3464,
+    "baseTris": 684,
+    "sourceTris": 15384,
+    "bytes": 52176,
+    "gzipBytes": 41241,
+    "positions": 0,
+    "normals": 20928,
+    "indices": 31392,
+    "indexType": "u16"
+  },
+  "ZA:nerve-hypoglossal-r": {
+    "file": "za-nerve-hypoglossal-r.bin.gz",
+    "verts": 1856,
+    "tris": 3680,
+    "baseTris": 736,
+    "sourceTris": 16288,
+    "bytes": 55488,
+    "gzipBytes": 43925,
+    "positions": 0,
+    "normals": 22272,
+    "indices": 33408,
     "indexType": "u16"
   },
   "ZA:abd-rectus-abdominis-l": {
@@ -283,6 +504,45 @@
     "positions": 0,
     "normals": 60000,
     "indices": 90000,
+    "indexType": "u16"
+  },
+  "ZA:abd-inguinal-ligament-l": {
+    "file": "za-abd-inguinal-ligament-l.bin.gz",
+    "verts": 530,
+    "tris": 1056,
+    "baseTris": 600,
+    "sourceTris": 1056,
+    "bytes": 15876,
+    "gzipBytes": 13087,
+    "positions": 0,
+    "normals": 6360,
+    "indices": 9540,
+    "indexType": "u16"
+  },
+  "ZA:abd-inguinal-ligament-r": {
+    "file": "za-abd-inguinal-ligament-r.bin.gz",
+    "verts": 530,
+    "tris": 1056,
+    "baseTris": 600,
+    "sourceTris": 1056,
+    "bytes": 15876,
+    "gzipBytes": 13201,
+    "positions": 0,
+    "normals": 6360,
+    "indices": 9540,
+    "indexType": "u16"
+  },
+  "ZA:abd-linea-alba": {
+    "file": "za-abd-linea-alba.bin.gz",
+    "verts": 171,
+    "tris": 338,
+    "baseTris": 338,
+    "sourceTris": 338,
+    "bytes": 5108,
+    "gzipBytes": 4288,
+    "positions": 0,
+    "normals": 2052,
+    "indices": 3080,
     "indexType": "u16"
   },
   "ZA:abd-greater-omentum": {

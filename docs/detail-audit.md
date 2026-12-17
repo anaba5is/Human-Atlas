@@ -107,9 +107,60 @@ Because `scripts/optimize-anatomy.mjs` bounded quadric error to `0.002` of each 
 
 ## 5. Milestone 6 implementation: on-demand HD isolated-structure LOD
 
-`scripts/build-hd-lod.py` extracts 25 high-impact Z-Anatomy structures from `Startup.blend` using the exact same landmark similarity transforms (`10-LM` for thorax/nerves, `scale = 0.96074`, RMS `3.83 mm`; `20-LM` for abdomen, `scale = 0.96194`, RMS `6.63 mm`) so every HD mesh aligns 1:1 with its base whole-body mesh with sub-millimeter silhouette precision.
+`scripts/build-hd-lod.py` extracts 45 high-impact Z-Anatomy structures from `Startup.blend` (expanded from the initial 25 to cover remaining upper-limb, lower-limb, and cranial nerves, contralateral major limb nerves, and abdominal wall landmarks) using the exact same landmark similarity transforms (`10-LM` for thorax/nerves, `scale = 0.96074`, RMS `3.83 mm`; `20-LM` for abdomen, `scale = 0.96194`, RMS `6.63 mm`) so every HD mesh aligns 1:1 with its base whole-body mesh with sub-millimeter silhouette precision.
 
-- **Output**: `public/models/hd/index.json` + 25 individual gzip-compressed binary buffers (`public/models/hd/*.bin.gz`, `Float32` positions + `Int16` normals + `Uint16` indices).
-- **Total optional size**: 2.21 MB gzipped across all 25 files (2.67 MB uncompressed; average ~90 KB gzipped per isolated structure). Zero bytes are downloaded during whole-body browsing.
-- **Detail gain**: 46,748 base triangles -> 186,198 HD triangles across the 25 curated structures (**3.98x** overall, ranging from **2.5x** on `ZA:nerve-sciatic-r` to **6.4x** on `ZA:abd-lesser-omentum`).
+- **Output**: `public/models/hd/index.json` + 45 individual gzip-compressed binary buffers (`public/models/hd/*.bin.gz`, `Float32` positions + `Int16` normals + `Uint16` indices).
+- **Total optional size**: 2.97 MB gzipped across all 45 files (3.62 MB uncompressed; average ~67.5 KB gzipped per isolated structure). Zero bytes are downloaded during whole-body browsing.
+- **Detail gain**: 64,042 base triangles -> 251,976 HD triangles across the 45 curated structures (**3.93x** overall, ranging up to **8.1x** on `ZA:nerve-superficial-fibular-r` and **6.4x** on `ZA:abd-lesser-omentum`; `ZA:abd-linea-alba` is already un-decimated at 338 native triangles).
 - **Runtime behavior** (`app/scene.tsx` + `app/Explore.tsx`): When the user isolates a matching Male structure (up to 8 parts), `app/scene.tsx` lazily fetches `public/models/hd/index.json` once, fetches and decodes only the needed `.bin.gz` file(s), caches the `BufferGeometry` in memory, swaps the HD mesh in using the same material and shader pipeline while hiding the base part in the merged batch, and immediately restores the base mesh on exiting isolate so the whole-body polygon budget stays unchanged. The inspector (`app/Explore.tsx`) shows a muted `HD` indicator next to provenance while high-detail geometry is active.
+
+### Expanded 45-structure HD LOD table
+
+| Part ID | Group | Source tris | Base tris | HD tris | Gain | Vertices | Gzip size |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `ZA:pleura` | thorax | 112,288 | 5,000 | 16,842 | 3.4x | 8,437 | 216.4 KB |
+| `ZA:vagus-l` | thorax | 14,540 | 1,256 | 3,284 | 2.6x | 1,654 | 39.1 KB |
+| `ZA:vagus-r` | thorax | 45,924 | 2,064 | 7,836 | 3.8x | 3,958 | 92.3 KB |
+| `ZA:sympathetic-trunk-l` | thorax | 25,344 | 1,064 | 5,642 | 5.3x | 2,823 | 65.7 KB |
+| `ZA:sympathetic-trunk-r` | thorax | 25,344 | 1,064 | 5,642 | 5.3x | 2,823 | 64.4 KB |
+| `ZA:intercostal-nerves-l` | thorax | 51,552 | 2,236 | 8,724 | 3.9x | 4,384 | 104.5 KB |
+| `ZA:intercostal-nerves-r` | thorax | 51,552 | 2,236 | 8,724 | 3.9x | 4,384 | 102.3 KB |
+| `ZA:nerve-brachial-plexus-l` | nerves | 8,352 | 860 | 3,752 | 4.4x | 1,910 | 44.7 KB |
+| `ZA:nerve-brachial-plexus-r` | nerves | 8,352 | 860 | 3,752 | 4.4x | 1,910 | 43.9 KB |
+| `ZA:nerve-median-l` | nerves | 22,752 | 1,548 | 5,272 | 3.4x | 2,672 | 63.1 KB |
+| `ZA:nerve-median-r` | nerves | 22,752 | 1,548 | 5,272 | 3.4x | 2,672 | 62.3 KB |
+| `ZA:nerve-ulnar-l` | nerves | 21,024 | 1,380 | 4,736 | 3.4x | 2,400 | 56.7 KB |
+| `ZA:nerve-ulnar-r` | nerves | 21,024 | 1,380 | 4,736 | 3.4x | 2,400 | 56.2 KB |
+| `ZA:nerve-radial-l` | nerves | 29,664 | 1,728 | 6,844 | 4.0x | 3,464 | 82.0 KB |
+| `ZA:nerve-radial-r` | nerves | 29,664 | 1,728 | 6,844 | 4.0x | 3,464 | 81.0 KB |
+| `ZA:nerve-axillary-r` | nerves | 4,320 | 576 | 1,848 | 3.2x | 930 | 21.7 KB |
+| `ZA:nerve-musculocutaneous-r` | nerves | 3,168 | 544 | 1,352 | 2.5x | 680 | 16.2 KB |
+| `ZA:nerve-suprascapular-r` | nerves | 4,896 | 448 | 2,120 | 4.7x | 1,070 | 24.8 KB |
+| `ZA:nerve-long-thoracic-r` | nerves | 4,032 | 688 | 1,712 | 2.5x | 860 | 20.1 KB |
+| `ZA:nerve-sciatic-l` | nerves | 4,896 | 840 | 2,088 | 2.5x | 1,050 | 25.1 KB |
+| `ZA:nerve-sciatic-r` | nerves | 4,896 | 840 | 2,088 | 2.5x | 1,050 | 24.5 KB |
+| `ZA:nerve-femoral-l` | nerves | 13,248 | 1,124 | 5,680 | 5.1x | 2,860 | 67.3 KB |
+| `ZA:nerve-femoral-r` | nerves | 13,248 | 1,124 | 5,680 | 5.1x | 2,860 | 66.3 KB |
+| `ZA:nerve-obturator-r` | nerves | 6,336 | 808 | 2,720 | 3.4x | 1,370 | 32.0 KB |
+| `ZA:nerve-tibial-r` | nerves | 26,208 | 1,736 | 6,112 | 3.5x | 3,104 | 72.3 KB |
+| `ZA:nerve-common-fibular-r` | nerves | 3,168 | 544 | 1,352 | 2.5x | 680 | 16.3 KB |
+| `ZA:nerve-deep-fibular-r` | nerves | 8,352 | 800 | 3,544 | 4.4x | 1,780 | 41.9 KB |
+| `ZA:nerve-superficial-fibular-r` | nerves | 18,144 | 964 | 7,776 | 8.1x | 3,910 | 90.6 KB |
+| `ZA:nerve-trigeminal-r` | nerves | 56,580 | 2,644 | 9,994 | 3.8x | 5,063 | 117.6 KB |
+| `ZA:nerve-facial-r` | nerves | 29,060 | 1,096 | 6,556 | 6.0x | 3,304 | 76.9 KB |
+| `ZA:nerve-glossopharyngeal-r` | nerves | 13,388 | 608 | 3,028 | 5.0x | 1,528 | 35.1 KB |
+| `ZA:nerve-accessory-r` | nerves | 15,384 | 684 | 3,464 | 5.1x | 1,744 | 40.3 KB |
+| `ZA:nerve-hypoglossal-r` | nerves | 16,288 | 736 | 3,680 | 5.0x | 1,856 | 42.9 KB |
+| `ZA:abd-rectus-abdominis-l` | abdomen | 20,604 | 2,400 | 10,000 | 4.2x | 5,002 | 119.3 KB |
+| `ZA:abd-rectus-abdominis-r` | abdomen | 20,604 | 2,400 | 10,000 | 4.2x | 5,002 | 120.0 KB |
+| `ZA:abd-internal-oblique-l` | abdomen | 28,869 | 2,600 | 9,999 | 3.8x | 4,976 | 122.3 KB |
+| `ZA:abd-internal-oblique-r` | abdomen | 28,869 | 2,600 | 9,999 | 3.8x | 4,976 | 122.9 KB |
+| `ZA:abd-transversus-abdominis-l` | abdomen | 34,328 | 2,800 | 10,000 | 3.6x | 5,000 | 124.4 KB |
+| `ZA:abd-transversus-abdominis-r` | abdomen | 34,328 | 2,800 | 10,000 | 3.6x | 5,000 | 124.7 KB |
+| `ZA:abd-inguinal-ligament-l` | abdomen | 1,056 | 600 | 1,056 | 1.8x | 530 | 12.8 KB |
+| `ZA:abd-inguinal-ligament-r` | abdomen | 1,056 | 600 | 1,056 | 1.8x | 530 | 12.9 KB |
+| `ZA:abd-linea-alba` | abdomen | 338 | 338 | 338 | 1.0x | 171 | 4.2 KB |
+| `ZA:abd-greater-omentum` | abdomen | 77,968 | 2,400 | 12,000 | 5.0x | 6,002 | 154.9 KB |
+| `ZA:abd-lesser-omentum` | abdomen | 4,760 | 748 | 4,760 | 6.4x | 2,382 | 60.3 KB |
+| `ZA:abd-mesocolon` | abdomen | 15,768 | 1,000 | 4,072 | 4.1x | 2,038 | 51.6 KB |
+| **Total (45 structures)** | **3 groups** | **1,004,288** | **64,042** | **251,976** | **3.93x** | **126,663** | **2.97 MB** |

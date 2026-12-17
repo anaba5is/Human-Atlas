@@ -121,6 +121,9 @@ const targets = new Map([
   ['Parietal pleura', [/^Parietal pleura$/, 1]],
   ['Fibrous pericardium', [/^Fibrous pericardium$/, 1]],
   ['Interventricular septum', [/^Interventricular septum$/, 1]],
+  ['Right trapezius', [/^(Ascending|Descending|Transverse) part of right trapezius$/, 3]],
+  ['Right erector spinae', [/^Right (iliocostalis (lumborum|thoracis)|longissimus thoracis|spinalis thoracis)$/, 4]],
+  ['Fourth lumbar vertebra', [/^Fourth lumbar vertebra$/, 1]],
 ]);
 
 function getMesh(id) {

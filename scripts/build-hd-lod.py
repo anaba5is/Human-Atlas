@@ -33,7 +33,7 @@ MODELS_DIR = ROOT / "public" / "models"
 ATLAS_PATH = MODELS_DIR / "atlas.json"
 HD_DIR = MODELS_DIR / "hd"
 
-# Curated high-impact isolated structures (25 total) where Startup.blend holds
+# Curated high-impact isolated structures (45 total) where Startup.blend holds
 # substantially higher anatomical resolution than the whole-body base chunk.
 # Format: (part_id, group, max_tris)
 #   group: "thorax" (10-LM), "nerves" (10-LM), "abdomen" (20-LM)
@@ -48,23 +48,43 @@ HD_TARGETS: list[tuple[str, str, int]] = [
     ("ZA:sympathetic-trunk-r", "thorax", 0),
     ("ZA:intercostal-nerves-l", "thorax", 10000),
     ("ZA:intercostal-nerves-r", "thorax", 10000),
-    # Peripheral & cranial nerves (9)
+    # Peripheral & cranial nerves (26)
     ("ZA:nerve-brachial-plexus-l", "nerves", 0),
     ("ZA:nerve-brachial-plexus-r", "nerves", 0),
+    ("ZA:nerve-median-l", "nerves", 8000),
     ("ZA:nerve-median-r", "nerves", 8000),
+    ("ZA:nerve-ulnar-l", "nerves", 8000),
     ("ZA:nerve-ulnar-r", "nerves", 8000),
+    ("ZA:nerve-radial-l", "nerves", 9000),
     ("ZA:nerve-radial-r", "nerves", 9000),
+    ("ZA:nerve-axillary-r", "nerves", 0),
+    ("ZA:nerve-musculocutaneous-r", "nerves", 0),
+    ("ZA:nerve-suprascapular-r", "nerves", 0),
+    ("ZA:nerve-long-thoracic-r", "nerves", 0),
+    ("ZA:nerve-sciatic-l", "nerves", 0),
     ("ZA:nerve-sciatic-r", "nerves", 0),
+    ("ZA:nerve-femoral-l", "nerves", 0),
     ("ZA:nerve-femoral-r", "nerves", 0),
+    ("ZA:nerve-obturator-r", "nerves", 0),
+    ("ZA:nerve-tibial-r", "nerves", 9000),
+    ("ZA:nerve-common-fibular-r", "nerves", 0),
+    ("ZA:nerve-deep-fibular-r", "nerves", 0),
+    ("ZA:nerve-superficial-fibular-r", "nerves", 0),
     ("ZA:nerve-trigeminal-r", "nerves", 11000),
     ("ZA:nerve-facial-r", "nerves", 9000),
-    # Abdominal wall & peritoneum (9)
+    ("ZA:nerve-glossopharyngeal-r", "nerves", 0),
+    ("ZA:nerve-accessory-r", "nerves", 0),
+    ("ZA:nerve-hypoglossal-r", "nerves", 0),
+    # Abdominal wall & peritoneum (12)
     ("ZA:abd-rectus-abdominis-l", "abdomen", 10000),
     ("ZA:abd-rectus-abdominis-r", "abdomen", 10000),
     ("ZA:abd-internal-oblique-l", "abdomen", 10000),
     ("ZA:abd-internal-oblique-r", "abdomen", 10000),
     ("ZA:abd-transversus-abdominis-l", "abdomen", 10000),
     ("ZA:abd-transversus-abdominis-r", "abdomen", 10000),
+    ("ZA:abd-inguinal-ligament-l", "abdomen", 0),
+    ("ZA:abd-inguinal-ligament-r", "abdomen", 0),
+    ("ZA:abd-linea-alba", "abdomen", 0),
     ("ZA:abd-greater-omentum", "abdomen", 12000),
     ("ZA:abd-lesser-omentum", "abdomen", 0),
     ("ZA:abd-mesocolon", "abdomen", 10000),

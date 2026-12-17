@@ -1547,3 +1547,187 @@ export const pericardiumPleuralSpaces: Practical = {
     reference('NCBI Bookshelf · Anatomy of the pericardium', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK482256/'),
   ],
 };
+
+// 11. Back muscles, suboccipital pivot and lumbar levels (BodyParts3D Male + Z-Anatomy nerves)
+const backCervical = bp(3176, 3177, 3161, 3164, 3167, 3170, 3172);
+const backThoracic = bp(3158, 3160, 3163, 3166, 3169, 3171, 3173, 3174, 3175, 3154, 3155, 3156);
+const backLumbar = bp(3157, 3159, 3162, 3165, 3168);
+const backLumbarDiscs = bp(3210, 3211, 3212, 3214, 3215, 3216, 3217);
+const backRightTrapezius = bp(1521, 1554, 1520);
+const backExtrinsicMuscles = [...backRightTrapezius, ...bp(1536, 1537, 1532)];
+const backExtrinsicScene = [
+  ...backExtrinsicMuscles,
+  'ZA:nerve-accessory-r',
+  ...bp(3384, 3362, 3309),
+  ...backCervical,
+  ...backThoracic,
+];
+const backRightErectorSpinae = bp(1527, 1528, 1535, 1544);
+const backIntrinsicMuscles = [...backRightErectorSpinae, ...bp(1526, 1534, 1533, 1545, 1538)];
+const backIntrinsicScene = [
+  ...backIntrinsicMuscles,
+  ...backCervical,
+  ...backThoracic,
+  ...backLumbar,
+  ...bp(3393, 3152),
+];
+const backSuboccipitalMuscles = bp(1589, 1590, 1585, 1584, 1567, 1568, 1564, 1563);
+const backSuboccipitalScene = [
+  ...bp(3309, 3176, 3177, 3161, 3164),
+  ...backSuboccipitalMuscles,
+  'FJ1725',
+  'FJ1725M',
+];
+const backLumbarPunctureScene = [
+  ...bp(3155, 3156),
+  ...backLumbar,
+  ...backLumbarDiscs,
+  ...bp(3393, 3152, 3288),
+];
+const backDiscHerniationScene = [
+  ...backLumbar,
+  ...bp(3212, 3214, 3215, 3216, 3217),
+  ...bp(3393, 3152, 3288),
+  'ZA:nerve-sciatic-r',
+  'ZA:nerve-sciatic-l',
+];
+
+export const backMusclesSpinalCord: Practical = {
+  id: 'back-muscles-spinal-cord',
+  title: 'Back muscles, suboccipital pivot and lumbar levels',
+  region: 'Back',
+  minutes: 10,
+  sex: 'male',
+  summary:
+    'Separate ventral-ramus extrinsic back muscles from dorsal-ramus intrinsic extensors, trace the atlanto-axial pivot and vertebral artery, and localize safe lumbar puncture and disc herniation levels.',
+  objectives: [
+    'Distinguish extrinsic back muscles supplied by CN XI or ventral rami from true intrinsic back muscles supplied by dorsal rami.',
+    'Relate the atlas (C1), axis (C2) dens and suboccipital triangle to head rotation and the vertebral artery course.',
+    'Use the conus medullaris (L1-L2), supracristal line (L4) and traversing nerve root geometry to plan lumbar puncture and localize disc herniations.',
+  ],
+  steps: [
+    {
+      title: 'Separate extrinsic back muscles by nerve supply',
+      text: 'Superficial extrinsic back muscles move the pectoral girdle and upper limb, so they receive CN XI or ventral rami of spinal nerves despite lying on the dorsum of the trunk. The highlighted right trapezius elevates, retracts and rotates the scapula under control of the highlighted spinal accessory nerve (CN XI). Deep to it, rhomboid major, rhomboid minor and levator scapulae receive the dorsal scapular nerve (C5); latissimus dorsi (omitted from this mesh set) receives the thoracodorsal nerve (C6-C8).',
+      cue: 'Trace the highlighted descending, transverse and ascending parts of trapezius from the occiput and spine to the scapula alongside CN XI.',
+      clinical:
+        'Injury to CN XI in the posterior cervical triangle (such as during lymph node biopsy or radical neck dissection) causes shoulder droop, weak shoulder shrug and inability to abduct the arm fully above 90 degrees.',
+      only: backExtrinsicScene,
+      highlight: [...backRightTrapezius, 'ZA:nerve-accessory-r'],
+      focus: [...backRightTrapezius, 'ZA:nerve-accessory-r', ...bp(3384)],
+      angle: 165,
+    },
+    {
+      title: 'Isolate the intrinsic back muscles',
+      text: 'Stripping away the extrinsic layer exposes the true intrinsic (deep) back muscles, which develop in situ to maintain posture and extend the spine and are innervated exclusively by dorsal rami of spinal nerves. From lateral to medial, the highlighted erector spinae comprises iliocostalis, longissimus and spinalis. Superiorly, splenius capitis and semispinalis capitis extend and rotate the head and neck.',
+      cue: 'Follow the highlighted erector spinae columns upward from the sacrum and iliac crest alongside the thoracic and lumbar spinous processes.',
+      clinical:
+        'Because dorsal rami supply both the intrinsic back muscles and the overlying midline skin, paraspinal muscle spasm and facet-joint pain localize close to the vertebral column without following a limb myotome.',
+      only: backIntrinsicScene,
+      highlight: backRightErectorSpinae,
+      focus: [...backRightErectorSpinae, ...backThoracic, ...backLumbar],
+      angle: 165,
+    },
+    {
+      title: 'Inspect the cervical pivot and suboccipital triangle',
+      text: 'Beneath the occiput, the ring-shaped atlas (C1) pivots around the odontoid process (dens) of the axis (C2) to generate most axial head rotation, stabilized against the anterior arch of C1 by the transverse ligament. Deep to semispinalis capitis, the suboccipital triangle (bounded by rectus capitis posterior major, obliquus capitis superior and obliquus capitis inferior) frames the highlighted vertebral artery as it loops over the posterior arch of C1 before piercing the dura to enter the foramen magnum.',
+      cue: 'Zoom into the posterior arch of C1 to see the highlighted vertebral arteries curving medially above the suboccipital muscles.',
+      clinical:
+        'Rheumatoid arthritis pannus or high-energy cervical trauma can weaken the transverse ligament or fracture the dens, risking atlanto-axial subluxation and lethal compression of the cervicomedullary junction.',
+      only: backSuboccipitalScene,
+      highlight: [...bp(3176, 3177), 'FJ1725', 'FJ1725M'],
+      focus: [...bp(3176, 3177), 'FJ1725', 'FJ1725M', ...bp(1589, 1585, 1584)],
+      angle: 165,
+    },
+    {
+      title: 'Locate the conus medullaris and lumbar puncture plane',
+      text: 'Although the spinal cord and cauda equina are omitted from this skeletal view, the adult cord terminates at the conus medullaris near the highlighted L1-L2 vertebral level while the dural and arachnoid sacs continue to S2. A horizontal line connecting the highest points of the two iliac crests (the supracristal or Tuffier line) crosses the highlighted L4 vertebra, marking the safe L3-L4 or L4-L5 interspace for lumbar puncture inside the CSF-filled lumbar cistern.',
+      cue: 'Compare the highlighted L1-L2 levels with the highlighted L4 vertebra sitting directly between the tops of the two iliac crests.',
+      clinical:
+        'A midline lumbar puncture at L3-L4 or L4-L5 traverses skin, subcutaneous tissue, supraspinous ligament, interspinous ligament, ligamentum flavum, epidural space, dura mater and arachnoid mater to sample CSF while avoiding the conus medullaris.',
+      only: backLumbarPunctureScene,
+      highlight: bp(3157, 3159, 3165),
+      focus: [...backLumbar, ...bp(3393, 3152, 3288)],
+      angle: 175,
+    },
+    {
+      title: 'Predict nerve root compression from lumbar disc herniation',
+      text: 'Lumbar spinal nerves exit below their same-numbered vertebra, so the upper root clears the intervertebral foramen above the disc while the next lower root descends across the posterolateral disc margin. Consequently, a typical posterolateral herniation of the highlighted L4-L5 disc compresses the traversing L5 root, whereas herniation of the highlighted L5-S1 disc compresses the traversing S1 root. Both roots feed directly into the highlighted sciatic nerve (L4-S3).',
+      cue: 'Follow the highlighted L4-L5 and L5-S1 intervertebral discs down toward the sacrum and the emerging sciatic nerves.',
+      clinical:
+        'L5 radiculopathy (from an L4-L5 disc herniation) causes weak dorsiflexion and great toe extension (extensor hallucis longus) with dorsal foot numbness and intact reflexes; S1 radiculopathy (from an L5-S1 disc herniation) causes weak plantarflexion, lateral foot numbness and a diminished Achilles reflex.',
+      only: backDiscHerniationScene,
+      highlight: [...bp(3216, 3217), 'ZA:nerve-sciatic-r'],
+      focus: bp(3162, 3165, 3168, 3215, 3216, 3217, 3393),
+      angle: 115,
+    },
+  ],
+  questions: [
+    {
+      prompt:
+        'Select any part of the superficial extrinsic back muscle that shrugs and retracts the scapula and is innervated by the spinal accessory nerve (CN XI).',
+      only: backExtrinsicScene,
+      focus: [...backRightTrapezius, 'ZA:nerve-accessory-r', ...bp(3384)],
+      correctIds: backRightTrapezius,
+      answer: 'Right trapezius',
+      angle: 165,
+      explanation:
+        'The descending, transverse and ascending parts of trapezius are innervated by CN XI (spinal accessory nerve); despite its posterior location on the back, it is an extrinsic limb-girdle muscle rather than a dorsal-ramus intrinsic muscle.',
+    },
+    {
+      prompt:
+        'With the superficial extrinsic muscles removed, select any thoracic or lumbar column of the right erector spinae, the deep intrinsic back extensor group innervated by dorsal rami of spinal nerves.',
+      only: backIntrinsicScene,
+      focus: [...backRightErectorSpinae, ...backThoracic, ...backLumbar],
+      correctIds: backRightErectorSpinae,
+      answer: 'Right erector spinae',
+      angle: 165,
+      explanation:
+        'Iliocostalis, longissimus and spinalis form the erector spinae group. As true intrinsic back muscles, they extend and stabilize the vertebral column and receive motor supply strictly from dorsal rami of spinal nerves.',
+    },
+    {
+      prompt:
+        'Select the lumbar vertebra aligned with the supracristal line connecting the highest points of the iliac crests, the key landmark used to locate the L3-L4 or L4-L5 interspace for a safe lumbar puncture.',
+      only: backLumbarPunctureScene,
+      focus: bp(3162, 3165, 3168),
+      correctIds: bp(3165),
+      answer: 'Fourth lumbar vertebra',
+      angle: 165,
+      explanation:
+        'The horizontal supracristal line between the iliac crests crosses the L4 vertebral body and spinous process, guiding needle placement into the L3-L4 or L4-L5 interspace well below the L1-L2 conus medullaris.',
+    },
+    choice(
+      'A 26-year-old woman with fever, headache and nuchal rigidity undergoes a diagnostic lumbar puncture at the L4-L5 interspace, localized along the supracristal line between the iliac crests. Why is needle insertion at this level safe from direct spinal cord trauma in an adult?',
+      backLumbarPunctureScene,
+      175,
+      [
+        'The spinal cord terminates at the conus medullaris near L1-L2, leaving only mobile cauda equina roots in the lumbar cistern',
+        'The dural sac ends at L2, so the needle enters only the epidural fat space',
+        'The subarachnoid space terminates above L4, preventing cerebrospinal fluid leakage',
+        'The dorsal root ganglia shield the anterior spinal cord throughout the lumbar canal',
+      ],
+      0,
+      'In adults, the spinal cord ends at the conus medullaris near L1-L2 while the subarachnoid space extends to S2, so a needle inserted at L3-L4 or L4-L5 enters the CSF-filled lumbar cistern among mobile cauda equina nerve roots.',
+      [...backLumbar, ...bp(3393, 3152, 3288)],
+    ),
+    choice(
+      'A 45-year-old mover develops acute low back pain radiating down the posterolateral thigh and lateral leg to the dorsum of the foot, with weak great toe extension (extensor hallucis longus) and ankle dorsiflexion but preserved patellar and Achilles reflexes. Posterolateral herniation of which intervertebral disc compresses the traversing nerve root responsible for this deficit?',
+      backDiscHerniationScene,
+      150,
+      [
+        'L2-L3 disc compressing the L3 nerve root',
+        'L3-L4 disc compressing the L4 nerve root',
+        'L4-L5 disc compressing the L5 nerve root',
+        'L5-S1 disc compressing the S1 nerve root',
+      ],
+      2,
+      'Because the L4 nerve root exits above the L4-L5 disc, a posterolateral L4-L5 disc herniation compresses the traversing L5 nerve root, producing weak dorsiflexion and great toe extension with dorsal foot numbness while sparing the L4 patellar and S1 Achilles reflexes.',
+      [...bp(3162, 3165, 3168, 3215, 3216, 3217, 3393), 'ZA:nerve-sciatic-r'],
+    ),
+  ],
+  sources: [
+    reference('Texas Tech · Deep back and spinal cord', texas + 'schemes/spinalcord_tables.html'),
+    reference('OpenStax · Vertebral column and spinal cord', openstax + '7-3-the-vertebral-column'),
+    reference('NCBI Bookshelf · Anatomy of the back and erector spinae', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK539746/'),
+  ],
+};

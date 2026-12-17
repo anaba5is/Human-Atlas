@@ -63,8 +63,8 @@ export const BLOCKS: CourseBlock[] = [
     title: 'Back and spinal cord',
     summary:
       'Read a vertebra in three dimensions and use the route of a nerve root to predict which level a disk can affect.',
-    systems: ['Axial skeleton', 'Central nervous system', 'Spinal nerves'],
-    lessons: ['spinal-column'],
+    systems: ['Axial skeleton', 'Musculoskeletal', 'Central nervous system', 'Spinal nerves'],
+    lessons: ['spinal-column', 'back-muscles-spinal-cord'],
     sections: [
       {
         title: 'Read one vertebra before counting levels',
