@@ -17,7 +17,7 @@ import { fitFemaleChunk } from './female-fit';
 import { decodeModelResponse } from './model-download';
 import { PointerTap } from './pointer-tap';
 import { Navigation, partDrag, type Insets } from './scene-math';
-import { SYSTEMS, type Atlas, type Part, type SceneState, type SystemId } from './anatomy';
+import { SYSTEMS, type Atlas, type Concept, type Part, type SceneState, type SystemId } from './anatomy';
 import { displayName } from './discovery';
 import { resolveGroup } from './dissection';
 
@@ -90,8 +90,8 @@ interface Props {
   framing?: Insets;
   onSelect: (id: string) => void;
   onMovePart?: (id: string, offset: [number, number, number]) => void;
-  onMoveGroup?: (ids: string[], delta: [number, number, number]) => void;
-  onDraggingPart?: (active: boolean) => void;
+  onMoveGroup?: (concept: Concept, delta: [number, number, number]) => void;
+  onDraggingPart?: (target: Concept | null) => void;
   onDirection?: (x: number, y: number, z: number) => void;
   onInventoryRange?: (first: number, last: number, total: number) => void;
   onProgress: (n: number) => void;
@@ -800,6 +800,7 @@ export default function AnatomyScene(props: Props) {
       hasSolid = false,
       visibleIndices: number[] = [];
     type Grab = {
+      concept: Concept;
       pointer: number;
       index: number;
       indices: number[];
@@ -1196,7 +1197,7 @@ export default function AnatomyScene(props: Props) {
     function releasePart(commit = false) {
       const held = grab;
       grab = undefined;
-      if (held?.moved) latest.current.onDraggingPart?.(false);
+      if (held?.moved) latest.current.onDraggingPart?.(null);
       if (!held?.moved) return;
       dragDirty = true;
       if (commit) {
@@ -1205,9 +1206,8 @@ export default function AnatomyScene(props: Props) {
         const moveDelta: [number, number, number] = snapToZero
           ? [-held.primaryBase.x, -held.primaryBase.y, -held.primaryBase.z]
           : [held.delta.x, held.delta.y, held.delta.z];
-        const ids = held.indices.map((i) => parts[i].id);
         if (latest.current.onMoveGroup) {
-          latest.current.onMoveGroup(ids, moveDelta);
+          latest.current.onMoveGroup(held.concept, moveDelta);
         } else if (latest.current.onMovePart) {
           latest.current.onMovePart(
             parts[held.index].id,
@@ -1222,7 +1222,7 @@ export default function AnatomyScene(props: Props) {
       const x = T.MathUtils.clamp(current.x, 6, Math.max(6, w - 6));
       const y = T.MathUtils.clamp(current.y, 6, Math.max(6, h - 6));
       grab.delta = grab.translate(x - dragStart.x, y - dragStart.y);
-      if (!grab.moved) latest.current.onDraggingPart?.(true);
+      if (!grab.moved) latest.current.onDraggingPart?.(grab.concept);
       grab.moved = dragDirty = true;
     }
     function syncPointers() {
@@ -1268,6 +1268,7 @@ export default function AnatomyScene(props: Props) {
             groupCenter.divideScalar(indices.length);
             const translate = partDrag(camera, w, h, hit.point, new T.Vector3());
             grab = {
+              concept: group.concept,
               pointer: e.pointerId,
               index: hit.index,
               indices,
@@ -1595,6 +1596,7 @@ export default function AnatomyScene(props: Props) {
     observer.observe(el);
     requestDraw();
     return () => {
+      if (grab?.moved) latest.current.onDraggingPart?.(null);
       disposed = true;
       redraw.current = null;
       abort.abort();

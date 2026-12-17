@@ -1317,8 +1317,14 @@
   }
 }
 
+.studio.dragging-part .details {
+  pointer-events: none;
+}
+@media (max-width: 850px), (max-height: 550px) {
+  .studio.dragging-part .details { visibility: hidden; }
+}
+
 .studio.dragging-part .layers,
-.studio.dragging-part .details,
 .studio.dragging-part .open-layers,
 .studio.dragging-part .slice-dock,
 .studio.dragging-part .dissection-notice,

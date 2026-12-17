@@ -15,6 +15,10 @@ An interactive browser-based 3D human anatomy explorer paired with a structured 
 
 The female thorax includes five dissection stages. Its diaphragm is an inferred dome based on female organ boundaries. The female cartilage arches follow rib and sternum landmarks. These surfaces are approximate. The chest wall still lacks pectoral and intercostal muscle meshes.
 
+## Inspect while moving
+
+Open the [male thorax](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&layout=explode) and drag a structure. On a laptop the right panel follows the grab and stays open after release. Use **Organ** for a whole structure, **Part** for one component or **System** for a layer. On narrow screens the panel opens after release to keep the target visible.
+
 ## Quick Start
 
 Requires **Node.js 22.13+** (CI uses Node 24). All 3D models are bundled in the repository; no account or API keys are required.

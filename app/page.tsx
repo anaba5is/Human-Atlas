@@ -34,8 +34,7 @@ import {
 } from 'lucide-react';
 import {
   clearMoves,
-  moveGroup,
-  movePiece,
+  moveAndSelect,
   holdSelection,
   resolveGroup,
   restoreGroup,
@@ -174,7 +173,9 @@ export default function Home() {
     startingRun ? lessonScene(startingRun, 0, { randomizeAngle: true }) : initial(sex),
   );
   const [recallMode, setRecallMode] = useState(false);
-  const [chosen, setChosen] = useState<Concept | null>(null);
+  const [selection, setChosen] = useState<Concept | null>(null);
+  const [dragTarget, setDragTarget] = useState<Concept | null>(null);
+  const chosen = dragTarget ?? selection;
   const [inspect, setInspect] = useState('');
   const [regionId, setRegionId] = useState<string>();
   const [thoraxDepth, setThoraxDepth] = useState<number | undefined>(undefined);
@@ -219,7 +220,7 @@ export default function Home() {
         : '';
   };
   const [fullscreen, setFullscreen] = useState(false);
-  const [draggingPart, setDraggingPart] = useState(false);
+  const draggingPart = !!dragTarget;
   const [copied, setCopied] = useState(false);
   const [frame, setFrame] = useState({ top: 72, left: 20, right: 20, bottom: 100 });
   const aperture = useRef<HTMLDivElement>(null);
@@ -231,7 +232,8 @@ export default function Home() {
   );
 
   const source = bones ? boneSource : edition(body);
-  const detail = !!chosen && !run;
+  // Keep the camera aperture stable while the pointer owns the drag.
+  const detail = !!selection && !run;
   const showLayers = !run && !closed && !(detail && (room || window.innerWidth < 1120));
   const ready = !!atlas && progress === 100 && !error;
   const parts = useMemo(() => new Map(atlas?.parts.map((p) => [p.id, p])), [atlas]);
@@ -510,19 +512,12 @@ export default function Home() {
       return value === 1 ? { ...updated, clip: undefined } : updated;
     });
   }
-  function onMovePart(id: string, offset: Offset) {
-    if ((!run || run.phase === 'learn') && parts.has(id)) {
-      setScene((s) => movePiece(s, id, offset));
-      if (run) setInspect(displayName(parts.get(id)!.name));
-    }
-  }
-  function onMoveGroup(ids: string[], delta: Offset) {
-    if (!run || run.phase === 'learn') {
-      const validIds = ids.filter((id) => parts.has(id));
-      if (!validIds.length) return;
-      setScene((s) => moveGroup(s, validIds, delta));
-      if (run) setInspect(displayName(parts.get(validIds[0])!.name));
-    }
+  function onMoveGroup(target: Concept, delta: Offset) {
+    if (run && run.phase !== 'learn') return;
+    if (!target.elements.length || !target.elements.every(id => parts.has(id))) return;
+    setScene(s => moveAndSelect(s, target, delta));
+    if (run) setInspect(displayName(target.name));
+    else setChosen(target);
   }
   function restoreSelection(ids: string[]) {
     setScene((s) => restoreGroup(s, ids));
@@ -1199,9 +1194,8 @@ export default function Home() {
           onDirection={syncCube}
           onInventoryRange={updateRange}
           onSelect={selectPart}
-          onMovePart={onMovePart}
           onMoveGroup={onMoveGroup}
-          onDraggingPart={setDraggingPart}
+          onDraggingPart={setDragTarget}
           onProgress={setProgress}
           onError={setError}
         />

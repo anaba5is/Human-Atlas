@@ -222,6 +222,14 @@ export function moveGroup(scene: SceneState, ids: string[], delta: Offset): Scen
   return { ...scene, offsets, moveHistory, rotate: false };
 }
 
+// Commit exactly the group picked on pointer-down. Never pick again at
+// the drop point, which may be empty or over a different structure.
+export function moveAndSelect(scene: SceneState, target: Concept, delta: Offset): SceneState {
+  const moved = moveGroup(scene, target.elements, delta);
+  if (moved === scene) return scene;
+  return { ...moved, selected: target.elements };
+}
+
 export function restoreGroup(scene: SceneState, ids: string[]): SceneState {
   if (scene.isolate || scene.hideHints || scene.explode === 1 || !ids.length) return scene;
   const unique = Array.from(new Set(ids)).filter((id) => !!scene.offsets?.[id]);

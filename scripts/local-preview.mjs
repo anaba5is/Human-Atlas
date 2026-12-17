@@ -16,7 +16,7 @@ const { output } = await build({
         if (id.endsWith('/app/page.tsx'))
           return code.replace(
             'new URLSearchParams(location.search)',
-            "new URLSearchParams(location.search || '?body=female&region=thorax')",
+            "new URLSearchParams(location.search || '?body=male&region=thorax&layout=explode')",
           );
       },
     },

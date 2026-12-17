@@ -4,10 +4,10 @@ import { thoraxLayerElements, thoraxLayers } from '../app/thorax-layers.ts';
 import { displayName, getRegions, prepareAtlas, searchAtlas, nativeCatalog } from '../app/discovery.ts';
 
 import { abdominalSeparation, lungSeparation, backSeparation } from '../app/explosion-layout.ts';
-import { resolveGroup } from '../app/dissection.ts';
+import { resolveGroup, moveAndSelect, undoMove, restoreGroup } from '../app/dissection.ts';
 
 import { familiar } from '../app/common-names.ts';
-import { searchScene, visibleIds, organs } from '../app/studio.ts';
+import { initial, searchScene, visibleIds, organs } from '../app/studio.ts';
 
 const regionIds = [
   'thorax',
@@ -213,6 +213,25 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     assert.equal(whole.elements.length, 2);
     assert.ok(whole.id.startsWith('MUSCLE:'));
     for (const piece of partNames(whole)) assert.equal(familiar(piece).label, familiar(whole.name).label);
+  }
+  // A drag from any member should inspect the original target and retain
+  // one-step undo even when only a subset is visible.
+  const heart = find('heart').elements;
+  const hit = heart.at(-1);
+  const subset = new Set([heart[0], hit]);
+  for (const scope of ['organ', 'system', 'part']) {
+    const target = resolveGroup(atlas, hit, scope, subset).concept;
+    const start = { ...initial(atlas.sex), selected: ['prior'], dissection: true, moveParts: true };
+    const moved = moveAndSelect(start, target, [0.1, 0, 0]);
+    assert.ok(moved.selected.includes(hit));
+    assert.deepEqual(moved.selected, target.elements);
+    assert.deepEqual(Object.keys(moved.offsets), target.elements);
+    assert.ok(moved.selected.every(id => subset.has(id)));
+    assert.equal(moved.moveHistory.length, 1);
+    assert.equal(Object.keys(undoMove(moved).offsets ?? {}).length, 0);
+    assert.equal(Object.keys(restoreGroup(moved, moved.selected).offsets ?? {}).length, 0);
+    const quiz = { ...start, hideHints: true };
+    assert.equal(moveAndSelect(quiz, target, [1, 0, 0]), quiz);
   }
   const native = nativeCatalog(atlas);
   if (female) assert.equal(searchAtlas(native, 'hamstrings').length, 0);
