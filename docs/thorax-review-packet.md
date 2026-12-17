@@ -1,22 +1,22 @@
 # Male Thorax Independent Anatomist Review Packet (Milestone 10)
 
-**Status:** Submitted for independent anatomical review. No claim of anatomical validation is made until written sign-off is completed by a qualified anatomist.  
-**Scope:** Male Thorax only (`public/models/atlas.json`, `public/ct/thorax-axial.json`, and 7-stage dissection order in `app/thorax-layers.ts`). The female thorax is excluded from this review pending Milestone 9B/9C completion (female diaphragm and thoracic wall musculature).  
+**Status:** Prepared for independent anatomical review. Submission and sign-off are unconfirmed. No claim of anatomical validation is made until written sign-off is completed by a qualified anatomist.
+**Scope:** Male Thorax only (`public/models/atlas.json`, `public/ct/thorax-axial.json`, and 8-stage dissection order in `app/thorax-layers.ts`). The female thorax is excluded from this review pending Milestone 9B/9C completion (female diaphragm and thoracic wall musculature).
 **Audit Baseline:** `docs/anatomy-audit.md` and `docs/anatomy-audit.json` (generated 2026-12-17).
 
 ---
 
 ## 1. Executive Summary
 
-This packet submits the current Male Thorax assembly in Anatomy Studio for independent anatomical review under Milestone 10 of [model-quality-plan.md](model-quality-plan.md). The Male Thorax is a multi-source educational composite anchored to BodyParts3D 4.0 (native adult male MRI reference) and supplemented with registered geometry from HuBMAP Human Reference Atlas (refitted male lung parenchyma, derived visceral pleura, and interventricular septum), Z-Anatomy (parietal pleura, thoracic nerves, sympathetic trunks, and mediastinal lymph nodes), and 3D Slicer SampleData (`CTChest` paired axial CT slices from T12 to T1).
+This packet presents the current Male Thorax assembly in Anatomy Studio for independent anatomical review under Milestone 10 of [model-quality-plan.md](model-quality-plan.md). The Male Thorax is a multi-source educational composite anchored to BodyParts3D 4.0 (native adult male MRI reference) and supplemented with registered geometry from HuBMAP Human Reference Atlas (refitted male lung parenchyma, derived visceral pleura, and interventricular septum), Z-Anatomy (parietal pleura, thoracic nerves, sympathetic trunks, and mediastinal lymph nodes), and 3D Slicer SampleData (`CTChest` paired axial CT slices from T12 to T1).
 
-Automated geometric checks pass with zero topology regressions on the male atlas (`2,345` total meshes, `2,075` closed manifold surfaces, `0` meshes with inconsistent winding, `0` closed meshes with inverted normals, `0` registered vertices outside the male skin shell `FJ2810`). However, automated geometry and containment metrics do not establish anatomical accuracy. This review evaluates whether spatial relationships, cross-source registrations, and axial CT level alignments are anatomically sound for preclinical education, and documents all known omissions and geometric caveats upfront.
+Automated geometric checks pass with zero topology regressions on the male atlas (`2,346` total meshes, `2,076` closed manifold surfaces, `0` meshes with inconsistent winding, `0` closed meshes with inverted normals, `0` registered vertices outside the male skin shell `FJ2810`). However, automated geometry and containment metrics do not establish anatomical accuracy. This review evaluates whether spatial relationships, cross-source registrations, and axial CT level alignments are anatomically sound for preclinical education, and documents all known omissions and geometric caveats upfront.
 
 ---
 
 ## 2. Orthographic Inspection Plates
 
-All four plates below are 800x600 RGBA orthographic software renders generated directly from the shipped binary buffers in `public/models/` via `node scripts/render-thorax-review.mjs` (zero manual retouching or post-processing).
+All five plates below are 800x600 RGBA orthographic software renders generated directly from the shipped binary buffers in `public/models/` via `node scripts/render-thorax-review.mjs` (zero manual retouching or post-processing).
 
 ### Plate 1: Anterior Thoracic Wall, Lungs, Heart, Great Vessels, and Parietal Pleura
 ![Male Thorax Anterior Layers](review-plates/thorax-anterior-layers.png)
@@ -48,13 +48,20 @@ All four plates below are 800x600 RGBA orthographic software renders generated d
 
 ---
 
+### Plate 5. Fibrous pericardium reconstruction
+
+![Translucent derived envelope over the cardiac surfaces](review-plates/thorax-pericardium.png)
+
+The interactive dissection moves through the superficial wall, rib cage, parietal pleura, visceral pleura, lungs and airways, fibrous pericardium, heart and great vessels, and posterior mediastinum. Compare stages six and seven against this plate. Inspect the basal contour, vessel roots and potential intersections. The envelope cannot establish the position of the pericardial sinuses.
+
 ## 3. Provenance and Registration Summary
 
 | Source Dataset | License | Provenance Tier | Thoracic Structures Included | Registration Method | Quantitative Fit and Containment Metrics |
 | --- | --- | --- | --- | --- | --- |
 | **BodyParts3D 4.0** (DBCLS, adult male TARO MRI) | CC BY 4.0 | `native` (1,993 male meshes) / `mirrored` (241 male meshes) | Sternum, 24 ribs, 14 costal cartilages, thoracic vertebrae, thoracic wall muscles, diaphragm, trachea, main and 98 segmental bronchi, pulmonary vessels, heart chambers/valves/coronaries, aorta, venae cavae, azygos system, esophagus, thymus | Reference coordinate frame (Y-up meters); `meshoptimizer` quadric (`target = 22%`, `maxRelError = 0.002`) | Reference host geometry (`81.2%` of total male triangles are native; `12.8%` mirrored) |
+| BodyParts3D heart envelope | CC BY 4.0 | Approximate | Fibrous pericardium | Offset from heart and vessel roots | 5,000 triangles, inferred surface |
 | **HuBMAP HRA `lung-male` v1.4** (Visible Human Male) | CC BY 4.0 | `registered` (`FIT:lung-00` to `FIT:lung-26`, 27 meshes) | Bilateral lung hila and 20 bronchopulmonary segment surfaces (`public/models/organs-male.bin`) | Per-lung regularized Gaussian RBF deformation (`scripts/refit-male-lungs.py`) driven by BodyParts3D airway segment centroids and generalized winding-number gradients, with midline separation and skin containment | Inside lung: `90.2% -> 99.6%` (`8,767` sampled airway vertices); inside named segment: `71.3% -> 92.3%`; outside distance median / p90 / max: `2.9 / 6.2 / 8.5 mm` (down from `7.3 / 19.1 / 23.5 mm`); voxelized volume `4.07 L`; `0` vertices outside male skin (`FJ2810`) |
-| **HuBMAP `lung-male` v1.4 (derived serosa)** | CC BY 4.0 | `registered` (`FIT:visceral-pleura-l/r`, 2 meshes) | Bilateral visceral pleura shells (`public/models/thorax-supplement-male.bin`, `12,000` tris) | Derived `0.35 mm` outward offset from refitted male lung surfaces, clamped strictly inside `ZA:pleura` (`scripts/import-male-thorax-gaps.py`) | Closed, manifold, outward-facing, `0` topology defects, `0` vertices outside `ZA:pleura` or male skin |
+| **HuBMAP `lung-male` v1.4 (derived serosa)** | CC BY 4.0 | `approximate` (`FIT:visceral-pleura-l/r`, 2 meshes) | Bilateral visceral pleura shells (`public/models/thorax-supplement-male.bin`, `12,000` tris) | Derived `0.35 mm` outward offset from refitted male lung surfaces, clamped strictly inside `ZA:pleura` (`scripts/import-male-thorax-gaps.py`) | Closed, manifold, outward-facing, `0` topology defects, `0` vertices outside `ZA:pleura` or male skin |
 | **HuBMAP HRA `heart-male` v1.3** (Visible Human Male) | CC BY 4.0 | `registered` (`FIT:interventricular-septum`, 1 mesh) | Male interventricular septum (`public/models/thorax-supplement-male.bin`, `8,074` tris) | 8-landmark initialization + trimmed ICP registration onto BodyParts3D cardiac chambers (`scripts/import-male-thorax-gaps.py`) | ICP RMS error `4.80 mm`; `0` vertices outside heart wall or skin; closed, manifold, outward-facing, `0` topology defects |
 | **Z-Anatomy `Startup.blend`** (`Z-Anatomy/Models-of-human-anatomy`) | CC BY-SA 4.0 (strictly isolated chunk) | `registered` (`ZA:*`, 19 thoracic meshes) | Parietal pleura (`ZA:pleura`), bilateral vagus nerves, intercostal nerves, sympathetic trunks/ganglia/nerves, and 8 mediastinal/tracheobronchial lymph node groups (`public/models/zanatomy-thorax-male.bin`, `29,464` tris) | 10-landmark thoracic similarity transform (sternum body, manubrium, trachea, T1/T6/T12 vertebrae, bilateral 1st and 6th ribs; `scripts/import-zanatomy-thorax.py`) | Uniform scale `0.96074`; 10-landmark RMS error `3.83 mm` (max `7.23 mm`; rigid scale 1.0 was `5.70 mm` RMS); `0` vertices outside male skin (`FJ2810`); all 19 meshes closed, manifold, outward-facing, `0` defects. On-demand isolated HD LOD (`public/models/hd/`) uses the identical 10-landmark transform (`3.98x` overall triangle gain across 25 curated Z-Anatomy structures) |
 | **3D Slicer SampleData `CTChest`** (`CT-chest.nrrd`) | 3D Slicer BSD-style | Separate clinical specimen reference | 32 axial CT slices spanning T12 to T1 (`public/ct/thorax-axial.json`, 64 WebP images, `320x256`) | Linear registration to Male BodyParts3D ribcage, sternum, and T1-T12 vertebral bounds (`scripts/build-thorax-ct.py`) | Axial span `y = 1.135` to `1.455 m` (`T12` center `1.1539 m` to `T1` center `1.4375 m`); `x = -0.1777` to `0.1697 m`; `z = -0.1199` to `0.1521 m`; soft-tissue (`WL=40, WW=400`) and lung (`WL=-600, WW=1500`) windows; radiological orientation (`A`, `P`, `R`, `L`) |
@@ -80,7 +87,6 @@ Direct inspection of both BodyParts3D 4.0 (`public/models/atlas.json`) and Z-Ana
 
 | Structure | Checklist Region | Priority | Notes |
 | --- | --- | --- | --- |
-| Fibrous pericardium | Heart and pericardium | Critical | Absent in BodyParts3D 4.0 and Z-Anatomy (empty collection). Layered dissection (`app/thorax-layers.ts`) therefore has no independent fibrous pericardium stage. |
 | Thoracic duct | Mediastinum | Critical | Absent in BodyParts3D 4.0 and Z-Anatomy (empty collection). |
 | Phrenic nerves (bilateral) | Thorax: nerves | Critical | Absent in BodyParts3D 4.0 and Z-Anatomy (empty collection). |
 | Recurrent laryngeal nerves (bilateral) | Thorax: nerves | Critical | Absent in BodyParts3D 4.0 and Z-Anatomy (empty collection). |
@@ -113,6 +119,8 @@ Direct inspection of both BodyParts3D 4.0 (`public/models/atlas.json`) and Z-Ana
 | Review Date | |
 | Repository Commit / Build Inspected | |
 | Review Modality | [ ] Inspection Plates + Packet Only  [ ] Interactive 3D Viewer + Axial CT + Packet |
+
+Review the inferred pericardial envelope separately and record any corrections to its basal or vascular boundaries.
 
 ### Domain 1: Spatial Relationships (Thoracic Wall, Ribcage, Diaphragm, and Mediastinum)
 
@@ -165,7 +173,7 @@ Direct inspection of both BodyParts3D 4.0 (`public/models/atlas.json`) and Z-Ana
 
 ### Sign-Off Criteria
 
-- **Pass:** No critical anatomical errors in the present structures; documented omissions (fibrous pericardium, phrenic nerves, recurrent laryngeal nerves, thoracic duct, pericardial sinuses, splanchnic nerves, cardiac plexus) and multi-specimen caveats are clearly disclosed to learners.
+- **Pass:** No critical anatomical errors in the present structures; documented omissions (phrenic nerves, recurrent laryngeal nerves, thoracic duct, pericardial sinuses, splanchnic nerves, cardiac plexus) and multi-specimen caveats are clearly disclosed to learners.
 - **Revise:** Non-blocking spatial discrepancies (for example, `ZA:pleura` anterior clearance over the refitted left upper lobe, left basal segment boundary refinement, or CT level offset adjustment) must be corrected and re-verified on updated plates before any validation statement is published.
 - **Block:** Critical anatomical misplacement (for example, inverted laterality, major nerve or vessel crossing on the wrong side of a landmark, or septal/valvular misregistration) prohibits any validation claim until remediated and re-reviewed.
 

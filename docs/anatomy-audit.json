@@ -10,12 +10,14 @@
    "provenance": {
     "native": 1993,
     "mirrored": 241,
-    "registered": 112
+    "registered": 109,
+    "approximate": 3
    },
    "provenanceTriangles": {
     "native": 1975620,
     "mirrored": 312648,
-    "registered": 150237
+    "registered": 133237,
+    "approximate": 17000
    },
    "systems": {
     "skeletal": 296,
@@ -260,7 +262,7 @@
       "Right visceral pleura"
      ],
      "tiers": [
-      "registered"
+      "approximate"
      ]
     },
     {
@@ -377,7 +379,7 @@
       "Fibrous pericardium"
      ],
      "tiers": [
-      "registered"
+      "approximate"
      ]
     },
     {
@@ -857,11 +859,11 @@
      "structure": "Cranial nerves (any)",
      "priority": "high",
      "status": "mesh",
-     "meshes": 20,
+     "meshes": 24,
      "examples": [
       "Inferior branch of left oculomotor nerve",
       "Left infratrochlear nerve",
-      "Superior branch of left oculomotor nerve"
+      "Left optic nerve"
      ],
      "tiers": [
       "native",
@@ -1849,18 +1851,18 @@
   "female": {
    "file": "atlas-female.json",
    "source": "https://lod.humanatlas.io/ref-organ/united-female/v1.10",
-   "parts": 1156,
-   "triangles": 2878142,
+   "parts": 1158,
+   "triangles": 2883640,
    "sourceTriangles": 7786935,
    "provenance": {
     "native": 964,
     "registered": 191,
-    "approximate": 1
+    "approximate": 3
    },
    "provenanceTriangles": {
     "native": 2307566,
-    "registered": 555502,
-    "approximate": 15074
+    "registered": 531902,
+    "approximate": 44172
    },
    "systems": {
     "integumentary": 20,
@@ -1874,7 +1876,7 @@
     "urinary": 87,
     "cardiac": 14,
     "arterial": 53,
-    "venous": 57,
+    "venous": 59,
     "respiratory": 70,
     "lymphatic": 14,
     "skeletal": 173,
@@ -1923,7 +1925,7 @@
       "Right costal cartilages"
      ],
      "tiers": [
-      "registered"
+      "approximate"
      ]
     },
     {
@@ -2033,10 +2035,15 @@
      "region": "Thorax: wall",
      "structure": "Breast / mammary gland",
      "priority": "high",
-     "status": "grouped",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Mammary lobes (left)",
+      "Mammary lobes (right)"
+     ],
+     "tiers": [
+      "native"
+     ]
     },
     {
      "region": "Thorax: pleura and lungs",
@@ -2069,7 +2076,7 @@
      "region": "Thorax: pleura and lungs",
      "structure": "Lung lobes",
      "priority": "critical",
-     "status": "missing",
+     "status": "grouped",
      "meshes": 0,
      "examples": [],
      "tiers": []
@@ -2393,10 +2400,15 @@
      "region": "Thorax: mediastinum",
      "structure": "Brachiocephalic veins",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left brachiocephalic vein",
+      "Right brachiocephalic vein"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Thorax: mediastinum",
@@ -2593,10 +2605,15 @@
      "region": "Other regions",
      "structure": "Cranial nerves (any)",
      "priority": "high",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Right optic nerve",
+      "Left optic nerve"
+     ],
+     "tiers": [
+      "native"
+     ]
     },
     {
      "region": "Other regions",
@@ -2701,14 +2718,14 @@
     }
    ],
    "geometry": {
-    "parts": 1156,
-    "closed": 665,
+    "parts": 1158,
+    "closed": 667,
     "open": 465,
     "nonManifold": 46,
     "inconsistentWinding": 4,
     "inverted": 2,
-    "withFragments": 34,
-    "degenerateTriangles": 564,
+    "withFragments": 33,
+    "degenerateTriangles": 556,
     "tinyTriangleBudget": 23
    },
    "worstParts": [

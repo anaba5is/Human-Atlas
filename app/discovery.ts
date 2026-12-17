@@ -35,6 +35,7 @@ const maleGreatVessels = [
   'FJ3040', // pulmonary venous roots
 ];
 const femaleHeart = [
+  'FIT:brachiocephalic-veins',
   'HRA:heart',
   'HRA:cardiac_vein',
   'HRA:superior_vena_cava',

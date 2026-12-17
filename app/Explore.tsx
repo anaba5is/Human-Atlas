@@ -775,7 +775,10 @@ export function Details({
   const id = first.system;
   const sources = new Set(parts.map(p=>{
     if(isBoneHub) return boneSource.dataset;
-    if(p.id.startsWith('BH:COSTAL_') || p.fittedSource==='CT') return 'TotalSegmentator CT';
+    if(p.id.startsWith('BH:COSTAL_')) return 'Female rib and sternum landmarks · BoneHub + HRA';
+    if(p.id==='FIT:diaphragm') return 'Female organ boundaries · HRA + CT Lite';
+    if(p.id==='FIT:fibrous-pericardium') return 'Derived heart envelope · BodyParts3D';
+    if(p.fittedSource==='CT') return 'TotalSegmentator CT';
     if(p.id.startsWith('BH:')) return 'BoneHub · Visible Human Female';
     if(p.id.startsWith('ZA:')) return 'Z-Anatomy · CC BY-SA 4.0';
     if(p.id.startsWith('VHF')) return 'Andreassen et al. · Female lower limb';
@@ -788,6 +791,14 @@ export function Details({
   const donor = !isBoneHub && parts.some(p=>p.fittedSource || p.id.startsWith('BH:'));
   const mixed = sources.size > 1;
   const donorName = actual;
+  const derived = parts.find(p => p.id.startsWith('BH:COSTAL_') || p.id === 'FIT:diaphragm' ||
+    p.id === 'FIT:fibrous-pericardium' || p.id.startsWith('FIT:visceral-pleura'));
+  const explanationOfFit = derived?.id === 'FIT:diaphragm'
+    ? 'Estimated dome from adjacent female organs. The openings are approximate. Individual attachments, crura and the central tendon are not modeled.'
+    : derived?.id.startsWith('BH:COSTAL_')
+      ? 'Reconstructed arches follow female rib and sternum landmarks. The cartilage was not directly segmented.'
+      : derived ? 'Estimated from the adjacent organ surface. The shell thickness is illustrative.'
+      : 'Placement is approximate. See the source details below.';
   const note = isBoneHub ? boneNote(concept.name) : undefined;
   const groupText = groupDescription(concept.id);
   const common = familiar(concept.name).label;
@@ -814,9 +825,9 @@ export function Details({
         {donor && (
           <div className="organ-origin">
             <strong>
-              {mixed ? 'Includes fitted surfaces' : 'Fitted reference'} · {donorName}
+              {derived ? 'Reconstructed surface' : mixed ? 'Includes fitted surfaces' : 'Fitted reference'} · {donorName}
             </strong>
-            <span>Placement is approximate. See the source details below.</span>
+            <span>{explanationOfFit}</span>
           </div>
         )}
         {card ? (

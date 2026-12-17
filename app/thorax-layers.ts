@@ -37,7 +37,7 @@ export const THORAX_LAYERS: readonly ThoraxLayer[] = [
   {
     id: 'pericardium',
     title: 'Fibrous pericardium',
-    summary: 'Tough fibrous pericardial sac enclosing the heart and proximal great vessel roots. Peel once more to expose the myocardium and coronaries.',
+    summary: 'Reconstructed envelope of the heart and proximal great vessel roots. Peel once more to expose the myocardium and coronaries.',
   },
   {
     id: 'heart',
@@ -53,16 +53,18 @@ export const THORAX_LAYERS: readonly ThoraxLayer[] = [
 ] as const;
 
 const femaleLayers = THORAX_LAYERS.filter((l) =>
-  ['ribcage', 'lungs', 'heart', 'posterior'].includes(l.id),
+  ['wall', 'ribcage', 'lungs', 'heart', 'posterior'].includes(l.id),
 ).map((l) => ({
   ...l,
+  title: l.id === 'wall' ? 'Breast and chest wall' : l.title,
   summary: (
     {
-      ribcage: 'Registered female ribs and costal cartilages surround the native sternum.',
+      wall: 'Inspect the mammary structures over the ribs. The pectoral and intercostal muscles are not available on this reference.',
+      ribcage: 'Registered ribs and reconstructed cartilage arches surround the original sternum.',
       lungs: 'Follow the airways into the lobes. This model lacks separate pleural membranes.',
       heart: 'Inspect the cardiac chambers and great vessels in front of the spine.',
       posterior:
-        'Trace the esophagus in front of the thoracic vertebrae. The diaphragm is a fitted reference.',
+        'Trace the esophagus in front of the thoracic vertebrae. The diaphragm is an inferred dome, with no segmented attachments.',
     } as Record<string, string>
   )[l.id],
 }));
@@ -161,15 +163,19 @@ export function thoraxLayerElements(atlas: Atlas, depth: number): string[] {
     const cage = new Set(
       atlas.concepts.filter((c) => ['BH:rib-cage', 'HRA:sternum'].includes(c.id)).flatMap((c) => c.elements),
     );
-    return [...new Set([...region('thorax'), ...cage])].filter((id) => {
-      const stage = cage.has(id)
+    const wall = atlas.concepts.find(c=>c.id==='HRA:mammary_gland')?.elements ?? [];
+    const supporting = atlas.parts.filter(p=>/^BH:(SCAPULA|CLAVICLE)_/.test(p.id)).map(p=>p.id);
+    const deep = [...new Set([...region('thorax'), ...cage, ...supporting])];
+    if (!target) return [...wall,...deep];
+    return deep.filter((id) => {
+      const stage = cage.has(id) || supporting.includes(id)
         ? 0
         : lungs.has(id)
           ? 1
           : heart.has(id) || atlas.parts.find((p) => p.id === id)?.system === 'lymphatic'
             ? 2
             : 3;
-      return stage >= target;
+      return stage >= target - 1;
     });
   }
   const lungConceptIds = new Set(

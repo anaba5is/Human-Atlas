@@ -36,7 +36,8 @@ function load(file) {
 function provenance(sex, part, atlas) {
   const id = part.id;
   if (sex === 'male') {
-    if (id.startsWith('FIT:visceral-pleura')) return { tier: 'registered', source: 'Derived shell from HuBMAP male lung' };
+    if (id === 'FIT:fibrous-pericardium') return { tier:'approximate', source:'Derived BodyParts3D heart envelope' };
+    if (id.startsWith('FIT:visceral-pleura')) return { tier: 'approximate', source: 'Derived shell from HuBMAP male lung' };
     if (id === 'FIT:interventricular-septum') return { tier: 'registered', source: 'HuBMAP heart, male v1.3' };
     if (id.startsWith('FIT:lung')) return { tier: 'registered', source: 'HuBMAP lung, male v1.4' };
     if (id.startsWith('FIT:')) return { tier: 'registered', source: 'TotalSegmentator CT (different male)' };
@@ -44,10 +45,10 @@ function provenance(sex, part, atlas) {
     if (/^FJ\d+M$/.test(id)) return { tier: 'mirrored', source: atlas.source };
     return { tier: 'native', source: atlas.source };
   }
-  if (id === 'FIT:diaphragm') return { tier: 'approximate', source: 'BodyParts3D male, cross-sex fit' };
+  if (id === 'FIT:diaphragm') return { tier: 'approximate', source: 'Female organ interfaces (HRA and CT Lite)' };
   if (id.startsWith('FIT:')) return { tier: 'registered', source: 'TotalSegmentator CT (different female)' };
   if (id.startsWith('BM')) return { tier: 'approximate', source: 'BodyParts3D male, cross-sex fit' };
-  if (id.startsWith('BH:COSTAL_')) return { tier:'registered', source:'TotalSegmentator CT (different female)' };
+  if (id.startsWith('BH:COSTAL_')) return { tier:'approximate', source:'BoneHub female ribs and HRA sternum landmarks' };
   if (id.startsWith('BH:')) return { tier: 'registered', source: 'BoneHub Visible Human Female CT (CC BY 4.0)' };
   if (id.startsWith('VHF')) return { tier: 'registered', source: 'Visible Human Female lower limb' };
   return { tier: 'native', source: atlas.source };
@@ -401,7 +402,7 @@ function report(out) {
     native: 'Same specimen as the reference body',
     mirrored: 'Source-published mirror of the contralateral mesh',
     registered: 'Additional geometry aligned to this reference',
-    approximate: 'Cross-sex donor or landmark-only alignment',
+    approximate: 'Derived from surfaces or landmarks',
   };
   for (const t of Object.keys(meaning)) L.push(`| ${t} | ${meaning[t]} | ${fmt(male.provenance[t] ?? 0)} | ${fmt(female.provenance[t] ?? 0)} |`);
   L.push('');

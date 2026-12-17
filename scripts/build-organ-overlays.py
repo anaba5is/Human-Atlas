@@ -429,36 +429,21 @@ def fit_abdomen(ct):
             "CT",
         )
 
-    # The BodyParts3D diaphragm is a separate teaching overlay. The lower
-    # crura, domes and anterior edge have distinct thoracoabdominal landmarks.
-    v, f = male.mesh("FJ3131")
-    v[:, 0] *= 1.05
-    v[:, 2] = (v[:, 2] - 10) * 0.91 - 83
-    v[:, 1] -= 48 + 11 * np.tanh(v[:, 0] / 45)
-    space = Space(
-        [-155, 985, -200],
-        [155, 1260, 45],
-        2,
-        solids(
-            female,
-            "HRA:lungs",
-            "HRA:heart",
-            "HRA:liver",
-            "HRA:spleen",
-            "HRA:kidney",
-            "HRA:pancreas",
-        ),
-    )
-    v = space.fit(v, 9, 10)
-    add(female, "diaphragm", "Diaphragm", "muscular", (v, f), "BodyParts3D")
-
 
 def emit(model):
     a = model.atlas
     # Idempotent regeneration. Original part buffers and source IDs stay intact.
-    a["parts"] = list(model.parts.values())
-    a["concepts"] = [c for c in a["concepts"] if not c["id"].startswith("FIT:")]
-    a["chunks"] = [c for c in a["chunks"] if "/organs-" not in c["url"]]
+    # Replace only this importer's chunk, preserving independently added anatomy.
+    name = "organs-" + a["sex"] + ".bin"
+    slot = next(
+        (i for i, c in enumerate(a["chunks"]) if c["url"].endswith("/" + name)),
+        len(a["chunks"]),
+    )
+    old = {p["id"] for p in a["parts"] if p["chunk"] == slot}
+    a["parts"] = [p for p in a["parts"] if p["id"] not in old]
+    a["concepts"] = [
+        c for c in a["concepts"] if c["id"] not in old | {"FIT:lungs", "FIT:adrenals"}
+    ]
     blob = bytearray()
 
     def put(values):
@@ -478,7 +463,7 @@ def emit(model):
                 "name": name,
                 "system": system,
                 "conceptId": key,
-                "chunk": len(a["chunks"]),
+                "chunk": slot,
                 "positions": put(p),
                 "normals": put(normal),
                 "indices": put(face),
@@ -509,14 +494,14 @@ def emit(model):
     packed = gzip.compress(bytes(blob), compresslevel=9, mtime=0)
     (base / name).write_bytes(blob)
     (base / (name + ".gz")).write_bytes(packed)
-    a["chunks"].append(
+    a["chunks"][slot : slot + 1] = [
         {
             "url": "/models/" + name,
             "bytes": len(blob),
             "gzip": "/models/" + name + ".gz",
             "gzipBytes": len(packed),
         }
-    )
+    ]
     a["triangles"] = sum(p["indexCount"] // 3 for p in a["parts"])
     print(name, len(a["parts"]), len(a["concepts"]), a["triangles"], len(packed))
     model.path.write_text(json.dumps(a, ensure_ascii=False, separators=(",", ":")))

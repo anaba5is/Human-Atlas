@@ -1800,7 +1800,7 @@ export default function Home() {
               <p>
                 Both bodies include lungs and a stomach. Fitted organs come from additional donors. The male
                 model adds HuBMAP lung surfaces. Both thyroid glands and the female stomach, esophagus and
-                adrenal glands come from CT segmentations. The female diaphragm uses a fitted male reference.
+                adrenal glands come from CT segmentations. The female diaphragm is a dome inferred from female organ boundaries. The costal cartilages are reconstructed from rib and sternum landmarks.
                 These placements are approximate. Neither model has a complete peripheral nerve network.
               </p>
               <a className="source-route" href={`?body=${body}&region=lungs&layout=explode`}>

@@ -17,7 +17,9 @@ from scipy.ndimage import gaussian_filter1d
 here = Path(__file__).resolve().parent
 bones = runpy.run_path(str(here / "import-female-bonehub-skeleton.py"))
 organs = runpy.run_path(str(here / "build-organ-overlays.py"))
-ct = organs["CT"](sys.argv[1], bones["S1159_SHA256"])
+ct = organs["CT"](
+    sys.argv[1], "450ea4f3aae5bc9e51d0c069007aa8e11aa277d3b8789ede65e2bb491c10eb16"
+)
 model = organs["female"]
 a = model.atlas
 # The target has six lumbar labels. Use sacrum and L1 as anchors around

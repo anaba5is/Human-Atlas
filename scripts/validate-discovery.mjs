@@ -226,10 +226,15 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     if (i) assert.ok(stage.size < stages[i - 1].size && [...stage].every((id) => stages[i - 1].has(id)));
   }
   if (female) {
-    assert.equal([...stages[0]].filter((id) => id.startsWith('BH:')).length, 26);
-    assert.ok(![...stages[1]].some((id) => id.startsWith('BH:')));
+    assert.equal(stages.length,5);
+    assert.equal(stages[0].size-stages[1].size,16);
+    assert.equal([...stages[1]].filter(id=>id.startsWith('BH:')).length,30);
+    assert.ok(![...stages[2]].some(id=>id.startsWith('BH:')));
+    for (const id of find('brachiocephalic veins').elements) assert.ok(stages[3].has(id)&&!stages[4].has(id));
     assert.equal(find('deep back muscles').elements.length, 2);
   } else {
+    assert.equal(stages.length,8);
+    assert.ok(stages[5].has('FIT:fibrous-pericardium') && !stages[6].has('FIT:fibrous-pericardium'));
     assert.ok(stages[2].has('ZA:pleura') && !stages[3].has('ZA:pleura'));
     for (const side of ['l', 'r']) {
       const id = 'FIT:visceral-pleura-' + side;

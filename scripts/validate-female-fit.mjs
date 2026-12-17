@@ -22,7 +22,7 @@ function checkFit(female) {
   const transformed = (p) => ['borrowed', 'donor-muscle'].includes(p.system);
   for (const [i, chunk] of atlas.chunks.entries()) {
     const file = readFileSync(new URL(chunk.url.split('/').at(-1), folder));
-    if (chunk.url.includes('/organs-')) {
+    if (/\/(organs-|brachiocephalic-female|diaphragm-female)/.test(chunk.url)) {
       const compressed = readFileSync(new URL(chunk.gzip.split('/').at(-1), folder));
       assert.equal(compressed.length, chunk.gzipBytes);
       assert.ok(gunzipSync(compressed).equals(file), 'Fitted organ gzip differs from the mesh buffer');
@@ -198,6 +198,10 @@ function checkFit(female) {
     close('FIT:thyroid-male', 'FJ2541', 4);
     return;
   }
+  close('FIT:brachiocephalic-vein-left', 'HRAF0714', 3);
+  close('FIT:brachiocephalic-vein-right', 'HRAF0714', 3);
+  assert.ok(parts.get('FIT:diaphragm').fittedSource.startsWith('Derived from female'));
+  assert.ok(!atlas.parts.some(p=>p.system==='borrowed' || p.fittedSource==='BodyParts3D'));
   close('FIT:stomach', 'FIT:esophagus', 6);
   close('FIT:stomach', 'HRAF0507', 6);
   for (const [side, clavicle, scapula, humerus, ulna, radius, scaphoid, tibia, talus] of [

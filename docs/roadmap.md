@@ -12,7 +12,7 @@ Bring an independent science graduate to **U.S. preclinical medical school gross
 
 ## Current baseline
 
-- The female reference now includes paired deep back muscles and registered CT bones. Its thorax supports four stages. The male thorax separately exposes the derived visceral pleura. The female diaphragm remains a cross-sex approximation pending a better source.
+- The female reference now includes paired deep back muscles and registered CT bones. Its five thoracic stages include the mammary structures, shoulder girdle, and two registered brachiocephalic veins. The male thorax separately exposes the derived visceral pleura. The female diaphragm is reconstructed from female organ interfaces. A direct segmentation is still needed.
 
 - **Fitted organs.** Both bodies include lungs, stomach and thyroid. In the abdomen the grouped layout separates organs to reveal the stomach and pancreas. [Input sources and registration limits](organ-sources.md) describe which structures come from additional donors.
 
@@ -39,8 +39,8 @@ Every curriculum addition and UI feature must account for what is actually model
 
 | Dataset | Strengths | Verified Gaps |
 | --- | --- | --- |
-| **Male BodyParts3D 4.0** (2,345 composite) | Whole-body reference with Z-Anatomy nerves and thoracic layers | Incomplete peripheral and lymphatic coverage. Visceral pleura is derived. |
-| **Female HRA v1.10** (964 native / 1,156 composite) | Female CT skeleton, deep back groups, lower limb muscles, brain and viscera | Upper-body wall musculature and nerves are incomplete. The diaphragm is male-derived. |
+| **Male BodyParts3D 4.0** (2,346 composite) | Whole-body reference with Z-Anatomy nerves and thoracic layers | Incomplete peripheral and lymphatic coverage. Visceral pleura is derived. |
+| **Female HRA v1.10** (964 native / 1,158 composite) | Female CT skeleton, deep back groups, lower limb muscles, brain and viscera | Upper-body wall musculature and nerves are incomplete. The diaphragm is an inferred surface. |
 | **BoneHub CT Skeleton** (143 segments) | Native female CT osteology in original scan pose | Separate pose from HRA organs; incomplete elbow coverage; grouped phalanges; 6 labeled lumbar vertebrae; no costal cartilage |
 
 ---

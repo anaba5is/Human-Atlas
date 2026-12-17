@@ -26,11 +26,11 @@ Every milestone is measured by [anatomy-audit.md](anatomy-audit.md). `npm test` 
 | 2 | Provenance tier in the inspector | Every structure shows native, mirrored, registered or approximate | Done |
 | 3 | Refit the male lung to its own airways | Segmental trees ≥ 98% inside the lung and ≥ 90% inside the named segment | Done |
 | 4 | Thoracic membranes and nerves | Pleura, thoracic nerves, sympathetic trunk, and mediastinal lymphatics present in the male body | Partial (Z-Anatomy CC BY-SA 4.0 + HuBMAP visceral pleura, interventricular septum, and derived fibrous pericardium CC BY 4.0 imported; phrenic, recurrent laryngeal, splanchnic, and thoracic duct remain open) |
-| 5 | Layered thoracic dissection | Eight male stages (including fibrous pericardium) and four female stages | Done |
+| 5 | Layered thoracic dissection | Eight male stages (including fibrous pericardium) and five female stages | Done |
 | 6 | Regional high-detail geometry | Isolated-structure view loads a higher-resolution source; whole body keeps the current budget | Done (45 isolated HD structures + detail audit) |
 | 7 | Paired CT section for the thorax | Slice plane shows the matching axial image with the selected structure highlighted | Done |
 | 8 | Repeat for abdomen and abdominal wall | Abdominal wall muscles, inguinal canal, peritoneum and lymphatics covered | Done |
-| 9 | Coherent female musculoskeletal reference | Registered skeleton and validated trunk anatomy | 9A complete. 9B adds two deep back groups, with diaphragm and independent review outstanding. |
+| 9 | Coherent female musculoskeletal reference | Registered skeleton and validated trunk anatomy | 9A complete. 9B adds paired deep back muscles and an inferred female diaphragm. Independent review and chest wall muscle coverage remain outstanding. |
 | 10 | Independent anatomist review | Written review of the thorax before any claim of anatomical validation | Review packet ready ([thorax-review-packet.md](thorax-review-packet.md)) |
 
 ## Milestone notes
@@ -57,4 +57,4 @@ Every milestone is measured by [anatomy-audit.md](anatomy-audit.md). `npm test` 
 
 The paired deep back groups use CT Lite s1159 labels 86 and 87. To regenerate, follow the [mask download instructions](organ-sources.md) and run `uv run scripts/import-back.py /tmp/atlas-organs/s1159.nii.gz` after the organ and skeleton imports. Check the updated manifest with `npm test`. The registration uses the sacrum and L1 across the lumbar interval to accommodate the target's extra lumbar label. The geometry checks do not establish anatomical accuracy.
 
-Both iliopsoas labels (88 and 89) meet the inferior scan boundary. Keep the existing separate iliacus and psoas major meshes. A female diaphragm segmentation is still needed. A surface interpolated from adjacent organs would remain an approximation.
+Both iliopsoas labels (88 and 89) meet the inferior scan boundary. Keep the existing separate iliacus and psoas major meshes. The previous male-derived diaphragm has been replaced by a dome inferred from the female lung, heart and upper abdominal surfaces. Direct segmentation is still needed. The two fitted brachiocephalic veins use CT Lite s1159 labels 59 and 60.

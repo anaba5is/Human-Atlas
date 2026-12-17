@@ -1,4 +1,4 @@
-// Render 4 orthographic inspection plates (800x600 RGBA PNGs) of the Male Thorax
+// Render 5 orthographic inspection plates (800x600 RGBA PNGs) of the Male Thorax
 // for the Milestone 10 Independent Anatomist Review Packet.
 // Zero extra npm dependencies; reuses the software rasterizer approach from scripts/render-plates.mjs.
 // Run with: node scripts/render-thorax-review.mjs
@@ -65,7 +65,7 @@ function basis(yaw, pitch, roll) {
   };
 }
 
-const atlas = prepareAtlas(JSON.parse(readFileSync(new URL('atlas.json', modelsDir), 'utf8')));
+let atlas = prepareAtlas(JSON.parse(readFileSync(new URL('atlas.json', modelsDir), 'utf8')));
 const regions = getRegions(atlas);
 const chunkCache = new Map();
 
@@ -483,3 +483,23 @@ function lungLobeColor(id) {
 
   renderPlate('thorax-heart-septum.png', entries, { yaw: 18, pitch: 10, roll: -4, fill: 0.88, lower: 1.24 });
 }
+
+
+// Keep the inferred envelope translucent so a reviewer can compare it to its inputs.
+renderPlate('thorax-pericardium.png', [
+  ...heartCardiac.filter(p => p.id !== 'FIT:fibrous-pericardium').map(p=>({id:p.id,color:0xaf4942,opacity:1})),
+  {id:'FIT:fibrous-pericardium',color:0x269f9b,opacity:0.38},
+], {yaw:-24,pitch:9,roll:0,fill:0.85});
+
+// Separate female fit reference, outside the male sign-off scope.
+chunkCache.clear();
+atlas = prepareAtlas(JSON.parse(readFileSync(new URL('atlas-female.json',modelsDir),'utf8')));
+const chest = getRegions(atlas).find(r=>r.id==='thorax');
+renderPlate('female-diaphragm.png', chest.elements.map(id=>{
+  const part=atlas.parts.find(p=>p.id===id);
+  const vein=id.startsWith('FIT:brachiocephalic') || id==='HRAF0714';
+  const dome=id==='FIT:diaphragm';
+  return {id,color:dome?0x108c81:vein?0x24559c:part.system==='respiratory'?0xd28a84:
+    part.system==='skeletal'?0xd4bf9c:part.system==='venous'?0x658fb7:0xb55548,
+    opacity:dome||vein?1:part.system==='respiratory'?0.62:0.32};
+}),{yaw:10,pitch:0,fill:0.88});
