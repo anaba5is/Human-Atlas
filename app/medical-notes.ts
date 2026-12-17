@@ -2377,6 +2377,20 @@ const CARDS: Record<string, MedicalCard> = {
     clinical:
       'Unlike visceral pleura, parietal pleura is exquisitely sensitive to sharp, localized pleuritic pain (referred to the shoulder tip if central diaphragmatic pleura is irritated). Thoracentesis enters the costodiaphragmatic recess above the upper border of a rib.',
   },
+  'fibrous pericardium': {
+    summary:
+      'Tough, inelastic outer layer of dense irregular connective tissue enclosing the heart and the proximal roots of the great vessels within the middle mediastinum.',
+    attachments:
+      'Fuses inferiorly with the central tendon of the diaphragm (pericardiacophrenic ligament), anteriorly with the posterior sternum via sternopericardial ligaments, and superiorly with the tunica adventitia of the ascending aorta, pulmonary trunk, and superior vena cava.',
+    innervation:
+      'Somatic sensory fibers via the phrenic nerve (C3-C5), which descends along its lateral surface between the fibrous pericardium and mediastinal pleura.',
+    bloodSupply:
+      'Pericardiacophrenic artery (branch of the internal thoracic artery), supplemented by musculophrenic, bronchial, esophageal, and superior phrenic branches.',
+    function:
+      'Anchors the heart in the middle mediastinum, shields it from adjacent structures, and prevents acute overdistension of the cardiac chambers.',
+    clinical:
+      'Because the fibrous pericardium is non-compliant, rapid accumulation of blood or effusion in the pericardial cavity elevates intrapericardial pressure and impairs diastolic filling (cardiac tamponade, Beck triad: hypotension, muffled heart sounds, JVD). Pericarditis causes sharp pleuritic chest pain relieved by leaning forward and may refer to the C3-C5 supraclavicular region.',
+  },
   'vagus nerve': {
     summary:
       'Tenth cranial nerve (CN X) providing the major parasympathetic outflow to thoracic and abdominal viscera (to the splenic flexure) along with pharyngeal and laryngeal motor and sensory fibers.',
@@ -2898,6 +2912,8 @@ const ALIASES: Record<string, string> = {
   'pretracheal lymph nodes': 'mediastinal lymph nodes',
   'lateral pericardial lymph nodes': 'mediastinal lymph nodes',
   'prepericardial lymph nodes': 'mediastinal lymph nodes',
+  pericardium: 'fibrous pericardium',
+  'pericardial sac': 'fibrous pericardium',
   'lymph node of ligamentum arteriosum': 'mediastinal lymph nodes',
   'trigeminal nerve (v)': 'trigeminal nerve',
   'facial nerve (vii)': 'facial nerve',

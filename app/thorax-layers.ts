@@ -2,7 +2,7 @@ import { getRegions } from './discovery.ts';
 import type { Atlas, Part, Sex } from './anatomy';
 
 export interface ThoraxLayer {
-  id: 'wall' | 'ribcage' | 'pleura' | 'visceral' | 'lungs' | 'heart' | 'posterior';
+  id: 'wall' | 'ribcage' | 'pleura' | 'visceral' | 'lungs' | 'pericardium' | 'heart' | 'posterior';
   title: string;
   summary: string;
 }
@@ -33,6 +33,11 @@ export const THORAX_LAYERS: readonly ThoraxLayer[] = [
     id: 'lungs',
     title: 'Lungs and airways',
     summary: 'Lung lobes, bronchopulmonary segments, bronchial tree, and pulmonary vessels.',
+  },
+  {
+    id: 'pericardium',
+    title: 'Fibrous pericardium',
+    summary: 'Tough fibrous pericardial sac enclosing the heart and proximal great vessel roots. Peel once more to expose the myocardium and coronaries.',
   },
   {
     id: 'heart',
@@ -73,7 +78,7 @@ function classifyThoraxPart(part: Part, lungConceptIds: Set<string>): number {
   const name = part.name;
   if (part.id.startsWith('FIT:visceral-pleura-')) return 3;
 
-  // Layer 5: Posterior mediastinum
+  // Layer 7: Posterior mediastinum
   if (
     /thoracic vertebra/i.test(name) ||
     /^(esophagus|oesophagus)$/i.test(name) ||
@@ -85,10 +90,10 @@ function classifyThoraxPart(part: Part, lungConceptIds: Set<string>): number {
     part.id.startsWith('ZA:lymph-') ||
     /^(trachea|left main bronchus|right main bronchus)/i.test(name)
   ) {
-    return 6;
+    return 7;
   }
 
-  // Layer 4: Heart and great vessels
+  // Layer 6: Heart and great vessels
   if (
     (part.system === 'cardiac' && !CEREBRAL_VENTRICLES.test(name)) ||
     /coronary artery|coronary sinus|cardiac vein/i.test(name) ||
@@ -99,10 +104,15 @@ function classifyThoraxPart(part: Part, lungConceptIds: Set<string>): number {
     part.id.startsWith('ZA:vagus-') ||
     /vagus nerve/i.test(name)
   ) {
+    return 6;
+  }
+
+  // Layer 5: Fibrous pericardium
+  if (part.id === 'FIT:fibrous-pericardium' || /pericardium/i.test(name)) {
     return 5;
   }
 
-  // Layer 3: Lungs and airways
+  // Layer 4: Lungs and airways
   if (
     part.id.startsWith('FIT:lung-') ||
     lungConceptIds.has(part.id) ||
@@ -138,7 +148,7 @@ function classifyThoraxPart(part: Part, lungConceptIds: Set<string>): number {
 
 /**
  * Returns verified mesh IDs visible at the requested thoracic dissection depth
- * (0 = superficial wall through 5 = posterior mediastinum). Deeper layers remain
+ * (0 = superficial wall through 7 = posterior mediastinum). Deeper layers remain
  * visible until peeled past, so mesh counts strictly decrease with depth.
  */
 export function thoraxLayerElements(atlas: Atlas, depth: number): string[] {

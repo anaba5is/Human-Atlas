@@ -25,13 +25,13 @@ Every milestone is measured by [anatomy-audit.md](anatomy-audit.md). `npm test` 
 | 1 | Coverage, provenance and geometry audit | Audit runs in `npm test`; baseline committed | Done |
 | 2 | Provenance tier in the inspector | Every structure shows native, mirrored, registered or approximate | Done |
 | 3 | Refit the male lung to its own airways | Segmental trees ≥ 98% inside the lung and ≥ 90% inside the named segment | Done |
-| 4 | Thoracic membranes and nerves | Pleura, thoracic nerves, sympathetic trunk, and mediastinal lymphatics present in the male body | Partial (Z-Anatomy CC BY-SA 4.0 + HuBMAP visceral pleura and interventricular septum CC BY 4.0 imported; pericardium, phrenic, recurrent laryngeal, splanchnic, and thoracic duct remain open) |
-| 5 | Layered thoracic dissection | Seven male stages and four female stages | Partial. No independent fibrous pericardium. |
+| 4 | Thoracic membranes and nerves | Pleura, thoracic nerves, sympathetic trunk, and mediastinal lymphatics present in the male body | Partial (Z-Anatomy CC BY-SA 4.0 + HuBMAP visceral pleura, interventricular septum, and derived fibrous pericardium CC BY 4.0 imported; phrenic, recurrent laryngeal, splanchnic, and thoracic duct remain open) |
+| 5 | Layered thoracic dissection | Eight male stages (including fibrous pericardium) and four female stages | Done |
 | 6 | Regional high-detail geometry | Isolated-structure view loads a higher-resolution source; whole body keeps the current budget | Done (25 isolated HD structures + detail audit) |
 | 7 | Paired CT section for the thorax | Slice plane shows the matching axial image with the selected structure highlighted | Done |
 | 8 | Repeat for abdomen and abdominal wall | Abdominal wall muscles, inguinal canal, peritoneum and lymphatics covered | Done |
 | 9 | Coherent female musculoskeletal reference | Registered skeleton and validated trunk anatomy | 9A complete. 9B adds two deep back groups, with diaphragm and independent review outstanding. |
-| 10 | Independent anatomist review | Written review of the thorax before any claim of anatomical validation | After 5 |
+| 10 | Independent anatomist review | Written review of the thorax before any claim of anatomical validation | Review packet ready ([thorax-review-packet.md](thorax-review-packet.md)) |
 
 ## Milestone notes
 
@@ -43,7 +43,7 @@ Every milestone is measured by [anatomy-audit.md](anatomy-audit.md). `npm test` 
 
 **6. Detail and isolated high-detail LOD.** Measured whole-body simplification loss across both manifests and all 80 Z-Anatomy meshes in [detail-audit.md](detail-audit.md) (1,345,724 raw Z-Anatomy triangles simplified to 102,714 shipped, 13.10x). Implemented on-demand isolated-structure HD geometry via `scripts/build-hd-lod.py` into `public/models/hd/` (`index.json` + 25 per-structure `.bin.gz` files, 2.21 MB total gzipped, 46,748 -> 186,198 triangles, 3.98x overall). `app/scene.tsx` lazily loads and swaps HD geometry only when a supported structure is isolated, restoring base geometry immediately on exit so whole-body rendering keeps its polygon budget, and `app/Explore.tsx` displays a muted `HD` indicator in the inspector.
 
-**5. Layered thoracic dissection.** Implemented in `app/thorax-layers.ts` with a 6-layer Male Thorax peel control in Explore mode (`529 -> 511 -> 468 -> 467 -> 162 -> 47` meshes: superficial wall, ribs and sternum, parietal pleura, lungs and airways, heart and great vessels, and posterior mediastinum).
+**5. Layered thoracic dissection.** Implemented in `app/thorax-layers.ts` with 8 Male Thorax peel stages (`wall -> ribcage -> parietal pleura -> visceral pleura -> lungs and airways -> fibrous pericardium -> heart and great vessels -> posterior mediastinum`) and 4 Female Thorax peel stages. The male fibrous pericardium (`FIT:fibrous-pericardium`, `public/models/pericardium-male.bin`, 5,000 triangles, 63.3 KB gzipped, 0 topology defects, 0 vertices outside skin or inside parietal pleura) is generated reproducibly via `scripts/import-male-pericardium.py` as a smooth +2.2 mm volumetric envelope around the BodyParts3D heart and intrapericardial great-vessel roots, flattened inferiorly at the central tendon of the diaphragm, pending Milestone 10 anatomist review. Male checklist missing structures dropped from 11 to **10 of 72** (`2,346` meshes, `3,580` concepts).
 
 **7. Paired axial CT section for the thorax.** Generated reproducibly via `scripts/build-thorax-ct.py` from the 3D Slicer SampleData `CTChest` volume (`CT-chest.nrrd`, 3D Slicer BSD-style license): 32 axial slices spanning T12 through T1 in both mediastinal soft-tissue (`WL=40, WW=400`) and lung (`WL=-600, WW=1500`) windows (`public/ct/`, 519.5 KB total across 64 WebP images), registered to the Male BodyParts3D ribcage, sternum, and thoracic vertebrae. Rendered lazily in `app/ThoraxCT.tsx` when Axial (`y`) slicing is active on the Male body, with radiological orientation markers (`A`, `P`, `R`, `L`), vertebral level readout (`T1` to `T12`), `Soft / Lung` window switch, live selected-structure cross-section overlay, and one-click jump to the selected structure's axial level.
 

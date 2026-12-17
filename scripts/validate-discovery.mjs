@@ -114,7 +114,11 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   assert.equal(searchAtlas(raw, '  ', 'en', 3).length, 3);
   assert.deepEqual(searchAtlas(atlas, 'heart', 'en', 0), []);
   assert.deepEqual(searchAtlas(atlas, '!?', 'en'), []);
-  assert.deepEqual(searchAtlas(atlas, 'pericardium', 'en'), []);
+  if (female) {
+    assert.deepEqual(searchAtlas(atlas, 'pericardium', 'en'), []);
+  } else {
+    assert.equal(find('pericardium').id, 'FIT:fibrous-pericardium');
+  }
   assert.deepEqual(
     searchAtlas(atlas, 'pleura', 'en').filter((c) => /^pleura$/i.test(c.name)),
     [],

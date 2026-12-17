@@ -90,6 +90,7 @@ import { boneSource, boneRegions } from './osteology';
 import { cubeRotation } from './scene-math';
 import { thoraxLayers, thoraxLayerElements } from './thorax-layers';
 import { ThoraxCT } from './ThoraxCT';
+import { BrandMark } from './BrandMark';
 
 const urlParams = new URLSearchParams(location.search);
 const startMaleOnly =
@@ -1073,7 +1074,7 @@ export default function Home() {
           }}
           title={'Reset view and layers'}
         >
-          <img src="./favicon.svg" alt="" />
+          <BrandMark size={22} />
           <h1>Anatomy Studio</h1>
         </button>
         <nav className="mode-tabs" aria-label={'Explorer panels'}>

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { connections } from './question-links';
 import { Close, Modal } from './controls';
+import { BrandMark } from './BrandMark';
 import {
   begin,
   isDueForReview,
@@ -187,7 +188,7 @@ export function Library({
     <Modal label="Gross anatomy course" kind="course-dialog" onClose={onClose}>
       <div className="course-bar">
         <div className="course-brand">
-          <GraduationCap />
+          <BrandMark size={22} />
           <strong>Gross anatomy</strong>
           <span>
             {chapters.length} blocks · {path.length} labs · {path.reduce((n, l) => n + l.questions.length, 0)}{' '}

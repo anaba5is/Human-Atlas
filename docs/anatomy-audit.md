@@ -10,10 +10,10 @@ This audit measures the shipped geometry. It finds coverage gaps, mixed sources 
 | --- | --- | ---: | ---: |
 | native | Same specimen as the reference body | 1,993 | 964 |
 | mirrored | Source-published mirror of the contralateral mesh | 241 | 0 |
-| registered | Additional geometry aligned to this reference | 111 | 191 |
+| registered | Additional geometry aligned to this reference | 112 | 191 |
 | approximate | Cross-sex donor or landmark-only alignment | 0 | 1 |
 
-Native geometry carries 81.2% of male triangles and 79.3% of female triangles.
+Native geometry carries 81.0% of male triangles and 79.3% of female triangles.
 
 Male lymphatic meshes: 18. Female muscular meshes: 19. Separate female lower-limb donor meshes: 76.
 
@@ -59,7 +59,7 @@ Male lymphatic meshes: 18. Female muscular meshes: 19. Separate female lower-lim
 
 | Structure | Priority | Male | Female | Male example |
 | --- | --- | --- | --- | --- |
-| Fibrous pericardium | critical | missing | missing |  |
+| Fibrous pericardium | critical | mesh (1, registered) | missing | Fibrous pericardium |
 | Transverse / oblique pericardial sinus | high | missing | missing |  |
 | Atria | critical | mesh (4) | mesh (5) | Cavity of right atrium |
 | Ventricles | critical | mesh (18) | mesh (3) | Anterolateral head of lateral papillary muscle of left ventricle |
@@ -123,9 +123,9 @@ Male lymphatic meshes: 18. Female muscular meshes: 19. Separate female lower-lim
 | Joint ligaments (any) | high | mesh (20, native/mirrored/registered) | mesh (31) | Check ligament of left lateral rectus |
 | Thyroid gland | high | mesh (1, registered) | mesh (1, registered) | Thyroid gland |
 
-Of 72 checklist structures, the male model has 58 with meshes, 3 grouped and 11 missing. The female model has 33, 3 and 36.
+Of 72 checklist structures, the male model has 59 with meshes, 3 grouped and 10 missing. The female model has 33, 3 and 36.
 
-**Missing from both bodies:** Fibrous pericardium (critical), Transverse / oblique pericardial sinus (high), Conduction system (SA/AV node) (medium), Ligamentum arteriosum (high), Thoracic duct (critical), Recurrent laryngeal nerves (critical), Phrenic nerves (critical), Splanchnic nerves (high), Cardiac plexus (medium), Cisterna chyli (medium).
+**Missing from both bodies:** Transverse / oblique pericardial sinus (high), Conduction system (SA/AV node) (medium), Ligamentum arteriosum (high), Thoracic duct (critical), Recurrent laryngeal nerves (critical), Phrenic nerves (critical), Splanchnic nerves (high), Cardiac plexus (medium), Cisterna chyli (medium).
 
 ## Mesh geometry
 
@@ -133,8 +133,8 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 
 | Check | Male | Female |
 | --- | ---: | ---: |
-| Meshes | 2,345 | 1,156 |
-| Closed, manifold surfaces | 2,075 | 665 |
+| Meshes | 2,346 | 1,156 |
+| Closed, manifold surfaces | 2,076 | 665 |
 | Meshes with holes (boundary edges) | 31 | 465 |
 | Meshes with non-manifold edges | 242 | 46 |
 | Meshes with inconsistent face winding | 0 | 4 |
@@ -145,7 +145,7 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 
 Detached fragments include structures that are legitimately multi-part, such as intercostal muscles in separate spaces. Holes and non-manifold edges are the actionable defects; holes in the HuBMAP lung segments are walls stored once and shared with a neighbor.
 
-Triangle budget: male 2,433,505 of 6,681,030 source triangles (63.6% removed); female 2,910,530 of 7,786,935 (62.6% removed). The male source is already BodyParts3D's 99% reduction set.
+Triangle budget: male 2,438,505 of 6,681,030 source triangles (63.5% removed); female 2,910,530 of 7,786,935 (62.6% removed). The male source is already BodyParts3D's 99% reduction set.
 
 ### Male: largest topology defects
 
