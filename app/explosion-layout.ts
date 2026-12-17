@@ -243,3 +243,12 @@ export function abdominalSeparation(atlas: Atlas, parts: readonly Part[], anchor
   );
   return parts.map((p) => shifts.get(p.id) ?? [0, 0, 0]);
 }
+
+// In the posterior study view keep the spine fixed and preserve the
+// relationship between muscles on the same side.
+export function backSeparation(parts: readonly Part[], anchor: readonly string[] = []) {
+  const side = (p: Part) =>
+    p.system !== 'muscular' ? 0 : /^left /i.test(p.name) ? 1 : /^right /i.test(p.name) ? -1 : 0;
+  const fixed = new Set(parts.filter((p) => anchor.includes(p.id)).map(side));
+  return parts.map((p) => [fixed.has(side(p)) ? 0 : side(p) * 0.15, 0, 0]);
+}

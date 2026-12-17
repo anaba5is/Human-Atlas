@@ -1,12 +1,13 @@
-import type { Atlas, Part } from './anatomy';
+import { getRegions } from './discovery.ts';
+import type { Atlas, Part, Sex } from './anatomy';
 
 export interface ThoraxLayer {
-  id: 'wall' | 'ribcage' | 'pleura' | 'lungs' | 'heart' | 'posterior';
+  id: 'wall' | 'ribcage' | 'pleura' | 'visceral' | 'lungs' | 'heart' | 'posterior';
   title: string;
   summary: string;
 }
 
-/** Ordered superficial to deep (index 0 = superficial wall, index 5 = posterior mediastinum). */
+/** Ordered superficial to deep (index 0 = superficial wall, last = posterior mediastinum). */
 export const THORAX_LAYERS: readonly ThoraxLayer[] = [
   {
     id: 'wall',
@@ -24,6 +25,11 @@ export const THORAX_LAYERS: readonly ThoraxLayer[] = [
     summary: 'Parietal pleural envelope over the lungs and mediastinum.',
   },
   {
+    id: 'visceral',
+    title: 'Visceral pleura',
+    summary: 'Inspect the derived shells on each lung. Peel once more to see the lobes.',
+  },
+  {
     id: 'lungs',
     title: 'Lungs and airways',
     summary: 'Lung lobes, bronchopulmonary segments, bronchial tree, and pulmonary vessels.',
@@ -36,9 +42,28 @@ export const THORAX_LAYERS: readonly ThoraxLayer[] = [
   {
     id: 'posterior',
     title: 'Posterior mediastinum',
-    summary: 'Esophagus, descending thoracic aorta, azygos system, sympathetic chains, lymph nodes, diaphragm, and thoracic spine.',
+    summary:
+      'Esophagus, descending thoracic aorta, azygos system, sympathetic chains, lymph nodes, diaphragm, and thoracic spine.',
   },
 ] as const;
+
+const femaleLayers = THORAX_LAYERS.filter((l) =>
+  ['ribcage', 'lungs', 'heart', 'posterior'].includes(l.id),
+).map((l) => ({
+  ...l,
+  summary: (
+    {
+      ribcage: 'Registered female ribs and costal cartilages surround the native sternum.',
+      lungs: 'Follow the airways into the lobes. This model lacks separate pleural membranes.',
+      heart: 'Inspect the cardiac chambers and great vessels in front of the spine.',
+      posterior:
+        'Trace the esophagus in front of the thoracic vertebrae. The diaphragm is a fitted reference.',
+    } as Record<string, string>
+  )[l.id],
+}));
+export function thoraxLayers(sex?: Sex) {
+  return sex === 'female' ? femaleLayers : THORAX_LAYERS;
+}
 
 const EXCLUDED_IDS = new Set(['FJ2041', 'FJ2044']);
 const CEREBRAL_VENTRICLES = /third ventricle|fourth ventricle|lateral ventricle|interventricular foramen/i;
@@ -46,6 +71,7 @@ const CEREBRAL_VENTRICLES = /third ventricle|fourth ventricle|lateral ventricle|
 function classifyThoraxPart(part: Part, lungConceptIds: Set<string>): number {
   if (EXCLUDED_IDS.has(part.id)) return -1;
   const name = part.name;
+  if (part.id.startsWith('FIT:visceral-pleura-')) return 3;
 
   // Layer 5: Posterior mediastinum
   if (
@@ -59,7 +85,7 @@ function classifyThoraxPart(part: Part, lungConceptIds: Set<string>): number {
     part.id.startsWith('ZA:lymph-') ||
     /^(trachea|left main bronchus|right main bronchus)/i.test(name)
   ) {
-    return 5;
+    return 6;
   }
 
   // Layer 4: Heart and great vessels
@@ -73,7 +99,7 @@ function classifyThoraxPart(part: Part, lungConceptIds: Set<string>): number {
     part.id.startsWith('ZA:vagus-') ||
     /vagus nerve/i.test(name)
   ) {
-    return 4;
+    return 5;
   }
 
   // Layer 3: Lungs and airways
@@ -82,7 +108,7 @@ function classifyThoraxPart(part: Part, lungConceptIds: Set<string>): number {
     lungConceptIds.has(part.id) ||
     (part.system === 'respiratory' && /bronch/i.test(name))
   ) {
-    return 3;
+    return 4;
   }
 
   // Layer 2: Parietal pleura
@@ -116,7 +142,26 @@ function classifyThoraxPart(part: Part, lungConceptIds: Set<string>): number {
  * visible until peeled past, so mesh counts strictly decrease with depth.
  */
 export function thoraxLayerElements(atlas: Atlas, depth: number): string[] {
-  const target = Math.max(0, Math.min(THORAX_LAYERS.length - 1, Math.round(depth)));
+  const target = Math.max(0, Math.min(thoraxLayers(atlas.sex).length - 1, Math.round(depth)));
+  if (atlas.sex === 'female') {
+    const regions = getRegions(atlas);
+    const region = (id: string) => regions.find((r) => r.id === id)?.elements ?? [];
+    const heart = new Set(region('heart'));
+    const lungs = new Set(region('lungs'));
+    const cage = new Set(
+      atlas.concepts.filter((c) => ['BH:rib-cage', 'HRA:sternum'].includes(c.id)).flatMap((c) => c.elements),
+    );
+    return [...new Set([...region('thorax'), ...cage])].filter((id) => {
+      const stage = cage.has(id)
+        ? 0
+        : lungs.has(id)
+          ? 1
+          : heart.has(id) || atlas.parts.find((p) => p.id === id)?.system === 'lymphatic'
+            ? 2
+            : 3;
+      return stage >= target;
+    });
+  }
   const lungConceptIds = new Set(
     atlas.concepts
       .filter((c) => c.id === 'FMA7309' || c.id === 'FMA7310')

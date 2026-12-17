@@ -26,11 +26,11 @@ Every milestone is measured by [anatomy-audit.md](anatomy-audit.md). `npm test` 
 | 2 | Provenance tier in the inspector | Every structure shows native, mirrored, registered or approximate | Done |
 | 3 | Refit the male lung to its own airways | Segmental trees ≥ 98% inside the lung and ≥ 90% inside the named segment | Done |
 | 4 | Thoracic membranes and nerves | Pleura, thoracic nerves, sympathetic trunk, and mediastinal lymphatics present in the male body | Partial (Z-Anatomy CC BY-SA 4.0 + HuBMAP visceral pleura and interventricular septum CC BY 4.0 imported; pericardium, phrenic, recurrent laryngeal, splanchnic, and thoracic duct remain open) |
-| 5 | Layered thoracic dissection | Skin → pectorals → ribs and intercostals → parietal pleura → lungs → pericardium → heart and great vessels → posterior mediastinum | Done |
+| 5 | Layered thoracic dissection | Seven male stages and four female stages | Partial. No independent fibrous pericardium. |
 | 6 | Regional high-detail geometry | Isolated-structure view loads a higher-resolution source; whole body keeps the current budget | Done (25 isolated HD structures + detail audit) |
 | 7 | Paired CT section for the thorax | Slice plane shows the matching axial image with the selected structure highlighted | Done |
 | 8 | Repeat for abdomen and abdominal wall | Abdominal wall muscles, inguinal canal, peritoneum and lymphatics covered | Done |
-| 9 | Coherent female musculoskeletal reference | Female muscular coverage from one specimen or an explicitly validated registration | Phase 9A Done (108 same-specimen female CT bones + costal cartilages replace 180 borrowed male bones; [female-msk-survey.md](female-msk-survey.md)) |
+| 9 | Coherent female musculoskeletal reference | Registered skeleton and validated trunk anatomy | 9A complete. 9B adds two deep back groups, with diaphragm and independent review outstanding. |
 | 10 | Independent anatomist review | Written review of the thorax before any claim of anatomical validation | After 5 |
 
 ## Milestone notes
@@ -52,3 +52,9 @@ Every milestone is measured by [anatomy-audit.md](anatomy-audit.md). `npm test` 
 **4c. Male visceral pleura and interventricular septum (CC BY 4.0).** Imported reproducibly via `scripts/import-male-thorax-gaps.py` into `public/models/thorax-supplement-male.bin` (`421,664 B` raw / `248.6 KB` gzipped, `20,074` triangles): bilateral visceral pleura shells (`FIT:visceral-pleura-l`, `FIT:visceral-pleura-r`) derived from the refitted HuBMAP male lung surfaces offset outward by 0.35 mm and clamped inside `ZA:pleura`, plus the male interventricular septum (`FIT:interventricular-septum`) from HuBMAP `heart-male` v1.3 registered onto BodyParts3D cardiac chambers (ICP RMS `4.80 mm`, `0` vertices outside heart or skin). All 3 meshes are closed, manifold, outward-facing, and 0-defect; male checklist coverage improved to **58 mesh / 3 grouped / 11 missing** (`2,345` meshes, `3,579` concepts).
 
 **9A. Same-specimen female skeleton (BoneHub + TotalSegmentator CC BY 4.0).** Replaced all 180 cross-sex borrowed male BodyParts3D bones (`BM*` / `BORROWED:*`) in `public/models/atlas-female.json` via `scripts/import-female-bonehub-skeleton.py` with 106 Visible Human Female CT bones from BoneHub Educational Atlas plus bilateral female costal cartilages from TotalSegmentator CT Lite `s1159` (`public/models/female-bonehub-registered.bin`, tagged `BH:*` in the `skeletal` system). Female cross-sex `approximate` meshes dropped from `181` to `1` (only `FIT:diaphragm` remains), `registered` same-sex meshes rose from `81` to `189`, all 108 new `BH:*` meshes have zero topology defects (reducing female non-manifold `49 -> 46` and degenerate triangles `596 -> 564`), and all regions pass strict skin containment (`0` vertices beyond 1 mm outside `HRAF0003`).
+
+### 9B progress
+
+The paired deep back groups use CT Lite s1159 labels 86 and 87. To regenerate, follow the [mask download instructions](organ-sources.md) and run `uv run scripts/import-back.py /tmp/atlas-organs/s1159.nii.gz` after the organ and skeleton imports. Check the updated manifest with `npm test`. The registration uses the sacrum and L1 across the lumbar interval to accommodate the target's extra lumbar label. The geometry checks do not establish anatomical accuracy.
+
+Both iliopsoas labels (88 and 89) meet the inferior scan boundary. Keep the existing separate iliacus and psoas major meshes. A female diaphragm segmentation is still needed. A surface interpolated from adjacent organs would remain an approximation.

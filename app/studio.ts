@@ -17,7 +17,7 @@ export function writeLocal<T>(key: string, value: T) {
 }
 export function initial(sex: Sex): SceneState {
   const visible = defaultVisible(sex);
-  if (sex === 'female') visible.push('integumentary', 'borrowed', 'donor-muscle');
+  if (sex === 'female') visible.push('integumentary', 'donor-muscle');
   return {
     visible,
     skinOpacity: sex === 'female' ? 0.14 : 0.09,

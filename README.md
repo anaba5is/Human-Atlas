@@ -10,13 +10,17 @@ An interactive browser-based 3D human anatomy explorer paired with a structured 
 
 - **Per-tissue PBR rendering:** Distinct PBR shading per tissue class, including matte ivory cortical bone and smooth blue-slate hyaline cartilage.
 
-- **Preclinical gross anatomy course:** 8 regional blocks, 25 guided 3D labs, and 125 questions (18 Male labs / 90 questions by default, plus 7 complementary Female HRA labs). Includes monochrome 3D spotters with `Click in 3D` and `Type name` reverse free-recall modes, rotated review angles, built-in spaced review, and JSON progress backup.
+- **Preclinical gross anatomy course:** 8 regional blocks, 28 guided 3D labs, and 140 questions (21 Male labs / 105 questions by default, plus 7 complementary Female HRA labs). Includes monochrome 3D spotters with `Click in 3D` and `Type name` reverse free-recall modes, rotated review angles, built-in spaced review, and JSON progress backup.
 
 - **220+ structured medical reference cards:** Inspect function, attachments/relations, innervation, blood supply, and clinical correlates directly in the 3D details inspector.
 
 - **Side-by-side Male vs. Female comparison:** Synchronized dual-canvas compare mode for inspecting skeletal dimorphism and regional organ differences.
 
 - **Instant search & female CT osteology:** Search (`/` or `Cmd/Ctrl + K`) by English name, clinical abbreviation, or FMA ID, and switch to the separate 143-segment female CT skeleton view.
+
+## Exploring the thorax and back
+
+Open **Regions → Thorax** and use **Start**, **Deeper** and **Back** to move between layers. The female reference has four stages beginning at the rib cage. The male reference has seven, including separate parietal and derived visceral pleural layers. **Deep back and spine** opens from behind. The female CT segmentation groups the muscles on each side.
 
 ## Quick Start
 
@@ -35,16 +39,17 @@ The dev server runs at `http://127.0.0.1:3016/`. `npm run build` outputs a stati
 
 | Source | Coverage | License |
 | --- | --- | --- |
-| **BodyParts3D 4.0** (DBCLS) | Male whole-body reference (2,262 structures, 15 systems) | CC BY 4.0 |
-| **HuBMAP Human Reference Atlas** (Male Lung v1.4 & Female v1.10) | Female organ reference (1,226 structures) & fitted male lung surfaces | CC BY 4.0 |
+| **BodyParts3D 4.0** (DBCLS) | Male reference underlying the 2,345-mesh composite | CC BY 4.0 |
+| **HuBMAP Human Reference Atlas** (Male Lung v1.4 & Female v1.10) | Female organ reference underlying the 1,156-mesh composite, male lungs and heart septum | CC BY 4.0 |
 | **Andreassen et al. (2023)** | Visible Human Female lower-limb muscles | CC BY 4.0 |
-| **BoneHub Educational Atlas** | Separate 143-segment female CT skeleton | CC BY 4.0 |
-| **TotalSegmentator CT Lite** | Fitted thyroid, female stomach, esophagus & adrenal surfaces | CC BY 4.0 |
+| **BoneHub Educational Atlas** | 106 registered female bones and a separate 143-segment CT skeleton | CC BY 4.0 |
+| **TotalSegmentator CT Lite** | Fitted thyroid, female viscera, costal cartilage and paired deep back muscles | CC BY 4.0 |
+| **Z-Anatomy** | Male thorax, nerves and abdominal wall | CC BY-SA 4.0 |
 
 Full source citations, registration methodology, and adaptation records live in [public/ATTRIBUTION.md](public/ATTRIBUTION.md) and [docs/organ-sources.md](docs/organ-sources.md).
 
 ## License
 
 - **Application code:** [MIT License](LICENSE), originally derived from [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas).
-- **Anatomical data:** **CC BY 4.0** (attribution must remain with redistributed data).
+- Anatomical assets use CC BY 4.0 or CC BY-SA 4.0 as listed in the [attribution record](public/ATTRIBUTION.md).
 - **Educational notice:** Study and reference tool only; not intended for clinical diagnosis or surgical guidance.

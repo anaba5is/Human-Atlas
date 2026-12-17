@@ -10,6 +10,7 @@ import {
   separation,
   lungSeparation,
   abdominalSeparation,
+  backSeparation,
   type Inventory,
 } from './explosion-layout';
 import { fitFemaleChunk } from './female-fit';
@@ -796,7 +797,7 @@ export default function AnatomyScene(props: Props) {
           s.regionLayout && groupMode === 'system'
             ? s.regionLayout === 'lungs'
               ? lungSeparation(atlas, included, s.anchor)
-              : abdominalSeparation(atlas, included, s.anchor)
+              : s.regionLayout === 'back' ? backSeparation(included,s.anchor) : abdominalSeparation(atlas, included, s.anchor)
             : separation(included, groupMode, s.anchor);
         visibleIndices.forEach((i, j) => spread[i].fromArray(shifts[j]));
         spreadKey = grouping;

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { displayName, getRegions, prepareAtlas, searchAtlas } from '../app/discovery.ts';
+import { thoraxLayerElements, thoraxLayers } from '../app/thorax-layers.ts';
+import { displayName, getRegions, prepareAtlas, searchAtlas, nativeCatalog } from '../app/discovery.ts';
 
-import { abdominalSeparation, lungSeparation } from '../app/explosion-layout.ts';
+import { abdominalSeparation, lungSeparation, backSeparation } from '../app/explosion-layout.ts';
 import { resolveGroup } from '../app/dissection.ts';
 
 import { organs } from '../app/studio.ts';
@@ -16,6 +17,7 @@ const regionIds = [
   'brain',
   'abdomen',
   'pelvis',
+  'back',
   'upper-limb',
   'lower-limb',
 ];
@@ -142,6 +144,28 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
       part.name + ' group contains a missing mesh',
     );
   }
+  const native = nativeCatalog(atlas);
+  assert.equal(native.parts.length, female ? 964 : 1993);
+  const allowed = new Set(native.parts.map((p) => p.id));
+  for (const c of native.concepts) assert.ok(c.elements.length && c.elements.every((id) => allowed.has(id)));
+  assert.ok(!native.parts.some((p) => /^(BH:|ZA:|VHF|FIT:)/.test(p.id)));
+  const stages = thoraxLayers(atlas.sex).map((_, i) => new Set(thoraxLayerElements(atlas, i)));
+  for (const [i, stage] of stages.entries()) {
+    assert.ok(stage.size > 0 && [...stage].every((id) => parts.has(id)));
+    if (i) assert.ok(stage.size < stages[i - 1].size && [...stage].every((id) => stages[i - 1].has(id)));
+  }
+  if (female) {
+    assert.equal([...stages[0]].filter((id) => id.startsWith('BH:')).length, 26);
+    assert.ok(![...stages[1]].some((id) => id.startsWith('BH:')));
+    assert.equal(find('deep back muscles').elements.length, 2);
+  } else {
+    assert.ok(stages[2].has('ZA:pleura') && !stages[3].has('ZA:pleura'));
+    for (const side of ['l', 'r']) {
+      const id = 'FIT:visceral-pleura-' + side;
+      assert.ok(stages[3].has(id) && !stages[4].has(id));
+    }
+    assert.ok(find('heart').elements.includes('FIT:interventricular-septum'));
+  }
   const regions = getRegions(raw);
   assert.deepEqual(
     regions.map((r) => r.id),
@@ -168,6 +192,16 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   };
   for (const q of ['thyroid gland', 'thyroid cartilage', 'trachea']) includes('neck', q);
   for (const q of ['stomach', 'pancreas', 'spleen', 'duodenum']) includes('stomach', q);
+  const back = region('back').elements.map((id) => parts.get(id));
+  const left = back.find((p) => p.system === 'muscular' && /^left /i.test(p.name));
+  const right = back.find((p) => p.system === 'muscular' && /^right /i.test(p.name));
+  assert.ok(left && right);
+  const pinnedBack = backSeparation(back, [left.id]);
+  for (const [i, [x]] of backSeparation(back).entries()) {
+    if (back[i].system === 'skeletal') assert.equal(x, 0);
+    if (back[i] === left) assert.ok(x > 0 && pinnedBack[i][0] === 0);
+    if (back[i] === right) assert.ok(x < 0 && pinnedBack[i][0] === x);
+  }
   const gut = region('abdomen').elements.map((id) => parts.get(id));
   const offsets = abdominalSeparation(atlas, gut);
   for (const q of ['stomach', 'spleen', 'liver', 'pancreas', 'duodenum']) {

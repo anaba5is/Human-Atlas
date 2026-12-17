@@ -1,4 +1,4 @@
-import type { Atlas, Concept, Part } from './anatomy';
+import { nativeExclusions, type Atlas, type Concept, type Part } from './anatomy.ts';
 import { fittedBounds } from './female-fit.ts';
 
 // These are view-level corrections. Keep the original files, identifiers, geometry,
@@ -16,7 +16,7 @@ function selection(atlas: Atlas) {
 
 // The BP3D "heart" concept omits the *shared* ventricular wall (FJ2428).
 // There are no separate right/left wall meshes. Never assign it to one chamber.
-const maleHeart = ['FMA7088', 'FJ2428'];
+const maleHeart = ['FMA7088', 'FJ2428', 'FIT:interventricular-septum'];
 const maleGreatVessels = [
   'FMA3736',
   'FMA3768',
@@ -195,8 +195,7 @@ export interface Region {
   focus?: string[];
 }
 
-/** Deliberately small, readable teaching views. Only the explicitly labeled
- * female upper-limb view uses adapted bones from the other reference body. */
+/** Deliberately small, readable teaching views. Fitted parts retain their source IDs. */
 export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
   const atlas = prepareAtlas(raw);
   const pick = selection(atlas);
@@ -265,7 +264,7 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
   const arm = female
     ? pick('BH:arm-right')
     : pick('FMA7185').filter(bone);
-  const leg = female ? pick('HRA:lower_limb_R') : pick('FMA7187').filter(bone);
+  const leg = female ? pick('HRA:lower_limb_R', 'BH:foot-right') : pick('FMA7187').filter(bone);
   return [
     {
       id: 'thorax',
@@ -326,6 +325,15 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
         : 'Pelvic bones, bladder, rectum and prostate.',
     },
     {
+      id: 'back',
+      title: 'Deep back and spine',
+      description: female ? 'Paired CT muscle groups alongside the spine. Individual muscles are not segmented.' : 'Inspect the long muscles on each side of the spine.',
+      elements: pick(...atlas.parts.filter(p =>
+        (p.system === 'skeletal' && /vertebra|^sacrum$/i.test(p.name) && !/disk|disc/i.test(p.name)) ||
+        p.id.startsWith('FIT:deep-back-') || /iliocostalis|longissimus|spinalis thoracis/i.test(p.name)
+      ).map(p=>p.id)),
+    },
+    {
       id: 'upper-limb',
       title: 'Upper limb',
       elements: arm,
@@ -336,7 +344,7 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
       title: 'Lower limb',
       elements: leg,
       description: female
-        ? 'Right femur, knee and leg bones. Foot omitted.'
+        ? 'Right hip to foot, including registered CT foot bones.'
         : 'Bones from the right hip to the toes.',
     },
   ].filter((region) => region.elements.length);
@@ -490,6 +498,7 @@ const synonyms = new Map<string, string[]>(
     'cervical vertebra 1': ['atlas', 'first cervical vertebra'],
     'cervical vertebra 2': ['axis', 'second cervical vertebra'],
     lungs: ['lung'],
+    'deep back muscles': ['paraspinal muscles','autochthonous back muscles','intrinsic back muscles'],
     'thyroid gland': ['thyroid'],
     'adrenal glands': ['adrenals', 'suprarenal glands', 'adrenal gland'],
     'iliotibial tract': ['IT band', 'iliotibial band'],
@@ -699,4 +708,18 @@ export function searchAtlas(raw: Atlas, query: string, language: 'en' = 'en', li
     .slice(0, max)
     .filter((match) => !exactOnly || match.score === 0)
     .map((match) => match.entry.concept);
+}
+
+
+// Filter after preparing source relationships so grouped search results cannot
+// silently reintroduce fitted or mirrored members in Native only mode.
+export function nativeCatalog(atlas: Atlas): Atlas {
+  const excluded = new Set(nativeExclusions(atlas));
+  const result = {
+    ...atlas,
+    parts: atlas.parts.filter(p=>!excluded.has(p.id)),
+    concepts: atlas.concepts.map(c=>({...c,elements:c.elements.filter(id=>!excluded.has(id))})).filter(c=>c.elements.length),
+  };
+  prepared.set(result,result);
+  return result;
 }

@@ -12,6 +12,8 @@ Bring an independent science graduate to **U.S. preclinical medical school gross
 
 ## Current baseline
 
+- The female reference now includes paired deep back muscles and registered CT bones. Its thorax supports four stages. The male thorax separately exposes the derived visceral pleura. The female diaphragm remains a cross-sex approximation pending a better source.
+
 - **Fitted organs.** Both bodies include lungs, stomach and thyroid. In the abdomen the grouped layout separates organs to reveal the stomach and pancreas. [Input sources and registration limits](organ-sources.md) describe which structures come from additional donors.
 
 - **Lung exploration and camera feedback.** The lung region on either reference separates the two lungs around the airway tree, with independent drag and return. BodyParts3D retains its own branch view. Camera fits ease into position and isolated or returning structures briefly change color. Reduced motion uses immediate updates.
@@ -20,7 +22,7 @@ Bring an independent science graduate to **U.S. preclinical medical school gross
 
 - **3D spatial exploration (`Body / Systems / Parts`):** Replaced the flat 2D tile Inventory dock mode with a true 3D spatial `Parts` spread (`explode = 0.65`, `spreadBy = 'part'`) so learners can orbit/rotate/move around all visible structures and click any part to pop up structured medical details. (`?layout=inventory` routes to 3D `Parts` spread.)
 - **Segmentation drag & selection control (`System / Organ / Part`, default `Organ`):** Added `grabScope` (`app/dissection.ts`, `app/scene.tsx`, `app/Inventory.tsx`) so clicking or dragging an organ or multi-head muscle moves and selects it as a single atomic unit (with single-step `Cmd/Ctrl+Z` undo and one-click Return), `System` moves an entire system together, and `Part` lets learners pull apart individual sub-meshes.
-- **Male-focused preclinical curriculum (25 total labs / 125 questions; 18 Male labs / 90 questions by default):**
+- **Male-focused preclinical curriculum (28 total labs / 140 questions, 21 male labs / 105 questions by default):**
   - Default track is **Male labs** while female anatomy awaits a higher-fidelity full-body dataset (`All labs` toggle still includes the 7 HRA female labs).
   - Recently added M1 / Step 1 labs: `thyroid-neck` (Male), `male-lung-lobes` (Male), `coronary-circulation` (Female HRA), `posterior-mediastinum` (Male), `cerebral-arteries` (Male), `forearm-elbow` (Male), `leg-ankle-foot` (Male), and `retroperitoneum-aorta` (Male).
 - **Structured medical inspector (`app/medical-notes.ts`):** 220+ high-yield preclinical cards (**Function, Attachments/Relations, Innervation + Spinal Levels, Blood Supply, Clinical Correlate**) integrated directly into `Details`.
@@ -37,8 +39,8 @@ Every curriculum addition and UI feature must account for what is actually model
 
 | Dataset | Strengths | Verified Gaps |
 | --- | --- | --- |
-| **Male BodyParts3D 4.0** (2,234 native / 2,262 composite) | Whole-body skeleton, muscles, vessels, airways, viscera, CNS | **0** peripheral limb/trunk nerves (CNS + orbital nerves only); **3** lymphatic parts (spleen + 2 thymus lobes); thyroid and lung surfaces require fitted geometry; **no serous membranes** |
-| **Female HRA v1.10** (964 native / 1,226 composite) | High-detail brain (283 parts), kidney (87 parts), heart & coronaries, lung lobes/segments, female pelvis | Limited native muscles and skeleton (currently supplemented by fitted male bones + Visible Human Female lower-limb muscles) |
+| **Male BodyParts3D 4.0** (2,345 composite) | Whole-body reference with Z-Anatomy nerves and thoracic layers | Incomplete peripheral and lymphatic coverage. Visceral pleura is derived. |
+| **Female HRA v1.10** (964 native / 1,156 composite) | Female CT skeleton, deep back groups, lower limb muscles, brain and viscera | Upper-body wall musculature and nerves are incomplete. The diaphragm is male-derived. |
 | **BoneHub CT Skeleton** (143 segments) | Native female CT osteology in original scan pose | Separate pose from HRA organs; incomplete elbow coverage; grouped phalanges; 6 labeled lumbar vertebrae; no costal cartilage |
 
 ---
@@ -51,7 +53,7 @@ Prioritized for maximum M1 / USMLE Step 1 readiness using current + near-term ge
 - **Coronary & Great-Vessel Variants (Male) / Pericardial Reflections:** Extend Block 05 on the male model and pair with cross-sectional thoracic CT landmarks.
 - **Abdominal Wall & Inguinal Canal:** Rectus sheath, arcuate line, Hesselbach's triangle, direct vs. indirect hernia paths *(requires parametric helper geometry or Z-Anatomy fascial/ligament assets; `atlas.json` currently has external oblique + epigastric vessels but lacks rectus abdominis, internal oblique, and transversus)*.
 - **Cranial Nerves & Neck Triangles:** Anterior/posterior triangles, carotid sheath, and cranial nerve exit foramina *(pairs with Z-Anatomy for full peripheral nerve tracing)*.
-- **Brachial & Lumbosacral Plexuses:** Roots, trunks, divisions, cords, terminal branches, and classic nerve-injury patterns *(blocked on peripheral nerve meshes; prioritized under Z-Anatomy integration)*.
+- **Brachial & Lumbosacral Plexuses:** Roots, trunks, divisions, cords, terminal branches, and classic nerve-injury patterns *(partial coverage in the male model; prioritized under Z-Anatomy integration)*.
 
 ### 2. Expand Structured Medical Inspector Cards (220+ → 300+ Structures)
 - `app/medical-notes.ts` now ships **220+** structured preclinical cards. Expand coverage to 300+ structures (remaining deep back/neck/hand/foot muscles, skull foramina, and visceral ligaments) and link directly to open references (OpenStax, BlueLink, Texas Tech).

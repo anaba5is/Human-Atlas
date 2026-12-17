@@ -36,6 +36,8 @@ function load(file) {
 function provenance(sex, part, atlas) {
   const id = part.id;
   if (sex === 'male') {
+    if (id.startsWith('FIT:visceral-pleura')) return { tier: 'registered', source: 'Derived shell from HuBMAP male lung' };
+    if (id === 'FIT:interventricular-septum') return { tier: 'registered', source: 'HuBMAP heart, male v1.3' };
     if (id.startsWith('FIT:lung')) return { tier: 'registered', source: 'HuBMAP lung, male v1.4' };
     if (id.startsWith('FIT:')) return { tier: 'registered', source: 'TotalSegmentator CT (different male)' };
     if (id.startsWith('ZA:')) return { tier: 'registered', source: 'Z-Anatomy (CC BY-SA 4.0)' };
@@ -45,6 +47,7 @@ function provenance(sex, part, atlas) {
   if (id === 'FIT:diaphragm') return { tier: 'approximate', source: 'BodyParts3D male, cross-sex fit' };
   if (id.startsWith('FIT:')) return { tier: 'registered', source: 'TotalSegmentator CT (different female)' };
   if (id.startsWith('BM')) return { tier: 'approximate', source: 'BodyParts3D male, cross-sex fit' };
+  if (id.startsWith('BH:COSTAL_')) return { tier:'registered', source:'TotalSegmentator CT (different female)' };
   if (id.startsWith('BH:')) return { tier: 'registered', source: 'BoneHub Visible Human Female CT (CC BY 4.0)' };
   if (id.startsWith('VHF')) return { tier: 'registered', source: 'Visible Human Female lower limb' };
   return { tier: 'native', source: atlas.source };
@@ -397,17 +400,17 @@ function report(out) {
   const meaning = {
     native: 'Same specimen as the reference body',
     mirrored: 'Source-published mirror of the contralateral mesh',
-    registered: 'Different same-sex specimen aligned onto this body',
+    registered: 'Additional geometry aligned to this reference',
     approximate: 'Cross-sex donor or landmark-only alignment',
   };
   for (const t of Object.keys(meaning)) L.push(`| ${t} | ${meaning[t]} | ${fmt(male.provenance[t] ?? 0)} | ${fmt(female.provenance[t] ?? 0)} |`);
   L.push('');
   const share = (m, t) => pct((m.provenanceTriangles[t] ?? 0) / m.triangles);
   L.push(`Native geometry carries ${share(male, 'native')} of male triangles and ${share(female, 'native')} of female triangles.`, '');
-  L.push(`Male lymphatic meshes: ${male.systems.lymphatic ?? 0}. Female muscular meshes: ${female.systems.muscular ?? 0}, of which ${female.provenance.registered ? 'most are registered or approximate donors' : 'none are native'}.`, '');
+  L.push(`Male lymphatic meshes: ${male.systems.lymphatic ?? 0}. Female muscular meshes: ${female.systems.muscular ?? 0}. Separate female lower-limb donor meshes: ${female.systems['donor-muscle'] ?? 0}.`, '');
 
   L.push('## Coverage', '');
-  L.push('`mesh` means a dedicated named mesh exists. `grouped` means the name exists only as a concept that groups other meshes; for the male lung and lobes those meshes are bronchial and vascular branches, because BodyParts3D 4.0 ships no lung parenchyma. `missing` means no part or concept name matched. Tiers other than native or mirrored are shown in brackets.', '');
+  L.push('`mesh` means a dedicated named mesh exists. `grouped` means the name exists only as a concept that groups other meshes; male lung views combine the original branches with fitted HuBMAP surfaces. `missing` means no part or concept name matched. Tiers other than native or mirrored are shown in brackets.', '');
   const regions = [...new Set(male.coverage.map((c) => c.region))];
   const gaps = [];
   for (const region of regions) {

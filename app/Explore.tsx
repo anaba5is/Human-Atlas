@@ -42,7 +42,7 @@ import { Close, IconButton, Modal, SystemGlyph } from './controls';
 import { boneSource } from './osteology';
 import { getHdStatus, subscribeHdStatus } from './scene';
 import type { Region } from './studio';
-import { THORAX_LAYERS } from './thorax-layers';
+import { thoraxLayers } from './thorax-layers';
 
 type LayerProps = {
   atlas: Atlas;
@@ -111,7 +111,8 @@ export function Layers({
   useEffect(() => {
     if (list.current) list.current.scrollTop = 0;
   }, [sex, regionTab]);
-  const fitted = systems.includes('borrowed') || systems.includes('donor-muscle');
+  const fitted = selectedPreset !== 'native';
+  const layers = thoraxLayers(sex);
   return (
     <aside className={`layers panel ${collapsed ? 'collapsed' : ''}`} aria-label={'Anatomical layers'}>
       <div className="body-picker" role="group" aria-label={'Reference body'}>
@@ -216,10 +217,10 @@ export function Layers({
               <button
                 onClick={() => preset(fitted ? 'native' : 'default')}
                 aria-pressed={fitted}
-                title={'Fitted male bones and donor leg muscles'}
+                title={'Toggle registered anatomy and fitted references'}
               >
                 {fitted ? <Check /> : <Layers3 />}
-                {fitted ? 'Fitted bones & muscles on' : 'Add fitted bones & muscles'}
+                {fitted ? 'Composite anatomy' : 'Show composite anatomy'}
               </button>
               <IconButton title={'Model coverage & sources'} onClick={onInfo}>
                 <Info />
@@ -256,7 +257,7 @@ export function Layers({
                       </span>
                       <ChevronRight />
                     </button>
-                    {!bones && sex === 'male' && activeRegion === 'thorax' && r.id === 'thorax' && (
+                    {!bones && activeRegion === 'thorax' && r.id === 'thorax' && (
                       <div className="thorax-peel" role="group" aria-label="Thoracic layers">
                         <div className="thorax-peel-head">
                           <span>Thoracic layers</span>
@@ -266,42 +267,44 @@ export function Layers({
                             title="Advance to next thoracic layer"
                             onClick={() =>
                               setThoraxDepth(
-                                thoraxDepth === undefined ? 0 : (thoraxDepth + 1) % THORAX_LAYERS.length,
+                                thoraxDepth === undefined ? 0 : (thoraxDepth + 1) % layers.length,
                               )
                             }
                           >
                             {thoraxDepth !== undefined
-                              ? `${thoraxDepth + 1}/${THORAX_LAYERS.length} ${THORAX_LAYERS[thoraxDepth].title}`
-                              : `0/${THORAX_LAYERS.length} Default`}
+                              ? `${thoraxDepth + 1}/${layers.length} ${layers[thoraxDepth].title}`
+                              : `0/${layers.length} Default`}
                           </button>
                         </div>
                         <input
                           type="range"
                           min={0}
-                          max={THORAX_LAYERS.length - 1}
+                          max={layers.length}
                           step={1}
-                          value={thoraxDepth ?? 0}
+                          value={thoraxDepth === undefined ? 0 : thoraxDepth + 1}
                           aria-label="Thoracic dissection depth"
                           aria-valuetext={
                             thoraxDepth !== undefined
-                              ? `${thoraxDepth + 1} of ${THORAX_LAYERS.length}, ${THORAX_LAYERS[thoraxDepth].title}`
+                              ? `${thoraxDepth + 1} of ${layers.length}, ${layers[thoraxDepth].title}`
                               : 'Default thorax view'
                           }
-                          onChange={(e) => setThoraxDepth(Number(e.currentTarget.value))}
+                          onChange={(e) => setThoraxDepth(e.currentTarget.value === '0' ? undefined : Number(e.currentTarget.value)-1)}
                         />
+                        {thoraxDepth !== undefined && <small aria-live="polite">{layers[thoraxDepth]?.summary}</small>}
                         <div className="thorax-peel-actions">
+                          <button type="button" disabled={thoraxDepth===undefined} onClick={()=>setThoraxDepth(thoraxDepth ? thoraxDepth-1 : undefined)}>Back</button>
                           <button
                             type="button"
-                            disabled={thoraxDepth === THORAX_LAYERS.length - 1}
+                            disabled={thoraxDepth === layers.length - 1}
                             onClick={() =>
                               setThoraxDepth(
                                 thoraxDepth === undefined
                                   ? 0
-                                  : Math.min(THORAX_LAYERS.length - 1, thoraxDepth + 1),
+                                  : Math.min(layers.length - 1, thoraxDepth + 1),
                               )
                             }
                           >
-                            Peel deeper
+                            {thoraxDepth === undefined ? 'Start' : 'Deeper'}
                           </button>
                           <button
                             type="button"
@@ -521,25 +524,21 @@ export function Details({
   );
   const syss = new Set(parts.map((m) => m.system));
   const id = first.system;
-  const hasZA = parts.some((p) => p.id.startsWith('ZA:'));
-  const mixedZA = hasZA && parts.some((p) => !p.id.startsWith('ZA:'));
-  const donor = parts.find((p) => p.fittedSource)?.fittedSource;
-  const donorName =
-    donor === 'CT'
-      ? 'TotalSegmentator CT'
-      : donor === 'HRA'
-        ? 'HuBMAP · Visible Human Male'
-        : 'BodyParts3D · Male';
-  const mixed = donor && parts.some((p) => !p.fittedSource);
-  const actual = hasZA
-    ? (mixedZA ? source.dataset + ' + ' : '') + 'Z-Anatomy · CC BY-SA 4.0'
-    : donor
-      ? (mixed ? source.dataset + ' + ' : '') + donorName
-      : syss.has('borrowed')
-        ? 'Fitted bones · BodyParts3D'
-        : syss.has('donor-muscle')
-          ? 'Donor leg muscles · Andreassen et al.'
-          : source.dataset;
+  const sources = new Set(parts.map(p=>{
+    if(isBoneHub) return boneSource.dataset;
+    if(p.id.startsWith('BH:COSTAL_') || p.fittedSource==='CT') return 'TotalSegmentator CT';
+    if(p.id.startsWith('BH:')) return 'BoneHub · Visible Human Female';
+    if(p.id.startsWith('ZA:')) return 'Z-Anatomy · CC BY-SA 4.0';
+    if(p.id.startsWith('VHF')) return 'Andreassen et al. · Female lower limb';
+    if(p.id.startsWith('FIT:visceral-pleura')) return 'Derived shell · HuBMAP male lung';
+    if(p.fittedSource==='HRA') return 'HuBMAP · Visible Human Male';
+    if(p.fittedSource==='BodyParts3D') return 'BodyParts3D · Male';
+    return source.dataset;
+  }));
+  const actual = [...sources].join(' + ');
+  const donor = !isBoneHub && parts.some(p=>p.fittedSource || p.id.startsWith('BH:'));
+  const mixed = sources.size > 1;
+  const donorName = actual;
   const note = isBoneHub ? boneNote(concept.name) : undefined;
   const card = medicalCard(concept.name);
   const description =
@@ -565,7 +564,7 @@ export function Details({
             <strong>
               {mixed ? 'Includes fitted surfaces' : 'Fitted reference'} · {donorName}
             </strong>
-            <span>Approximate placement from another donor.</span>
+            <span>Placement is approximate. See the source details below.</span>
           </div>
         )}
         {card ? (

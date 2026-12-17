@@ -201,11 +201,11 @@ export function SeparationDock({
   restore: () => void;
 }) {
   const open = !!scene.dissection && scene.explode !== 1;
-  const grouped = scene.regionLayout === 'lungs' ? 'Lungs' : scene.regionLayout ? 'Organs' : 'Systems';
+  const grouped = scene.regionLayout === 'back' ? 'Sides' : scene.regionLayout === 'lungs' ? 'Lungs' : scene.regionLayout ? 'Organs' : 'Systems';
   const canGroup = !!scene.regionLayout || systems > 1;
   const groupHint = !canGroup
     ? 'Only one system is visible'
-    : grouped === 'Lungs'
+    : grouped === 'Sides' ? 'Move each side away from the spine' : grouped === 'Lungs'
       ? 'Separate intact lungs from the central airways'
       : grouped === 'Organs'
         ? 'Separate intact organs in 3D'

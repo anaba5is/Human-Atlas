@@ -107,3 +107,7 @@ The 32 paired axial thoracic CT slices in `public/ct/` (`soft-00.webp` to `soft-
 
 - Source archive: https://github.com/Slicer/SlicerTestingData/releases/download/SHA256/4507b664690840abb6cb9af2d919377ffc4ef75b167cb6fd0f747befdb12e38e
 - Adaptations: generated reproducibly via `scripts/build-thorax-ct.py`; scanner table masked, cropped to an isotropic 5:4 thoracic field (`320x256` grayscale WebP), windowed for mediastinal soft tissue (`WL=40, WW=400`) and lung parenchyma (`WL=-600, WW=1500`), and linearly registered from T1 through T12 to the Male BodyParts3D thoracic ribcage, sternum, and vertebral bounds for educational cross-sectional orientation. The CT scan is a separate reference specimen from BodyParts3D and is not a clinical diagnostic tool.
+
+## Female deep back muscle groups
+
+The left and right surfaces are derived from labels 86 and 87 in female case s1159 of [TotalSegmentator CT Lite](https://huggingface.co/datasets/YongchengYAO/TotalSegmentator-CT-Lite), combined by YongchengYAO from [TotalSegmentator](https://zenodo.org/records/10047292) by Jakob Wasserthal and collaborators, University Hospital Basel, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The adaptation smooths and simplifies the masks, aligns them along spinal landmarks and adjusts for neighboring bones and skin. Each side is a composite label. Individual muscle boundaries and exact attachments are unavailable. The source CT images are not distributed.

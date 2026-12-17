@@ -409,6 +409,7 @@ function shade(items, w, h, samples) {
 }
 
 const framing = {
+  back: { yaw: 180, pitch: 0 },
   thorax: { yaw: 11, pitch: 3 },
   neck: { yaw: 12, pitch: 0 },
   stomach: { yaw: 14, pitch: 7 },

@@ -54,9 +54,10 @@ import {
   type SystemId,
   type View,
   edition,
+  nativeExclusions,
 } from './anatomy';
 
-import { displayName, getRegions, prepareAtlas } from './discovery';
+import { displayName, getRegions, prepareAtlas, nativeCatalog } from './discovery';
 import { EXPLORE_END } from './explosion-layout';
 import { Inventory, SeparationDock, type PartFilter, filterParts, emptyFilter } from './Inventory';
 import { Close, IconButton, Modal, ViewCube } from './controls';
@@ -86,7 +87,7 @@ import AnatomyScene from './scene';
 import { Compare, parseComparePreset, type ComparePresetId } from './Compare';
 import { boneSource, boneRegions } from './osteology';
 import { cubeRotation } from './scene-math';
-import { THORAX_LAYERS, thoraxLayerElements } from './thorax-layers';
+import { thoraxLayers, thoraxLayerElements } from './thorax-layers';
 import { ThoraxCT } from './ThoraxCT';
 
 const urlParams = new URLSearchParams(location.search);
@@ -234,6 +235,7 @@ export default function Home() {
   );
   const suppressed = useMemo(() => {
     if (run) return [];
+    if (presetId === 'native' && atlas && !bones) return [...hidden,...nativeExclusions(atlas)];
     if (scene.regionLayout === 'lungs' && scene.only && scene.lungLayer !== 'Both') {
       const excluded = scene.only.filter((id) =>
         scene.lungLayer === 'Branches'
@@ -246,12 +248,13 @@ export default function Home() {
       const extras: string[] = [];
       if (scene.visible.includes('muscular') && scene.visible.includes('donor-muscle'))
         extras.push('VHF0009', 'VHF0047');
-      if (!inventory && scene.visible.includes('borrowed')) extras.push('HRAF0452');
+      if (!inventory && scene.visible.includes('skeletal')) extras.push('HRAF0452');
       return [...hidden, ...extras.filter((id) => !scene.selected.includes(id))];
     }
     return hidden;
   }, [
     hidden,
+    presetId, atlas, bones,
     scene.visible,
     scene.selected,
     scene.only,
@@ -292,7 +295,11 @@ export default function Home() {
   const valid = useMemo(() => !unit || !atlas || verifiedScene(unit, atlas), [unit, atlas]);
   const issue =
     error || (!valid ? 'This practical does not match the loaded reference. Please return to Explore.' : '');
-  const compatiblePins = pins[sex].filter((c) => c.id.startsWith('BH:') === bones);
+  const catalog = useMemo(()=> atlas && presetId==='native' && !bones && !run ? nativeCatalog(atlas) : atlas,[atlas,presetId,bones,run]);
+  const compatiblePins = useMemo(()=>{
+    const available=new Set(catalog?.parts.map(p=>p.id));
+    return pins[sex].filter(c=>c.elements.length && c.elements.every(id=>available.has(id)));
+  },[pins,sex,catalog]);
   const pinned =
     !!chosen && pins[sex].some((x) => x.id === chosen.id && x.elements.join() === chosen.elements.join());
 
@@ -597,15 +604,15 @@ export default function Home() {
     choose(group.concept, scene.isolate);
   };
   useEffect(() => {
-    if (!atlas || run) return;
-    return registerAtlasTools(atlas, (c) => choose(c));
-  }, [atlas, !!run, room, scene.only]);
+    if (!catalog || run) return;
+    return registerAtlasTools(catalog, (c) => choose(c));
+  }, [catalog, !!run, room, scene.only]);
 
   const applyLayers = (ids: SystemId[], preset: string) => {
     setChosen(null);
     setRegionId(undefined);
     setThoraxDepth(undefined);
-    setHidden(preset === 'native' ? (atlas?.parts.filter((p) => p.fittedSource).map((p) => p.id) ?? []) : []);
+    setHidden([]);
     setPresetId(preset);
     setScene((s) => ({
       ...s,
@@ -689,7 +696,7 @@ export default function Home() {
     setPresetId('region');
     setScene((s) => ({
       ...initial(sex),
-      view: 'front',
+      view: r.id === 'back' ? 'back' : 'front',
       angle: bones
         ? (
             { 'left-hand': 41, 'right-hand': -45, 'left-foot': 82, 'right-foot': -85 } as Record<
@@ -707,7 +714,7 @@ export default function Home() {
             grabScope: s.grabScope,
           }
         : {}),
-      regionLayout: r.id === 'lungs' || r.id === 'stomach' || r.id === 'abdomen' ? r.id : undefined,
+      regionLayout: r.id === 'lungs' || r.id === 'stomach' || r.id === 'abdomen' || r.id === 'back' ? r.id : undefined,
       lungLayer: r.id === 'lungs' && sex === 'male' ? 'Surfaces' : 'Both',
       only: r.elements,
       focus: r.focus,
@@ -715,7 +722,7 @@ export default function Home() {
     }));
   };
   const setThoraxLayer = (depth?: number) => {
-    if (!atlas || bones || sex !== 'male' || regionId !== 'thorax') return;
+    if (!atlas || bones || regionId !== 'thorax') return;
     setChosen(null);
     setHidden([]);
     if (depth === undefined) {
@@ -723,6 +730,7 @@ export default function Home() {
       setThoraxDepth(undefined);
       setScene((s) => ({
         ...s,
+        ...clearMoves,
         only: thoraxRegion?.elements ?? s.only,
         selected: [],
         isolate: false,
@@ -730,11 +738,12 @@ export default function Home() {
       }));
       return;
     }
-    const clamped = Math.max(0, Math.min(THORAX_LAYERS.length - 1, Math.round(depth)));
+    const clamped = Math.max(0, Math.min(thoraxLayers(sex).length - 1, Math.round(depth)));
     const nextElements = thoraxLayerElements(atlas, clamped);
     setThoraxDepth(clamped);
     setScene((s) => ({
       ...s,
+      ...clearMoves,
       only: nextElements,
       selected: [],
       isolate: false,
@@ -1562,9 +1571,9 @@ export default function Home() {
           }}
         />
       )}
-      {overlay === 'search' && atlas && (
+      {overlay === 'search' && catalog && (
         <SearchDialog
-          atlas={atlas}
+          atlas={catalog}
 
           pins={compatiblePins}
           onSelect={choose}
@@ -1643,7 +1652,7 @@ export default function Home() {
           {body === 'female' && !bones && (
             <p>
               {
-                'The fitted view adds male-derived bones and leg muscles from a second female donor. Use Native only to hide both. Surface opacity changes how much of the body outline you see.'
+                'The composite includes registered female CT bones, cartilage, deep back and leg muscles. Native only shows the original HRA structures. Surface opacity changes how much of the body outline you see.'
               }
             </p>
           )}

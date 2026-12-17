@@ -37,7 +37,7 @@ export const EDITIONS:Edition[] = [
   suggestions:['heart','lungs','liver','stomach','spleen','pancreas','urinary bladder','trachea'],
   hidden:['reproductive']},
  {sex:'female',label:'Female',caption:'ADULT HUMAN · FEMALE',manifest:'./models/atlas-female.json',dataset:'Human Reference Atlas female v1.10',
-  summary:'964 native structures from the Human Reference Atlas. The composite adds fitted bones, lower-limb muscles, five CT-derived organ meshes and a reference diaphragm.',
+  summary:'964 native structures from the Human Reference Atlas. The composite adds fitted bones, lower-limb muscles, two deep back groups, five CT-derived organ meshes and a reference diaphragm.',
   limits:'The native model has partial skeletal and muscular coverage. Supplementary bones and leg muscles are aligned to this reference for spatial orientation. Choose Native only to hide both sets. Upper-limb muscles and some organs are absent. Pregnancy is a separate optional layer.',
   credit:'3D Reference Organ Set for Female v1.10 by Kristen Browne and Heidi Schlehlein, HuBMAP Human Reference Atlas, built on the Visible Human Dataset of the U.S. National Library of Medicine. Its leg muscles come from the Visible Human Female lower-extremity set of Andreassen and colleagues. Both are licensed under CC Attribution 4.0 International.',
   licence:'https://creativecommons.org/licenses/by/4.0/',
@@ -61,7 +61,7 @@ export type MoveHistoryEntry = {
 };
 export interface ClipPlane {axis:ClipAxis;position:number;flip?:boolean}
 export interface SceneState {
- regionLayout?: 'lungs'|'stomach'|'abdomen';
+ regionLayout?: 'lungs'|'stomach'|'abdomen'|'back';
  lungLayer?: 'Surfaces'|'Branches'|'Both';
  spreadBy?: 'system'|'part';
  grabScope?: GrabScope;
@@ -357,6 +357,7 @@ export const EXPLANATIONS:Record<string,string> = {
  'sternum':'The flat bone at the front of the chest. Its manubrium, body, and xiphoid process anchor the clavicles and the costal cartilages of the ribs.',
  'vertebral column':'The stack of vertebrae running from the neck to the pelvis. It carries the weight of the trunk, allows the spine to bend, and encloses the spinal cord.',
  'omentum':'A fold of peritoneum hanging from the stomach over the abdominal organs. It stores fat and helps wall off infection and injury.',
+ 'deep back muscles':'Rotate to a posterior view and trace the muscle masses beside the spine. The CT labels combine several muscles on each side, so individual attachments cannot be identified here.',
  'thyroid cartilage':'The largest cartilage of the larynx. Its two plates meet at the front of the neck and support the vocal folds behind them.',
 };
 /** Where a reference body's coverage or anatomy differs, say so in its own terms. */
@@ -366,7 +367,7 @@ const SYSTEM_NOTES:Record<Sex,Partial<Record<SystemId,string>>> = {
   reproductive:'The female reproductive structures represented here produce and carry oocytes, support fertilization and implantation, and produce sex hormones.',
   skeletal:'Bones form the supporting framework of the body. This female reference combines native Human Reference Atlas vertebrae, sternum, pelvis, and lower-limb bones with registered Visible Human Female CT bones from BoneHub and female costal cartilages.',
   connective:'Cartilage, ligaments, and other connective tissues support, connect, and separate structures. In this female reference they include the intervertebral disks and the soft tissue of the knee.',
-  muscular:'Skeletal muscles generate movement by pulling on their attachments. This female reference models the muscles of the eye and knee rather than the complete musculature.',
+  muscular:'Skeletal muscles generate movement by pulling on their attachments. The female reference combines eye and knee muscles with registered lower-limb and deep back muscles. The upper limb remains incomplete.',
   integumentary:'The body surface provides an outer anatomical reference. In this female reference it also carries the breast and mammary gland.',
  },
 };
@@ -403,7 +404,7 @@ const PROVENANCE_ORDER: ProvenanceTier[] = ['native', 'mirrored', 'registered', 
 const PROVENANCE_META: Record<ProvenanceTier, { label: string; detail: string }> = {
  native: { label: 'Native', detail: 'Same specimen as reference body' },
  mirrored: { label: 'Mirrored', detail: 'Source-published mirror of contralateral mesh' },
- registered: { label: 'Registered', detail: 'Different same-sex donor aligned to this body' },
+ registered: { label: 'Registered', detail: 'Additional anatomy aligned to this reference' },
  approximate: { label: 'Approximate', detail: 'Cross-sex donor or landmark alignment' },
 };
 
@@ -434,4 +435,8 @@ export function provenanceLabel(
   label: `Mixed (${tiers.join(', ')})`,
   detail: 'Combines multiple provenance tiers across included parts',
  };
+}
+
+export function nativeExclusions(atlas: Atlas): string[] {
+ return atlas.parts.filter(p => provenanceOf(atlas.sex,p.id) !== 'native').map(p => p.id);
 }

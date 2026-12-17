@@ -10,16 +10,16 @@ This audit measures the shipped geometry. It finds coverage gaps, mixed sources 
 | --- | --- | ---: | ---: |
 | native | Same specimen as the reference body | 1,993 | 964 |
 | mirrored | Source-published mirror of the contralateral mesh | 241 | 0 |
-| registered | Different same-sex specimen aligned onto this body | 111 | 189 |
+| registered | Additional geometry aligned to this reference | 111 | 191 |
 | approximate | Cross-sex donor or landmark-only alignment | 0 | 1 |
 
-Native geometry carries 81.2% of male triangles and 80.1% of female triangles.
+Native geometry carries 81.2% of male triangles and 79.3% of female triangles.
 
-Male lymphatic meshes: 18. Female muscular meshes: 17, of which most are registered or approximate donors.
+Male lymphatic meshes: 18. Female muscular meshes: 19. Separate female lower-limb donor meshes: 76.
 
 ## Coverage
 
-`mesh` means a dedicated named mesh exists. `grouped` means the name exists only as a concept that groups other meshes; for the male lung and lobes those meshes are bronchial and vascular branches, because BodyParts3D 4.0 ships no lung parenchyma. `missing` means no part or concept name matched. Tiers other than native or mirrored are shown in brackets.
+`mesh` means a dedicated named mesh exists. `grouped` means the name exists only as a concept that groups other meshes; male lung views combine the original branches with fitted HuBMAP surfaces. `missing` means no part or concept name matched. Tiers other than native or mirrored are shown in brackets.
 
 ### Thorax: wall
 
@@ -133,8 +133,8 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 
 | Check | Male | Female |
 | --- | ---: | ---: |
-| Meshes | 2,345 | 1,154 |
-| Closed, manifold surfaces | 2,075 | 663 |
+| Meshes | 2,345 | 1,156 |
+| Closed, manifold surfaces | 2,075 | 665 |
 | Meshes with holes (boundary edges) | 31 | 465 |
 | Meshes with non-manifold edges | 242 | 46 |
 | Meshes with inconsistent face winding | 0 | 4 |
@@ -145,7 +145,7 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 
 Detached fragments include structures that are legitimately multi-part, such as intercostal muscles in separate spaces. Holes and non-manifold edges are the actionable defects; holes in the HuBMAP lung segments are walls stored once and shared with a neighbor.
 
-Triangle budget: male 2,433,505 of 6,681,030 source triangles (63.6% removed); female 2,882,530 of 7,786,935 (63.0% removed). The male source is already BodyParts3D's 99% reduction set.
+Triangle budget: male 2,433,505 of 6,681,030 source triangles (63.6% removed); female 2,910,530 of 7,786,935 (62.6% removed). The male source is already BodyParts3D's 99% reduction set.
 
 ### Male: largest topology defects
 

@@ -1845,17 +1845,17 @@
   "female": {
    "file": "atlas-female.json",
    "source": "https://lod.humanatlas.io/ref-organ/united-female/v1.10",
-   "parts": 1154,
-   "triangles": 2882530,
+   "parts": 1156,
+   "triangles": 2910530,
    "sourceTriangles": 7786935,
    "provenance": {
     "native": 964,
-    "registered": 189,
+    "registered": 191,
     "approximate": 1
    },
    "provenanceTriangles": {
     "native": 2307566,
-    "registered": 559890,
+    "registered": 587890,
     "approximate": 15074
    },
    "systems": {
@@ -1863,7 +1863,7 @@
     "sensory": 46,
     "nervous": 33,
     "brain": 283,
-    "muscular": 17,
+    "muscular": 19,
     "pregnancy": 8,
     "reproductive": 38,
     "digestive": 86,
@@ -2697,8 +2697,8 @@
     }
    ],
    "geometry": {
-    "parts": 1154,
-    "closed": 663,
+    "parts": 1156,
+    "closed": 665,
     "open": 465,
     "nonManifold": 46,
     "inconsistentWinding": 4,
