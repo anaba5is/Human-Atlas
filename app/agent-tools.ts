@@ -1,3 +1,4 @@
+import { commonGroups } from './common-names.ts';
 import { displayName, searchAtlas, prepareAtlas } from './discovery.ts';
 import type { Atlas, Concept } from './anatomy';
 type Tool = {
@@ -49,7 +50,7 @@ export function atlasTools(source: Atlas, inspect: (concept: Concept) => void): 
       execute(input) {
         const data = record(input);
         if (typeof data.id !== 'string') throw new Error('An atlas identifier is required.');
-        const concept = atlas.concepts.find((c) => c.id === data.id);
+        const concept = [...atlas.concepts, ...commonGroups(atlas)].find((c) => c.id === data.id);
         if (!concept) throw new Error('That structure is not present in this atlas.');
         inspect(concept);
         return {

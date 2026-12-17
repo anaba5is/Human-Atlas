@@ -1,3 +1,4 @@
+import { familiar } from './common-names';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Link2, Mars, RotateCcw, Unlink2, Venus, X } from 'lucide-react';
 import { DEFAULT_VISIBLE, type Atlas, type Part, type SceneState, type View, systemName } from './anatomy';
@@ -350,7 +351,7 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
               <div className="compare-chip-body">
                 <div className="compare-chip-head">
                   <strong>{displayName(maleSelectedPart.name, 'en')}</strong>
-                  <span>{systemName(maleSelectedPart.system)}</span>
+                  <span>{familiar(maleSelectedPart.name).label ?? systemName(maleSelectedPart.system)}</span>
                 </div>
                 {maleCard?.summary && <p>{maleCard.summary}</p>}
               </div>
@@ -421,7 +422,7 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
               <div className="compare-chip-body">
                 <div className="compare-chip-head">
                   <strong>{displayName(femaleSelectedPart.name, 'en')}</strong>
-                  <span>{systemName(femaleSelectedPart.system)}</span>
+                  <span>{familiar(femaleSelectedPart.name).label ?? systemName(femaleSelectedPart.system)}</span>
                 </div>
                 {femaleCard?.summary && <p>{femaleCard.summary}</p>}
               </div>

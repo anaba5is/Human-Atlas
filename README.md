@@ -18,6 +18,10 @@ An interactive browser-based 3D human anatomy explorer paired with a structured 
 
 - **Instant search & female CT osteology:** Search (`/` or `Cmd/Ctrl + K`) by English name, clinical abbreviation, or FMA ID, and switch to the separate 143-segment female CT skeleton view.
 
+## Finding structures by familiar names
+
+Press **/** and try **hamstrings**, **left quad**, **calves**, **kneecap**, or **windpipe**. Muscle groups appear when all their members are available in the chosen reference. Select a group to inspect its members. Individual structure descriptions show familiar terms or group membership below the anatomical name.
+
 ## Exploring the thorax and back
 
 Open **Regions → Thorax** and use **Start**, **Deeper** and **Back** to move between layers. The female reference has four stages beginning at the rib cage. The male reference has seven, including separate parietal and derived visceral pleural layers. **Deep back and spine** opens from behind. The female CT segmentation groups the muscles on each side.

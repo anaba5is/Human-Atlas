@@ -1,3 +1,4 @@
+import { commonGroups, familiar, groupTerms } from './common-names.ts';
 import { nativeExclusions, type Atlas, type Concept, type Part } from './anatomy.ts';
 import { fittedBounds } from './female-fit.ts';
 
@@ -108,7 +109,7 @@ export function prepareAtlas(atlas: Atlas): Atlas {
       if (/^hepatovenous segment /i.test(p.name)) return { ...p, system: 'digestive' };
       if (cerebral.has(p.id)) return { ...p, system: 'nervous' };
       if (/papillary muscle of (left|right) ventricle$/i.test(p.name)) return { ...p, system: 'cardiac' };
-      if (/levator scapulae$/i.test(p.name)) return { ...p, system: 'muscular' };
+      if (/(levator scapulae|subscapularis)$/i.test(p.name)) return { ...p, system: 'muscular' };
       if (/(fibularis (longus|brevis|tertius)|tibialis (anterior|posterior))$/i.test(p.name))
         return { ...p, system: 'muscular' };
       if (/iliotibial tract$/i.test(p.name)) return { ...p, system: 'connective' };
@@ -261,9 +262,7 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
     : pick(...malePelvis);
   const parts = new Map(atlas.parts.map((p) => [p.id, p]));
   const bone = (id: string) => parts.get(id)?.system === 'skeletal';
-  const arm = female
-    ? pick('BH:arm-right')
-    : pick('FMA7185').filter(bone);
+  const arm = female ? pick('BH:arm-right') : pick('FMA7185').filter(bone);
   const leg = female ? pick('HRA:lower_limb_R', 'BH:foot-right') : pick('FMA7187').filter(bone);
   return [
     {
@@ -327,11 +326,19 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
     {
       id: 'back',
       title: 'Deep back and spine',
-      description: female ? 'Paired CT muscle groups alongside the spine. Individual muscles are not segmented.' : 'Inspect the long muscles on each side of the spine.',
-      elements: pick(...atlas.parts.filter(p =>
-        (p.system === 'skeletal' && /vertebra|^sacrum$/i.test(p.name) && !/disk|disc/i.test(p.name)) ||
-        p.id.startsWith('FIT:deep-back-') || /iliocostalis|longissimus|spinalis thoracis/i.test(p.name)
-      ).map(p=>p.id)),
+      description: female
+        ? 'Paired CT muscle groups alongside the spine. Individual muscles are not segmented.'
+        : 'Inspect the long muscles on each side of the spine.',
+      elements: pick(
+        ...atlas.parts
+          .filter(
+            (p) =>
+              (p.system === 'skeletal' && /vertebra|^sacrum$/i.test(p.name) && !/disk|disc/i.test(p.name)) ||
+              p.id.startsWith('FIT:deep-back-') ||
+              /iliocostalis|longissimus|spinalis thoracis/i.test(p.name),
+          )
+          .map((p) => p.id),
+      ),
     },
     {
       id: 'upper-limb',
@@ -498,7 +505,7 @@ const synonyms = new Map<string, string[]>(
     'cervical vertebra 1': ['atlas', 'first cervical vertebra'],
     'cervical vertebra 2': ['axis', 'second cervical vertebra'],
     lungs: ['lung'],
-    'deep back muscles': ['paraspinal muscles','autochthonous back muscles','intrinsic back muscles'],
+    'deep back muscles': ['paraspinal muscles', 'autochthonous back muscles', 'intrinsic back muscles'],
     'thyroid gland': ['thyroid'],
     'adrenal glands': ['adrenals', 'suprarenal glands', 'adrenal gland'],
     'iliotibial tract': ['IT band', 'iliotibial band'],
@@ -620,10 +627,18 @@ const indexes = new WeakMap<Atlas, Entry[]>();
 function indexFor(atlas: Atlas): Entry[] {
   let entries = indexes.get(atlas);
   if (!entries) {
-    entries = atlas.concepts.map((concept) => {
+    entries = [...atlas.concepts, ...commonGroups(atlas)].map((concept) => {
       const label = normalize(englishName(concept.name));
       const name = concept.name.toLowerCase().trim();
-      const terms = [label, name, displayName(name), ...aliases(label)].filter(Boolean).map(normalize);
+      const terms = [
+        label,
+        name,
+        displayName(name),
+        ...aliases(label),
+        ...(concept.id.startsWith('GROUP:') ? groupTerms(concept.id) : familiar(concept.name).aliases),
+      ]
+        .filter(Boolean)
+        .map(normalize);
       return { concept, id: normalize(concept.id), label, terms: [...new Set(terms)] };
     });
     indexes.set(atlas, entries);
@@ -697,6 +712,7 @@ export function searchAtlas(raw: Atlas, query: string, language: 'en' = 'en', li
   found.sort(
     (a, b) =>
       a.score - b.score ||
+      Number(b.entry.concept.id.startsWith('GROUP:')) - Number(a.entry.concept.id.startsWith('GROUP:')) ||
       (a.score === 0
         ? Number(normalize(displayName(b.entry.concept.name, language)) === q) -
           Number(normalize(displayName(a.entry.concept.name, language)) === q)
@@ -710,16 +726,17 @@ export function searchAtlas(raw: Atlas, query: string, language: 'en' = 'en', li
     .map((match) => match.entry.concept);
 }
 
-
 // Filter after preparing source relationships so grouped search results cannot
 // silently reintroduce fitted or mirrored members in Native only mode.
 export function nativeCatalog(atlas: Atlas): Atlas {
   const excluded = new Set(nativeExclusions(atlas));
   const result = {
     ...atlas,
-    parts: atlas.parts.filter(p=>!excluded.has(p.id)),
-    concepts: atlas.concepts.map(c=>({...c,elements:c.elements.filter(id=>!excluded.has(id))})).filter(c=>c.elements.length),
+    parts: atlas.parts.filter((p) => !excluded.has(p.id)),
+    concepts: atlas.concepts
+      .map((c) => ({ ...c, elements: c.elements.filter((id) => !excluded.has(id)) }))
+      .filter((c) => c.elements.length),
   };
-  prepared.set(result,result);
+  prepared.set(result, result);
   return result;
 }

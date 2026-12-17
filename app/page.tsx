@@ -562,6 +562,7 @@ export default function Home() {
       moveParts: false,
       only: outside ? undefined : s.only,
       regionLayout: outside ? undefined : s.regionLayout,
+      ...(c.id.startsWith('GROUP:') ? {view: /^GROUP:(quads|pecs|biceps|delts)/.test(c.id) ? 'front' as const : 'back' as const, angle: undefined} : {}),
       selected: c.elements,
       isolate,
       focus: undefined,

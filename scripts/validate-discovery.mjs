@@ -144,7 +144,46 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
       part.name + ' group contains a missing mesh',
     );
   }
+  for (const [query, count] of [
+    ['hamstrings', 8],
+    ['left hamstring', 4],
+    ['right hamstrings', 4],
+    ['quads', 8],
+    ['glutes', 6],
+    ['calves', 6],
+  ]) {
+    const group = find(query);
+    assert.ok(group.id.startsWith('GROUP:'), query);
+    assert.equal(new Set(group.elements).size, count, query);
+    assert.ok(group.elements.every((id) => parts.has(id)));
+    if (query.startsWith('left')) assert.ok(partNames(group).every((n) => /left/i.test(n)));
+    if (query.startsWith('right')) assert.ok(partNames(group).every((n) => /right/i.test(n)));
+  }
+  if (!female) {
+    for (const [query, count] of [
+      ['rotator cuff', 8],
+      ['biceps', 4],
+      ['triceps', 6],
+      ['pecs', 6],
+      ['delts', 6],
+      ['traps', 6],
+    ])
+      assert.equal(find(query).elements.length, count, query);
+  }
+  for (const [term, formal] of [
+    ['windpipe', 'trachea'],
+    ['kneecap', 'patella'],
+    ['shoulder blade', 'scapula'],
+    ['food pipe', 'esophagus'],
+    ['collarbone', 'clavicle'],
+  ])
+    assert.ok(find(term).name.toLowerCase().includes(formal), term);
+  assert.deepEqual(
+    searchAtlas(atlas, 'hamstrings', 'en', 3).map((c) => c.id),
+    ['GROUP:hamstrings', 'GROUP:hamstrings:left', 'GROUP:hamstrings:right'],
+  );
   const native = nativeCatalog(atlas);
+  if (female) assert.equal(searchAtlas(native, 'hamstrings').length, 0);
   assert.equal(native.parts.length, female ? 964 : 1993);
   const allowed = new Set(native.parts.map((p) => p.id));
   for (const c of native.concepts) assert.ok(c.elements.length && c.elements.every((id) => allowed.has(id)));

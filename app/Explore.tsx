@@ -1,3 +1,4 @@
+import { familiar, groupDescription } from './common-names';
 import { held } from './dissection';
 import { boneNote } from './bone-notes';
 import { medicalCard } from './medical-notes';
@@ -401,7 +402,7 @@ export function SearchDialog({
         <input
           type="search"
           data-autofocus
-          placeholder={'Search anatomy, abbreviations or IDs'}
+          placeholder={'Try hamstrings, kneecap or ACL'}
           value={query}
           aria-label={'Search named anatomical structures'}
           autoComplete="off"
@@ -458,7 +459,7 @@ export function SearchDialog({
           >
             <span>
               {displayName(c.name)}
-              <small>{c.id}</small>
+              <small>{c.id.startsWith('GROUP:') ? 'Muscle group' : [familiar(c.name).label,c.id].filter(Boolean).join(' · ')}</small>
             </span>
             <span>
               {c.elements.length} {c.elements.length === 1 ? 'piece' : 'pieces'}
@@ -540,9 +541,11 @@ export function Details({
   const mixed = sources.size > 1;
   const donorName = actual;
   const note = isBoneHub ? boneNote(concept.name) : undefined;
-  const card = medicalCard(concept.name);
+  const groupText = groupDescription(concept.id);
+  const common = familiar(concept.name).label;
+  const card = groupText ? undefined : medicalCard(concept.name);
   const description =
-    note?.text ??
+    groupText ?? note?.text ??
     (described(concept.name) || syss.size === 1 ? explanation(concept.name, id, atlas.sex) : '');
   return (
     <aside key={concept.id} className="details panel reader" aria-label={'Selected structure'}>
@@ -559,6 +562,7 @@ export function Details({
       </div>
       <div className="reader-scroll">
         <h2>{displayName(concept.name)}</h2>
+        {common && <div className="common-name">{common}</div>}
         {donor && (
           <div className="organ-origin">
             <strong>
@@ -607,7 +611,7 @@ export function Details({
           </>
         ) : (
           <>
-            {description && !note && !described(concept.name) && (
+            {description && !groupText && !note && !described(concept.name) && (
               <span className="category">Reference note</span>
             )}
             {description && <p>{description}</p>}
@@ -621,7 +625,7 @@ export function Details({
         )}
         <dl className="meta-grid">
           <dt>{'Atlas reference'}</dt>
-          <dd dir="ltr">{concept.id}</dd>
+          <dd dir="ltr">{groupText ? 'Muscle group' : concept.id}</dd>
           <dt>{'Source'}</dt>
           <dd>{actual}</dd>
           <dt>{'Provenance'}</dt>
@@ -645,7 +649,7 @@ export function Details({
           </dd>
         </dl>
         {parts.length > 1 && (
-          <details className="members">
+          <details className="members" open={groupText ? true : undefined}>
             <summary>
               {'Included structures'} ({parts.length}) <ChevronDown />
             </summary>

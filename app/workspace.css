@@ -1582,3 +1582,11 @@
     inset-inline-start: var(--gap);
   }
 }
+
+.reader-scroll .common-name {
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.4;
+  color: var(--teal);
+  margin: 4px 0 14px;
+}
