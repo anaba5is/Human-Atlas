@@ -38,6 +38,7 @@ import {
   provenanceLabel,
 } from './anatomy';
 import { displayName, searchAtlas } from './discovery';
+import { findNeighbors, neighborPartId } from './neighbors';
 
 import { Close, IconButton, Modal, SystemGlyph } from './controls';
 import { boneSource } from './osteology';
@@ -588,6 +589,23 @@ export function Details({
     const lookup = new Map(atlas.parts.map((p) => [p.id, p]));
     return concept.elements.map((id) => lookup.get(id)!).filter(Boolean);
   }, [concept, atlas]);
+  const visiblePartIds = useMemo(() => {
+    const enabled = new Set(scene.visible);
+    const hiddenSet = new Set(scene.hidden ?? []);
+    const onlySet = scene.only?.length ? new Set(scene.only) : undefined;
+    const set = new Set<string>();
+    for (const p of atlas.parts) {
+      if (!enabled.has(p.system)) continue;
+      if (hiddenSet.has(p.id)) continue;
+      if (onlySet && !onlySet.has(p.id)) continue;
+      set.add(p.id);
+    }
+    return set;
+  }, [atlas, scene.visible, scene.hidden, scene.only]);
+  const neighbors = useMemo(
+    () => findNeighbors(atlas, concept, visiblePartIds, 6),
+    [atlas, concept, visiblePartIds],
+  );
   const hd = useSyncExternalStore(subscribeHdStatus, getHdStatus, getHdStatus);
   const first = parts[0];
   if (!first) return null;
@@ -699,6 +717,56 @@ export function Details({
             {note.url.includes('openstax') ? 'Read in OpenStax' : 'Specimen notes'}
             <ArrowUpRight />
           </a>
+        )}
+        {neighbors.length > 0 && (
+          <section
+            className="members"
+            aria-label="Spatial relations"
+            style={{ marginTop: 14, paddingTop: 10, borderTop: '1px solid var(--line)' }}
+          >
+            <div
+              style={{
+                fontSize: '11.5px',
+                fontWeight: 500,
+                color: 'var(--muted)',
+                marginBottom: 6,
+              }}
+            >
+              Spatial relations
+            </div>
+            {neighbors.map((n) => {
+              const targetId = neighborPartId(atlas, n, visiblePartIds);
+              return (
+                <button
+                  key={`${n.direction}-${n.concept.id}-${n.concept.name}`}
+                  type="button"
+                  onClick={() => targetId && onSelect(targetId)}
+                  style={{
+                    minHeight: 32,
+                    paddingBlock: 5,
+                    gap: 10,
+                    alignItems: 'center',
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 64,
+                      flexShrink: 0,
+                      fontSize: '11px',
+                      fontWeight: 500,
+                      color: 'var(--muted)',
+                    }}
+                  >
+                    {n.direction}
+                  </span>
+                  <span style={{ flex: 1, textAlign: 'start' }}>
+                    {displayName(n.concept.name)}
+                  </span>
+                  <ChevronRight style={{ flexShrink: 0, opacity: 0.45 }} />
+                </button>
+              );
+            })}
+          </section>
         )}
         <dl className="meta-grid">
           <dt>{'Atlas reference'}</dt>

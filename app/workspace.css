@@ -1449,6 +1449,9 @@
   border-radius: 7px;
   background: var(--fill);
 }
+.thorax-ct-levels.is-seven {
+  grid-template-columns: repeat(7, 1fr);
+}
 .thorax-ct-levels button {
   height: 22px;
   min-height: 22px;
@@ -1469,6 +1472,16 @@
   color: var(--teal);
   font-weight: 600;
   box-shadow: var(--shadow-float);
+}
+.thorax-ct-levels .thorax-ct-hop {
+  color: var(--teal);
+  background: var(--mint);
+  font-weight: 560;
+}
+.thorax-ct-levels .thorax-ct-hop:hover {
+  color: var(--teal);
+  background: var(--mint);
+  filter: brightness(0.96);
 }
 .thorax-ct-stage {
   position: relative;
