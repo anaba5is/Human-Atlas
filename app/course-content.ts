@@ -22,7 +22,7 @@ export const BLOCKS: CourseBlock[] = [
     summary:
       'Use the chest to distinguish a body cavity, an organ, its covering and the space between layers.',
     systems: ['Surface anatomy', 'Serous membranes', 'Respiratory'],
-    lessons: ['thoracic-map'],
+    lessons: ['thoracic-map', 'pericardium-pleural-spaces'],
     sections: [
       {
         title: 'Orient yourself before naming a structure',
@@ -397,7 +397,14 @@ export const BLOCKS: CourseBlock[] = [
     summary:
       'Follow the airway, cerebrospinal fluid and cranial nerves through the narrow passages of the head and neck.',
     systems: ['Airway', 'Cranial nerves', 'Central nervous system', 'Vision'],
-    lessons: ['larynx-neck', 'thyroid-neck', 'csf-pathways', 'cerebral-arteries', 'orbital-motility'],
+    lessons: [
+      'larynx-neck',
+      'thyroid-neck',
+      'csf-pathways',
+      'cerebral-arteries',
+      'orbital-motility',
+      'cranial-nerves-brainstem',
+    ],
     sections: [
       {
         title: 'Build a transverse map of the neck',

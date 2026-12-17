@@ -17,6 +17,8 @@ import {
   brachialPlexusNerves,
   lowerLimbNerves,
   inguinalAbdominalWall,
+  cranialNervesBrainstem,
+  pericardiumPleuralSpaces,
 } from './lessons/male-preclinical.ts';
 
 export type PracticalStep = {
@@ -1555,6 +1557,7 @@ const colonPractical: Practical = {
 
 export const PRACTICALS: Practical[] = [
   thoracicMap,
+  pericardiumPleuralSpaces,
   spinalColumn,
   cuffPractical,
   brachialPlexusNerves,
@@ -1582,4 +1585,5 @@ export const PRACTICALS: Practical[] = [
   csfPractical,
   cerebralArteries,
   orbitalPractical,
+  cranialNervesBrainstem,
 ];

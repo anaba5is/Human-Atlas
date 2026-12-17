@@ -4,6 +4,7 @@
 // branch and highlights an example of the ten acceptable minor calyces.
 export const reviewMap: Record<string, number[]> = {
   'thoracic-map': [2, 4, 3, 2, 5],
+  'pericardium-pleural-spaces': [1, 4, 5, 3, 4],
   'spinal-column': [2, 2, 5, 3, 1],
   'rotator-cuff': [3, 4, 5, 4, 4],
   'brachial-plexus-nerves': [1, 3, 2, 1, 3],
@@ -31,12 +32,15 @@ export const reviewMap: Record<string, number[]> = {
   'orbital-motility': [2, 3, 4, 5, 4],
   'larynx-neck': [3, 1, 2, 4, 5],
   'thyroid-neck': [1, 2, 3, 4, 4],
+  'cranial-nerves-brainstem': [2, 3, 5, 3, 4],
 };
 
 // Each prompt draws on the corresponding lab and its linked course reading.
 export const connections: Record<string, string> = {
   'thoracic-map':
     'In a right pneumothorax, trace a path from a rib to the lung surface and infer where air separates the two pleural layers.',
+  'pericardium-pleural-spaces':
+    'Compare the somatic pain-sensitive parietal pleura and costodiaphragmatic recess with the inelastic fibrous pericardium to explain both safe thoracentesis entry above a rib and acute cardiac tamponade.',
   'spinal-column':
     'On a scan showing loss of disc height, compare adjacent intervertebral foramina to explain how an exiting nerve can lose space.',
   'rotator-cuff':
@@ -91,4 +95,6 @@ export const connections: Record<string, string> = {
     'Trace the left recurrent laryngeal nerve from the aortic arch to the vocal folds to explain how a problem in the chest can cause hoarseness.',
   'thyroid-neck':
     'Follow the inferior thyroid artery behind the common carotid to the lower thyroid pole to explain why thyroidectomy puts both the recurrent laryngeal nerve and parathyroid glands at risk.',
+  'cranial-nerves-brainstem':
+    'Follow CN VII through the temporal bone and CN IX, X and XI through the jugular foramen to separate lower motor neuron Bell palsy from jugular foramen syndrome and hypoglossal tongue deviation.',
 };

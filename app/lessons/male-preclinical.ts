@@ -1215,3 +1215,335 @@ export const inguinalAbdominalWall: Practical = {
     reference('NCBI Bookshelf · Anatomy of the inguinal canal', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK470204/'),
   ],
 };
+
+// 9. Brainstem, skull base and cranial nerves (Z-Anatomy Cranial Nerves + BodyParts3D Male)
+const cnMidbrain = bp(1770, 1817);
+const cnPons = bp(1775, 1822);
+const cnMedulla = bp(1769, 1831);
+const cnBrainstem = [...cnMidbrain, ...cnPons, ...cnMedulla];
+const cnOpticOculomotor = bp(1819, 1772, 1344, 1372);
+const cnSkullBase = bp(3394, 3386, 3309);
+
+export const cranialNervesBrainstem: Practical = {
+  id: 'cranial-nerves-brainstem',
+  title: 'Brainstem, skull base and cranial nerves',
+  region: 'Head and neck',
+  minutes: 10,
+  sex: 'male',
+  summary:
+    'Trace cranial nerves from the midbrain, pons and medulla through skull base foramina and localize trigeminal, facial, jugular foramen and hypoglossal lesions.',
+  objectives: [
+    'Map cranial nerve exits from the midbrain (CN III), pons (CN V), pontomedullary junction (CN VI-VIII) and medulla (CN IX-XII).',
+    'Distinguish trigeminal sensory divisions (V1-V3) and lower versus upper motor neuron facial nerve (CN VII) weakness.',
+    'Localize jugular foramen syndrome (CN IX, X, XI) and hypoglossal palsy (CN XII) from skull base anatomy and cranial nerve exam findings.',
+  ],
+  steps: [
+    {
+      title: 'Orient the brainstem levels and optic-oculomotor exit',
+      text: 'Cranial nerves attach along a predictable vertical axis. The optic nerves (CN II) enter the cranial cavity through the optic canals of the sphenoid bone. Below the forebrain, the highlighted midbrain gives rise to CN III (oculomotor, emerging anteriorly in the interpeduncular fossa toward the superior orbital fissure) and CN IV (trochlear, the only cranial nerve exiting dorsally).',
+      cue: 'Trace the paired optic nerves above the sphenoid bone and follow the highlighted midbrain down to the pons and medulla.',
+      clinical:
+        'Uncal herniation or a posterior communicating artery aneurysm compresses CN III as it leaves the midbrain, producing a "down and out" eye with ptosis and a dilated, unreactive pupil.',
+      only: [...cnBrainstem, ...cnOpticOculomotor, ...bp(3394)],
+      highlight: cnMidbrain,
+      focus: [...cnBrainstem, ...cnOpticOculomotor],
+      angle: -25,
+    },
+    {
+      title: 'Trace the trigeminal nerve (CN V) across the pons and sphenoid',
+      text: 'The highlighted trigeminal nerve (CN V) emerges from the lateral aspect of the highlighted pons as a large sensory root and smaller motor root. After forming the trigeminal ganglion in Meckel cave, it divides across the sphenoid bone into ophthalmic (V1, superior orbital fissure), maxillary (V2, foramen rotundum) and mandibular (V3, foramen ovale, carrying motor fibers to the muscles of mastication along the mandible).',
+      cue: 'Follow the highlighted right trigeminal nerve forward from the lateral pons across the sphenoid bone toward the orbit, maxilla and mandible.',
+      clinical:
+        'Trigeminal neuralgia causes brief, electric-shock facial pain along V2 or V3, commonly from vascular compression at the pontine root entry zone. The corneal blink reflex relies on V1 (nasociliary branch) as its afferent limb and CN VII as its efferent limb.',
+      only: [...cnBrainstem, ...bp(3394, 3289), 'ZA:nerve-trigeminal-r'],
+      highlight: ['ZA:nerve-trigeminal-r', ...cnPons],
+      focus: [...cnPons, ...bp(3394), 'ZA:nerve-trigeminal-r'],
+      angle: -45,
+    },
+    {
+      title: 'Follow the facial nerve (CN VII) through the temporal bone',
+      text: 'Emerging at the pontomedullary junction between CN VI and CN VIII, the highlighted facial nerve (CN VII) enters the internal acoustic meatus of the highlighted temporal bone. Inside the facial canal it gives off the greater petrosal nerve (lacrimation), nerve to stapedius (sound dampening) and chorda tympani (anterior two-thirds tongue taste) before exiting the stylomastoid foramen to supply the muscles of facial expression.',
+      cue: 'Rotate laterally to trace the highlighted right facial nerve passing through the temporal bone and branching across the face.',
+      clinical:
+        'A lower motor neuron (LMN) facial nerve lesion such as Bell palsy paralyzes both the upper and lower ipsilateral face (inability to wrinkle the forehead or close the eye). An upper motor neuron (UMN) cortical stroke spares the forehead because the upper facial nucleus receives bilateral corticobulbar input.',
+      only: [...cnBrainstem, ...bp(3386, 3289), 'ZA:nerve-facial-r', 'ZA:nerve-trigeminal-r'],
+      highlight: ['ZA:nerve-facial-r', ...bp(3386)],
+      focus: [...cnPons, ...bp(3386), 'ZA:nerve-facial-r'],
+      angle: -70,
+    },
+    {
+      title: 'Map the jugular foramen nerves (CN IX, X and XI)',
+      text: 'Three cranial nerves emerge from the lateral aspect of the highlighted medulla and exit the skull together through the jugular foramen between the temporal and occipital bones: glossopharyngeal (CN IX, afferent gag reflex and posterior third tongue sensation), vagus (CN X, efferent gag reflex, soft palate elevation, laryngeal motor control and visceral parasympathetics) and spinal accessory (CN XI, sternocleidomastoid and trapezius).',
+      cue: 'Rotate posterolaterally to follow CN IX, X and XI descending from the medulla between the temporal and occipital bones.',
+      clinical:
+        'A glomus jugulare tumor or skull base fracture causing jugular foramen syndrome impairs CN IX, X and XI simultaneously: absent gag reflex, hoarseness, deviation of the uvula away from the side of the lesion (toward the intact palate), and ipsilateral shoulder droop with weak head rotation to the contralateral side.',
+      only: [
+        ...cnBrainstem,
+        ...bp(3309, 3386),
+        'ZA:nerve-glossopharyngeal-r',
+        'ZA:vagus-r',
+        'ZA:nerve-accessory-r',
+      ],
+      highlight: ['ZA:nerve-glossopharyngeal-r', 'ZA:nerve-accessory-r', ...cnMedulla],
+      focus: [...cnBrainstem, ...bp(3309, 3386)],
+      angle: -125,
+    },
+    {
+      title: 'Trace the hypoglossal nerve (CN XII) from the anterior medulla',
+      text: 'The highlighted hypoglossal nerve (CN XII) arises anteriorly from the preolivary sulcus of the medulla, exits the posterior cranial fossa through the hypoglossal canal of the highlighted occipital bone, and sweeps forward beneath the mandible to innervate all intrinsic and extrinsic muscles of the tongue except palatoglossus (CN X).',
+      cue: 'Follow the highlighted right hypoglossal nerve leaving the occipital bone and curving anteriorly beneath the mandible.',
+      clinical:
+        'Because genioglossus protrudes the tongue forward and slightly toward the opposite side, a lower motor neuron lesion of CN XII (as in medial medullary syndrome or carotid endarterectomy injury) causes the protruded tongue to deviate toward the side of the lesion with ipsilateral atrophy and fasciculations.',
+      only: [...cnBrainstem, ...bp(3309, 3289), 'ZA:nerve-hypoglossal-r', 'ZA:nerve-glossopharyngeal-r'],
+      highlight: ['ZA:nerve-hypoglossal-r', ...bp(3309)],
+      focus: [...cnMedulla, ...bp(3309, 3289), 'ZA:nerve-hypoglossal-r'],
+      angle: -50,
+    },
+  ],
+  questions: [
+    {
+      prompt:
+        'Select either half of the brainstem segment from whose lateral surface the trigeminal nerve (CN V) emerges and whose inferior border gives rise to CN VI, VII and VIII.',
+      only: [...cnBrainstem, ...cnOpticOculomotor, 'ZA:nerve-trigeminal-r'],
+      focus: cnBrainstem,
+      correctIds: cnPons,
+      answer: 'Pons',
+      angle: -25,
+      explanation:
+        'The pons sits between the midbrain and medulla; CN V emerges from its lateral aspect, while CN VI, VII and VIII exit along the pontomedullary junction.',
+    },
+    {
+      prompt:
+        'Select the skull base bone housing the internal acoustic meatus, facial canal and stylomastoid foramen traversed by the facial nerve (CN VII).',
+      only: [...cnBrainstem, ...cnSkullBase, 'ZA:nerve-facial-r'],
+      focus: [...cnBrainstem, ...cnSkullBase],
+      correctIds: bp(3386),
+      answer: 'Right temporal bone',
+      angle: -85,
+      explanation:
+        'The petrous part of the temporal bone encloses the internal acoustic meatus and facial canal; fractures of the temporal bone frequently injure CN VII and CN VIII.',
+    },
+    {
+      prompt:
+        'Select the posterior skull base bone that forms the posterior margin of the jugular foramen (CN IX, X, XI) and contains the hypoglossal canal (CN XII).',
+      only: [...cnBrainstem, ...cnSkullBase, 'ZA:nerve-hypoglossal-r', 'ZA:nerve-glossopharyngeal-r'],
+      focus: [...cnBrainstem, ...cnSkullBase],
+      correctIds: bp(3309),
+      answer: 'Occipital bone',
+      angle: -135,
+      explanation:
+        'The occipital bone borders the jugular foramen posteriorly and contains the paired hypoglossal canals flanking the foramen magnum for CN XII.',
+    },
+    choice(
+      'A 34-year-old woman wakes up unable to close her right eye, raise her right eyebrow or smile on the right side, with hyperacusis and lost taste on the anterior two-thirds of the right tongue. Touching the right cornea fails to elicit a right blink, though the left eye blinks normally. Which lesion best explains these findings?',
+      [...cnBrainstem, ...bp(3386, 3289), 'ZA:nerve-facial-r', 'ZA:nerve-trigeminal-r'],
+      -70,
+      [
+        'Right lower motor neuron facial nerve (CN VII) lesion proximal to the chorda tympani',
+        'Left upper motor neuron corticobulbar stroke sparing the forehead',
+        'Right ophthalmic trigeminal (CN V1) afferent lesion',
+        'Right hypoglossal nerve (CN XII) lesion in the hypoglossal canal',
+      ],
+      0,
+      'Paralysis of both upper and lower ipsilateral face identifies a lower motor neuron CN VII lesion (Bell palsy). Preserved consensual blinking of the left eye proves the right CN V1 afferent limb is intact, while hyperacusis and taste loss localize the injury inside the temporal bone proximal to the stapedius and chorda tympani branches.',
+      [...cnPons, ...bp(3386), 'ZA:nerve-facial-r'],
+    ),
+    choice(
+      'A 58-year-old man with a right skull base tumor develops hoarseness, an absent right gag reflex, uvular deviation to the left on phonation and right shoulder droop, while his protruded tongue remains strictly midline. Compression of which cranial nerves in the jugular foramen accounts for this syndrome?',
+      [
+        ...cnBrainstem,
+        ...bp(3309, 3386),
+        'ZA:nerve-glossopharyngeal-r',
+        'ZA:vagus-r',
+        'ZA:nerve-accessory-r',
+      ],
+      -125,
+      ['CN V, VII and VIII', 'CN IX, X and XI', 'CN X, XI and XII', 'CN III, IV and VI'],
+      1,
+      'The jugular foramen transmits CN IX (afferent gag), CN X (efferent gag, vocal folds, palate elevation so the uvula deviates away from the lesion) and CN XI (trapezius and sternocleidomastoid). CN XII exits separately through the hypoglossal canal, so tongue protrusion stays midline.',
+      [...cnBrainstem, ...bp(3309, 3386)],
+    ),
+  ],
+  sources: [
+    reference(
+      'Michigan Medicine · Cranial nerves and skull base',
+      michigan + 'sequence-7-neuroanatomy/cranial-nerves/cranial-nerves-written-learning-objectives',
+    ),
+    reference('Texas Tech · Cranial nerve summary table', texas + 'anatomytables/cranial_nerves.html'),
+    reference('NCBI Bookshelf · Neuroanatomy of the cranial nerves', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK534828/'),
+  ],
+};
+
+// 10. Pleural spaces, pericardium and cardiac septum (Z-Anatomy + Fitted Male Meshes + BodyParts3D)
+const thoraxSternum = bp(3290, 3178, 3153);
+const thoraxRightRibs = bp(3334, 3336, 3338, 3340, 3342, 3344, 3346, 3347, 3348, 3330);
+const thoraxDiaphragm = bp(3131);
+const thoraxChambers = bp(2422, 2423, 2424, 2425);
+const thoraxPleuraScene = [
+  'ZA:pleura',
+  'FIT:visceral-pleura-r',
+  'FIT:visceral-pleura-l',
+  ...thoraxSternum,
+  ...thoraxDiaphragm,
+];
+const thoraxVisceralScene = [
+  'FIT:visceral-pleura-r',
+  'FIT:visceral-pleura-l',
+  'FIT:fibrous-pericardium',
+  ...thoraxSternum,
+  ...thoraxDiaphragm,
+];
+const thoraxCostalScene = [
+  'FIT:visceral-pleura-r',
+  'ZA:intercostal-nerves-r',
+  'ZA:sympathetic-trunk-r',
+  ...thoraxRightRibs,
+  ...thoraxDiaphragm,
+];
+const thoraxPericardiumScene = [
+  'FIT:fibrous-pericardium',
+  'FIT:visceral-pleura-r',
+  'FIT:visceral-pleura-l',
+  ...thoraxDiaphragm,
+  ...thoraxSternum,
+  'ZA:vagus-r',
+];
+const thoraxSeptumScene = ['FIT:interventricular-septum', ...thoraxChambers];
+
+export const pericardiumPleuralSpaces: Practical = {
+  id: 'pericardium-pleural-spaces',
+  title: 'Pleural spaces, pericardium and cardiac septum',
+  region: 'Thorax',
+  minutes: 10,
+  sex: 'male',
+  summary:
+    'Separate parietal and visceral pleura for pneumothorax and thoracentesis mechanics, wrap the heart in its inelastic fibrous pericardium and inspect the interventricular septum.',
+  objectives: [
+    'Distinguish somatic pain-sensitive parietal pleura from visceral pleura and explain how air in the pleural cavity causes lung collapse.',
+    'Identify the safe thoracentesis needle path above the superior rib border into the costodiaphragmatic recess while avoiding the intercostal neurovascular bundle.',
+    'Relate the non-compliant fibrous pericardium to cardiac tamponade (Beck triad) and distinguish membranous from muscular ventricular septal defects.',
+  ],
+  steps: [
+    {
+      title: 'Separate parietal pleura from visceral pleura',
+      text: 'Each lung occupies a closed serous sac. The highlighted outer parietal pleura lines the ribs, diaphragm and mediastinum and receives somatic pain innervation from the intercostal and phrenic nerves. Inside it, the visceral pleura adheres tightly to the lung surface and dips into the fissures, receiving only autonomic innervation (insensitive to sharp pain). A thin serous film in the potential pleural space couples the lung to the chest wall.',
+      cue: 'Inspect the highlighted parietal pleura draping over both lungs and curving down toward the diaphragm.',
+      clinical:
+        'In a pneumothorax, air enters the potential pleural cavity between parietal and visceral pleura, breaking surface tension so the elastic lung recoils inward toward the hilum. A tension pneumothorax acts as a one-way valve that compresses the venae cavae and shifts the mediastinum to the contralateral side.',
+      only: thoraxPleuraScene,
+      highlight: ['ZA:pleura'],
+      angle: 15,
+    },
+    {
+      title: 'Expose the visceral pleura and costodiaphragmatic recess',
+      text: 'Removing the outer parietal sheet reveals the highlighted right and left visceral pleurae hugging each lung down to rib 6 midclavicularly, rib 8 midaxillarily and T10 posteriorly. Because the parietal pleura extends two rib levels lower (ribs 8, 10 and T12) over the diaphragm, a deep inferior gutter called the costodiaphragmatic recess remains unoccupied by lung during quiet breathing.',
+      cue: 'Compare the inferior margin of the highlighted visceral pleurae with the lower domes of the diaphragm below them.',
+      clinical:
+        'Pleural fluid collects dependently in the costodiaphragmatic recess, blunting the sharp costophrenic angle on an upright chest radiograph. Thoracentesis samples this recess along the midaxillary line (intercostal spaces 7-9) or midscapular line (spaces 8-10) without puncturing the lung or liver.',
+      only: thoraxVisceralScene,
+      highlight: ['FIT:visceral-pleura-r', 'FIT:visceral-pleura-l'],
+      angle: -20,
+    },
+    {
+      title: 'Avoid the intercostal neurovascular bundle during thoracentesis',
+      text: 'Between each pair of ribs, the intercostal vein, artery and highlighted intercostal nerve (ordered VAN from superior to inferior) run sheltered inside the costal groove along the inferior border of the upper rib, between the internal and innermost intercostal muscles. Posteriorly along the vertebral bodies, the sympathetic trunk gives off rami communicantes and thoracic splanchnic nerves.',
+      cue: 'Rotate laterally to trace the highlighted intercostal nerves running beneath each rib above the highlighted diaphragm.',
+      clinical:
+        'To avoid lacerating the intercostal VAN bundle during thoracentesis or chest tube insertion, advance the needle immediately superior to the upper border of the lower rib. Entering too low below the 9th intercostal space risks piercing the diaphragm and injuring the liver or spleen.',
+      only: thoraxCostalScene,
+      highlight: ['ZA:intercostal-nerves-r', ...thoraxDiaphragm],
+      focus: ['ZA:intercostal-nerves-r', ...thoraxRightRibs, ...thoraxDiaphragm],
+      angle: -65,
+    },
+    {
+      title: 'Enclose the heart in the inelastic fibrous pericardium',
+      text: 'Occupying the middle mediastinum between the two pleural sacs, the highlighted tough fibrous pericardium fuses inferiorly with the central tendon of the diaphragm and blends superiorly with the great vessel adventitia. Internally it is lined by the parietal layer of serous pericardium, which reflects onto the heart as epicardium (visceral serous pericardium), leaving the pericardial cavity between them. The phrenic nerves descend along its lateral flanks while the vagus nerves pass posteriorly behind the lung roots.',
+      cue: 'Inspect the highlighted fibrous pericardium nestled between the right and left visceral pleurae above the diaphragm.',
+      clinical:
+        'Because the fibrous pericardium is dense and non-compliant, rapid accumulation of blood or fluid in the pericardial cavity compresses all four chambers (cardiac tamponade), impairing diastolic filling and producing Beck triad: hypotension, distended neck veins (elevated JVP) and muffled heart sounds, along with pulsus paradoxus.',
+      only: thoraxPericardiumScene,
+      highlight: ['FIT:fibrous-pericardium'],
+      focus: ['FIT:fibrous-pericardium', ...thoraxSternum, ...thoraxDiaphragm],
+      angle: 15,
+    },
+    {
+      title: 'Inspect the interventricular septum between the ventricles',
+      text: 'Stripping away the pericardium and outer ventricular wall exposes the highlighted interventricular septum separating the right and left ventricular cavities. Its thick inferior muscular portion forms the bulk of the partition, while its thin superior membranous portion sits just below the aortic valve and houses the penetrating atrioventricular bundle (bundle of His) before it divides into right and left bundle branches.',
+      cue: 'Rotate slightly to see the highlighted interventricular septum wedged between the right and left ventricular cavities.',
+      clinical:
+        'Ventricular septal defect (VSD) is the most common congenital heart anomaly, occurring most often in the thin membranous septum and producing a harsh holosystolic murmur at the left lower sternal border. Left-to-right shunting increases pulmonary blood flow and, if uncorrected, can drive pulmonary hypertension and shunt reversal (Eisenmenger syndrome).',
+      only: thoraxSeptumScene,
+      highlight: ['FIT:interventricular-septum'],
+      focus: thoraxSeptumScene,
+      angle: -25,
+    },
+  ],
+  questions: [
+    {
+      prompt:
+        'Select the outer somatic pain-sensitive serous membrane lining the thoracic wall and diaphragm that forms the external boundary of the pleural cavity.',
+      only: thoraxPleuraScene,
+      focus: ['ZA:pleura', ...thoraxDiaphragm],
+      correctIds: ['ZA:pleura'],
+      answer: 'Parietal pleura',
+      angle: 15,
+      explanation:
+        'The parietal pleura lines the rib cage, diaphragm and mediastinum and receives somatic sensory fibers from the intercostal and phrenic nerves; sharp pleuritic chest pain originates from this layer.',
+    },
+    {
+      prompt:
+        'Select the tough, inelastic connective-tissue sac in the middle mediastinum whose inability to expand rapidly drives cardiac tamponade when pericardial fluid accumulates.',
+      only: ['FIT:fibrous-pericardium', 'FIT:visceral-pleura-r', 'FIT:visceral-pleura-l', ...thoraxDiaphragm],
+      focus: ['FIT:fibrous-pericardium'],
+      correctIds: ['FIT:fibrous-pericardium'],
+      answer: 'Fibrous pericardium',
+      angle: 10,
+      explanation:
+        'The fibrous pericardium fuses with the central tendon of the diaphragm and resists acute stretching, so rapid bleeding or effusion into the pericardial cavity compresses all cardiac chambers.',
+    },
+    {
+      prompt:
+        'With the right ventricular cast removed, select the muscular and membranous partition separating the two ventricles, whose thin superior membranous part is the most common site of a congenital VSD.',
+      only: ['FIT:interventricular-septum', ...bp(2422, 2424, 2425)],
+      focus: ['FIT:interventricular-septum', ...bp(2422, 2424, 2425)],
+      correctIds: ['FIT:interventricular-septum'],
+      answer: 'Interventricular septum',
+      angle: -25,
+      explanation:
+        'The interventricular septum divides the right and left ventricles; its thin superior membranous segment lies directly below the aortic valve and is the classic site of membranous VSDs.',
+    },
+    choice(
+      'A 64-year-old man with a large right pleural effusion undergoes ultrasound-guided thoracentesis at the 8th intercostal space in the midaxillary line to sample fluid from the costodiaphragmatic recess. Where should the needle be inserted to avoid injuring the intercostal neurovascular bundle?',
+      thoraxCostalScene,
+      -65,
+      [
+        'Immediately inferior to the lower border of the 8th rib',
+        'Immediately superior to the upper border of the 9th rib',
+        'Directly through the costal groove along the 8th rib',
+        'Below the 11th rib along the midaxillary line',
+      ],
+      1,
+      'The intercostal vein, artery and nerve (VAN) travel sheltered inside the costal groove along the inferior border of the upper rib. Inserting the needle immediately above the superior border of the lower rib avoids the VAN bundle while safely entering the costodiaphragmatic recess.',
+      ['ZA:intercostal-nerves-r', ...thoraxRightRibs, ...thoraxDiaphragm],
+    ),
+    choice(
+      'After a stab wound to the anterior chest, a 29-year-old man develops hypotension (BP 78/54 mm Hg), distended jugular veins, muffled heart sounds and a 16 mm Hg drop in systolic blood pressure on inspiration (pulsus paradoxus). Rapid blood accumulation inside which compartment is restricting ventricular filling?',
+      thoraxPericardiumScene,
+      15,
+      [
+        'Pericardial cavity bounded by the inelastic fibrous pericardium',
+        'Right pleural cavity between costal and visceral pleura',
+        'Posterior mediastinum behind the pericardial sac',
+        'Costodiaphragmatic recess above the right hemidiaphragm',
+      ],
+      0,
+      'Acute hemopericardium fills the pericardial cavity faster than the dense, non-compliant fibrous pericardium can stretch, equalizing diastolic pressures across all four chambers and producing Beck triad and pulsus paradoxus.',
+      ['FIT:fibrous-pericardium', ...thoraxSternum, ...thoraxDiaphragm],
+    ),
+  ],
+  sources: [
+    reference('Texas Tech · Thoracic wall, pleura and pericardium', texas + 'cardiovascular_system/thorax_wall_ans.html'),
+    reference('OpenStax · Body cavities and serous membranes', openstax + '1-6-anatomical-terminology'),
+    reference('NCBI Bookshelf · Anatomy of the pericardium', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK482256/'),
+  ],
+};

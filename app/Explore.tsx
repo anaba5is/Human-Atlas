@@ -43,6 +43,7 @@ import { Close, IconButton, Modal, SystemGlyph } from './controls';
 import { boneSource } from './osteology';
 import { getHdStatus, subscribeHdStatus } from './scene';
 import type { Region } from './studio';
+import { abdomenLayers } from './abdomen-layers';
 import { thoraxLayers } from './thorax-layers';
 
 type LayerProps = {
@@ -58,6 +59,8 @@ type LayerProps = {
   setLungLayer: (layer: NonNullable<SceneState['lungLayer']>) => void;
   thoraxDepth?: number;
   setThoraxDepth: (depth?: number) => void;
+  abdomenDepth?: number;
+  setAbdomenDepth: (depth?: number) => void;
   collapsed: boolean;
   setSex: (s: Sex) => void;
   toggle: (id: SystemId, solo: boolean) => void;
@@ -87,6 +90,8 @@ export function Layers({
   setLungLayer,
   thoraxDepth,
   setThoraxDepth,
+  abdomenDepth,
+  setAbdomenDepth,
   collapsed,
   setSex,
   toggle,
@@ -114,6 +119,7 @@ export function Layers({
   }, [sex, regionTab]);
   const fitted = selectedPreset !== 'native';
   const layers = thoraxLayers(sex);
+  const abdLayers = abdomenLayers(sex);
   return (
     <aside className={`layers panel ${collapsed ? 'collapsed' : ''}`} aria-label={'Anatomical layers'}>
       <div className="body-picker" role="group" aria-label={'Reference body'}>
@@ -311,6 +317,77 @@ export function Layers({
                             type="button"
                             disabled={thoraxDepth === undefined}
                             onClick={() => setThoraxDepth(undefined)}
+                          >
+                            Restore
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {!bones && abdLayers.length > 0 && activeRegion === 'abdomen' && r.id === 'abdomen' && (
+                      <div className="thorax-peel" role="group" aria-label="Abdominal layers">
+                        <div className="thorax-peel-head">
+                          <span>Abdominal layers</span>
+                          <button
+                            type="button"
+                            className="thorax-peel-name"
+                            title="Advance to next abdominal layer"
+                            onClick={() =>
+                              setAbdomenDepth(
+                                abdomenDepth === undefined ? 0 : (abdomenDepth + 1) % abdLayers.length,
+                              )
+                            }
+                          >
+                            {abdomenDepth !== undefined
+                              ? `${abdomenDepth + 1}/${abdLayers.length} ${abdLayers[abdomenDepth].title}`
+                              : `0/${abdLayers.length} Default`}
+                          </button>
+                        </div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={abdLayers.length}
+                          step={1}
+                          value={abdomenDepth === undefined ? 0 : abdomenDepth + 1}
+                          aria-label="Abdominal dissection depth"
+                          aria-valuetext={
+                            abdomenDepth !== undefined
+                              ? `${abdomenDepth + 1} of ${abdLayers.length}, ${abdLayers[abdomenDepth].title}`
+                              : 'Default abdomen view'
+                          }
+                          onChange={(e) =>
+                            setAbdomenDepth(
+                              e.currentTarget.value === '0' ? undefined : Number(e.currentTarget.value) - 1,
+                            )
+                          }
+                        />
+                        {abdomenDepth !== undefined && (
+                          <small aria-live="polite">{abdLayers[abdomenDepth]?.summary}</small>
+                        )}
+                        <div className="thorax-peel-actions">
+                          <button
+                            type="button"
+                            disabled={abdomenDepth === undefined}
+                            onClick={() => setAbdomenDepth(abdomenDepth ? abdomenDepth - 1 : undefined)}
+                          >
+                            Back
+                          </button>
+                          <button
+                            type="button"
+                            disabled={abdomenDepth === abdLayers.length - 1}
+                            onClick={() =>
+                              setAbdomenDepth(
+                                abdomenDepth === undefined
+                                  ? 0
+                                  : Math.min(abdLayers.length - 1, abdomenDepth + 1),
+                              )
+                            }
+                          >
+                            {abdomenDepth === undefined ? 'Start' : 'Deeper'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={abdomenDepth === undefined}
+                            onClick={() => setAbdomenDepth(undefined)}
                           >
                             Restore
                           </button>

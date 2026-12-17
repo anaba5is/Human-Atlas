@@ -7,10 +7,10 @@ An interactive browser-based 3D human anatomy explorer paired with a structured 
 ## Key Features
 
 - **Interactive 3D exploration & dissection:** Switch between `Body`, `Systems`, and spatial `Parts` spread; drag or select by `System`, `Organ`, or `Part` with atomic `Cmd/Ctrl + Z` undo and one-click return; inspect live `Axial`, `Coronal`, and `Sagittal` WebGL cross-sections with `Slice`.
-- **High-density multi-reference anatomy:** 2,345+ male meshes and 1,156 female meshes with per-tissue PBR shading (matte ivory cortical bone, blue-slate hyaline cartilage) and isolated HD geometry for focal structures.
-- **Paired axial thorax CT & layered dissection:** Open `Regions -> Thorax` to step through anatomical layers (7 male stages including parietal and visceral pleura; 4 female stages) alongside synchronized axial thorax CT reference views and deep back/spine layers.
-- **Preclinical gross anatomy course:** 8 regional blocks, 28 guided 3D labs, and 140 clinical questions (21 Male labs / 105 questions by default, plus 7 complementary Female HRA labs). Includes monochrome 3D spotters with `Click in 3D` and `Type name` reverse free-recall modes, rotated review angles, spaced review, and JSON progress backup.
-- **220+ structured medical reference cards:** Inspect function, attachments/relations, innervation, blood supply, and clinical correlates directly in the 3D details inspector.
+- **High-density multi-reference anatomy:** 2,346 male meshes and 1,156 female meshes with per-tissue PBR shading (matte ivory cortical bone, blue-slate hyaline cartilage) and isolated HD geometry for focal structures.
+- **Paired axial thorax CT & layered dissection:** Open `Regions -> Thorax` (8 male stages including parietal pleura, visceral pleura, and fibrous pericardium; 4 female stages) or `Regions -> Abdomen` (6 male stages from external oblique to retroperitoneum), paired with synchronized axial thorax CT views (`T2` to `T12` quick-jump landmarks and wheel scrubbing).
+- **Preclinical gross anatomy course:** 8 regional blocks, 30 guided 3D labs, and 150 clinical questions (23 Male labs / 115 questions by default, plus 7 complementary Female HRA labs). Includes monochrome 3D spotters with `Click in 3D` and `Type name` reverse free-recall modes, rotated review angles, spaced review, and JSON progress backup.
+- **265+ structured medical reference cards:** Inspect function, attachments/relations, innervation, blood supply, and clinical correlates directly in the 3D details inspector.
 - **Side-by-side compare & instant search:** Synchronized Male vs. Female dual-canvas compare mode, separate 143-segment female CT osteology view, and `/` or `Cmd/Ctrl + K` search by anatomical name, familiar group (`hamstrings`, `kneecap`, `windpipe`), abbreviation, or FMA ID.
 
 ## Quick Start

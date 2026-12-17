@@ -115,6 +115,12 @@ const targets = new Map([
   ['Left internal abdominal oblique', [/^Left internal abdominal oblique$/, 1]],
   ['Rectus abdominis', [/^(Left|Right) rectus abdominis$/, 2]],
   ['Lesser omentum', [/^Lesser omentum$/, 1]],
+  ['Pons', [/^Pons$/, 2]],
+  ['Right temporal bone', [/^Right temporal bone$/, 1]],
+  ['Occipital bone', [/^Occipital bone$/, 1]],
+  ['Parietal pleura', [/^Parietal pleura$/, 1]],
+  ['Fibrous pericardium', [/^Fibrous pericardium$/, 1]],
+  ['Interventricular septum', [/^Interventricular septum$/, 1]],
 ]);
 
 function getMesh(id) {

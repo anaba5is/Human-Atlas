@@ -91,7 +91,11 @@ function pigment(part, cover) {
     if (part.id === 'FIT:lung-14' || part.id === 'FIT:lung-15') return 0xdc917c;
     if (part.id === 'FIT:lung-02' || part.id === 'FIT:lung-06') return 0xdc917c;
     if (/^FIT:lung-(08|09|10|11|12|18|19|20|21|22)$/.test(part.id)) return 0xc07871;
-    if (part.id.startsWith('ZA:nerve-')) return 0xd8a83e;
+    if (part.id.startsWith('ZA:nerve-') || part.id.startsWith('ZA:vagus-') || part.id.startsWith('ZA:intercostal-nerves-'))
+      return 0xd8a83e;
+    if (part.id.startsWith('FIT:visceral-pleura-')) return 0xc88a86;
+    if (part.id === 'FIT:fibrous-pericardium') return 0xdcc5a4;
+    if (part.id === 'FIT:interventricular-septum') return 0xb94d3f;
     if (part.id === 'ZA:abd-linea-alba') return 0xe3d6c0;
     if (part.id.startsWith('ZA:abd-inguinal-ligament-')) return 0xdcc59e;
     if (part.id.startsWith('ZA:abd-internal-oblique-')) return 0xae594e;
@@ -687,6 +691,31 @@ for (const sex of ['female', 'male']) {
         ...bp(3152, 3288, 3567, 3466, 3604, 3511, 2143, 2074),
       ],
       { yaw: 14, pitch: 8, roll: 0, lower: 0.81, fill: 0.88 },
+      true,
+    );
+    render(
+      'cranial-nerves-brainstem',
+      [
+        ...bp(1770, 1817, 1775, 1822, 1769, 1831, 1819, 1772, 1344, 1372, 3394, 3386, 3309),
+        'ZA:nerve-trigeminal-r',
+        'ZA:nerve-facial-r',
+        'ZA:nerve-glossopharyngeal-r',
+        'ZA:nerve-accessory-r',
+        'ZA:nerve-hypoglossal-r',
+      ],
+      { yaw: -46, pitch: 12, roll: 0, lower: 1.45, fill: 0.87 },
+      true,
+    );
+    render(
+      'pericardium-pleural-spaces',
+      [
+        'FIT:visceral-pleura-r',
+        'FIT:visceral-pleura-l',
+        'FIT:fibrous-pericardium',
+        'ZA:intercostal-nerves-r',
+        ...bp(3131, 3290, 3178, 3153, 3334, 3336, 3338, 3340, 3342, 3344, 3346, 3347),
+      ],
+      { yaw: -22, pitch: 10, roll: 0, lower: 1.12, fill: 0.87 },
       true,
     );
   }

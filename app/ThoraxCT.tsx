@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ScanLine } from 'lucide-react';
 import type { Atlas, Concept, Part } from './anatomy';
 import type { Offset } from './dissection';
@@ -49,6 +49,23 @@ interface Props {
 
 type WindowMode = 'soft' | 'lung';
 
+const QUICK_LEVELS = ['T2', 'T4', 'T6', 'T8', 'T10', 'T12'] as const;
+
+const LEVEL_LANDMARKS: Record<string, string> = {
+  T1: 'Thoracic inlet, lung apices, brachiocephalic vessels',
+  T2: 'Suprasternal notch, upper trachea, arch branches',
+  T3: 'Superior vena cava, aortic arch apex, esophagus',
+  T4: 'Sternal angle, aortic arch, tracheal carina, azygos arch',
+  T5: 'Pulmonary trunk bifurcation, main bronchi, descending aorta',
+  T6: 'Left atrium, aortic root, pulmonary veins',
+  T7: 'Inferior scapular angle, four-chamber heart',
+  T8: 'Caval hiatus (IVC), right and left ventricles',
+  T9: 'Xiphisternal junction, cardiac apex, hepatic dome',
+  T10: 'Esophageal hiatus, vagal trunks, liver and spleen',
+  T11: 'Lower thoracic cavity, costodiaphragmatic recess',
+  T12: 'Aortic hiatus, descending aorta, azygos vein',
+};
+
 let cachedManifest: ThoraxCTManifest | null = null;
 const preloadedUrls = new Set<string>();
 
@@ -91,6 +108,8 @@ export function ThoraxCT({
   const [failed, setFailed] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [windowMode, setWindowMode] = useState<WindowMode>('soft');
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const wheelAccumRef = useRef(0);
 
   useEffect(() => {
     if (cachedManifest) return;
@@ -160,6 +179,53 @@ export function ThoraxCT({
     const idx = Math.round(frac * (manifest.slices.length - 1));
     return manifest.slices[Math.max(0, Math.min(manifest.slices.length - 1, idx))];
   }, [manifest, cutY]);
+
+  const levelMap = useMemo(() => {
+    const map = new Map<string, LevelEntry>();
+    if (manifest) {
+      for (const entry of manifest.levels) map.set(entry.level, entry);
+    }
+    return map;
+  }, [manifest]);
+
+  // Keep latest wheel-scrub state in a ref so the native non-passive wheel listener stays stable
+  const scrubRef = useRef({ manifest, activeSlice, yBounds, onJumpPosition });
+  scrubRef.current = { manifest, activeSlice, yBounds, onJumpPosition };
+
+  const stageActive = !failed && !collapsed && Boolean(manifest && yBounds && inThorax && activeSlice);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!stageActive || !el) return;
+    wheelAccumRef.current = 0;
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const { manifest: m, activeSlice: slice, yBounds: bounds, onJumpPosition: jump } = scrubRef.current;
+      if (!m || !slice || !bounds || !m.slices.length) return;
+      const span = bounds.hi - bounds.lo;
+      if (span <= 0) return;
+
+      const dy = e.deltaY;
+      if (dy === 0) return;
+      if ((wheelAccumRef.current > 0 && dy < 0) || (wheelAccumRef.current < 0 && dy > 0)) {
+        wheelAccumRef.current = 0;
+      }
+      wheelAccumRef.current += dy;
+      if (Math.abs(wheelAccumRef.current) < 24) return;
+
+      // Scroll up (negative deltaY) moves superiorly (+1 slice index); scroll down moves inferiorly (-1)
+      const step = wheelAccumRef.current < 0 ? 1 : -1;
+      wheelAccumRef.current = 0;
+      const nextIdx = Math.max(0, Math.min(m.slices.length - 1, slice.index + step));
+      if (nextIdx === slice.index) return;
+      const nextSlice = m.slices[nextIdx];
+      jump(clamp01((nextSlice.y - bounds.lo) / span));
+    };
+
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [stageActive]);
 
   // Preload neighboring slices for smooth scrubbing
   useEffect(() => {
@@ -257,7 +323,8 @@ export function ThoraxCT({
   };
 
   const canJumpToThorax = yBounds.hi >= manifest.yMin && yBounds.lo <= manifest.yMax;
-  const midThoraxY = 1.31; // T6 mid-thorax level
+  const midThoraxY = levelMap.get('T6')?.yCenter ?? 1.3173;
+  const activeLandmark = activeSlice ? LEVEL_LANDMARKS[activeSlice.level] ?? '' : '';
 
   if (collapsed) {
     return (
@@ -317,7 +384,30 @@ export function ThoraxCT({
 
       {inThorax && activeSlice ? (
         <>
-          <div className="thorax-ct-stage">
+          <div className="thorax-ct-levels" role="group" aria-label="Jump to thoracic vertebral level">
+            {QUICK_LEVELS.map((lvl) => {
+              const entry = levelMap.get(lvl);
+              const tip = LEVEL_LANDMARKS[lvl];
+              return (
+                <button
+                  key={lvl}
+                  type="button"
+                  aria-pressed={activeSlice.level === lvl}
+                  disabled={!entry}
+                  onClick={() => entry && jumpToY(entry.yCenter)}
+                  title={tip ? `Jump to ${lvl}: ${tip}` : `Jump to ${lvl}`}
+                >
+                  {lvl}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            ref={stageRef}
+            className="thorax-ct-stage"
+            title="Scroll to scrub axial CT slices"
+          >
             <img
               src={windowMode === 'soft' ? activeSlice.soft : activeSlice.lung}
               alt={`Axial thoracic CT at ${activeSlice.level}`}
@@ -349,6 +439,15 @@ export function ThoraxCT({
             <span className="ct-ori ct-ori-r" aria-hidden="true">R</span>
             <span className="ct-ori ct-ori-l" aria-hidden="true">L</span>
           </div>
+
+          {activeLandmark && (
+            <p
+              className="thorax-ct-landmark"
+              title={`${activeSlice.level}: ${activeLandmark}`}
+            >
+              {activeLandmark}
+            </p>
+          )}
 
           <div className="thorax-ct-foot">
             {overlay ? (
