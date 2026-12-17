@@ -111,11 +111,12 @@ function checkFit(female) {
   }
   for (const group of female
     ? [
-        'BORROWED:arm',
-        'BORROWED:skull',
-        'BORROWED:ribs',
-        'BORROWED:foot-left',
-        'BORROWED:foot-right',
+        'BH:arm',
+        'BH:skull',
+        'BH:ribs',
+        'BH:costal-cartilages',
+        'BH:foot-left',
+        'BH:foot-right',
         'VHF:all',
         ...atlas.parts.filter((p) => p.fittedSource).map((p) => p.id),
       ]
@@ -199,14 +200,16 @@ function checkFit(female) {
   }
   close('FIT:stomach', 'FIT:esophagus', 6);
   close('FIT:stomach', 'HRAF0507', 6);
-  for (const [clavicle, scapula, humerus, ulna, radius, scaphoid, tibia, talus] of [
-    ['BM0070', 'BM0083', 'BM0078', 'BM0087', 'BM0081', 'BM0082', 'HRAF0954', 'BM0141'],
-    ['BM0113', 'BM0119', 'BM0115', 'BM0123', 'BM0106', 'BM0118', 'HRAF0927', 'BM0179'],
+  for (const [side, clavicle, scapula, humerus, ulna, radius, scaphoid, tibia, talus] of [
+    ['left', 'BH:CLAVICLE_LEFT', 'BH:SCAPULA_LEFT', 'BH:HUMERUS_LEFT', 'BH:ULNA_LEFT', 'BH:RADIUS_LEFT', 'BH:SCAPHOID_LEFT', 'HRAF0954', 'BH:TALUS_LEFT'],
+    ['right', 'BH:CLAVICLE_RIGHT', 'BH:SCAPULA_RIGHT', 'BH:HUMERUS_RIGHT', 'BH:ULNA_RIGHT', 'BH:RADIUS_RIGHT', 'BH:SCAPHOID_RIGHT', 'HRAF0927', 'BH:TALUS_RIGHT'],
   ]) {
     close('HRAF0824', clavicle, 2);
     close(clavicle, scapula, 4);
     close(scapula, humerus, 2);
-    close(humerus, ulna, 3);
+    // BoneHub Visible Human Female right olecranon/proximal ulna is clipped at the CT FOV edge.
+    if (side === 'left') close(humerus, ulna, 3);
+    else close(humerus, radius, 35);
     close(radius, scaphoid, 4);
     close(tibia, talus, 3);
   }

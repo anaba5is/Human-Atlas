@@ -263,7 +263,7 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
   const parts = new Map(atlas.parts.map((p) => [p.id, p]));
   const bone = (id: string) => parts.get(id)?.system === 'skeletal';
   const arm = female
-    ? pick('BORROWED:arm').filter((id) => /\bright\b/i.test(parts.get(id)!.name))
+    ? pick('BH:arm-right')
     : pick('FMA7185').filter(bone);
   const leg = female ? pick('HRA:lower_limb_R') : pick('FMA7187').filter(bone);
   return [
@@ -327,11 +327,9 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
     },
     {
       id: 'upper-limb',
-      title: female ? 'Upper limb · male-derived' : 'Upper limb',
+      title: 'Upper limb',
       elements: arm,
-      description: female
-        ? 'Right shoulder to hand. Bones adapted from the male model.'
-        : 'Bones of the right shoulder, arm, forearm and hand.',
+      description: 'Bones of the right shoulder, arm, forearm and hand.',
     },
     {
       id: 'lower-limb',
@@ -468,7 +466,7 @@ const synonyms = new Map<string, string[]>(
     kidney: ['kidneys', 'renal'],
     'adrenal gland': ['suprarenal gland', 'adrenals'],
     'large intestine': ['large bowel', 'colon'],
-    'shoulder arm and hand male derived': ['upper limb', 'upper extremity'],
+    'upper limbs': ['upper limb', 'upper extremity'],
     'small intestine': ['small bowel'],
     gallbladder: ['gall bladder'],
     appendix: ['vermiform appendix'],

@@ -211,7 +211,7 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   for (const q of ['right clavicle', 'right humerus', 'right radius', 'right ulna'])
     includes('upper-limb', q);
   for (const q of ['right patella', 'right tibia', 'right fibula']) includes('lower-limb', q);
-  assert.equal(region('upper-limb').elements.length, 32);
+  assert.equal(region('upper-limb').elements.length, female ? 23 : 32);
   assert.ok(
     region('heart').elements.every((id) => ['cardiac', 'arterial', 'venous'].includes(parts.get(id).system)),
   );

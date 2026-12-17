@@ -45,6 +45,7 @@ function provenance(sex, part, atlas) {
   if (id === 'FIT:diaphragm') return { tier: 'approximate', source: 'BodyParts3D male, cross-sex fit' };
   if (id.startsWith('FIT:')) return { tier: 'registered', source: 'TotalSegmentator CT (different female)' };
   if (id.startsWith('BM')) return { tier: 'approximate', source: 'BodyParts3D male, cross-sex fit' };
+  if (id.startsWith('BH:')) return { tier: 'registered', source: 'BoneHub Visible Human Female CT (CC BY 4.0)' };
   if (id.startsWith('VHF')) return { tier: 'registered', source: 'Visible Human Female lower limb' };
   return { tier: 'native', source: atlas.source };
 }

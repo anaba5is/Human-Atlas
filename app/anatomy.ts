@@ -364,7 +364,7 @@ const SYSTEM_NOTES:Record<Sex,Partial<Record<SystemId,string>>> = {
  male:{reproductive:'The male reproductive structures represented here contribute to sperm production, maturation, transport, and the production of sex hormones.'},
  female:{
   reproductive:'The female reproductive structures represented here produce and carry oocytes, support fertilization and implantation, and produce sex hormones.',
-  skeletal:'Bones form the supporting framework of the body. This female reference models the vertebrae, sternum, pelvis, and knee bones. Its own source has no skull, ribs, arm bones, or foot bones; those shown are borrowed from the male reference and listed under male-derived bones.',
+  skeletal:'Bones form the supporting framework of the body. This female reference combines native Human Reference Atlas vertebrae, sternum, pelvis, and lower-limb bones with registered Visible Human Female CT bones from BoneHub and female costal cartilages.',
   connective:'Cartilage, ligaments, and other connective tissues support, connect, and separate structures. In this female reference they include the intervertebral disks and the soft tissue of the knee.',
   muscular:'Skeletal muscles generate movement by pulling on their attachments. This female reference models the muscles of the eye and knee rather than the complete musculature.',
   integumentary:'The body surface provides an outer anatomical reference. In this female reference it also carries the breast and mammary gland.',
@@ -410,7 +410,7 @@ const PROVENANCE_META: Record<ProvenanceTier, { label: string; detail: string }>
 export function provenanceOf(sex: Sex | undefined, id: string): ProvenanceTier {
  if (sex === 'female') {
   if (id === 'FIT:diaphragm' || id.startsWith('BM')) return 'approximate';
-  if (id.startsWith('FIT:') || id.startsWith('VHF')) return 'registered';
+  if (id.startsWith('FIT:') || id.startsWith('VHF') || id.startsWith('BH:')) return 'registered';
   return 'native';
  }
  if (id.startsWith('FIT:') || id.startsWith('ZA:')) return 'registered';

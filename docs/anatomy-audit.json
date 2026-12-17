@@ -1,30 +1,30 @@
 {
- "generated": "2026-12-16",
+ "generated": "2026-12-17",
  "models": {
   "male": {
    "file": "atlas.json",
    "source": "BodyParts3D",
-   "parts": 2342,
-   "triangles": 2413431,
+   "parts": 2345,
+   "triangles": 2433505,
    "sourceTriangles": 6681030,
    "provenance": {
     "native": 1993,
     "mirrored": 241,
-    "registered": 108
+    "registered": 111
    },
    "provenanceTriangles": {
     "native": 1975620,
     "mirrored": 312648,
-    "registered": 125163
+    "registered": 145237
    },
    "systems": {
     "skeletal": 296,
     "sensory": 45,
     "nervous": 189,
-    "connective": 47,
+    "connective": 49,
     "muscular": 410,
     "arterial": 639,
-    "cardiac": 23,
+    "cardiac": 24,
     "endocrine": 5,
     "venous": 404,
     "digestive": 97,
@@ -253,10 +253,15 @@
      "region": "Thorax: pleura and lungs",
      "structure": "Visceral pleura",
      "priority": "high",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left visceral pleura",
+      "Right visceral pleura"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Thorax: pleura and lungs",
@@ -444,10 +449,14 @@
      "region": "Thorax: heart and pericardium",
      "structure": "Interventricular septum",
      "priority": "high",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Interventricular septum"
+     ],
+     "tiers": [
+      "registered"
+     ]
     },
     {
      "region": "Thorax: heart and pericardium",
@@ -982,8 +991,8 @@
     }
    ],
    "geometry": {
-    "parts": 2342,
-    "closed": 2072,
+    "parts": 2345,
+    "closed": 2075,
     "open": 31,
     "nonManifold": 242,
     "inconsistentWinding": 0,
@@ -1836,18 +1845,18 @@
   "female": {
    "file": "atlas-female.json",
    "source": "https://lod.humanatlas.io/ref-organ/united-female/v1.10",
-   "parts": 1226,
-   "triangles": 2798840,
+   "parts": 1154,
+   "triangles": 2882530,
    "sourceTriangles": 7786935,
    "provenance": {
     "native": 964,
-    "approximate": 181,
-    "registered": 81
+    "registered": 189,
+    "approximate": 1
    },
    "provenanceTriangles": {
     "native": 2307566,
-    "approximate": 181606,
-    "registered": 309668
+    "registered": 559890,
+    "approximate": 15074
    },
    "systems": {
     "integumentary": 20,
@@ -1864,9 +1873,8 @@
     "venous": 57,
     "respiratory": 70,
     "lymphatic": 14,
-    "skeletal": 65,
+    "skeletal": 173,
     "connective": 76,
-    "borrowed": 180,
     "donor-muscle": 76,
     "endocrine": 3
    },
@@ -1892,12 +1900,12 @@
      "status": "mesh",
      "meshes": 24,
      "examples": [
-      "Left tenth rib",
-      "Left eleventh rib",
-      "Left twelfth rib"
+      "Left rib 10",
+      "Right rib 10",
+      "Left rib 11"
      ],
      "tiers": [
-      "approximate"
+      "registered"
      ]
     },
     {
@@ -1905,14 +1913,13 @@
      "structure": "Costal cartilages",
      "priority": "critical",
      "status": "mesh",
-     "meshes": 14,
+     "meshes": 2,
      "examples": [
-      "Left first costal cartilage",
-      "Left second costal cartilage",
-      "Left third costal cartilage"
+      "Left costal cartilages",
+      "Right costal cartilages"
      ],
      "tiers": [
-      "approximate"
+      "registered"
      ]
     },
     {
@@ -2690,14 +2697,14 @@
     }
    ],
    "geometry": {
-    "parts": 1226,
-    "closed": 732,
+    "parts": 1154,
+    "closed": 663,
     "open": 465,
-    "nonManifold": 49,
+    "nonManifold": 46,
     "inconsistentWinding": 4,
     "inverted": 2,
-    "withFragments": 39,
-    "degenerateTriangles": 596,
+    "withFragments": 35,
+    "degenerateTriangles": 564,
     "tinyTriangleBudget": 23
    },
    "worstParts": [
