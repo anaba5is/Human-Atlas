@@ -146,11 +146,21 @@ function parse(name: string) {
 }
 export function familiar(name: string) {
   const { base, side } = parse(name);
-  const group = groups.find((g) => g.members.includes(base));
+  // A canvas pick can combine heads under their parent name, while search
+  // and the member list use the source names for individual heads.
+  const parent = base.replace(/^head of /, '');
+  const group = groups.find(
+    (g) =>
+      g.members.includes(base) ||
+      (parent === 'biceps femoris' && g.id === 'hamstrings') ||
+      (parent === 'gastrocnemius' && g.id === 'calves'),
+  );
+
   const names = terms[base] ?? [];
   const tags = group ? [group.name, ...group.aliases] : [];
   const aliases = [...names, ...tags];
   return {
+    groupId: group?.id,
     label: group ? 'Part of the ' + group.name.toLowerCase() : names[0],
     aliases: side ? [...aliases, ...aliases.map((a) => side + ' ' + a)] : aliases,
   };
@@ -169,6 +179,20 @@ export function commonGroups(atlas: Atlas): Concept[] {
     if (!muscles.has(key) || p.system === 'muscular') muscles.set(key, p.id);
   }
   const sides = ['left', 'right'];
+  // Give split muscles a whole-muscle result without changing the source meshes.
+  for (const [name, heads] of [
+    ['biceps femoris', ['long', 'short']],
+    ['gastrocnemius', ['medial', 'lateral']],
+  ] as const) {
+    const both: string[] = [];
+    for (const side of sides) {
+      const elements = heads.flatMap((head) => muscles.get(side + ' ' + name + ' ' + head) ?? []);
+      if (elements.length !== heads.length) continue;
+      both.push(...elements);
+      result.push({ id: 'MUSCLE:' + name.replace(' ', '-') + ':' + side, name: side + ' ' + name, elements });
+    }
+    if (both.length === 4) result.push({ id: 'MUSCLE:' + name.replace(' ', '-'), name, elements: both });
+  }
   for (const group of groups) {
     const both: string[] = [];
     for (const side of sides) {
@@ -195,4 +219,11 @@ export function groupTerms(id: string) {
   if (!group) return [];
   const words = [group.name, ...group.aliases];
   return side ? [...words, ...words.map((a) => side + ' ' + a)] : words;
+}
+
+export function searchView(id: string, name: string) {
+  const group = id.startsWith('GROUP:') ? id.split(':')[1] : familiar(name).groupId;
+  if (group && ['hamstrings', 'calves', 'glutes', 'traps', 'triceps', 'cuff'].includes(group)) return 'back';
+  if (group || /biceps brachii|pectoralis|patella|rectus abdominis/i.test(name)) return 'front';
+  return 'three-quarter';
 }

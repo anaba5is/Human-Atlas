@@ -1,3 +1,5 @@
+import { searchView } from './common-names.ts';
+import type { Concept } from './anatomy';
 import { defaultVisible, type Atlas, type SceneState, type Sex, type SystemId } from './anatomy.ts';
 import type { Practical } from './practicals';
 
@@ -28,6 +30,19 @@ export function initial(sex: Sex): SceneState {
     explode: 0,
     grabScope: 'organ',
     view: 'three-quarter',
+  };
+}
+// Search reassembles the reference and frames the selection in context.
+// Selection and focus together also enable the occluded-structure hatch.
+export function searchScene(sex: Sex, result: Concept, reset: number, nativeOnly = false): SceneState {
+  const state = initial(sex);
+  if (nativeOnly) state.visible = state.visible.filter(id => id !== 'donor-muscle');
+  return {
+    ...state,
+    selected: result.elements,
+    focus: result.elements,
+    view: searchView(result.id, result.name),
+    reset,
   };
 }
 export const organs: SystemId[] = [

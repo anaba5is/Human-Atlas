@@ -459,7 +459,7 @@ export function SearchDialog({
           >
             <span>
               {displayName(c.name)}
-              <small>{c.id.startsWith('GROUP:') ? 'Muscle group' : [familiar(c.name).label,c.id].filter(Boolean).join(' · ')}</small>
+              <small>{c.id.startsWith('GROUP:') ? 'Muscle group' : [familiar(c.name).label,c.id.startsWith('MUSCLE:') ? 'Both heads' : c.id].filter(Boolean).join(' · ')}</small>
             </span>
             <span>
               {c.elements.length} {c.elements.length === 1 ? 'piece' : 'pieces'}
@@ -625,7 +625,7 @@ export function Details({
         )}
         <dl className="meta-grid">
           <dt>{'Atlas reference'}</dt>
-          <dd dir="ltr">{groupText ? 'Muscle group' : concept.id}</dd>
+          <dd dir="ltr">{groupText ? 'Muscle group' : concept.id.startsWith('MUSCLE:') ? 'Combined heads' : concept.id}</dd>
           <dt>{'Source'}</dt>
           <dd>{actual}</dd>
           <dt>{'Provenance'}</dt>

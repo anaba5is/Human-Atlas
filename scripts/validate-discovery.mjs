@@ -6,7 +6,8 @@ import { displayName, getRegions, prepareAtlas, searchAtlas, nativeCatalog } fro
 import { abdominalSeparation, lungSeparation, backSeparation } from '../app/explosion-layout.ts';
 import { resolveGroup } from '../app/dissection.ts';
 
-import { organs } from '../app/studio.ts';
+import { familiar } from '../app/common-names.ts';
+import { searchScene, visibleIds, organs } from '../app/studio.ts';
 
 const regionIds = [
   'thorax',
@@ -182,6 +183,33 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     searchAtlas(atlas, 'hamstrings', 'en', 3).map((c) => c.id),
     ['GROUP:hamstrings', 'GROUP:hamstrings:left', 'GROUP:hamstrings:right'],
   );
+  for (const name of [
+    'Right semitendinosus',
+    'Right biceps femoris',
+    'Long head of right biceps femoris',
+    'Biceps femoris short (left)',
+    'Biceps femoris long head (right)',
+  ]) {
+    assert.equal(familiar(name).label, 'Part of the hamstrings', name);
+  }
+  assert.equal(familiar('Right gastrocnemius').label, familiar('Medial head of right gastrocnemius').label);
+  assert.equal(familiar('Right biceps brachii').label, 'Biceps');
+  for (const query of ['heart', 'hamstrings', 'right semitendinosus', 'kneecap']) {
+    const result = find(query);
+    const context = searchScene(atlas.sex, result, 1);
+    assert.equal(context.isolate, false);
+    assert.deepEqual(context.focus, result.elements);
+    assert.deepEqual(context.selected, result.elements);
+    assert.ok(visibleIds(atlas, context).length > result.elements.length);
+    assert.deepEqual(visibleIds(atlas, { ...context, isolate: true }), result.elements);
+    if (query === 'hamstrings' || query === 'right semitendinosus') assert.equal(context.view, 'back');
+  }
+  for (const query of ['right biceps femoris', 'left gastrocnemius']) {
+    const whole = find(query);
+    assert.equal(whole.elements.length, 2);
+    assert.ok(whole.id.startsWith('MUSCLE:'));
+    for (const piece of partNames(whole)) assert.equal(familiar(piece).label, familiar(whole.name).label);
+  }
   const native = nativeCatalog(atlas);
   if (female) assert.equal(searchAtlas(native, 'hamstrings').length, 0);
   assert.equal(native.parts.length, female ? 964 : 1993);

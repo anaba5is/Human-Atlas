@@ -80,6 +80,7 @@ import {
   readLocal,
   writeLocal,
   organs,
+  searchScene,
   visibleIds,
   verifiedScene,
 } from './studio';
@@ -543,7 +544,20 @@ export default function Home() {
     const key = counter.current++;
     setScene((s) => ({ ...s, selected: [p.id], locate: { key, id: p.id }, isolate: false }));
   }
-  const choose = (c: Concept, isolate = true) => {
+  const showSearchResult = (c: Concept) => {
+    if (run) return;
+    const nativeOnly = presetId === 'native';
+    setOverlay(null);
+    setChosen(c);
+    setRegionId(undefined);
+    setThoraxDepth(undefined);
+    setHidden([]);
+    setFilter(emptyFilter);
+    setPresetId(nativeOnly ? 'native' : 'default');
+    if (room) setClosed(true);
+    setScene(s => searchScene(sex, c, s.reset + 1, nativeOnly));
+  };
+  const choose = (c: Concept, isolate: boolean) => {
     if (run) return;
     setOverlay(null);
     setChosen(c);
@@ -562,7 +576,6 @@ export default function Home() {
       moveParts: false,
       only: outside ? undefined : s.only,
       regionLayout: outside ? undefined : s.regionLayout,
-      ...(c.id.startsWith('GROUP:') ? {view: /^GROUP:(quads|pecs|biceps|delts)/.test(c.id) ? 'front' as const : 'back' as const, angle: undefined} : {}),
       selected: c.elements,
       isolate,
       focus: undefined,
@@ -579,7 +592,9 @@ export default function Home() {
       setScene((s) => ({ ...s, selected: [id], rotate: false }));
       return;
     }
-    choose({ id: p.conceptId, name: p.name, elements: [id] }, scene.isolate);
+    const member = { id: p.conceptId, name: p.name, elements: [id] };
+    if (!scene.isolate && scene.focus?.length) showSearchResult(member);
+    else choose(member, scene.isolate);
   };
   const selectPart = (id: string) => {
     const p = parts.get(id);
@@ -606,8 +621,8 @@ export default function Home() {
   };
   useEffect(() => {
     if (!catalog || run) return;
-    return registerAtlasTools(catalog, (c) => choose(c));
-  }, [catalog, !!run, room, scene.only]);
+    return registerAtlasTools(catalog, showSearchResult);
+  }, [catalog, !!run, room, sex, presetId]);
 
   const applyLayers = (ids: SystemId[], preset: string) => {
     setChosen(null);
@@ -1577,7 +1592,7 @@ export default function Home() {
           atlas={catalog}
 
           pins={compatiblePins}
-          onSelect={choose}
+          onSelect={showSearchResult}
           onClose={closeOverlay}
         />
       )}
