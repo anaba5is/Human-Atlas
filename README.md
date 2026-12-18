@@ -6,7 +6,7 @@ An interactive browser-based 3D human anatomy explorer paired with a structured 
 
 ## Key Features
 
-Open the [male phrenic nerve diagram](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-phrenic) or choose **Layers → 3D diagrams**. [Ten illustrative topics](docs/male-guides.md) cover gaps in the original anatomy. The diagrams are excluded from the specimen count and quizzes.
+Open the [male phrenic nerve diagram](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-phrenic) or choose **Layers → 3D diagrams**. [Ten illustrative topics](docs/male-guides.md) cover gaps in the original anatomy. The diagrams are excluded from the specimen count and quizzes. The [recurrent laryngeal guide](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-recurrent-laryngeal) fits SPARC virtual paths to the male model. Choose **Compare BodyParts3D 4.3** to inspect the source trunks. This comparison also covers the left phrenic nerve.
 
 - **Interactive 3D exploration & dissection:** Switch between `Body`, `Systems`, and spatial `Parts` spread; drag or select by `System`, `Organ`, or `Part` with atomic `Cmd/Ctrl + Z` undo and one-click return; inspect live `Axial`, `Coronal`, and `Sagittal` WebGL cross-sections with `Slice`.
 - **High-density multi-reference anatomy:** 2,346 male meshes and 1,158 female meshes with per-tissue PBR shading (matte ivory cortical bone, blue-slate hyaline cartilage) and lazy-loaded isolated HD geometry for 45 focal structures.
@@ -42,6 +42,7 @@ For a local preview without a server, run `node scripts/local-preview.mjs` after
 
 | Source | Coverage | License |
 | --- | --- | --- |
+| **BodyParts3D 4.3** (DBCLS) | Three optional nerve comparison meshes | CC BY-SA 2.1 Japan |
 | **BodyParts3D 4.0** (DBCLS) | Male reference underlying the 2,346-mesh composite | CC BY 4.0 |
 | **HuBMAP Human Reference Atlas** (Male Lung v1.4 & Female v1.10) | Female organ reference underlying the 1,158-mesh composite, male lungs, and heart septum | CC BY 4.0 |
 | **Andreassen et al. (2023)** | Visible Human Female lower-limb muscles | CC BY 4.0 |

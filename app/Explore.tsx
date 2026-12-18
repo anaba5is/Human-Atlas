@@ -1,4 +1,4 @@
-import { guides, isGuide } from './guides';
+import { guides, isComparison, isGuide } from './guides';
 import { familiar } from './common-names';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -242,7 +242,7 @@ export function Layers({
       {sex === 'male' && selectedPreset !== 'native' && (
         <label className="guide-choice">
           <span>3D diagrams</span>
-          <select aria-label="Illustrative anatomy guides" value={activeRegion?.startsWith('guide-') ? activeRegion : ''}
+          <select aria-label="Anatomy diagrams and source comparisons" value={activeRegion?.startsWith('guide-') ? activeRegion : ''}
             onChange={e => setRegion(guides.find(g=>g.id===e.target.value))}>
             <option value="">Choose a topic</option>
             {guides.map(g=><option key={g.id} value={g.id}>{g.title}</option>)}
@@ -519,7 +519,7 @@ export function SearchDialog({
             <span>
               {displayName(c.name)}
               <small>
-                {isGuide(c.id) ? 'Illustrative 3D guide' : c.id.startsWith('GROUP:')
+                {isComparison(c.id) ? 'Source comparison' : isGuide(c.id) ? 'Illustrative 3D guide' : c.id.startsWith('GROUP:')
                   ? 'Muscle group'
                   : [familiar(c.name).label, c.id.startsWith('MUSCLE:') ? 'Both heads' : c.id]
                       .filter(Boolean)

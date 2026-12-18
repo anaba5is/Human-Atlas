@@ -32,20 +32,20 @@
       "conceptId": "GUIDE:recurrent-laryngeal-l",
       "chunk": 0,
       "positions": 74712,
-      "normals": 87912,
-      "indices": 94512,
-      "vertexCount": 1100,
-      "indexCount": 6588,
+      "normals": 89952,
+      "indices": 97572,
+      "vertexCount": 1270,
+      "indexCount": 7608,
       "bounds": [
         [
-          0.009186246432363987,
-          1.369172215461731,
-          -0.02283536270260811
+          0.009738224558532238,
+          1.367220163345337,
+          -0.026801887899637222
         ],
         [
-          0.036857619881629944,
-          1.4741865396499634,
-          0.009818052873015404
+          0.03771870955824852,
+          1.4724745750427246,
+          0.004630576353520155
         ]
       ],
       "fittedSource": "Illustrative"
@@ -56,9 +56,9 @@
       "system": "nervous",
       "conceptId": "GUIDE:splanchnic-greater-l",
       "chunk": 0,
-      "positions": 120864,
-      "normals": 136704,
-      "indices": 144624,
+      "positions": 128004,
+      "normals": 143844,
+      "indices": 151764,
       "vertexCount": 1320,
       "indexCount": 7908,
       "bounds": [
@@ -81,9 +81,9 @@
       "system": "nervous",
       "conceptId": "GUIDE:splanchnic-lesser-l",
       "chunk": 0,
-      "positions": 176256,
-      "normals": 183576,
-      "indices": 187236,
+      "positions": 183396,
+      "normals": 190716,
+      "indices": 194376,
       "vertexCount": 610,
       "indexCount": 3648,
       "bounds": [
@@ -106,9 +106,9 @@
       "system": "nervous",
       "conceptId": "GUIDE:splanchnic-least-l",
       "chunk": 0,
-      "positions": 201828,
-      "normals": 205428,
-      "indices": 207228,
+      "positions": 208968,
+      "normals": 212568,
+      "indices": 214368,
       "vertexCount": 300,
       "indexCount": 1788,
       "bounds": [
@@ -131,9 +131,9 @@
       "system": "nervous",
       "conceptId": "GUIDE:phrenic-r",
       "chunk": 0,
-      "positions": 214380,
-      "normals": 233220,
-      "indices": 242640,
+      "positions": 221520,
+      "normals": 240360,
+      "indices": 249780,
       "vertexCount": 1570,
       "indexCount": 9408,
       "bounds": [
@@ -156,21 +156,21 @@
       "system": "nervous",
       "conceptId": "GUIDE:recurrent-laryngeal-r",
       "chunk": 0,
-      "positions": 280272,
-      "normals": 288912,
-      "indices": 293232,
-      "vertexCount": 720,
-      "indexCount": 4308,
+      "positions": 287412,
+      "normals": 298212,
+      "indices": 303612,
+      "vertexCount": 900,
+      "indexCount": 5388,
       "bounds": [
         [
-          -0.023859914392232895,
-          1.4067833423614502,
-          -0.012822120450437069
+          -0.023869896307587624,
+          1.405820369720459,
+          -0.01380223874002695
         ],
         [
-          -0.010151741094887257,
-          1.4741860628128052,
-          0.016819462180137634
+          -0.008755451999604702,
+          1.472445011138916,
+          0.016881972551345825
         ]
       ],
       "fittedSource": "Illustrative"
@@ -181,9 +181,9 @@
       "system": "nervous",
       "conceptId": "GUIDE:splanchnic-greater-r",
       "chunk": 0,
-      "positions": 310464,
-      "normals": 326304,
-      "indices": 334224,
+      "positions": 325164,
+      "normals": 341004,
+      "indices": 348924,
       "vertexCount": 1320,
       "indexCount": 7908,
       "bounds": [
@@ -206,9 +206,9 @@
       "system": "nervous",
       "conceptId": "GUIDE:splanchnic-lesser-r",
       "chunk": 0,
-      "positions": 365856,
-      "normals": 373176,
-      "indices": 376836,
+      "positions": 380556,
+      "normals": 387876,
+      "indices": 391536,
       "vertexCount": 610,
       "indexCount": 3648,
       "bounds": [
@@ -231,9 +231,9 @@
       "system": "nervous",
       "conceptId": "GUIDE:splanchnic-least-r",
       "chunk": 0,
-      "positions": 391428,
-      "normals": 395028,
-      "indices": 396828,
+      "positions": 406128,
+      "normals": 409728,
+      "indices": 411528,
       "vertexCount": 300,
       "indexCount": 1788,
       "bounds": [
@@ -256,9 +256,9 @@
       "system": "nervous",
       "conceptId": "GUIDE:cardiac-plexus-superficial",
       "chunk": 0,
-      "positions": 403980,
-      "normals": 405924,
-      "indices": 406896,
+      "positions": 418680,
+      "normals": 420624,
+      "indices": 421596,
       "vertexCount": 162,
       "indexCount": 960,
       "bounds": [
@@ -281,9 +281,9 @@
       "system": "nervous",
       "conceptId": "GUIDE:cardiac-plexus-deep",
       "chunk": 0,
-      "positions": 410736,
-      "normals": 412680,
-      "indices": 413652,
+      "positions": 425436,
+      "normals": 427380,
+      "indices": 428352,
       "vertexCount": 162,
       "indexCount": 960,
       "bounds": [
@@ -738,9 +738,9 @@
   "chunks": [
     {
       "url": "/models/male-guide-nerves.bin",
-      "bytes": 417492,
+      "bytes": 432192,
       "gzip": "/models/male-guide-nerves.bin.gz",
-      "gzipBytes": 224954
+      "gzipBytes": 235293
     },
     {
       "url": "/models/male-guide-lymph.bin",
@@ -762,7 +762,7 @@
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK513325/"
     },
     "GUIDE:recurrent-laryngeal-l": {
-      "summary": "Trace the turn under the aortic arch and ascent beside the trachea toward the larynx. This diagram omits the exact vagal branch point and intralaryngeal branches.",
+      "summary": "Trace the turn under the aortic arch and ascent beside the trachea. This is a deformed SPARC M000 virtual path. The junction, loop and endpoint are estimated. Donor traces remain separate.",
       "source": "StatPearls · Anatomy, Head and Neck, Larynx",
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK538202/"
     },
@@ -787,7 +787,7 @@
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK513325/"
     },
     "GUIDE:recurrent-laryngeal-r": {
-      "summary": "Trace the turn under the right subclavian artery and ascent beside the trachea toward the larynx. This diagram omits the exact vagal branch point and intralaryngeal branches.",
+      "summary": "Trace the turn under the right subclavian artery and ascent beside the trachea. This is a deformed SPARC M000 virtual path. The junction, loop and endpoint are estimated. Donor traces remain separate.",
       "source": "StatPearls · Anatomy, Head and Neck, Larynx",
       "url": "https://www.ncbi.nlm.nih.gov/books/NBK538202/"
     },

@@ -1,10 +1,11 @@
+import { Box3, Triangle, Vector3 } from "three";
 import { createHash } from "node:crypto";
 import { readSan } from "../app/san.ts";
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { toggleGuideContext, clinicalChecks, guideFor, guideIds, guideNotes, guides, isGuide, withGuides } from '../app/guides.ts';
+import { comparisonFor, isComparison, toggleGuideContext, clinicalChecks, guideFor, guideIds, guideNotes, guides, isGuide, withGuides } from '../app/guides.ts';
 import { prepareAtlas, nativeCatalog, searchAtlas } from '../app/discovery.ts';
 import { provenanceOf } from '../app/anatomy.ts';
 import { initial, visibleIds } from '../app/studio.ts';
@@ -15,8 +16,8 @@ const female = prepareAtlas(JSON.parse(read('atlas-female.json')));
 assert.equal(withGuides(female), female);
 const atlas = withGuides(male);
 assert.equal(withGuides(atlas), atlas);
-assert.equal(guides.length, 10);
-assert.equal(guideIds.length, 21);
+assert.equal(guides.length, 12);
+assert.equal(guideIds.length, 24);
 assert.ok(!male.parts.some((p) => isGuide(p.id)));
 assert.ok(!nativeCatalog(atlas).concepts.some((c) => isGuide(c.id)));
 const normal = visibleIds(atlas, { ...initial('male'), hidden: guideIds });
@@ -66,8 +67,14 @@ for (const g of guides) {
 }
 assert.deepEqual(new Set(guides.flatMap((g) => g.target.elements)), new Set(guideIds));
 for (const p of atlas.parts.filter((p) => isGuide(p.id))) {
-  assert.equal(provenanceOf('male', p.id), 'approximate');
-  assert.equal(p.fittedSource, 'Illustrative');
+  const comparison = isComparison(p.id);
+  if (comparison) {
+    const g = guides.find(g => g.elements.includes(p.id));
+    assert.equal(comparisonFor(comparisonFor(g)), g);
+    assert.ok(p.id.endsWith('4021') ? p.bounds[1][0] < 0 : p.bounds[0][0] > 0);
+  }
+  assert.equal(provenanceOf('male', p.id), comparison ? 'registered' : 'approximate');
+  assert.equal(p.fittedSource, comparison ? 'BodyParts3D 4.3' : 'Illustrative');
   assert.equal(new URL(guideNotes[p.id].url).protocol, 'https:');
   assert.equal(resolveGroup(atlas, p.id, 'organ').concept.id, p.id);
   const f = files[p.chunk];
@@ -92,7 +99,7 @@ for (const p of atlas.parts.filter((p) => isGuide(p.id))) {
   for (const [count, dir] of edges.values()) assert.ok(count === 2 && dir === 0, p.id);
 }
 console.log(
-  'Verified 10 illustrative topics, 21 closed guides, contextual landmarks, search, and source separation.',
+  'Verified 10 illustrative topics, 21 closed guides, three BP43 comparison meshes, contextual landmarks, search, and source separation.',
 );
 
 // Keep the external histology volume independent of the atlas coordinates.
@@ -131,3 +138,55 @@ for (const side of ['left', 'right']) {
   }
 }
 console.log('Verified bilateral SPARC virtual paths, cardiac branches and seven donor segments.');
+
+// A ten-vertex ring surrounds each sampled centerline point. Distance to a
+// surface is 1-Lipschitz, so subtract half the sampling interval to bound
+// clearance along the entire piecewise linear segment between samples.
+function surface(id) {
+  const part = atlas.parts.find(p => p.id === id);
+  const buf = read(atlas.chunks[part.chunk].url);
+  const xyz = new Float32Array(buf.buffer, buf.byteOffset + part.positions, part.vertexCount * 3);
+  const faces = new Uint32Array(buf.buffer, buf.byteOffset + part.indices, part.indexCount);
+  const vertices = Array.from({length:part.vertexCount}, (_,i)=>new Vector3().fromArray(xyz,i*3).multiplyScalar(1000));
+  return { vertices, faces };
+}
+function clearance(points, id) {
+  const {vertices, faces} = surface(id);
+  const nearest = new Vector3();
+  let distance = Infinity;
+  const region = new Box3().setFromPoints(points).expandByScalar(12);
+  const bounds = new Box3();
+  const triangle = new Triangle();
+  for (let i=0; i<faces.length; i+=3) {
+    triangle.set(vertices[faces[i]], vertices[faces[i+1]], vertices[faces[i+2]]);
+    bounds.setFromPoints([triangle.a, triangle.b, triangle.c]);
+    if (!bounds.intersectsBox(region)) continue;
+    for (const p of points) {
+      if (bounds.distanceToPoint(p) >= distance) continue;
+      distance = Math.min(distance, triangle.closestPointToPoint(p, nearest).distanceTo(p));
+    }
+  }
+  return distance;
+}
+for (const side of ['l','r']) {
+  const {vertices} = surface('GUIDE:recurrent-laryngeal-' + side);
+  const centers = [];
+  for(let i=0;i<vertices.length;i+=10) {
+    const ring = vertices.slice(i,i+10);
+    const center = ring.reduce((a,v)=>a.add(v),new Vector3()).multiplyScalar(.1);
+    assert.ok(ring.every(p=>p.distanceTo(center)<.721));
+    centers.push(center);
+  }
+  assert.ok(clearance([centers[0]], 'ZA:vagus-'+side) < .72, 'junction must touch vagus');
+  assert.ok(clearance([centers.at(-1)], 'FJ2769') < 7, 'endpoint near cricoid');
+  const samples = [centers[0]];
+  for(let i=1;i<centers.length;i++) {
+    const n = Math.ceil(centers[i].distanceTo(centers[i-1]) / .4);
+    for(let j=1;j<=n;j++) samples.push(centers[i-1].clone().lerp(centers[i],j/n));
+  }
+  const checks = ['FJ3411','FJ3579','FJ2541','FJ2563','FJ2769','FJ2808','FJ2924'];
+  const gaps = checks.map(id=>clearance(samples,id)-.2-.721);
+  for(const [i,gap] of gaps.entries()) assert.ok(gap>0, side+' intersects '+checks[i]+' '+gap);
+  assert.ok(gaps[side==='l'?0:1]<8, 'turn near corresponding vessel');
+  console.log('M000',side,'minimum bounded surface gap (mm)',Math.min(...gaps).toFixed(2));
+}

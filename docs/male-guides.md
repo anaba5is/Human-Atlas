@@ -4,11 +4,21 @@ In the male explorer, open **Layers → 3D diagrams** or search by structure nam
 
 Open **Inspect diagram and landmarks** to select a small structure by name. Switching between landmarks and body views preserves dissection moves and undo history. The phrenic and recurrent laryngeal diagrams include fitted Z-Anatomy vagus nerves for orientation. Exact branch points are unknown.
 
-These are illustrations anchored to the BodyParts3D coordinate system. They indicate typical locations or paths. None was extracted from the reference specimen. The ten source gaps stay open in the [coverage audit](anatomy-audit.md). Do not infer tissue dimensions, surgical clearances, branching details, individual variation or measured distances. Nerves can overlap adjacent vessels and airways, particularly at the aortic arch. Sinuses are potential spaces. Purple volumes in those views mark positions rather than solid structures.
+The ten teaching diagrams are illustrations anchored to the BodyParts3D coordinate system. They indicate typical locations or paths. None was extracted from the reference specimen. The ten source gaps stay open in the [coverage audit](anatomy-audit.md). Do not infer tissue dimensions, surgical clearances, branching details, individual variation or measured distances. Nerves can overlap adjacent vessels and airways, particularly at the aortic arch. Sinuses are potential spaces. Purple volumes in those views mark positions rather than solid structures.
+
+## Nerve registration and comparison
+
+Open either nerve diagram and choose **Compare BodyParts3D 4.3**. **Show in body** displays the selected source set in the male model. **Return to teaching diagram** restores the teaching view. Switching sources starts a new scene.
+
+- [SPARC teaching fit](review-plates/guide-recurrent-laryngeal.png). The M000 virtual branches are parameterized by arc length. The importer interpolates displacements through manually chosen controls around the vessels and along the airway. The endpoints use fitted vagus cross-sections and the cricoid as landmarks. The deformation is substantial, particularly at the right turn. It cannot recover a donor course. The seven donor segments have no matching vessel and larynx landmarks to determine rotation and extent in this body. They remain independent.
+- [BodyParts3D recurrent trunks](review-plates/guide-bp43-recurrent.png) and [left phrenic trunk](review-plates/guide-bp43-FJ4157.png). The [4.3 collection](https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc) contains 3,210 meshes. Map millimetres to atlas millimetres with (x, z + 78.11, −y − 100). All six bounding-box extrema agree within 0.21 mm for each of eight shared surfaces including the airway, great vessels and diaphragm. This checks frame alignment only. Vessel and airway overlaps in the source geometry preclude using these meshes for graded relationships.
+- FJ3923 had a detached contralateral fragment. Only its principal left component is included. FJ4021 supplies the right recurrent trunk. FJ4157 supplies the left phrenic trunk. FJ4279 also carries a left trunk label but lies across the diaphragm. Neither it nor FJ4291 establishes a right cervical-to-diaphragmatic trunk. No mirrored substitute was added.
+
+The validator checks every packed teaching tube ring, proximity to the ipsilateral vagus and cricoid, and clearance along each centerline against the aortic arch, right subclavian artery, trachea, esophagus, cricoid, thyroid cartilage and left pulmonary artery. It subtracts the tube radius and sampling allowance. This test covers the two fitted M000 paths in the assembled pose only. The separate 4.3 comparisons are checked for topology, side and isolation from normal study scenes.
 
 ## Source search
 
-The local BodyParts3D release lacked the ten targets. The Z-Anatomy scene included empty collections, surface regions and a nearby lymph node bearing the ligament name. None supplied the requested missing structures. The HuBMAP male heart asset had no separate conduction nodes or pericardial recesses.
+The original BodyParts3D 4.0 release lacked the ten targets. The Z-Anatomy scene included empty collections, surface regions and a nearby lymph node bearing the ligament name. None supplied the requested missing structures. The HuBMAP male heart asset had no separate conduction nodes or pericardial recesses.
 
 ### External model review
 
@@ -63,6 +73,7 @@ The [Visible Human Male object catalog](https://zenodo.org/records/15882019) lis
 Run from the repository root. The source manifests stay unchanged. An independent anatomy review is still needed.
 
 ```sh
+uv run scripts/import-bp43.py /tmp/bp43
 uv run scripts/import-male-nerve-gaps.py /tmp/male-nerve-gaps
 uv run scripts/import-male-lymph-gaps.py /tmp/male-lymph
 uv run scripts/import-male-cardiac-gaps.py /tmp/male-cardiac

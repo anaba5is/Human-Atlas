@@ -7,8 +7,9 @@
 From repo root: uv run scripts/import-male-nerve-gaps.py [output directory].
 Coordinates in mm, patient left +X, superior +Y and anterior +Z. Waypoints
 are hand-authored from BodyParts3D landmark coordinates and cited anatomical
-relationships. Widths are deliberately exaggerated. No Z-Anatomy geometry,
-branching maps, or donor-specific measurements were copied into these guides.
+relationships. Recurrent routes deform the SPARC 426 v7 M000 virtual model
+(Lin et al., CC BY 4.0) with estimated junctions on fitted Z-Anatomy vagus
+trunks. Widths are illustrative. See public/ATTRIBUTION.md.
 BodyParts3D, © The Database Center for Life Science, CC BY 4.0.
 """
 
@@ -26,7 +27,7 @@ out = Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/male-nerve-gaps")
 out.mkdir(exist_ok=True, parents=True)
 models = root / "public/models"
 atlas = json.loads((models / "atlas.json").read_text())
-native = {p["id"]: p for p in atlas["parts"] if p["id"].startswith("FJ")}
+native = {p["id"]: p for p in atlas["parts"]}
 blob = bytearray()
 parts, concepts, notes = [], [], {}
 sources = {
@@ -50,7 +51,7 @@ sources = {
 
 
 def points(number):
-    p = native[f"FJ{number}"]
+    p = native[number if isinstance(number, str) else f"FJ{number}"]
     file = Path(atlas["chunks"][p["chunk"]]["url"]).name
     return (
         np.frombuffer(
@@ -60,6 +61,65 @@ def points(number):
         .astype(float)
         * 1000
     )
+
+
+def fit_recurrent(side):
+    # Non-rigid teaching fit. The virtual branch and the displayed vagus come
+    # from different models. These control correspondences are estimates.
+    left = side == "Left"
+    sign = 1 if left else -1
+    sample = json.loads((root / "app/sparc.json").read_text())["M000"][side.lower()]
+    source = np.array([sample["points"][str(i)] for i in sample["recurrent"]["branch"]])
+    source = source[:, [0, 2, 1]] * [1, 1, -1]
+    distance = np.r_[0, np.cumsum(np.linalg.norm(np.diff(source, axis=0), axis=1))]
+    curve = PchipInterpolator(distance / distance[-1], source)
+    vagus = points("ZA:vagus-" + side[0].lower())
+    band = vagus[np.abs(vagus[:, 1] - (1403 if left else 1430)) < 2]
+    assert len(band), "Missing vagus junction landmark"
+    start = band.mean(axis=0)
+    cricoid = points(2769)
+    end = [sign * 10.5, cricoid[:, 1].mean(), cricoid[:, 2].min() - 2.5]
+    if left:
+        arch = points(3411)
+        floor = arch[abs(arch[:, 2]) < 3, 1].min()
+        controls = [
+            (0, start),
+            (0.065, [30, 1398, 3]),
+            (0.13, [37, 1383, 3]),
+            (0.18, [36, 1376, -4]),
+            (0.21, [30, 1372.7, -7]),
+            (0.226, [27, 1371.6, -7]),
+            (0.252, [22, floor - 3.5, -7]),
+            (0.29, [13, 1368, -12]),
+            (0.35, [11, 1370, -21]),
+            (0.4, [10.5, 1375, -26]),
+            (0.46, [10.5, 1382, -26]),
+            (0.56, [12, 1395, -20]),
+            (0.73, [12, 1424, -11]),
+            (0.89, [12, 1456, -9]),
+            (1, end),
+        ]
+    else:
+        artery = points(3579)
+        floor = artery[abs(artery[:, 0] + 20) < 3, 1].min()
+        controls = [
+            (0, start),
+            (0.08, [-19, 1434, 5]),
+            (0.16, [-23, 1431, 15]),
+            (0.26, [-22, 1416, 16]),
+            (0.34, [-20, floor - 5, 7]),
+            (0.4, [-18, floor - 6, 1]),
+            (0.46, [-14, floor - 4, -7]),
+            (0.52, [-13, 1416, -13]),
+            (0.62, [-12, 1424, -11]),
+            (0.86, [-12, 1456, -9]),
+            (1, end),
+        ]
+    # Warp by interpolating landmark displacements along source arc length.
+    u, targets = zip(*controls)
+    displacement = PchipInterpolator(u, np.array(targets) - curve(u))
+    t = np.linspace(0, 1, 140)
+    return curve(t) + displacement(t)
 
 
 def tube(anchors, radius):
@@ -172,48 +232,15 @@ for sign, side, letter in [(1, "Left", "l"), (-1, "Right", "r")]:
         "phrenic",
         "Follow this illustrative route from the anterior scalene past the front of the lung root to the diaphragm. Cervical rootlets and terminal branches are omitted.",
     )
-    if sign == 1:
-        arch = points(3411)
-        floor = arch[abs(arch[:, 2]) < 3, 1].min()
-        loop = [
-            [34, 1398, 9],
-            [36, 1380, 2],
-            [35, 1374, -4],
-            [30, 1372, -7],
-            [24, floor - 2.3, -7],
-            [18, floor - 2.3, -8],
-            [13, 1370, -11],
-            [10, 1374, -20],
-            [12, 1380, -22],
-            [12, 1395, -18],
-        ]
-        vessel = "aortic arch"
-    else:
-        artery = points(3579)
-        floor = artery[abs(artery[:, 0] + 20) < 3, 1].min()
-        loop = [
-            [-23, 1431, 15],
-            [-22, 1416, 16],
-            [-20, floor - 4, 7],
-            [-18, floor - 5, 1],
-            [-14, floor - 3, -7],
-            [-12, 1416, -12],
-        ]
-        vessel = "right subclavian artery"
-    end = [
-        [sign * 12, 1424, -11],
-        [sign * 12, 1443, -8],
-        [sign * 12, 1466, -7],
-        [sign * 11, 1474, -6],
-    ]
+    vessel = "aortic arch" if sign == 1 else "right subclavian artery"
     add(
         "recurrent-laryngeal-" + letter,
         side + " recurrent laryngeal nerve",
-        tube(loop + end, 0.86),
+        tube(fit_recurrent(side), 0.72),
         "recurrent-laryngeal",
         "Trace the turn under the "
         + vessel
-        + " and ascent beside the trachea toward the larynx. This diagram omits the exact vagal branch point and intralaryngeal branches.",
+        + " and ascent beside the trachea. This is a deformed SPARC M000 virtual path. The junction, loop and endpoint are estimated. Donor traces remain separate.",
     )
     for label, levels, coords in [
         (

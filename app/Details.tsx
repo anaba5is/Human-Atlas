@@ -16,7 +16,7 @@ import {
 import { familiar, groupDescription } from './common-names';
 import { held } from './dissection';
 import { boneNote } from './bone-notes';
-import { clinicalChecks, type Guide, guideNotes, isGuide } from './guides';
+import { clinicalChecks, comparisonFor, isComparison, type Guide, guideNotes, isGuide } from './guides';
 import { medicalCard } from './medical-notes';
 import {
   type Atlas,
@@ -58,6 +58,7 @@ export function Details({
   onClose,
   guide,
   changeContext,
+  compareSource,
   onSelect,
   focus,
   anchor,
@@ -72,6 +73,7 @@ export function Details({
   scene: SceneState;
   onClose: () => void;
   guide?: Guide;
+  compareSource: (guide: Guide) => void;
   changeContext?: () => void;
   onSelect: (id: string) => void;
   focus: () => void;
@@ -220,6 +222,8 @@ export function Details({
   const id = first.system;
   const sources = new Set(
     parts.map((p) => {
+      if (isComparison(p.id)) return 'BodyParts3D 4.3 · CC BY-SA 2.1 JP';
+      if (p.id.startsWith('GUIDE:recurrent-laryngeal-')) return 'SPARC M000 · fitted teaching route';
       if (isGuide(p.id)) return 'Illustration · BodyParts3D landmarks';
       if (isBoneHub) return boneSource.dataset;
       if (p.id.startsWith('BH:COSTAL_')) return 'Female rib and sternum landmarks · BoneHub + HRA';
@@ -236,6 +240,8 @@ export function Details({
     }),
   );
   const actual = [...sources].join(' + ');
+  const alternative = guide && comparisonFor(guide);
+  const comparison = guide && isComparison(guide.target.id);
   const check = guide && clinicalChecks[guide.id];
   const illustrated = parts.filter(p=>isGuide(p.id));
   const notes = [...new Map(illustrated.map(p=>[guideNotes[p.id].summary,guideNotes[p.id]])).values()];
@@ -315,12 +321,15 @@ export function Details({
                 const part = partLookup.get(id);
                 return part && (
                   <button key={id} onClick={() => onSelect(id)} aria-pressed={concept.elements.includes(id)}>
-                    {isGuide(id) ? 'Diagram · ' : ''}{displayName(part.name)}
+                    {isGuide(id) && !isComparison(id) ? 'Diagram · ' : ''}{displayName(part.name)}
                     <ChevronRight />
                   </button>
                 );
               })}
             </details>
+            {alternative && <button className="outline guide-context" onClick={() => compareSource(alternative)}>
+              {comparison ? 'Return to teaching diagram' : 'Compare BodyParts3D 4.3'}
+            </button>}
             <button className="outline guide-context" onClick={changeContext}>
               {scene.only ? 'Show in body' : 'Show nearby landmarks'}
             </button>
@@ -337,8 +346,9 @@ export function Details({
         )}
         {illustrated.length ? (
           <>
-            <div className="organ-origin"><strong>Illustrative 3D guide</strong>
-              <span>Inferred location only. Sizes and paths are illustrative and may overlap nearby structures. Do not use for measurements.</span>
+            <div className="organ-origin"><strong>{comparison ? 'BodyParts3D 4.3 comparison' : 'Illustrative 3D guide'}</strong>
+              {comparison ? <span>Source geometry aligned to the male model. Overlaps with vessels and the airway limit interpretation. Do not use for measurements.</span> :
+              <span>Inferred location only. Sizes and paths are illustrative and may overlap nearby structures. Do not use for measurements.</span>}
             </div>
             {(guide?.id === "guide-recurrent-laryngeal" || guide?.id === "guide-cardiac-plexus") && (
               <SparcView key={concept.elements.join(',')} right={illustrated.length === 1 && illustrated[0].id.endsWith('-r')} cardiac={guide.id === "guide-cardiac-plexus"} />

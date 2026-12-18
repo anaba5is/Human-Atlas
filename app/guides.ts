@@ -1,7 +1,15 @@
-import data from './guide-data.json' with { type: 'json' };
+import bp43 from './bp43.json' with { type: 'json' };
+import teaching from './guide-data.json' with { type: 'json' };
 import type { Atlas, Concept, Part, SceneState, View } from './anatomy';
 import type { Region } from './studio';
 
+const data = {
+  parts: [...teaching.parts, ...bp43.parts.map(p => ({...p, chunk: teaching.chunks.length}))],
+  concepts: [...teaching.concepts, ...bp43.concepts],
+  chunks: [...teaching.chunks, bp43.chunk],
+  notes: {...teaching.notes, ...bp43.notes},
+};
+export const isComparison = (id: string) => id.startsWith('GUIDE:bp43-');
 export const isGuide = (id: string) => id.startsWith('GUIDE:');
 export const guideIds = data.parts.map((p) => p.id);
 export const guideNotes: Record<string, { summary: string; source: string; url: string }> = data.notes;
@@ -46,6 +54,20 @@ export const guides: Guide[] = topics.map(([key, title, context, view]) => {
     elements: [...target.elements, ...landmarks],
   };
 });
+for (const [base, key] of [['phrenic', 'bp43-FJ4157'], ['recurrent-laryngeal', 'bp43-recurrent']]) {
+  const original = guides.find(g => g.id === 'guide-' + base)!;
+  const target = bp43.concepts.find(c => c.id === 'GUIDE:' + key)!;
+  guides.push({
+    id: 'guide-' + key, title: target.name, target, view: original.view,
+    description: 'Registered source comparison',
+    elements: [...target.elements, ...original.elements.filter(id => !isGuide(id))],
+  });
+}
+export function comparisonFor(guide: Guide) {
+  const pair = [['guide-phrenic','guide-bp43-FJ4157'],['guide-recurrent-laryngeal','guide-bp43-recurrent']]
+    .find(ids => ids.includes(guide.id));
+  return pair && guides.find(g => g.id !== guide.id && pair.includes(g.id));
+}
 export function guideFor(c: Concept) {
   return isGuide(c.id)
     ? guides.find((g) => c.elements.every((id) => g.target.elements.includes(id)))

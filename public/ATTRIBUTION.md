@@ -114,7 +114,11 @@ The left and right surfaces are derived from labels 86 and 87 in female case s11
 
 ## Male teaching diagrams
 
-These 21 illustrative paths and markers were authored for Anatomy Studio using spatial landmarks from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. The diagram buffers (`male-guide-nerves`, `male-guide-lymph`, `male-guide-cardiac`) and their derived plates are distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Their control points, radii and shape estimates are teaching choices. No Z-Anatomy vertices, patient segmentations or third-party illustrations were copied into the diagrams.
+These 21 illustrative paths and markers were authored for Anatomy Studio using spatial landmarks from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. The diagram buffers (`male-guide-nerves`, `male-guide-lymph`, `male-guide-cardiac`) and their derived plates are distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Their control points, radii and shape estimates are teaching choices. The two recurrent laryngeal paths adapt Lin et al.’s virtual M000 coordinates from SPARC 426 v7 (credited below) with hand-placed controls and estimated junctions at the fitted Z-Anatomy vagus trunks. No donor segment is embedded in either path. The phrenic and recurrent review plates also show the separately credited Z-Anatomy meshes under CC BY-SA 4.0.
+
+### BodyParts3D 4.3 comparison layer
+
+BodyParts3D, © Database Center for Life Science (DBCLS). [Source collection and license notice](https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc). The nerve geometry in `bp43-comparison.bin`, its compressed copy and the corresponding nerve components in the comparison plates are distributed under [CC BY-SA 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/). Adaptations include coordinate conversion, vertex welding, removal of duplicate and degenerate faces, retention of the main connected component of FJ3923, FJ4021 and FJ4157, normal recalculation and binary packing. Surrounding landmarks retain their respective credits above.
 
 The paths and markers carry the prefix `GUIDE:`. They are excluded from specimen coverage and assessments. Each topic links to the anatomy reading used for its interpretation. See [sources, construction and limitations](https://github.com/anaba5is/anatomy-studio/blob/main/docs/male-guides.md).
 

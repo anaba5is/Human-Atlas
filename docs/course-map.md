@@ -1,5 +1,7 @@
 # Regional gross anatomy course map
 
+In the recurrent laryngeal guide, use **Compare BodyParts3D 4.3** and **Return to teaching diagram**. Identify which geometry was deformed around the vessels and why the donor segments alone cannot locate the entire loop.
+
 Open **Explore SPARC** under recurrent laryngeal nerves. Compare a virtual path with a donor segment. Identify where the source stops and explain why a complete loop cannot be inferred from that segment alone.
 
 For cardiac conduction, open **SA and AV nodes** under 3D diagrams and rotate the independent SA node histology volume. Compare its shape with the enlarged location marker.

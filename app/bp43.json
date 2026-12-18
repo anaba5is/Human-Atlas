@@ -1,0 +1,133 @@
+{
+  "parts": [
+    {
+      "id": "GUIDE:bp43-FJ3923",
+      "name": "Left recurrent laryngeal nerve (BodyParts3D 4.3)",
+      "conceptId": "GUIDE:bp43-FJ3923",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 0,
+      "normals": 26544,
+      "indices": 39816,
+      "vertexCount": 2212,
+      "indexCount": 13260,
+      "bounds": [
+        [
+          0.003555620089173317,
+          1.369879961013794,
+          -0.008661099709570408
+        ],
+        [
+          0.028841299936175346,
+          1.4661500453948975,
+          0.013624999672174454
+        ]
+      ],
+      "fittedSource": "BodyParts3D 4.3"
+    },
+    {
+      "id": "GUIDE:bp43-FJ4021",
+      "name": "Right recurrent laryngeal nerve (BodyParts3D 4.3)",
+      "conceptId": "GUIDE:bp43-FJ4021",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 92856,
+      "normals": 108456,
+      "indices": 116256,
+      "vertexCount": 1300,
+      "indexCount": 7788,
+      "bounds": [
+        [
+          -0.02441290020942688,
+          1.4192899465560913,
+          -0.008798100054264069
+        ],
+        [
+          -0.010173100046813488,
+          1.4703799486160278,
+          0.00546099990606308
+        ]
+      ],
+      "fittedSource": "BodyParts3D 4.3"
+    },
+    {
+      "id": "GUIDE:bp43-FJ4157",
+      "name": "Left phrenic nerve (BodyParts3D 4.3)",
+      "conceptId": "GUIDE:bp43-FJ4157",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 147408,
+      "normals": 154068,
+      "indices": 157400,
+      "vertexCount": 555,
+      "indexCount": 3318,
+      "bounds": [
+        [
+          0.024313200265169144,
+          1.2705700397491455,
+          -0.027557799592614174
+        ],
+        [
+          0.03662220016121864,
+          1.5111500024795532,
+          0.021304000169038773
+        ]
+      ],
+      "fittedSource": "BodyParts3D 4.3"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "GUIDE:bp43-FJ3923",
+      "name": "Left recurrent laryngeal nerve (BodyParts3D 4.3)",
+      "elements": [
+        "GUIDE:bp43-FJ3923"
+      ]
+    },
+    {
+      "id": "GUIDE:bp43-FJ4021",
+      "name": "Right recurrent laryngeal nerve (BodyParts3D 4.3)",
+      "elements": [
+        "GUIDE:bp43-FJ4021"
+      ]
+    },
+    {
+      "id": "GUIDE:bp43-FJ4157",
+      "name": "Left phrenic nerve (BodyParts3D 4.3)",
+      "elements": [
+        "GUIDE:bp43-FJ4157"
+      ]
+    },
+    {
+      "id": "GUIDE:bp43-recurrent",
+      "name": "BodyParts3D 4.3 recurrent laryngeal nerves",
+      "elements": [
+        "GUIDE:bp43-FJ3923",
+        "GUIDE:bp43-FJ4021"
+      ]
+    }
+  ],
+  "notes": {
+    "GUIDE:bp43-FJ3923": {
+      "summary": "FJ3923 \u00b7 Left recurrent laryngeal nerve. The original vessel relationship may be distorted.",
+      "source": "DBCLS \u00b7 BodyParts3D 4.3 \u00b7 CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:bp43-FJ4021": {
+      "summary": "FJ4021 \u00b7 Right recurrent laryngeal nerve. The original vessel relationship may be distorted.",
+      "source": "DBCLS \u00b7 BodyParts3D 4.3 \u00b7 CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:bp43-FJ4157": {
+      "summary": "FJ4157 \u00b7 Left phrenic nerve. Only the left trunk is available.",
+      "source": "DBCLS \u00b7 BodyParts3D 4.3 \u00b7 CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    }
+  },
+  "chunk": {
+    "url": "/models/bp43-comparison.bin",
+    "bytes": 170672,
+    "gzip": "/models/bp43-comparison.bin.gz",
+    "gzipBytes": 101482
+  }
+}

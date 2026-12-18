@@ -1297,8 +1297,8 @@ export default function Home() {
         </button>
       )}
       {guide && !grid && (
-        <button className="region-label float guide-label" title="Close illustrative guide" onClick={reset}>
-          Diagram · {guide.title} <X />
+        <button className="region-label float guide-label" title="Close guide" onClick={reset}>
+          {guide.description === 'Registered source comparison' ? 'Source' : 'Diagram'} · {guide.title} <X />
         </button>
       )}
       {!guide && !run && !grid && region && !detail && (
@@ -1393,6 +1393,7 @@ export default function Home() {
             atlas={atlas}
             concept={chosen}
             guide={guide}
+            compareSource={goRegion}
             changeContext={guide ? () => setScene(s => toggleGuideContext(s, guide)) : undefined}
             scene={sceneState}
             onClose={clear}

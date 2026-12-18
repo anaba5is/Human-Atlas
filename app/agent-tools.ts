@@ -33,7 +33,8 @@ export function atlasTools(source: Atlas, inspect: (concept: Concept) => void): 
         return searchAtlas(atlas, q, 'en', 30).map((c) => ({
           id: c.id,
           name: displayName(c.name, 'en'),
-          illustrative: c.id.startsWith('GUIDE:'),
+          illustrative: c.id.startsWith('GUIDE:') && !c.id.startsWith('GUIDE:bp43-'),
+          sourceComparison: c.id.startsWith('GUIDE:bp43-'),
           pieces: c.elements.length,
         }));
       },
