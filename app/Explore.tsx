@@ -37,7 +37,7 @@ import {
   explanation,
   provenanceLabel,
 } from './anatomy';
-import { displayName, searchAtlas } from './discovery';
+import { displayName, getRegions, searchAtlas } from './discovery';
 import { findNeighbors, neighborPartId } from './neighbors';
 
 import { Close, IconButton, Modal, SystemGlyph } from './controls';
@@ -709,6 +709,22 @@ export function SearchDialog({
   );
 }
 
+const GENERIC_PARENT_CONCEPT =
+  /^(body|human body|organ|organ system|organ component|organ part|anatomical|subdivision of|segment of|set of|zone of|portion of|tree organ|vascular tree|arterial tree|venous tree|systemic|blood vasculature|vasculature|cardiovascular|musculoskeletal|skeletal system|muscular system|nervous system|respiratory system|digestive system|urinary system|reproductive system|endocrine system|lymphatic system|integumentary system|connective tissue|wall of|cavity of|trunk of|branch of|tributary of)/i;
+
+function stripSideLabel(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/\s*\((?:left|right)\)\s*$/g, '')
+    .replace(/^(?:left|right)\s+/g, '')
+    .trim();
+}
+
+function lookupCard(name: string) {
+  return medicalCard(name) ?? medicalCard(displayName(name));
+}
+
 export function Details({
   atlas,
   concept,
@@ -760,7 +776,107 @@ export function Details({
     [atlas, concept, visiblePartIds],
   );
   const hd = useSyncExternalStore(subscribeHdStatus, getHdStatus, getHdStatus);
+  const regions = useMemo(
+    () => getRegions(atlas).slice().sort((a, b) => a.elements.length - b.elements.length),
+    [atlas],
+  );
   const first = parts[0];
+  const inspectorLookup = useMemo(() => {
+    if (!first) {
+      return {
+        card: undefined,
+        cardParent: undefined as Concept | undefined,
+        descParent: undefined as Concept | undefined,
+        parentGroup: undefined as Concept | undefined,
+        region: undefined as Region | undefined,
+      };
+    }
+    const gText = groupDescription(concept.id);
+    if (gText) {
+      return {
+        card: undefined,
+        cardParent: undefined as Concept | undefined,
+        descParent: undefined as Concept | undefined,
+        parentGroup: undefined as Concept | undefined,
+        region: undefined as Region | undefined,
+      };
+    }
+
+    // 1. Direct match on concept name, normalized display name, single-part name, or exact-element alias.
+    let directCard = lookupCard(concept.name);
+    if (!directCard && concept.elements.length === 1) {
+      directCard = lookupCard(first.name);
+    }
+    if (!directCard) {
+      const alias = atlas.concepts.find(
+        (c) =>
+          c.id !== concept.id &&
+          c.elements.length === concept.elements.length &&
+          c.elements.includes(first.id) &&
+          concept.elements.every((el) => c.elements.includes(el)) &&
+          Boolean(lookupCard(c.name)),
+      );
+      if (alias) directCard = lookupCard(alias.name);
+    }
+    if (directCard) {
+      return {
+        card: directCard,
+        cardParent: undefined as Concept | undefined,
+        descParent: undefined as Concept | undefined,
+        parentGroup: undefined as Concept | undefined,
+        region: undefined as Region | undefined,
+      };
+    }
+
+    // 2. Preserve structure-specific explanations rather than overriding them with a broader parent card.
+    const hasOwnDescription =
+      described(concept.name) || (concept.elements.length === 1 && described(first.name));
+    const region = regions.find((r) => concept.elements.every((el) => r.elements.includes(el)));
+    if (hasOwnDescription) {
+      return {
+        card: undefined,
+        cardParent: undefined as Concept | undefined,
+        descParent: undefined as Concept | undefined,
+        parentGroup: undefined as Concept | undefined,
+        region,
+      };
+    }
+
+    // 3. Find smallest meaningful enclosing anatomical parent concept in atlas.concepts.
+    const baseName = stripSideLabel(displayName(concept.name));
+    const enclosing = atlas.concepts
+      .filter(
+        (c) =>
+          c.id !== concept.id &&
+          c.elements.length > concept.elements.length &&
+          c.elements.length <= 120 &&
+          c.elements.includes(first.id) &&
+          concept.elements.every((el) => c.elements.includes(el)) &&
+          !GENERIC_PARENT_CONCEPT.test(c.name) &&
+          stripSideLabel(displayName(c.name)) !== baseName,
+      )
+      .sort((a, b) => a.elements.length - b.elements.length);
+
+    const cardParent = enclosing.find((c) => Boolean(lookupCard(c.name)));
+    if (cardParent) {
+      return {
+        card: lookupCard(cardParent.name),
+        cardParent,
+        descParent: undefined as Concept | undefined,
+        parentGroup: cardParent,
+        region,
+      };
+    }
+
+    const descParent = enclosing.find((c) => described(c.name));
+    return {
+      card: undefined,
+      cardParent: undefined as Concept | undefined,
+      descParent,
+      parentGroup: descParent ?? enclosing[0],
+      region,
+    };
+  }, [atlas.concepts, concept, first, regions]);
   if (!first) return null;
   const hdActive =
     scene.isolate && hd.active && parts.some((p) => hd.partIds.includes(p.id));
@@ -802,10 +918,37 @@ export function Details({
   const note = isBoneHub ? boneNote(concept.name) : undefined;
   const groupText = groupDescription(concept.id);
   const common = familiar(concept.name).label;
-  const card = groupText ? undefined : medicalCard(concept.name);
+  const { card, cardParent, descParent, parentGroup, region } = inspectorLookup;
+  const ownDescribed =
+    described(concept.name) || (concept.elements.length === 1 && described(first.name));
+  const ownDescription =
+    described(concept.name)
+      ? explanation(concept.name, id, atlas.sex)
+      : concept.elements.length === 1 && described(first.name)
+        ? explanation(first.name, id, atlas.sex)
+        : '';
+  const fallbackContextLabel =
+    parentGroup && region
+      ? `Part of ${displayName(parentGroup.name)} · ${region.title}`
+      : parentGroup
+        ? `Part of ${displayName(parentGroup.name)}`
+        : region
+          ? `${region.title} · ${systemName(id)}`
+          : `${systemName(id)} overview`;
   const description =
-    groupText ?? note?.text ??
-    (described(concept.name) || syss.size === 1 ? explanation(concept.name, id, atlas.sex) : '');
+    groupText ??
+    note?.text ??
+    (ownDescribed
+      ? ownDescription
+      : descParent
+        ? explanation(descParent.name, id, atlas.sex)
+        : parentGroup
+          ? `Anatomical subdivision of ${displayName(parentGroup.name)} in ${systemName(id)} (${prov.label.toLowerCase()} source).`
+          : region
+            ? `Individually labeled structure in ${region.title} (${prov.label.toLowerCase()} source).`
+            : syss.size === 1
+              ? explanation(concept.name, id, atlas.sex)
+              : '');
   return (
     <aside key={concept.id} className="details panel reader" aria-label={'Selected structure'}>
       <div className="panel-head">
@@ -832,6 +975,13 @@ export function Details({
         )}
         {card ? (
           <>
+            {cardParent && (
+              <span className="category">
+                {region
+                  ? `Part of ${displayName(cardParent.name)} · ${region.title}`
+                  : `Part of ${displayName(cardParent.name)}`}
+              </span>
+            )}
             <p className="medical-summary">{card.summary}</p>
             {(card.function || card.attachments || card.innervation || card.bloodSupply) && (
               <dl className="medical-facts">
@@ -870,8 +1020,8 @@ export function Details({
           </>
         ) : (
           <>
-            {description && !groupText && !note && !described(concept.name) && (
-              <span className="category">Reference note</span>
+            {description && !groupText && !note && !ownDescribed && (
+              <span className="category">{fallbackContextLabel}</span>
             )}
             {description && <p>{description}</p>}
           </>

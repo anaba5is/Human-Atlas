@@ -2778,6 +2778,1760 @@ const CARDS: Record<string, MedicalCard> = {
     clinical:
       'Superficial inguinal lymphadenopathy signals lower-extremity infection, sexually transmitted infections, or metastasis from squamous cell carcinoma of the distal anal canal, vulva, penis, or scrotum (unlike testicular cancer, which bypasses to para-aortic nodes).',
   },
+
+  // -- Female Reproductive System --------------------------------------------
+  vagina: {
+    summary:
+      'Fibromuscular distensible canal (~7-9 cm) extending posterosuperiorly from the vaginal vestibule to the uterine cervix, forming anterior, posterior, and lateral fornices around the ectocervix.',
+    attachments:
+      'Anteriorly abuts the bladder base and urethra; posteriorly abuts the rectouterine pouch (upper fourth), ampulla of rectum (middle), and perineal body (lower fourth); supported by levator ani and paracolpium.',
+    innervation:
+      'Upper three-fourths: autonomic uterovaginal plexus (visceral, relatively pain-insensitive); lower fourth: pudendal nerve (S2-S4, somatic pain-sensitive).',
+    bloodSupply:
+      'Vaginal artery (from internal iliac), descending vaginal branches of the uterine artery, and internal pudendal artery.',
+    function:
+      'Serves as the female copulatory organ, menstrual outflow tract, and inferior birth canal.',
+    clinical:
+      'The posterior vaginal fornix is the deepest recess and lies directly beneath the rectouterine pouch (of Douglas), providing transvaginal access for culdocentesis. Upper vaginal lymphatics drain to iliac nodes, whereas the distal vagina below the hymen drains to superficial inguinal nodes.',
+  },
+  'cervicovaginal junction': {
+    summary:
+      'Anatomical reflection where the vaginal wall inserts circumferentially around the cervix, dividing the cervix into supravaginal and intravaginal (portio vaginalis) segments.',
+    attachments:
+      'Forms the vaginal fornices (deepest posteriorly) and anchors laterally to the cardinal (transverse cervical) ligaments and paracolpium.',
+    innervation: 'Uterovaginal plexus (S2-S4 pelvic splanchnics and T12-L2 sympathetics).',
+    bloodSupply: 'Descending cervical and vaginal branches of the uterine artery anastomosing with the vaginal artery.',
+    function:
+      'Stabilizes the cervical neck at the apex of the vaginal vault and seals the peritoneal cavity from the lower genital tract.',
+    clinical:
+      'Surgical landmark during total hysterectomy (colpotomy) and radical trachelectomy; the ureters pass only 1.5-2 cm lateral to the cervicovaginal junction beneath the uterine arteries.',
+  },
+  cervix: {
+    summary:
+      'Cylindrical fibromuscular lower neck of the uterus (~2.5-3 cm) connecting the uterine cavity to the vagina via the endocervical canal.',
+    attachments:
+      'Anchored laterally by the cardinal (Mackenrodt) ligaments and posteriorly by the uterosacral ligaments; lined by columnar epithelium in the endocervix and stratified squamous epithelium on the ectocervix.',
+    innervation: 'Pelvic splanchnic nerves (S2-S4) carry visceral pain afferents from cervical dilation.',
+    bloodSupply: 'Cervical branches of the uterine artery (internal iliac) forming the azygos arteries of the vagina.',
+    function:
+      'Produces hormonally regulated mucus plug (thin at ovulation, thick in luteal phase/pregnancy), protects the sterile uterine cavity, and effaces and dilates to 10 cm during labor.',
+    clinical:
+      'The squamocolumnar transformation zone is the primary site of HPV-driven dysplasia and cervical squamous cell carcinoma, sampled by Pap smear. Cervical insufficiency causes painless second-trimester dilation and pregnancy loss.',
+  },
+  'internal cervical os': {
+    summary:
+      'Superior fibromuscular opening of the endocervical canal marking the anatomical transition between the uterine isthmus (lower uterine segment) and the cervix.',
+    attachments:
+      'Surrounded by a dense ring of circular smooth muscle and collagen fibers continuous with the lower uterine myometrium.',
+    innervation: 'Pelvic splanchnic nerves (S2-S4) and uterovaginal plexus.',
+    bloodSupply: 'Descending cervical branches of the uterine artery.',
+    function:
+      'Acts as a functional sphincter retaining the gestation inside the uterine cavity until term labor.',
+    clinical:
+      'In placenta previa, placental tissue covers or approaches the internal cervical os, causing painless third-trimester vaginal bleeding and mandating cesarean delivery. Funneling at the internal os on transvaginal ultrasound predicts preterm birth.',
+  },
+  'external cervical os': {
+    summary:
+      'Inferior aperture of the endocervical canal opening on the vaginal surface (portio vaginalis) of the cervix into the upper vagina.',
+    attachments:
+      'Bounded by the anterior and posterior cervical lips; round and dimple-like in nulliparous women, and a transverse slit after vaginal delivery.',
+    innervation: 'Pelvic splanchnic nerves (S2-S4) via the uterovaginal plexus.',
+    bloodSupply: 'Cervical branches of the uterine and vaginal arteries.',
+    function:
+      'Permits menstrual egress, sperm entry into the endocervical canal, and fetal passage during delivery.',
+    clinical:
+      'Visualized directly on speculum exam; the transformation zone around the external os is targeted during Pap smear screening and colposcopy. Dilation of the external os differentiates inevitable or incomplete abortion from threatened abortion.',
+  },
+  'body of uterus': {
+    summary:
+      'Main central two-thirds of the uterus extending from the uterine horns (cornua) superiorly to the uterine isthmus inferiorly, enclosing the triangular endometrial cavity.',
+    attachments:
+      'Covered by perimetrium (peritoneum) anteriorly and posteriorly; flanked laterally by the broad ligaments containing the uterine vessels.',
+    innervation: 'Uterovaginal plexus; visceral pain fibers ascend with sympathetic nerves to T11-L2.',
+    bloodSupply: 'Uterine arteries (internal iliac) sending arcuate and radial branches through the thick myometrium.',
+    function:
+      'Undergoes cyclic endometrial proliferation and shedding for embryo implantation, and generates powerful coordinated myometrial contractions during labor.',
+    clinical:
+      'Primary site of endometrial adenocarcinoma (presenting with postmenopausal bleeding), adenomyosis (endometrial glands invading myometrium), and intramural or submucosal leiomyomas (fibroids).',
+  },
+  'fundus of uterus': {
+    summary:
+      'Dome-shaped superior portion of the uterus rising above the entry points (ostia) of the right and left uterine tubes.',
+    attachments:
+      'Covered completely by visceral peritoneum; lies in contact with coils of the small intestine and sigmoid colon.',
+    innervation: 'Sympathetic visceral afferents via the superior hypogastric plexus (T11-L2).',
+    bloodSupply: 'Anastomosis between the terminal ascending uterine artery and the ovarian artery.',
+    function:
+      'Provides the primary site of normal blastocyst implantation and initiates downward-propagating myometrial contraction waves (fundal dominance) during labor.',
+    clinical:
+      'Fundal height measured in centimeters from the pubic symphysis roughly equals gestational age in weeks between 20 and 36 weeks (reaches the umbilicus at 20 weeks). Fundal lymphatics follow the ovarian vessels directly to para-aortic lymph nodes.',
+  },
+  cornua: {
+    summary:
+      'Superolateral uterine horns where the intramural segments of the right and left uterine tubes enter the uterine cavity.',
+    attachments:
+      'Serve as the attachment hub for three structures: the uterine tube (superiorly), round ligament of the uterus (anteroinferiorly), and proper ovarian ligament (posteroinferiorly).',
+    innervation: 'Uterovaginal plexus (T11-L2 sympathetics).',
+    bloodSupply: 'Rich arterial anastomosis between the ascending uterine artery and ovarian artery (Sampson artery along the round ligament).',
+    function:
+      'Channels the descending zygote/morula from the fallopian tube into the main endometrial cavity and anchors the proximal uterine ligaments.',
+    clinical:
+      'Cornual (interstitial) ectopic pregnancy implants in the thick myometrial junction, allowing later growth (12-16 weeks) before catastrophic rupture and massive hemorrhage from the utero-ovarian arterial arcade.',
+  },
+  'lower uterine segment': {
+    summary:
+      'Thinned fibromuscular region between the uterine body and internal cervical os that develops from the uterine isthmus during late pregnancy.',
+    attachments:
+      'Lies directly posterior to the urinary bladder, separated by the loose peritoneum of the vesicouterine fold.',
+    innervation: 'Uterovaginal plexus (transition zone between T11-L2 and S2-S4 afferents).',
+    bloodSupply: 'Uterine arteries entering laterally at the level of the isthmus.',
+    function:
+      'Passively stretches and thins during late gestation and labor to accommodate the presenting fetal part and transmit expulsive forces from the upper contractile segment.',
+    clinical:
+      'Preferred incision site for low transverse cesarean section (Kerr incision) because it is thinner, less vascular, heals with lower risk of uterine rupture in subsequent pregnancies (VBAC), and is easily accessed after reflecting the bladder flap.',
+  },
+  'anterior wall of uterus': {
+    summary:
+      'Ventral myometrial wall of the uterine body facing anteroinferiorly toward the superior surface of the urinary bladder in the normal anteverted uterus.',
+    attachments:
+      'Invested by visceral peritoneum that reflects anteriorly onto the bladder dome to form the uterovesical pouch.',
+    innervation: 'Uterovaginal plexus (T11-L2 sympathetic afferents).',
+    bloodSupply: 'Arcuate and radial branches of the uterine arteries.',
+    function:
+      'Forms the anterior enclosure of the endometrial cavity and contributes to coordinated myometrial expulsion during childbirth.',
+    clinical:
+      'Anterior placental implantation can adhere to prior cesarean scars in the lower anterior wall, predisposing to placenta accreta spectrum disorder and bladder invasion (placenta percreta).',
+  },
+  'posterior wall of uterus': {
+    summary:
+      'Dorsal convex myometrial wall of the uterine body facing posterosuperiorly toward the rectum and coils of ileum.',
+    attachments:
+      'Completely covered by peritoneum descending onto the posterior vaginal fornix to form the anterior boundary of the rectouterine pouch (of Douglas).',
+    innervation: 'Uterovaginal plexus (T11-L2 sympathetic afferents).',
+    bloodSupply: 'Arcuate and radial branches of the uterine arteries.',
+    function:
+      'Forms the posterior enclosure of the uterine cavity and supports posterior placental implantation.',
+    clinical:
+      'Common site of endometriosis implants and posterior subserosal fibroids that can adhere to the rectum or obliterate the pouch of Douglas, causing deep dyspareunia and cyclic dyschezia.',
+  },
+  'ampulla of uterine tube': {
+    summary:
+      'Longest (~5-7 cm), widest, and most tortuous segment of the fallopian tube, featuring extensively folded ciliated mucosa between the infundibulum and isthmus.',
+    attachments:
+      'Suspended within the free superior margin of the broad ligament by the mesosalpinx, curving superolaterally around the ovary.',
+    innervation: 'Ovarian and uterovaginal autonomic plexuses (T11-L1 afferents).',
+    bloodSupply: 'Tubal branches of the ovarian and uterine arteries anastomosing within the mesosalpinx.',
+    function:
+      'Primary physiological site of fertilization, where ciliated epithelium and smooth muscle peristalsis nourish and transport the newly formed zygote toward the uterus.',
+    clinical:
+      'Most common site of ectopic pregnancy (~70-80% of all cases); prior pelvic inflammatory disease (Chlamydia, N. gonorrhoeae) scars the delicate ampullary cilia and traps the implanting embryo.',
+  },
+  'isthmus of fallopian tube': {
+    summary:
+      'Short (~2-3 cm), straight, thick-walled, and narrowest extrauterine segment of the fallopian tube immediately lateral to the uterine cornu.',
+    attachments:
+      'Connects the ampullary segment laterally to the intramural (interstitial) uterine segment medially inside the mesosalpinx.',
+    innervation: 'Uterovaginal autonomic plexus (T11-L1).',
+    bloodSupply: 'Tubal branch of the uterine artery.',
+    function:
+      'Acts as a muscular reservoir and physiologic gate controlling sperm ascent and timing embryo entry into the receptive endometrial cavity.',
+    clinical:
+      'Standard anatomical target for surgical tubal ligation (Pomeroy, Filshie clip, or bipolar cautery). Isthmic ectopic pregnancies rupture earlier (6-8 weeks) than ampullary ones because of the narrow, non-distensible lumen.',
+  },
+  'uterine tube infundibulum': {
+    summary:
+      'Funnel-shaped distal lateral extremity of the fallopian tube opening into the peritoneal cavity adjacent to the ovary.',
+    attachments:
+      'Continuous medially with the ampulla and fringed distally by mobile fimbriae; suspended by the lateral mesosalpinx.',
+    innervation: 'Ovarian plexus (T10-T11).',
+    bloodSupply: 'Tubal branches of the ovarian artery.',
+    function:
+      'Channels the ovulated oocyte-cumulus complex from the peritoneal surface of the ovary into the tubal lumen.',
+    clinical:
+      'Distal tubal occlusion at the infundibulum causes hydrosalpinx (fluid-filled dilated tube), which lowers in vitro fertilization implantation rates and is treated with salpingectomy.',
+  },
+  'fimbriae of uterine tube': {
+    summary:
+      'Finger-like ciliated mucosal projections fringing the rim of the tubal infundibulum, with one elongated ovarian fimbria anchored directly to the ovary.',
+    attachments:
+      'Project freely into the pelvic peritoneal cavity over the superolateral pole of the ovary.',
+    innervation: 'Ovarian plexus (T10-T11).',
+    bloodSupply: 'Terminal tubal branches of the ovarian artery.',
+    function:
+      'Sweep rhythmically across the ovarian surface at ovulation so coordinated ciliary beating captures the released oocyte into the abdominal ostium.',
+    clinical:
+      'High-grade serous ovarian carcinoma frequently originates as serous tubal intraepithelial carcinoma (STIC) on the fimbriated end of the fallopian tube, motivating opportunistic bilateral salpingectomy for risk reduction.',
+  },
+  'abdominal ostium of uterine tube': {
+    summary:
+      'Small (~2-3 mm) peritoneal opening at the apex of the tubal infundibulum surrounded by fimbriae, creating a direct communication between the female reproductive tract and the peritoneal cavity.',
+    attachments:
+      'Lies at the distal lumen of the infundibulum opening directly toward the ovarian cortex.',
+    innervation: 'Ovarian autonomic plexus.',
+    bloodSupply: 'Tubal branches of the ovarian artery.',
+    function:
+      'Serves as the entry portal through which the ovulated oocyte enters the fallopian tube.',
+    clinical:
+      'Provides an open anatomic conduit by which ascending lower genital infections (pelvic inflammatory disease) can reach the peritoneal cavity and liver capsule (Fitz-Hugh-Curtis syndrome), and permits retrograde menstruation in endometriosis.',
+  },
+  'broad ligament': {
+    summary:
+      'Double-layered transverse peritoneal drape extending from the lateral margins of the uterus to the pelvic sidewalls, dividing the true pelvis into anterior and posterior compartments.',
+    attachments:
+      'Subdivided into the mesometrium (largest, below the ovarian ligament), mesosalpinx (enclosing the uterine tube), and mesovarium (suspending the ovary posteriorly); its base thickens into the cardinal ligament.',
+    innervation: 'Uterovaginal plexus.',
+    bloodSupply: 'Encloses the uterine vessels, ovarian vessels (laterally), round ligament, and embryonic mesonephric/paramesonephric remnants.',
+    function:
+      'Provides a peritoneal conduit for neurovascular structures and minor positional stabilization of the uterus and adnexa.',
+    clinical:
+      'Hematomas or broad ligament fibroids can displace the ureter laterally or medially; paratubal cysts (hydatid of Morgagni) frequently arise from embryonic remnants within its layers.',
+  },
+  'round ligament of uterus': {
+    summary:
+      'Paired fibromuscular cord (embryologic remnant of the gubernaculum) running from the anterior uterine cornu through the inguinal canal to the labium majus.',
+    attachments:
+      'Originates anteroinferior to the uterotubal junction, traverses the anterior layer of the broad ligament, enters the deep inguinal ring, and terminates in subcutaneous tissue of the labium majus.',
+    innervation: 'Ilioinguinal nerve and genital branch of the genitofemoral nerve accompany it in the inguinal canal.',
+    bloodSupply: 'Artery of the round ligament (Sampson artery, from the inferior epigastric artery) anastomosing with the uterine artery.',
+    function:
+      'Maintains the normal anteverted position of the uterine fundus over the bladder.',
+    clinical:
+      'Stretching of the round ligament by the rapidly growing gravid uterus causes sharp, brief groin or lower quadrant pain in the second trimester (round ligament pain). Provides a minor lymphatic pathway from the fundus to superficial inguinal nodes.',
+  },
+  'uterosacral ligament': {
+    summary:
+      'Paired fibromuscular condensations of endopelvic fascia extending posteriorly from the supravaginal cervix and upper vagina around the rectum to the anterior sacrum (S2-S4).',
+    attachments:
+      'Forms the lateral peritoneal folds (rectouterine folds) bounding the rectouterine pouch (of Douglas).',
+    innervation: 'Carries pelvic splanchnic and hypogastric autonomic fibers (Frankenhauser plexus).',
+    bloodSupply: 'Branches of the uterine and middle rectal arteries.',
+    function:
+      'Suspends the cervix and upper vaginal apex posterosuperiorly toward the sacrum, providing primary Level I apical pelvic support and maintaining uterine anteversion.',
+    clinical:
+      'Weakening of the uterosacral-cardinal complex leads to uterine or vaginal vault prolapse; uterosacral ligament suspension is a standard surgical repair. Classic site of tender nodularity in deep infiltrating endometriosis.',
+  },
+  'cardinal ligament of uterus': {
+    summary:
+      'Paired dense triangular condensations of endopelvic fascia (transverse cervical or Mackenrodt ligaments) at the base of the broad ligament anchoring the cervix to the lateral pelvic wall.',
+    attachments:
+      'Spans laterally from the supravaginal cervix and upper vaginal fornix to the fascia overlying the obturator internus and internal iliac vessels.',
+    innervation: 'Transmits the inferior hypogastric (uterovaginal) nerve plexus.',
+    bloodSupply: 'Encloses the uterine artery and uterine venous plexus.',
+    function:
+      'Provides the chief passive ligamentous support preventing uterine descent (prolapse) while serving as the neurovascular pedicle to the cervix and uterus.',
+    clinical:
+      'The uterine artery crosses directly over the ureter ("water under the bridge") inside the cardinal ligament ~1.5-2 cm lateral to the cervix, making this the most common site of iatrogenic ureteral injury during hysterectomy.',
+  },
+  'suspensory ligament of ovary': {
+    summary:
+      'Peritoneal fold (infundibulopelvic or IP ligament) extending from the lateral pelvic brim over the external iliac vessels to the superolateral pole of the ovary.',
+    attachments:
+      'Continuous medially with the lateral border of the broad ligament and mesovarium; crosses directly anterior to the ureter at the pelvic brim.',
+    innervation: 'Transmits the ovarian autonomic nerve plexus (T10-T11).',
+    bloodSupply: 'Contains the ovarian artery (from abdominal aorta), ovarian vein (pampiniform plexus), and para-aortic lymphatics.',
+    function:
+      'Suspends the lateral ovary to the pelvic wall and conducts the entire ovarian neurovascular and lymphatic supply.',
+    clinical:
+      'Clamped and ligated during oophorectomy, where the ureter lies immediately posterior/medial at the pelvic brim and is at high risk of injury. Twisting of this pedicle causes ovarian torsion.',
+  },
+  'ovarian ligament': {
+    summary:
+      'Paired fibromuscular cord (proper ligament of the ovary, derived from the proximal gubernaculum) connecting the medial pole of the ovary to the lateral uterine cornu.',
+    attachments:
+      'Runs within the posterior leaf of the broad ligament posteroinferior to the uterotubal junction; does not carry major ovarian vessels (unlike the suspensory ligament).',
+    bloodSupply: 'Small ovarian branch of the uterine artery traveling alongside it.',
+    function:
+      'Tethers the ovary medially to the uterus and maintains adnexal orientation.',
+    clinical:
+      'Divided during salpingo-oophorectomy; an abnormally elongated ovarian ligament increases adnexal mobility and predisposes to ovarian torsion.',
+  },
+  mesosalpinx: {
+    summary:
+      'Thin superior wing of the broad ligament that suspends and invests the fallopian tube between the uterine cornu and tubal infundibulum.',
+    attachments:
+      'Extends superiorly from the level of the mesovarium and ovarian ligament to wrap around the uterine tube.',
+    bloodSupply: 'Houses the anastomotic tubal vascular arcade connecting the uterine and ovarian arteries.',
+    function:
+      'Supports the fallopian tube while permitting free fimbrial mobility over the ovarian surface and conducting tubal vessels and nerves.',
+    clinical:
+      'Contains vestigial mesonephric tubules (epoophoron and paroophoron) that can enlarge into benign paratubal or paraovarian cysts.',
+  },
+  mesovarium: {
+    summary:
+      'Short double-layered peritoneal fold projecting from the posterior surface of the broad ligament to attach along the anterior hilum of the ovary.',
+    attachments:
+      'Anchors to the ovarian hilum at the white line of Farre-Waldeyer; peritoneum stops at the hilum so the ovarian cortex itself remains uncovered (germinal epithelium).',
+    bloodSupply: 'Conducts terminal branches of the ovarian and uterine vessels and lymphatics into the ovarian hilum.',
+    function:
+      'Suspends the ovary from the posterior broad ligament and serves as the neurovascular gateway into the ovarian hilum.',
+    clinical:
+      'Because the mesovarium does not cover the ovarian surface, oocytes ovulate directly into the peritoneal cavity and ovarian surface tumors can seed the peritoneum early.',
+  },
+  'uterovesical pouch': {
+    summary:
+      'Shallow anterior peritoneal recess (vesicouterine pouch) formed where peritoneum reflects from the anterior surface of the uterine body onto the superior surface of the urinary bladder.',
+    attachments:
+      'Lies between the anterior uterus posteriorly and the bladder dome anteriorly; shallower than the posterior rectouterine pouch (of Douglas).',
+    function:
+      'Allows smooth frictionless gliding between the expanding urinary bladder and the anteverted uterus.',
+    clinical:
+      'Incised to create the bladder flap during cesarean section and anterior hysterectomy so the bladder can be reflected safely inferiorly away from the lower uterine segment.',
+  },
+
+  // -- Male Reproductive System ----------------------------------------------
+  'corpus cavernosum of penis': {
+    summary:
+      'Paired cylindrical dorsal columns of spongy erectile tissue (vascular sinusoids encased in dense tunica albuginea) forming the bulk and rigidity of the penile shaft.',
+    attachments:
+      'Originate posteriorly as the penile crura anchored to the ischiopubic rami (covered by ischiocavernosus muscles) and fuse medially along the shaft separated by the incomplete pectiniform septum.',
+    innervation: 'Parasympathetic cavernous nerves (S2-S4 pelvic splanchnics via prostatic plexus) release nitric oxide to induce erection; sympathetics (T11-L2) mediate detumescence.',
+    bloodSupply: 'Deep (cavernosal) arteries of the penis (from internal pudendal artery) giving off helicine arteries; drained via emissary veins into the deep dorsal vein.',
+    function:
+      'Engorges with arterial blood during arousal, compressing subtunical venules against the rigid tunica albuginea to generate erectile rigidity.',
+    clinical:
+      'Blunt bending trauma during erection can tear the tunica albuginea (penile fracture, audible snap and eggplant hematoma). Fibrous plaques in the tunica albuginea cause Peyronie curvature; ischemic priapism (>4 hours) requires corporal aspiration to prevent fibrosis.',
+  },
+  'corpus spongiosum of penis': {
+    summary:
+      'Single midline ventral column of erectile tissue surrounding the spongy (penile) urethra from the bulb of the penis to the glans penis.',
+    attachments:
+      'Begins posteriorly as the bulb of the penis attached to the perineal membrane (covered by bulbospongiosus muscle) and expands distally to cap the corpora cavernosa as the glans penis.',
+    innervation: 'Cavernous nerves (S2-S4 parasympathetic) and dorsal nerve of penis (pudendal sensory).',
+    bloodSupply: 'Artery of the bulb of the penis and dorsal/urethral branches of the internal pudendal artery.',
+    function:
+      'Protects the penile urethra from compression during erection so semen can pass unobstructed during ejaculation.',
+    clinical:
+      'Straddle injuries crush the bulbar corpus spongiosum and spongy urethra against the pubic arch, causing blood at the urethral meatus and extravasation of urine into the scrotum and anterior abdominal wall beneath Scarpa fascia.',
+  },
+  'glans penis': {
+    summary:
+      'Conical distal expansion of the corpus spongiosum capping the blunt tips of the corpora cavernosa and containing the navicular fossa and external urethral meatus.',
+    attachments:
+      'Separated from the penile shaft by the prominent corona and retroglandular sulcus; covered by the prepuce (foreskin) in uncircumcised males.',
+    innervation: 'Dorsal nerve of the penis (terminal sensory branch of the pudendal nerve, S2-S4).',
+    bloodSupply: 'Dorsal arteries of the penis (internal pudendal artery).',
+    function:
+      'Provides dense tactile sensory input driving erectile and ejaculatory reflexes and cushions axial impact during intercourse.',
+    clinical:
+      'Hypospadias results from failed urethral fold fusion, placing the meatus on the ventral surface. Phimosis or paraphimosis (retracted foreskin constricting the corona) can impair glans perfusion and requires urgent reduction.',
+  },
+  epididymis: {
+    summary:
+      'Tightly coiled (~6 m uncoiled) C-shaped tubular organ resting along the posterolateral border of the testis, divided into head (caput), body (corpus), and tail (cauda).',
+    attachments:
+      'Head receives efferent ductules from the superior testicular pole; tail continues inferiorly and medially into the thick-walled ductus deferens.',
+    innervation: 'Testicular and inferior hypogastric autonomic plexuses.',
+    bloodSupply: 'Testicular artery and artery to the ductus deferens.',
+    function:
+      'Concentrates, matures (acquires motility and fertilizing capacity), and stores spermatozoa prior to ejaculation.',
+    clinical:
+      'Acute epididymitis (commonly Chlamydia/N. gonorrhoeae in younger men, E. coli in older men) causes gradual posterior scrotal pain relieved by scrotal elevation (positive Prehn sign), helping distinguish it from testicular torsion.',
+  },
+  testis: {
+    summary:
+      'Paired oval male gonads (~4-5 cm) suspended in the scrotum by the spermatic cord, encased in a tough fibrous tunica albuginea and divided into lobules containing seminiferous tubules.',
+    attachments:
+      'Covered anteriorly and laterally by the serous tunica vaginalis; anchored inferiorly to the scrotal wall by the scrotal ligament (gubernacular remnant).',
+    innervation: 'Testicular plexus (T10-T11 sympathetic and visceral pain afferents).',
+    bloodSupply: 'Testicular arteries directly from the abdominal aorta (L2); pampiniform venous plexus drains to the IVC on the right and left renal vein on the left.',
+    function:
+      'Produces spermatozoa via spermatogenesis (Sertoli cells) and synthesizes testosterone (interstitial Leydig cells).',
+    clinical:
+      'Left-sided varicocele ("bag of worms") is far more common because the left testicular vein enters the left renal vein at a 90-degree angle. Testicular torsion is a surgical emergency (absent cremasteric reflex); testicular lymphatics drain to para-aortic nodes rather than inguinal nodes.',
+  },
+
+  // -- Mammary Gland & Integumentary -----------------------------------------
+  'mammary gland': {
+    summary:
+      'Modified apocrine sweat gland embedded in the superficial pectoral fascia overlying pectoralis major and serratus anterior from ribs 2 to 6.',
+    attachments:
+      'Anchored to the overlying dermis by Cooper suspensory ligaments and separated from the pectoral fascia by the loose retromammary space; axillary tail (of Spence) extends superolaterally.',
+    innervation: 'Anterior and lateral cutaneous branches of intercostal nerves 2-6 (4th intercostal supplies the nipple).',
+    bloodSupply: 'Internal thoracic artery (medial ~60%), lateral thoracic and thoracoacromial arteries (lateral), and posterior intercostal arteries.',
+    function:
+      'Synthesizes, secretes, and delivers breast milk during lactation under prolactin and oxytocin control.',
+    clinical:
+      'Over 75% of breast lymph drains to axillary lymph nodes (especially from the upper outer quadrant, the most frequent site of breast carcinoma); medial quadrants also drain to internal thoracic (parasternal) nodes.',
+  },
+  'mammary lobes': {
+    summary:
+      '15 to 20 radial pyramidal compartments of compound tubuloalveolar glandular lobules radiating around the nipple like spokes of a wheel.',
+    attachments:
+      'Separated from one another by fibrous septa (Cooper ligaments) and cushioned by surrounding mammary adipose tissue.',
+    innervation: 'Intercostal nerves T2-T6 (autonomic and sensory fibers).',
+    bloodSupply: 'Perforating branches of the internal thoracic and lateral thoracic arteries.',
+    function:
+      'Each lobe contains terminal duct lobular units (TDLUs) whose secretory alveoli synthesize milk proteins, lipids, and lactose under prolactin stimulation.',
+    clinical:
+      'Most invasive breast carcinomas (invasive ductal and invasive lobular carcinoma) and benign fibroadenomas arise from the terminal duct lobular units within the mammary lobes.',
+  },
+  'main lactiferous ducts': {
+    summary:
+      '15 to 20 converging excretory channels, each draining one mammary lobe radially toward the areola and nipple.',
+    attachments:
+      'Lined by dual-layer epithelium (luminal epithelial and contractile myoepithelial cells) passing through fibrous stroma toward the subareolar region.',
+    innervation: 'Intercostal nerves T3-T5.',
+    bloodSupply: 'Internal thoracic and lateral thoracic perforating branches.',
+    function:
+      'Conduct secreted milk from the lobular alveoli toward the lactiferous sinuses and nipple pores during oxytocin-mediated milk let-down.',
+    clinical:
+      'Intraductal papilloma within a large subareolar lactiferous duct is the most common cause of spontaneous unilateral bloody nipple discharge. Ductal carcinoma in situ (DCIS) proliferates within the ductal lumen without breaching the basement membrane.',
+  },
+  'main lactiferous sinuses': {
+    summary:
+      'Fusiform subareolar dilatations of the main lactiferous ducts immediately deep to the areola prior to narrowing into the nipple orifices.',
+    attachments:
+      'Lie directly beneath the smooth muscle of the areola, connecting each main lactiferous duct to its terminal opening on the nipple apex.',
+    innervation: 'Fourth intercostal nerve (T4).',
+    bloodSupply: 'Subareolar vascular plexus from internal and lateral thoracic arteries.',
+    function:
+      'Act as short-term subareolar reservoirs that expand during milk ejection (let-down) to deliver milk efficiently during infant suckling.',
+    clinical:
+      'Obstruction or ectasia of the subareolar lactiferous sinuses causes duct ectasia or subareolar mastitis/abscess (commonly Staphylococcus aureus during lactation).',
+  },
+  'suspensory ligaments': {
+    summary:
+      'Fibrous connective-tissue septa (Cooper ligaments of the breast) spanning from the deep pectoral fascia through the breast parenchyma to attach to the overlying dermis.',
+    attachments:
+      'Anchor the mammary lobes and skin to the superficial layer of pectoral fascia anteriorly and the clavipectoral fascia superiorly.',
+    function:
+      'Provide structural suspension, maintain breast contour, and compartmentalize the mammary lobes and adipose stroma.',
+    clinical:
+      'Infiltration and shortening of Cooper suspensory ligaments by an underlying invasive breast carcinoma tethers the overlying skin, producing classic skin dimpling or puckering on physical exam.',
+  },
+  areola: {
+    summary:
+      'Pigmented circular cutaneous zone surrounding the nipple, containing underlying circular and radial smooth muscle fibers and sebaceous Montgomery glands.',
+    attachments:
+      'Lies directly over the subareolar lymphatic plexus (of Sappey) and lactiferous sinuses.',
+    innervation: 'Lateral cutaneous branch of the 4th intercostal nerve (T4).',
+    bloodSupply: 'Subareolar arterial plexus derived from internal thoracic and lateral thoracic arteries.',
+    function:
+      'Darkens during pregnancy to provide a visual cue for infant latching, contracts smooth muscle to erect the nipple, and secretes protective emollients.',
+    clinical:
+      'The subareolar lymphatic plexus (of Sappey) drains the central breast and is the standard injection site for sentinel lymph node mapping in breast cancer staging.',
+  },
+  nipple: {
+    summary:
+      'Conical pigmented eminence at the center of the areola (typically at the 4th intercostal space in nulliparous women) perforated by 15 to 20 lactiferous duct orifices.',
+    attachments:
+      'Composed of dense smooth muscle bundles arranged circularly and longitudinally around the terminal lactiferous ducts, devoid of hair follicles and subcutaneous fat.',
+    innervation: 'Lateral cutaneous branch of the 4th intercostal nerve (T4), mediating the neuroendocrine suckling reflex (prolactin and oxytocin release).',
+    bloodSupply: 'Subareolar dermal arterial plexus.',
+    function:
+      'Delivers milk from the lactiferous ducts during nursing and initiates tactile neuroendocrine reflexes for milk production and ejection.',
+    clinical:
+      'New-onset unilateral nipple retraction suggests traction by an underlying subareolar malignancy. Unilateral eczematous crusting of the nipple-areola complex signals Paget disease of the breast, almost always associated with underlying DCIS or invasive carcinoma.',
+  },
+  'areolar tubercles': {
+    summary:
+      'Small raised sebaceous nodules (Montgomery tubercles/glands) distributed around the periphery of the areola.',
+    attachments:
+      'Embedded in the areolar dermis around the nipple; become more prominent and hypertrophied during pregnancy and lactation.',
+    innervation: 'Fourth intercostal nerve (T4).',
+    bloodSupply: 'Subareolar dermal capillary plexus.',
+    function:
+      'Secrete lipoid antimicrobial fluid that lubricates and protects the nipple-areola skin from cracking and emits olfactory cues guiding newborn latching.',
+    clinical:
+      'Hypertrophy of Montgomery tubercles is an early physiologic sign of pregnancy; ductal blockage can cause a benign, self-limited periareolar cyst or localized inflammation.',
+  },
+  'breast fat': {
+    summary:
+      'Lobulated subcutaneous and retromammary adipose stroma surrounding the mammary lobes and fibrous Cooper ligaments.',
+    attachments:
+      'Fills the spaces between the glandular lobules beneath the dermis (absent directly beneath the areola and nipple) and rests on the retromammary space.',
+    bloodSupply: 'Perforating branches of the internal thoracic, lateral thoracic, and intercostal arteries.',
+    function:
+      'Cushions the glandular parenchyma, determines non-lactating breast size and contour, and serves as a local energy reserve.',
+    clinical:
+      'Post-traumatic fat necrosis forms a firm, painless, calcified mass that can closely mimic breast carcinoma clinically and on mammography. Higher adipose-to-glandular ratio lowers breast density and improves mammographic sensitivity.',
+  },
+  skin: {
+    summary:
+      'Largest organ of the body, composed of a stratified squamous keratinized epidermis, collagen-rich vascular dermis, and underlying subcutaneous hypodermis.',
+    innervation: 'Cutaneous branches of spinal and cranial nerves supplying mechanoreceptors, thermoreceptors, and nociceptors; sympathetic fibers supply sweat glands and arrector pili.',
+    bloodSupply: 'Superficial subpapillary and deep dermal vascular plexuses.',
+    function:
+      'Forms a waterproof antimicrobial barrier, regulates body temperature via sweating and cutaneous vasodilation/vasoconstriction, synthesizes vitamin D, and provides tactile sensation.',
+    clinical:
+      'Tension lines (Langer cleavage lines) reflect dermal collagen orientation; surgical incisions parallel to Langer lines heal with minimal scarring. Burn depth (superficial, partial-thickness, full-thickness) and TBSA guide fluid resuscitation.',
+  },
+  'subcutaneous abdominal adipose tissue': {
+    summary:
+      'Hypodermal adipose layer of the anterior abdominal wall organized into a superficial fatty layer (Camper fascia) and a deeper membranous layer (Scarpa fascia).',
+    attachments:
+      'Lies between the abdominal dermis and the external oblique aponeurosis; Scarpa fascia continues inferiorly into the perineum as Colles fascia and fuses with the fascia lata of the thigh.',
+    innervation: 'Thoracoabdominal (T7-T11), subcostal (T12), and iliohypogastric (L1) cutaneous nerves.',
+    bloodSupply: 'Superficial epigastric, superficial circumflex iliac, and perforating branches of the superior/inferior epigastric arteries.',
+    function:
+      'Insulates the trunk, stores metabolic energy, cushions the abdominal wall, and serves as a preferred site for subcutaneous injections.',
+    clinical:
+      'Because Scarpa fascia is continuous with Colles fascia and dartos fascia, urine from a ruptured bulbar urethra can track superiorly into the anterior abdominal wall beneath Scarpa fascia while being blocked from entering the thigh.',
+  },
+  lip: {
+    summary:
+      'Mobile musculomembranous folds (upper and lower) framing the oral fissure, formed centrally by orbicularis oris and covered by skin externally, vermilion border, and oral mucosa internally.',
+    innervation: 'Motor: buccal and marginal mandibular branches of CN VII; sensory: infraorbital nerve (V2, upper lip) and mental nerve (V3, lower lip).',
+    bloodSupply: 'Superior and inferior labial arteries (branches of the facial artery) forming an anastomotic ring.',
+    function:
+      'Seals the oral cavity during chewing and swallowing, shapes bilabial speech sounds, and provides sensitive tactile/thermal screening of food.',
+    clinical:
+      'Failed fusion of the maxillary prominence and medial nasal prominence causes cleft lip. Lower lip squamous cell carcinoma (associated with UV exposure) metastasizes primarily to submental and submandibular lymph nodes.',
+  },
+  hair: {
+    summary:
+      'Keratinized filamentous appendages growing from epidermal hair follicles invaginated into the dermis and associated with sebaceous glands and arrector pili smooth muscle.',
+    innervation: 'Perifollicular sensory nerve endings (light touch) and sympathetic adrenergic fibers to arrector pili.',
+    bloodSupply: 'Dermal papilla capillary loop at the base of the hair bulb.',
+    function:
+      'Provides thermal insulation, UV scalp protection, debris deflection (eyebrows/eyelashes), and sensitive tactile detection.',
+    clinical:
+      'Follicular cycling (anagen, catagen, telogen) underlies telogen effluvium after physiologic stress; androgenetic alopecia is driven by dihydrotestosterone (DHT) miniaturization of scalp follicles.',
+  },
+
+  // -- Pregnancy & Placenta --------------------------------------------------
+  'basal plate': {
+    summary:
+      'Maternal floor of the placenta formed by the decidua basalis fused with invading extravillous cytotrophoblast and fibrinoid layers (Nitabuch layer).',
+    attachments:
+      'Faces the uterine myometrium and sends placental septa upward to divide the maternal placental surface into 15 to 20 lobules (cotyledons).',
+    bloodSupply: 'Pierced by remodeled maternal spiral arteries delivering oxygenated blood into the intervillous space and drained by endometrial veins.',
+    function:
+      'Anchors the placenta to the uterine wall and delivers low-resistance, high-flow maternal blood into the intervillous space.',
+    clinical:
+      'Premature separation of the basal plate from the uterine wall causes placental abruption (painful third-trimester bleeding, uterine hypertonus). Absence of Nitabuch fibrinoid layer allows abnormal myometrial invasion (placenta accreta spectrum).',
+  },
+  'chorionic plate': {
+    summary:
+      'Fetal surface of the placenta composed of the amnion, chorionic mesoderm, and branching umbilical vessels radiating outward into the chorionic villous trees.',
+    attachments:
+      'Faces the amniotic cavity and gives attachment centrally or eccentrically to the umbilical cord.',
+    bloodSupply: 'Carries primary fetal chorionic arteries (crossing over veins) branching from the umbilical arteries and converging into the umbilical vein.',
+    function:
+      'Distributes fetal blood across the entire placental disc into the terminal chorionic villi for maternal-fetal gas, nutrient, and waste exchange.',
+    clinical:
+      'Velamentous cord insertion places unprotected chorionic vessels in the fetal membranes outside the chorionic plate; when these vessels cross the internal cervical os (vasa previa), membrane rupture causes rapid fetal exsanguination.',
+  },
+  'placenta vessels': {
+    summary:
+      'Arborizing network of fetal chorionic and villous arteries and veins branching from the umbilical cord across the chorionic plate into the terminal placental villi.',
+    attachments:
+      'Run within the mesenchymal cores of stem, intermediate, and terminal chorionic villi, separated from maternal intervillous blood by the syncytiotrophoblast barrier.',
+    bloodSupply: 'Fetal circulation driven by the fetal heart via the two umbilical arteries and returning through the single umbilical vein.',
+    function:
+      'Maximizes surface area (~11-14 m2 at term) for diffusion of oxygen, glucose, amino acids, and maternal IgG across the placental barrier while clearing fetal CO2 and wastes.',
+    clinical:
+      'Abnormal villous vascular resistance elevates umbilical artery Doppler systolic/diastolic ratios (absent or reversed end-diastolic flow), signaling severe placental insufficiency and fetal growth restriction (IUGR).',
+  },
+  amnion: {
+    summary:
+      'Innermost thin, avascular, translucent fetal membrane lining the amniotic cavity and sheathing the chorionic plate and umbilical cord.',
+    attachments:
+      'Closely apposed externally to the thicker chorion laeve to form the chorioamniotic membrane sac enclosing the fetus and amniotic fluid.',
+    function:
+      'Contains amniotic fluid that cushions the fetus against trauma, prevents musculoskeletal contractures, permits symmetric growth, and supports fetal lung development.',
+    clinical:
+      'Rupture of the chorioamniotic membranes before 37 weeks (PPROM) carries high risk of ascending intra-amniotic infection (chorioamnionitis) and preterm labor. Early amniotic tears can form fibrous amniotic bands causing fetal limb amputations.',
+  },
+  'umbilical cord': {
+    summary:
+      'Flexible vascular lifeline (~50-60 cm) connecting the fetal umbilicus to the chorionic plate, containing two umbilical arteries and one umbilical vein embedded in proteoglycan-rich Wharton jelly.',
+    attachments:
+      'Inserts centrally into the fetal surface of the placenta and enters the fetal abdomen at the umbilical ring; covered externally by amnion.',
+    bloodSupply: 'Transports fetal blood exclusively (no maternal blood and no vasa vasorum or nerves).',
+    function:
+      'Conducts deoxygenated fetal blood to the placenta for oxygenation and returns nutrient-rich oxygenated blood to the fetus while Wharton jelly resists kinking and compression.',
+    clinical:
+      'Single umbilical artery (2-vessel cord instead of 3) is associated with congenital renal and cardiac anomalies. Umbilical cord prolapse during labor causes acute cord compression, severe fetal bradycardia, and requires emergent cesarean delivery.',
+  },
+  'umbilical artery': {
+    summary:
+      'Paired fetal arteries arising from the fetal internal iliac arteries and spiraling around the umbilical vein inside the umbilical cord to reach the chorionic plate.',
+    attachments:
+      'Course alongside the fetal urinary bladder to the umbilicus and branch across the chorionic plate into the placental villi.',
+    function:
+      'Carry deoxygenated, waste-laden fetal blood from the fetal systemic circulation to the placenta for gas and metabolic exchange.',
+    clinical:
+      'After birth, the proximal intra-abdominal segments remain patent as the superior vesical arteries while the distal segments obliterate into the medial umbilical ligaments. Umbilical artery Doppler velocimetry is the primary tool for monitoring fetal placental perfusion.',
+  },
+  'umbilical vein': {
+    summary:
+      'Single large fetal vein running through the umbilical cord from the placenta to the fetal liver and ductus venosus (derived from the left umbilical vein; the right degenerates early).',
+    attachments:
+      'Enters the fetal umbilicus, travels in the free edge of the falciform ligament to the left portal vein, and shunts most blood past the hepatic sinusoids via the ductus venosus into the IVC.',
+    function:
+      'Delivers the highest-oxygen-saturation blood (~80% SaO2) in the fetal circulation from the placenta directly toward the fetal heart and brain.',
+    clinical:
+      'Obliterates postnatally to form the round ligament of the liver (ligamentum teres hepatis). In newborns, the umbilical vein remains patent briefly for emergent neonatal umbilical venous catheterization.',
+  },
+
+  // -- Endocrine System ------------------------------------------------------
+  'pituitary gland': {
+    summary:
+      'Pea-sized master endocrine gland (hypophysis) seated in the sella turcica of the sphenoid bone, comprising an ectoderm-derived anterior lobe (adenohypophysis) and neural posterior lobe (neurohypophysis).',
+    attachments:
+      'Suspended from the hypothalamus by the infundibular stalk piercing the diaphragma sellae; flanked laterally by the cavernous sinuses and directly inferior to the optic chiasm.',
+    bloodSupply: 'Superior hypophyseal arteries supply the hypothalamo-hypophyseal portal system (anterior lobe); inferior hypophyseal arteries supply the posterior lobe.',
+    function:
+      'Anterior lobe secretes GH, prolactin, ACTH, TSH, LH, and FSH; posterior lobe stores and releases hypothalamic oxytocin and ADH (vasopressin).',
+    clinical:
+      'Pituitary adenomas (most commonly prolactinomas) expand superiorly to compress the optic chiasm, causing bitemporal hemianopsia. Postpartum hypotension can cause ischemic anterior pituitary necrosis (Sheehan syndrome).',
+  },
+  'pineal body': {
+    summary:
+      'Small pinecone-shaped midline neuroendocrine gland (epiphysis cerebri) projecting posteriorly from the roof of the third ventricle in the epithalamus.',
+    attachments:
+      'Lies in the quadrigeminal cistern directly superior to the superior colliculi of the midbrain tectum and inferior to the splenium of the corpus callosum.',
+    innervation: 'Postganglionic sympathetic fibers from the superior cervical ganglion via the retinohypothalamic-SCN pathway (norepinephrine drives melatonin synthesis in darkness).',
+    bloodSupply: 'Posterior choroidal branches of the posterior cerebral artery (lacks a blood-brain barrier).',
+    function:
+      'Secretes melatonin during darkness to synchronize circadian sleep-wake rhythms to the light-dark cycle.',
+    clinical:
+      'Physiologically calcifies ("brain sand"/corpora arenacea) with age, serving as a useful midline landmark on head CT. Pineal region tumors (germinomas, pineocytomas) compress the superior colliculi and cerebral aqueduct, causing Parinaud syndrome (vertical upward gaze palsy) and obstructive hydrocephalus.',
+  },
+
+  // -- Urinary System --------------------------------------------------------
+  urethra: {
+    summary:
+      'Fibromuscular conduit transporting urine from the internal urethral orifice at the bladder neck to the external urethral meatus (~4 cm in females; ~18-20 cm in males across prostatic, membranous, and spongy segments).',
+    attachments:
+      'Pierces the pelvic floor and external urethral sphincter in the deep perineal pouch; in females it is embedded in the anterior vaginal wall; in males it traverses the prostate and corpus spongiosum.',
+    innervation: 'Autonomic pelvic/hypogastric plexuses (internal sphincter) and somatic pudendal nerve (S2-S4, external urethral sphincter).',
+    bloodSupply: 'Inferior vesical, vaginal (female), and internal pudendal arteries.',
+    function:
+      'Conducts urine out of the body during micturition (and semen during ejaculation in males) while maintaining continence via internal and external sphincters.',
+    clinical:
+      'The short female urethra (~4 cm) and proximity to the perineum predispose women to ascending urinary tract infections. In males, pelvic fractures shear the membranous urethra (superior to the perineal membrane), whereas straddle injuries crush the bulbar spongy urethra.',
+  },
+  'kidney capsule': {
+    summary:
+      'Tough, glistening layer of dense irregular fibrous connective tissue tightly enveloping the outer surface of the renal parenchyma.',
+    attachments:
+      'Strips easily from a healthy renal cortex; turns inward at the renal hilum to line the walls of the renal sinus and is surrounded externally by perirenal fat and Gerota fascia.',
+    innervation: 'Visceral pain afferents (T10-L1) via the renal plexus that are exquisitely sensitive to acute stretch.',
+    bloodSupply: 'Capsular perforating branches of the renal, adrenal, and gonadal arteries.',
+    function:
+      'Protects the delicate renal cortex from mechanical trauma, maintains parenchymal shape, and provides a barrier against spread of local perirenal infection.',
+    clinical:
+      'Acute parenchymal swelling (pyelonephritis, renal vein thrombosis, acute hydronephrosis) stretches the rigid fibrous capsule, producing flank pain and costovertebral angle (CVA) tenderness. Subcapsular hematomas can compress the cortex and trigger secondary renin-mediated hypertension (Page kidney).',
+  },
+  'hilum of kidney': {
+    summary:
+      'Vertical medial cleft on the concave border of each kidney (at approximately L1, transpyloric plane) serving as the neurovascular and urinary gateway into the renal sinus.',
+    attachments:
+      'Major structures arranged consistently from anterior to posterior: Renal Vein, Renal Artery, Renal Pelvis (mnemonic: VAP).',
+    innervation: 'Renal autonomic plexus entering along the renal artery.',
+    bloodSupply: 'Main renal artery entering and main renal vein exiting (left renal vein crosses anterior to the aorta beneath the SMA).',
+    function:
+      'Transmits the renal vessels, lymphatics, autonomic nerves, and emerging renal pelvis/ureter.',
+    clinical:
+      'The left renal hilum lies slightly higher than the right (displaced inferiorly by the liver). Entrapment of the left renal vein between the SMA and abdominal aorta causes nutcracker syndrome (hematuria, left flank pain, left varicocele).',
+  },
+  'renal cortex': {
+    summary:
+      'Outer reddish-brown granular zone of renal parenchyma extending beneath the fibrous capsule and dipping inward between medullary pyramids as renal columns.',
+    attachments:
+      'Houses all renal corpuscles (glomeruli and Bowman capsules), proximal and distal convoluted tubules, and cortical collecting ducts.',
+    bloodSupply: 'Receives ~90% of total renal blood flow via arcuate, cortical radiate (interlobular) arteries, and afferent/efferent glomerular arterioles.',
+    function:
+      'Performs glomerular filtration (~180 L/day), bulk solute/water reabsorption in proximal tubules, erythropoietin production (peritubular fibroblasts), and renin secretion (juxtaglomerular apparatus).',
+    clinical:
+      'Cortical thinning and loss of corticomedullary differentiation on renal ultrasound are classic hallmarks of chronic kidney disease (CKD).',
+  },
+  'renal column': {
+    summary:
+      'Inward extensions of cortical renal tissue (columns of Bertin) projecting between adjacent medullary pyramids toward the renal sinus.',
+    attachments:
+      'Separate the 8 to 18 renal pyramids and provide connective-tissue corridors transmitting interlobar arteries and veins between the renal sinus and corticomedullary junction.',
+    bloodSupply: 'Interlobar arteries ascending directly through the columns before branching into arcuate arteries.',
+    function:
+      'Anchors the renal cortex to the deeper medulla and carries major intrarenal blood vessels safely between the pyramids.',
+    clinical:
+      'A prominent hypertrophied column of Bertin is a benign anatomic variant that can protrude into the renal sinus and mimic a solid renal mass (pseudotumor) on ultrasound or CT.',
+  },
+  'renal pyramid': {
+    summary:
+      'Cone-shaped striated compartments of the renal medulla (typically 8 to 18 per kidney) whose broad bases face the cortex and whose apices taper into renal papillae.',
+    attachments:
+      'Separated laterally by renal columns and capped apically by minor calyces; composed of loops of Henle, vasa recta, and medullary collecting ducts.',
+    bloodSupply: 'Relatively low-flow vasa recta descending from juxtamedullary efferent arterioles (rendering the inner medulla physiologically hypoxic).',
+    function:
+      'Establishes the steep corticomedullary osmotic gradient (countercurrent multiplier) required for ADH-regulated urine concentration.',
+    clinical:
+      'Because the medullary pyramids operate at low oxygen tension, ischemia or nephrotoxins (NSAIDs, sickle cell trait, diabetes, pyelonephritis) preferentially injure their tips, causing renal papillary necrosis.',
+  },
+  'renal papilla': {
+    summary:
+      'Blunt conical apex of each renal pyramid protruding into a cup-shaped minor calyx, perforated by 10 to 25 papillary collecting ducts (ducts of Bellini) at the area cribrosa.',
+    attachments:
+      'Each papilla sits nested inside a minor calyx of the pelvicalyceal collecting system.',
+    bloodSupply: 'Terminal hairpin loops of the vasa recta (watershed zone most vulnerable to hypoxia).',
+    function:
+      'Delivers concentrated final urine from the medullary collecting ducts into the minor calyces.',
+    clinical:
+      'Renal papillary necrosis (NSAID abuse, diabetes, sickle cell disease, acute pyelonephritis) causes sloughing of necrotic papillae into the collecting system, presenting with gross hematuria, flank colic, and "ring shadows" on urography.',
+  },
+  'minor calyx': {
+    summary:
+      'Cup-shaped fibromuscular funnel (7 to 14 per kidney) tightly embracing the apex of one to three renal papillae to collect emerging urine.',
+    attachments:
+      'Lined by waterproof urothelium (transitional epithelium) and smooth muscle; two to three minor calyces converge to form each major calyx.',
+    innervation: 'Renal autonomic plexus; pacemaker cells in the calyceal fornix initiate peristaltic waves.',
+    bloodSupply: 'Segmental and interlobar renal arterial branches.',
+    function:
+      'Collects final urine dripping from the renal papillae and initiates rhythmic peristalsis toward the major calyces.',
+    clinical:
+      'Blunting (clubbing) of the normally sharp cup-shaped minor calyceal fornices on imaging is an early radiologic sign of hydronephrosis or chronic reflux nephropathy.',
+  },
+  'major calyx': {
+    summary:
+      'Two to three broad collecting channels (superior, middle, and inferior) formed by the confluence of minor calyces within the renal sinus.',
+    attachments:
+      'Merge medially to form the funnel-shaped renal pelvis.',
+    innervation: 'Renal autonomic plexus.',
+    bloodSupply: 'Segmental branches of the renal artery.',
+    function:
+      'Channels urine from regional groups of minor calyces into the renal pelvis.',
+    clinical:
+      'Struvite (magnesium ammonium phosphate) stones caused by urease-producing bacteria (Proteus, Klebsiella) frequently grow to cast the entire renal pelvis and major/minor calyces ("staghorn calculus").',
+  },
+  'renal pelvis': {
+    summary:
+      'Funnel-shaped dilated proximal expansion of the upper urinary tract within the renal sinus formed by the union of the major calyces.',
+    attachments:
+      'Occupies the most posterior position at the renal hilum (posterior to the renal vein and artery) and narrows inferiorly into the ureter at the ureteropelvic junction (UPJ).',
+    innervation: 'Renal plexus (T10-L1 visceral stretch afferents).',
+    bloodSupply: 'Renal artery branches.',
+    function:
+      'Collects urine from all major calyces and funnels it into the ureter via coordinated smooth-muscle peristalsis.',
+    clinical:
+      'The ureteropelvic junction (UPJ) is the first natural anatomical constriction where kidney stones lodge and the most common site of congenital urinary tract obstruction causing hydronephrosis.',
+  },
+  'trigone of urinary bladder': {
+    summary:
+      'Smooth triangular region on the internal posteroinferior wall (base) of the urinary bladder bounded superiorly by the two ureteral orifices and inferiorly by the internal urethral orifice.',
+    attachments:
+      'Derived embryologically from mesoderm (incorporated mesonephric ducts), unlike the endoderm-derived rest of the bladder; its mucosa is firmly adherent to underlying smooth muscle and never forms rugae.',
+    innervation: 'Hypogastric sympathetic (T11-L2) and pelvic splanchnic parasympathetic (S2-S4) plexuses.',
+    bloodSupply: 'Inferior vesical (or vaginal) arteries.',
+    function:
+      'Provides a fixed, non-distensible funnel that directs urine smoothly toward the bladder neck and prevents ureteral kinking during bladder filling.',
+    clinical:
+      'Cystoscopists use the interureteric ridge along the superior border of the trigone to locate both ureteral orifices quickly. Trigonitis causes urinary urgency and frequency.',
+  },
+  'ureteral orifice': {
+    summary:
+      'Paired slit-like openings at the superolateral corners of the bladder trigone where the distal ureters enter the urinary bladder obliquely through the detrusor wall.',
+    attachments:
+      'Connected transversely by the interureteric ridge; intramural tunnel runs obliquely (~1.5-2 cm) through the detrusor muscle.',
+    function:
+      'Acts as a passive flap-valve: rising intravesical pressure during bladder filling and voiding compresses the oblique intramural ureter to prevent retrograde reflux.',
+    clinical:
+      'An abnormally short intramural tunnel causes primary vesicoureteral reflux (VUR) in children, predisposing to recurrent pyelonephritis and renal scarring. The ureterovesical junction (UVJ) is the narrowest site in the ureter and the most common site of kidney stone impaction.',
+  },
+  'urinary bladder neck': {
+    summary:
+      'Inferior funnel-shaped convergence of the bladder base surrounding the internal urethral orifice and resting on the prostate (male) or pelvic floor fascia (female).',
+    attachments:
+      'Surrounded by circular smooth muscle forming the internal urethral sphincter (prominent in males) and anchored by puboprostatic or pubovesical ligaments.',
+    innervation: 'Sympathetic alpha-1 adrenergic fibers (T11-L2) contract the bladder neck; parasympathetic fibers (S2-S4) relax it during voiding.',
+    bloodSupply: 'Inferior vesical and vaginal arteries.',
+    function:
+      'Maintains involuntary resting continence and closes tightly during male ejaculation to prevent retrograde flow of semen into the bladder.',
+    clinical:
+      'Alpha-1 antagonists (tamsulosin) relax bladder neck and prostatic smooth muscle to relieve BPH obstruction; disruption of bladder neck sympathetic tone causes retrograde ejaculation.',
+  },
+  'urinary bladder dome': {
+    summary:
+      'Superior mobile roof (apex and superior wall) of the urinary bladder covered by parietal peritoneum and tethered anteriorly to the umbilicus by the median umbilical ligament (urachus).',
+    attachments:
+      'Rises above the pubic symphysis into the anterior abdominal wall as urine accumulates; composed of distensible detrusor smooth muscle lined by folded urothelium.',
+    innervation: 'Pelvic splanchnic parasympathetic nerves (S2-S4) drive detrusor contraction; sympathetic beta-3 receptors mediate detrusor relaxation during filling.',
+    bloodSupply: 'Superior vesical arteries (from patent proximal umbilical arteries).',
+    function:
+      'Expands compliantly at low pressure to store 300-500 mL of urine and contracts concentrically to empty the bladder.',
+    clinical:
+      'Blunt abdominal trauma to a distended bladder preferentially ruptures the peritonealized dome (intraperitoneal bladder rupture), leaking urine into the peritoneal cavity and requiring surgical repair. Persistent urachal remnants at the dome can cause urachal cysts or adenocarcinoma.',
+  },
+
+  // -- Lymphatic System ------------------------------------------------------
+  'hilum of spleen': {
+    summary:
+      'Long medial fissure on the visceral surface of the spleen between the gastric and renal impressions where the splenic neurovascular pedicle enters and exits.',
+    attachments:
+      'Anchored by the splenorenal and gastrosplenic ligaments; lies in immediate contact with the tip of the tail of the pancreas.',
+    innervation: 'Splenic autonomic plexus (celiac plexus).',
+    bloodSupply: 'Terminal segmental branches of the tortuous splenic artery and tributaries of the splenic vein.',
+    function:
+      'Conducts arterial inflow, portal venous drainage, and efferent lymphatics for the splenic parenchyma.',
+    clinical:
+      'Because the tail of the pancreas abuts the splenic hilum inside the splenorenal ligament, surgeons must carefully separate it during splenectomy to avoid pancreatic tail injury and pancreatic fistula.',
+  },
+  'afferent lymphatic vessel': {
+    summary:
+      'Valved thin-walled lymphatic channels piercing the convex outer surface of a lymph node capsule to deliver peripheral interstitial lymph into the subcapsular sinus.',
+    attachments:
+      'Multiple afferent vessels enter along the convex periphery of each node, equipped with one-way bicuspid valves directing flow inward.',
+    function:
+      'Transports tissue fluid, soluble antigens, and antigen-presenting dendritic cells from peripheral tissues into the lymph node cortex for immune surveillance.',
+    clinical:
+      'Tumor cells and pathogens travel via afferent lymphatics to lodge first in the subcapsular sinus of the sentinel draining lymph node.',
+  },
+  'efferent lymphatic vessel': {
+    summary:
+      'Single or paired valved lymphatic channel exiting the indented hilum of a lymph node to carry filtered, lymphocyte-enriched lymph toward downstream nodes and the thoracic or right lymphatic duct.',
+    attachments:
+      'Emerges from the medullary sinuses at the lymph node hilum alongside the hilar artery and vein.',
+    function:
+      'Returns filtered lymph, secreted antibodies, and recirculating naive/activated lymphocytes back toward the systemic venous circulation.',
+    clinical:
+      'Because each node has many afferent vessels but only one or two efferent vessels, lymph flow slows inside the node, maximizing time for macrophages and lymphocytes to screen antigens.',
+  },
+  'capsule of lymph node': {
+    summary:
+      'Dense irregular fibrous connective-tissue shell enveloping the lymph node and sending internal fibrous trabeculae into the parenchyma.',
+    attachments:
+      'Pierced peripherally by afferent lymphatic vessels and indented medially at the hilum; directly overlies the subcapsular (marginal) sinus.',
+    function:
+      'Provides mechanical containment, structural scaffolding via trabeculae, and channels incoming lymph into the subcapsular sinus.',
+    clinical:
+      'Rapid lymphoid hyperplasia (infection) stretches the capsule causing tender lymphadenopathy, whereas painless, firm, matted nodes with extracapsular extension raise suspicion for lymphoma or metastatic carcinoma.',
+  },
+  'follicles of lymph node': {
+    summary:
+      'Spherical B-cell lymphoid aggregates occupying the outer cortex of a lymph node, existing as dormant primary follicles or antigen-activated secondary follicles with pale germinal centers.',
+    attachments:
+      'Situated immediately beneath the subcapsular sinus within the superficial cortex, supported by follicular dendritic cells.',
+    function:
+      'Site of B-cell proliferation, somatic hypermutation, affinity maturation, and immunoglobulin class switching into memory B cells and plasma cells.',
+    clinical:
+      'Follicular hyperplasia occurs in rheumatoid arthritis and early HIV; clonal t(14;18) BCL-2 overexpression drives follicular lymphoma, preventing normal germinal center B-cell apoptosis.',
+  },
+  'paracortex of lymph node': {
+    summary:
+      'Deep cortical zone of a lymph node situated between the superficial B-cell follicles and the central medulla, densely populated by T lymphocytes and interdigitating dendritic cells.',
+    attachments:
+      'Houses specialized cuboidal high endothelial venules (HEVs) through which circulating blood lymphocytes home into the node.',
+    function:
+      'Primary site of T-cell antigen presentation, activation, and clonal expansion in response to viral or intracellular antigens.',
+    clinical:
+      'Markedly underdeveloped in DiGeorge syndrome (22q11.2 deletion, thymic aplasia) due to congenital T-cell deficiency; expands prominently during acute viral infections (e.g., infectious mononucleosis).',
+  },
+  'medulla of lymph node': {
+    summary:
+      'Innermost hilar region of a lymph node organized into cellular medullary cords (rich in antibody-secreting plasma cells and B cells) alternating with wide macrophage-lined medullary sinuses.',
+    attachments:
+      'Converges toward the lymph node hilum where medullary sinuses empty into the efferent lymphatic vessel.',
+    function:
+      'Filters residual particulates via medullary macrophages and secretes newly synthesized antibodies directly into efferent lymph.',
+    clinical:
+      'Sinus histiocytosis (expansion of macrophages in medullary sinuses) is a common reactive finding in lymph nodes draining malignant tumors.',
+  },
+  'blood vasculature of lymph node': {
+    summary:
+      'Hilar arteriovenous microcirculation supplying the lymph node parenchyma and forming specialized postcapillary high endothelial venules (HEVs) in the paracortex.',
+    attachments:
+      'Artery enters and vein exits exclusively at the lymph node hilum; capillary arcades supply the cortical follicles before draining into paracortical HEVs.',
+    function:
+      'Delivers oxygen/nutrients and enables continuous blood-borne lymphocyte recruitment via L-selectin/PNAd homing receptors on HEVs.',
+    clinical:
+      'Color Doppler ultrasound of reactive lymph nodes shows preserved central hilar blood flow, whereas metastatic nodes often display disrupted or peripheral cortical neovascularity.',
+  },
+
+  // -- Cardiac & Brain Ventricles --------------------------------------------
+  'interventricular septum': {
+    summary:
+      'Thick oblique fibromuscular wall separating the left and right ventricles, composed of a small superior thin membranous part and a thick inferior muscular part.',
+    attachments:
+      'Bulges into the right ventricle under higher left ventricular pressure; carries the AV bundle (of His) along the inferior rim of the membranous septum before splitting into right and left bundle branches.',
+    bloodSupply: 'Anterior two-thirds supplied by septal perforators of the LAD; posterior one-third supplied by septal branches of the PDA (typically RCA).',
+    function:
+      'Separates systemic oxygenated blood from pulmonary deoxygenated blood, contributes to left ventricular systolic contraction, and conducts electrical impulses down the bundle branches.',
+    clinical:
+      'Ventricular septal defect (VSD, most often membranous) is the most common congenital heart anomaly. Post-MI septal rupture causes an acute harsh holosystolic murmur and sudden left-to-right shunt with cardiogenic shock.',
+  },
+  'papillary muscle': {
+    summary:
+      'Conical muscular projections extending from the ventricular walls (two in the LV: anterolateral and posteromedial; three in the RV: anterior, posterior, and septal) that anchor the chordae tendineae.',
+    attachments:
+      'Base continuous with ventricular myocardium; apices give rise to fibrous chordae tendineae inserting onto the free margins of the mitral (LV) or tricuspid (RV) valve leaflets.',
+    bloodSupply: 'LV anterolateral muscle has dual supply (LAD + LCx); LV posteromedial muscle has single supply (PDA only).',
+    function:
+      'Contracts slightly ahead of ventricular systole to tense the chordae tendineae and prevent AV valve leaflets from prolapsing into the atria.',
+    clinical:
+      'Because the posteromedial papillary muscle depends solely on the PDA, inferior wall MI can cause ischemic rupture 2-7 days post-infarction, producing acute severe mitral regurgitation and flash pulmonary edema.',
+  },
+  'ventricular myocardium': {
+    summary:
+      'Thick striated cardiac muscle wall of the ventricles organized in helical layers between the inner endocardium and outer epicardium.',
+    bloodSupply: 'Right and left coronary arteries perfusing predominantly during ventricular diastole.',
+    function:
+      'Generates synchronized contractile force to eject blood into the pulmonary (RV) and systemic (LV) circulations.',
+    clinical:
+      'Chronic pressure overload (hypertension, aortic stenosis) induces concentric LV hypertrophy, raising myocardial oxygen demand and predisposing to subendocardial ischemia.',
+  },
+  'lateral ventricle': {
+    summary:
+      'Paired largest C-shaped CSF-filled cavities within the cerebral hemispheres, each comprising a frontal horn, body, atrium (trigone), occipital horn, and temporal horn.',
+    attachments:
+      'Separated medially by the septum pellucidum, bounded laterally by the caudate nucleus, and communicating with the third ventricle via the interventricular foramen (of Monro).',
+    bloodSupply: 'Choroid plexus supplied by anterior choroidal (ICA) and posterior choroidal (PCA) arteries.',
+    function:
+      'Produces and circulates cerebrospinal fluid (CSF) via its choroid plexus to cushion and maintain homeostasis of the brain.',
+    clinical:
+      'Symmetric enlargement of the lateral ventricles occurs in hydrocephalus (obstructive or normal pressure hydrocephalus) or passively with cortical atrophy (hydrocephalus ex vacuo).',
+  },
+  'third ventricle': {
+    summary:
+      'Narrow slit-like midline CSF cavity of the diencephalon flanked laterally by the right and left thalami and hypothalami.',
+    attachments:
+      'Communicates superiorly with the lateral ventricles via the foramina of Monro and inferiorly with the fourth ventricle via the cerebral aqueduct (of Sylvius); crossed centrally by the interthalamic adhesion.',
+    bloodSupply: 'Choroid plexus in its roof supplied by medial posterior choroidal arteries.',
+    function:
+      'Channels CSF from the lateral ventricles into the midbrain cerebral aqueduct and houses circumventricular organs along its walls.',
+    clinical:
+      'A colloid cyst at the anterior roof of the third ventricle can ball-valve the foramina of Monro, causing positional severe headaches and sudden obstructive hydrocephalus.',
+  },
+  'fourth ventricle': {
+    summary:
+      'Tent-shaped midline CSF cavity located in the hindbrain between the pons and upper medulla anteriorly (rhomboid fossa) and the cerebellum posteriorly.',
+    attachments:
+      'Receives CSF from the cerebral aqueduct superiorly and drains into the subarachnoid space via one median aperture (foramen of Magendie) and two lateral apertures (foramina of Luschka).',
+    bloodSupply: 'Choroid plexus supplied by the posterior inferior cerebellar artery (PICA).',
+    function:
+      'Distributes CSF from the ventricular system into the subarachnoid cisterns and central spinal canal.',
+    clinical:
+      'Posterior fossa tumors in children (medulloblastoma, ependymoma) fill the fourth ventricle, causing early obstructive hydrocephalus, papilledema, and truncal ataxia. Area postrema on its inferior floor is the chemoreceptor trigger zone for vomiting.',
+  },
+  'interventricular foramen': {
+    summary:
+      'Paired short channels (foramina of Monro) connecting the right and left lateral ventricles to the anterosuperior third ventricle.',
+    attachments:
+      'Bounded anteriorly by the column of the fornix and posteriorly by the anterior tubercle of the thalamus.',
+    function:
+      'Provides the sole conduit for CSF drainage from each lateral ventricle into the third ventricle.',
+    clinical:
+      'Obstruction of a foramen of Monro (by a colloid cyst or intraventricular tumor) causes acute unilateral or bilateral lateral ventricular hydrocephalus.',
+  },
+
+  // -- Sensory / Eye & Orbit -------------------------------------------------
+  cornea: {
+    summary:
+      'Transparent, avascular, dome-shaped anterior sixth of the outer fibrous tunic of the eye composed of five layers (epithelium, Bowman layer, stroma, Descemet membrane, endothelium).',
+    attachments:
+      'Continuous peripherally with the opaque white sclera at the corneoscleral junction (limbus).',
+    innervation: 'Nasociliary nerve (ophthalmic division of trigeminal nerve, CN V1) provides dense sensory innervation (afferent limb of the corneal blink reflex).',
+    bloodSupply: 'Avascular (nourished by tear film oxygen anteriorly and aqueous humor posteriorly); lack of vessels grants immune privilege for corneal transplants.',
+    function:
+      'Provides ~70% of the total refractive power of the eye (~43 diopters) to focus incoming light onto the retina.',
+    clinical:
+      'Corneal abrasion causes severe photophobia and pain (stained with fluorescein). Herpes simplex keratitis produces a classic branching dendritic ulcer; Kayser-Fleischer rings (copper deposition in Descemet membrane) signify Wilson disease.',
+  },
+  sclera: {
+    summary:
+      'Tough, opaque white posterior five-sixths of the outer fibrous coat of the eyeball made of densely interwoven collagen fibers.',
+    attachments:
+      'Receives the insertions of all six extraocular muscles, merges anteriorly with the cornea at the limbus, and is pierced posteriorly by the optic nerve at the lamina cribrosa.',
+    innervation: 'Short and long posterior ciliary nerves (CN V1).',
+    bloodSupply: 'Relatively avascular; nourished superficially by the episcleral vascular plexus and deeply by the choroid.',
+    function:
+      'Maintains globe rigidity against intraocular pressure, protects intraocular contents, and provides firm mechanical attachment for extraocular muscles.',
+    clinical:
+      'Thinning of the sclera reveals the underlying blue choroid in osteogenesis imperfecta ("blue sclerae"). Deep, boring ocular pain with violaceous redness that does not blanch with phenylephrine distinguishes scleritis from benign episcleritis.',
+  },
+  'corneoscleral junction': {
+    summary:
+      'Circular transitional zone (corneal limbus) where the transparent cornea merges into the opaque sclera and bulbar conjunctiva.',
+    attachments:
+      'Overlies the iridocorneal drainage angle (trabecular meshwork and Schlemm canal) internally and houses corneal epithelial stem cells in the palisades of Vogt.',
+    bloodSupply: 'Limbal arterial arcades from anterior ciliary arteries.',
+    function:
+      'Continuously regenerates the corneal epithelium via limbal stem cells and marks the external landmark of the anterior chamber drainage angle.',
+    clinical:
+      'Surgical entry site for cataract extraction and glaucoma filtration procedures; chemical alkali burns that destroy limbal stem cells cause permanent corneal conjunctivalization and opacity.',
+  },
+  choroid: {
+    summary:
+      'Highly vascular, dark brown pigmented posterior layer of the middle uveal tunic sandwiched between the sclera externally and the retinal pigment epithelium internally.',
+    attachments:
+      'Continuous anteriorly with the ciliary body at the ora serrata; inner Bruch membrane separates its choriocapillaris from the outer retina.',
+    bloodSupply: 'Short and long posterior ciliary arteries (from ophthalmic artery); drained by vortex veins.',
+    function:
+      'Supplies ~85% of ocular blood flow to nourish the metabolically demanding outer retina (photoreceptors) and absorbs stray scattered light to sharpen visual contrast.',
+    clinical:
+      'Choroidal neovascularization breaching Bruch membrane drives wet (exudative) age-related macular degeneration (AMD). The choroid is also the most common intraocular site for uveal melanoma and metastatic carcinoma.',
+  },
+  iris: {
+    summary:
+      'Pigmented contractile muscular diaphragm of the anterior uvea suspended between the cornea and lens, separating the anterior and posterior chambers.',
+    attachments:
+      'Root attaches peripherally to the anterior ciliary body; central circular aperture forms the pupil; contains sphincter pupillae (circular) and dilator pupillae (radial) smooth muscles.',
+    innervation: 'Sphincter pupillae: parasympathetic CN III (Edinger-Westphal via ciliary ganglion, miosis); dilator pupillae: sympathetic superior cervical ganglion (mydriasis).',
+    bloodSupply: 'Major arterial circle of the iris (long posterior and anterior ciliary arteries).',
+    function:
+      'Regulates retinal illumination and depth of field by adjusting pupil diameter in response to light and accommodation.',
+    clinical:
+      'Unilateral blown (dilated, unreactive) pupil signals CN III compression (uncal herniation or PCom aneurysm); sympathetic disruption causes Horner syndrome (miosis, ptosis, anhidrosis).',
+  },
+  pupil: {
+    summary:
+      'Central adjustable circular aperture in the iris through which light passes from the anterior chamber to the crystalline lens and retina.',
+    innervation: 'Controlled reflexively by CN II (afferent) and CN III parasympathetic / sympathetic pathways (efferent).',
+    function:
+      'Modulates light entry into the eye, minimizes spherical optical aberrations, and constricts during near focus (accommodation triad: convergence, miosis, lens thickening).',
+    clinical:
+      'A relative afferent pupillary defect (Marcus Gunn pupil) on the swinging flashlight test indicates ipsilateral optic nerve or severe retinal disease. Argyll Robertson pupils (accommodate but do not react to light) are classic for neurosyphilis.',
+  },
+  lens: {
+    summary:
+      'Transparent, avascular, biconvex crystalline structure suspended behind the iris and in front of the vitreous body by zonular fibers.',
+    attachments:
+      'Encased in an elastic basement membrane capsule anchored circumferentially to the ciliary processes by the suspensory ligament (zonules of Zinn).',
+    bloodSupply: 'Completely avascular; nourished entirely by diffusion from the aqueous humor.',
+    function:
+      'Provides adjustable fine refractive power (~15-20 diopters) via accommodation, becoming more spherical for near vision when the ciliary muscle contracts and zonules relax.',
+    clinical:
+      'Opacification of lens fibers causes cataracts (painless progressive glare and blurred vision); age-related loss of lens elasticity causes presbyopia. Upward-and-outward lens subluxation (ectopia lentis) is classic in Marfan syndrome (fibrillin-1 mutation).',
+  },
+  'suspensory ligament of lens': {
+    summary:
+      'Radial ring of inelastic fibrillin-rich microfibrils (zonular fibers or zonules of Zinn) stretching from the ciliary processes to the equatorial lens capsule.',
+    attachments:
+      'Anchors the crystalline lens centrally within the visual axis to the ciliary body.',
+    function:
+      'Transmits ciliary muscle tension to flatten the lens for distant focus and relaxes when the ciliary muscle contracts so the elastic lens rounds up for near focus.',
+    clinical:
+      'Fibrillin-1 defects in Marfan syndrome weaken the zonular fibers, causing superotemporal lens dislocation; homocystinuria classically causes inferonasal lens dislocation.',
+  },
+  'ciliary body': {
+    summary:
+      'Ring-shaped thickened middle segment of the uveal tract uniting the iris root anteriorly with the choroid posteriorly at the ora serrata.',
+    attachments:
+      'Comprises an anterior folded pars plicata (bearing ciliary processes) and a smooth posterior pars plana, housing the ciliary smooth muscle internally.',
+    innervation: 'Parasympathetic fibers of CN III (via ciliary ganglion) stimulate accommodation; sympathetic beta-2 tone modulates aqueous humor production.',
+    bloodSupply: 'Long posterior ciliary and anterior ciliary arteries.',
+    function:
+      'Produces aqueous humor (ciliary epithelium) to maintain intraocular pressure and drives lens accommodation (ciliary muscle).',
+    clinical:
+      'Beta-blockers (timolol) and carbonic anhydrase inhibitors reduce aqueous humor secretion by the ciliary epithelium to treat glaucoma. The avascular pars plana is the standard surgical entry port for vitrectomy and intravitreal injections.',
+  },
+  'ciliary muscle': {
+    summary:
+      'Ring of longitudinal, radial, and circular smooth muscle fibers forming the bulk of the ciliary body.',
+    attachments:
+      'Attaches anteriorly to the scleral spur and trabecular meshwork and posteriorly to the choroid.',
+    innervation: 'Parasympathetic postganglionic fibers from the ciliary ganglion (CN III, muscarinic M3 receptors).',
+    bloodSupply: 'Major arterial circle of the iris.',
+    function:
+      'Contraction pulls the ciliary ring anteriorly and inward, slackening the zonular fibers so the lens thickens for near accommodation, while also pulling open the trabecular meshwork to facilitate aqueous outflow.',
+    clinical:
+      'Antimuscarinic drops (atropine, tropicamide) paralyze the ciliary muscle (cycloplegia) for refraction exams; muscarinic agonists (pilocarpine) contract it to open the trabecular meshwork in glaucoma.',
+  },
+  'ciliary processes': {
+    summary:
+      'Approximately 70 radially arranged vascular epithelial ridges projecting inward from the anterior ciliary body (pars plicata) into the posterior chamber.',
+    attachments:
+      'Covered by a dual-layered secretory epithelium (inner non-pigmented, outer pigmented) and serve as the anchor points for the zonular fibers of the lens.',
+    bloodSupply: 'Dense fenestrated capillary cores supplied by the major arterial circle of the iris.',
+    function:
+      'Actively secrete aqueous humor into the posterior chamber via carbonic anhydrase and Na+/K+-ATPase transport.',
+    clinical:
+      'Primary pharmacologic target of aqueous-suppressing glaucoma medications (timolol, dorzolamide, brimonidine) and cyclophotocoagulation in refractory glaucoma.',
+  },
+  'corona ciliaris': {
+    summary:
+      'Crown-like anterior serrated zone (pars plicata) of the ciliary body composed of the circumferential ring of ~70 ciliary processes.',
+    attachments:
+      'Extends posteriorly from the root of the iris to the smooth pars plana (orbicularis ciliaris) ahead of the ora serrata.',
+    bloodSupply: 'Anterior and long posterior ciliary arteries.',
+    function:
+      'Provides the maximal epithelial surface area for aqueous humor secretion and circumferential anchoring of the lens zonules.',
+    clinical:
+      'Inflammation of the ciliary crown (iridocyclitis/anterior uveitis) leaks protein and leukocytes into the aqueous humor, creating slit-lamp "cell and flare" and keratic precipitates.',
+  },
+  'trabecular meshwork': {
+    summary:
+      'Spongy, multilayered fenestrated sieve of collagen beams and endothelial cells situated in the iridocorneal angle anterior to the scleral spur.',
+    attachments:
+      'Bridges the peripheral cornea (Schwalbe line) to the scleral spur and ciliary body, directly overlying the lumen of Schlemm canal.',
+    function:
+      'Provides the primary pressure-dependent outflow resistance (~80-90% of drainage) filtering aqueous humor from the anterior chamber into Schlemm canal.',
+    clinical:
+      'Progressive stiffening and debris accumulation in the trabecular meshwork impedes aqueous outflow, causing primary open-angle glaucoma (painless peripheral visual field loss and optic disc cupping).',
+  },
+  'schlemm canal': {
+    summary:
+      'Endothelium-lined circumferential venous-like drainage channel (scleral venous sinus) embedded in the deep corneoscleral limbus directly external to the trabecular meshwork.',
+    attachments:
+      'Drains outward via 25 to 35 collector channels into the episcleral venous plexus.',
+    function:
+      'Collects filtered aqueous humor from the trabecular meshwork and returns it continuously into the systemic venous circulation to stabilize intraocular pressure (10-21 mmHg).',
+    clinical:
+      'Elevated episcleral venous pressure or trabecular blockage impedes flow into Schlemm canal, raising intraocular pressure; minimally invasive glaucoma surgeries (MIGS) stent directly into Schlemm canal to restore outflow.',
+  },
+  'aqueous humor': {
+    summary:
+      'Clear, low-protein isotonic fluid secreted by the ciliary processes into the posterior chamber, flowing through the pupil into the anterior chamber and draining via the trabecular meshwork.',
+    function:
+      'Maintains normal intraocular pressure (~10-21 mmHg) to preserve globe shape and nourishes the avascular cornea and crystalline lens.',
+    clinical:
+      'Impaired outflow (open-angle) or pupillary block preventing anterior chamber flow (acute angle-closure glaucoma) spikes intraocular pressure, presenting in acute closure with severe eye pain, halos around lights, fixed mid-dilated pupil, and a rock-hard globe.',
+  },
+  'anterior chamber': {
+    summary:
+      'Aqueous-humor-filled space in the anterior segment of the eye bounded anteriorly by the corneal endothelium and posteriorly by the anterior iris surface and central pupil.',
+    attachments:
+      'Meets peripherally at the iridocorneal angle housing the trabecular meshwork and Schlemm canal.',
+    function:
+      'Transmits light optically without distortion and circulates aqueous humor from the pupil to the trabecular drainage angle.',
+    clinical:
+      'Blood layered in the anterior chamber after blunt trauma is a hyphema; layered pus from severe uveitis or endophthalmitis is a hypopyon. Shallow anterior chamber depth predisposes to acute angle-closure glaucoma.',
+  },
+  'posterior chamber': {
+    summary:
+      'Narrow annular aqueous-filled space bounded anteriorly by the posterior pigmented iris and posteriorly by the crystalline lens, zonular fibers, and ciliary processes.',
+    function:
+      'Receives freshly secreted aqueous humor from the ciliary processes and channels it anteriorly through the pupil into the anterior chamber.',
+    clinical:
+      'Contact between the iris margin and anterior lens capsule causes pupillary block, trapping aqueous humor in the posterior chamber and bowing the iris forward to close the drainage angle.',
+  },
+  'vitreous humor': {
+    summary:
+      'Clear, avascular, gelatinous extracellular matrix (99% water, type II collagen, hyaluronic acid) filling the posterior four-fifths of the eyeball behind the lens.',
+    attachments:
+      'Firmly anchored anteriorly at the vitreous base near the ora serrata and posteriorly around the optic disc margin and macula.',
+    function:
+      'Maintains posterior globe volume, transmits light cleanly to the retina, and presses the neurosensory retina gently against the retinal pigment epithelium.',
+    clinical:
+      'Age-related liquefaction causes posterior vitreous detachment (sudden floaters and flashes); firm vitreoretinal traction during detachment can tear the retina and precipitate retinal detachment.',
+  },
+  retina: {
+    summary:
+      'Multilayered light-sensitive neural lining of the inner posterior eyeball extending from the optic disc to the ora serrata, containing rod and cone photoreceptors, bipolar cells, and ganglion cells.',
+    attachments:
+      'Consists of an outer retinal pigment epithelium (RPE) adherent to Bruch membrane and an inner neurosensory retina; optic ganglion cell axons converge at the optic disc to form CN II.',
+    bloodSupply: 'Dual supply: central retinal artery (ophthalmic artery) supplies inner two-thirds; choroidal choriocapillaris supplies outer third (photoreceptors).',
+    function:
+      'Transduces photons into graded electrical potentials and action potentials for visual perception, color discrimination, and circadian entrainment.',
+    clinical:
+      'Central retinal artery occlusion causes sudden painless monocular vision loss with a pale retina and cherry-red macula. Separation of the neurosensory retina from the RPE (retinal detachment) presents as a painless dark curtain descending across vision.',
+  },
+  'macula lutea': {
+    summary:
+      'Yellowish xanthophyll-pigmented oval zone (~5.5 mm diameter) in the posterior pole of the retina located ~3-4 mm temporal to the optic disc.',
+    bloodSupply: 'Inner layers by macular branches of the central retinal artery; central fovea relies exclusively on the underlying choriocapillaris.',
+    function:
+      'Rich in densely packed cone photoreceptors providing high-acuity central vision and fine color discrimination.',
+    clinical:
+      'Age-related macular degeneration (AMD; drusen in dry AMD, choroidal neovascularization in wet AMD) destroys central vision (metamorphopsia on Amsler grid) while sparing peripheral vision.',
+  },
+  fovea: {
+    summary:
+      'Small central pit (~1.5 mm, fovea centralis) within the macula lutea where inner retinal layers are displaced laterally so light strikes densely packed cone photoreceptors directly.',
+    bloodSupply: 'Foveal avascular zone (central ~0.5 mm) contains no retinal capillaries and depends completely on the underlying choroidal choriocapillaris.',
+    function:
+      'Provides the sharpest visual acuity (~20/20 vision) via 1:1 cone-to-bipolar-to-ganglion cell wiring.',
+    clinical:
+      'In central retinal artery occlusion, the thin fovea remains perfused by the intact choroid underneath, producing the classic "cherry-red spot" surrounded by ischemic pale retina.',
+  },
+  'optic disc': {
+    summary:
+      'Circular nasal landmark (~1.5 mm, optic papilla) on the posterior retina where ~1.2 million retinal ganglion cell axons converge to exit the globe through the lamina cribrosa as the optic nerve (CN II).',
+    attachments:
+      'Completely devoid of rods and cones (creating the physiologic blind spot ~15 degrees temporal to fixation) and pierced centrally by the central retinal artery and vein.',
+    bloodSupply: 'Circle of Zinn-Haller (short posterior ciliary arteries).',
+    function:
+      'Collects all retinal visual output into the optic nerve and conducts the central retinal vessels into the eye.',
+    clinical:
+      'Bilateral optic disc margin blurring and elevation (papilledema) indicates raised intracranial pressure transmitted along the optic nerve subarachnoid space. Enlarged cup-to-disc ratio (>0.6) signals glaucomatous optic neuropathy.',
+  },
+  'ora serrata': {
+    summary:
+      'Scalloped anterior termination of the light-sensitive neurosensory retina where it transitions abruptly into the non-visual pigmented epithelium of the ciliary body.',
+    attachments:
+      'Lies ~6-8 mm posterior to the corneal limbus and marks the posterior border of the firm vitreous base attachment.',
+    bloodSupply: 'Peripheral watershed zone between the retinal and anterior ciliary circulations.',
+    function:
+      'Forms the anatomical junction between the optical sensory retina and the anterior uveal ciliary epithelium.',
+    clinical:
+      'Because the vitreous base adheres tightly near the ora serrata, blunt ocular trauma can cause retinal dialysis (tearing at the ora serrata) leading to retinal detachment.',
+  },
+  conjunctiva: {
+    summary:
+      'Thin, translucent vascular mucous membrane lining the inner surface of the eyelids (palpebral conjunctiva), folding at the fornices, and covering the anterior sclera (bulbar conjunctiva) up to the corneal limbus.',
+    innervation: 'Ophthalmic (V1) and maxillary (V2) divisions of the trigeminal nerve.',
+    bloodSupply: 'Palpebral arcades and anterior ciliary arteries.',
+    function:
+      'Secretes mucin (goblet cells) to stabilize the tear film, lubricates blinking, and provides mucosal immune defense (CALT) for the ocular surface.',
+    clinical:
+      'Conjunctivitis (viral, bacterial, allergic) produces superficial injection that blanches with topical phenylephrine, sparing the cornea. Subconjunctival hemorrhage causes bright painless scleral redness without vision loss.',
+  },
+  'common tendinous ring': {
+    summary:
+      'Fibrous ring (annulus of Zinn) encircling the optic canal and medial portion of the superior orbital fissure at the posterior orbital apex.',
+    attachments:
+      'Serves as the common posterior origin of all four rectus extraocular muscles (superior, inferior, medial, and lateral rectus); encloses the optic nerve (CN II), ophthalmic artery, CN III, CN VI, and nasociliary nerve (V1).',
+    function:
+      'Anchors the rectus muscles at the orbital apex to align ocular rotation axes and protects neurovascular structures entering the intraconal orbit.',
+    clinical:
+      'Orbital apex syndrome (inflammation, tumor, or trauma at the annulus of Zinn) causes combined optic neuropathy (vision loss) plus ophthalmoplegia (CN III, IV, VI) and V1 sensory loss.',
+  },
+  'lacrimal gland': {
+    summary:
+      'Almond-shaped tubuloacinar exocrine gland nestled in the superolateral orbital fossa (lacrimal fossa of the frontal bone), divided by the levator palpebrae aponeurosis into orbital and palpebral lobes.',
+    innervation: 'Parasympathetic secretomotor fibers from CN VII (greater petrosal nerve -> pterygopalatine ganglion -> zygomatic/lacrimal V1-V2 hitchhiking).',
+    bloodSupply: 'Lacrimal artery (branch of ophthalmic artery).',
+    function:
+      'Secretes the aqueous component of the tear film containing lysozyme and IgA to hydrate, nourish, and protect the cornea.',
+    clinical:
+      'Autoimmune lymphocytic destruction of lacrimal and salivary glands causes Sjogren syndrome (keratoconjunctivitis sicca). CN VII lesions proximal to the geniculate ganglion impair ipsilateral tearing.',
+  },
+  'lacrimal canaliculus': {
+    summary:
+      'Paired short (~8-10 mm) superior and inferior mucosal ducts beginning at the medial eyelid puncta and coursing medially to open into the lacrimal sac.',
+    attachments:
+      'Surrounded by fibers of the orbicularis oculi (Horner muscle) whose blinking contraction pumps tears medially.',
+    function:
+      'Drains tears from the medial lacrimal lake into the lacrimal sac.',
+    clinical:
+      'Medial eyelid lacerations medial to the punctum risk transecting the canaliculus, requiring microsurgical stenting to prevent chronic tearing (epiphora).',
+  },
+  'lacrimal sac': {
+    summary:
+      'Membranous blind-ended upper dilatation of the nasolacrimal drainage system seated in the bony lacrimal fossa at the medial orbital margin.',
+    attachments:
+      'Receives the superior and inferior lacrimal canaliculi laterally and narrows inferiorly into the nasolacrimal duct.',
+    bloodSupply: 'Angular artery (terminal branch of facial artery).',
+    function:
+      'Collects tears pumped from the canaliculi during blinking and directs them downward into the nasolacrimal duct.',
+    clinical:
+      'Distal nasolacrimal obstruction causes painful swelling and infection of the lacrimal sac (dacryocystitis) below the medial canthal tendon.',
+  },
+  'nasolacrimal duct': {
+    summary:
+      'Membranous canal (~18 mm) descending through the bony nasolacrimal canal from the lacrimal sac to open into the inferior nasal meatus beneath the inferior nasal concha.',
+    attachments:
+      'Terminal opening is guarded by a mucosal fold (valve of Hasner) preventing retrograde nasal air or mucus reflux.',
+    function:
+      'Drains tears from the lacrimal sac into the nasal cavity.',
+    clinical:
+      'Delayed canalization of the valve of Hasner causes congenital nasolacrimal duct obstruction in infants (chronic watering and mucoid discharge), usually resolving with lacrimal sac massage.',
+  },
+  'lacrimal lake': {
+    summary:
+      'Small triangular medial recess at the inner canthus of the eye (containing the lacrimal caruncle and plica semilunaris) where tears pool after sweeping across the cornea.',
+    function:
+      'Collects tear film swept medially by blinking so the upper and lower lacrimal puncta can siphon fluid into the canaliculi.',
+    clinical:
+      'Ectropion (outward turning of the lower eyelid) lifts the lower punctum away from the lacrimal lake, causing persistent overflow tearing (epiphora).',
+  },
+  'tarsal plate': {
+    summary:
+      'Dense, curved semilunar plates of fibrous connective tissue (upper ~10 mm tall, lower ~4 mm tall) forming the structural skeleton of the upper and lower eyelids.',
+    attachments:
+      'Anchored medially and laterally to the orbital rims by the medial and lateral palpebral ligaments; embedded vertically with lipid-secreting Meibomian glands.',
+    innervation: 'CN V1 (upper) and CN V2 (lower) sensory; sympathetic Muller muscle inserts on the superior tarsal border.',
+    bloodSupply: 'Marginal and peripheral palpebral arterial arcades.',
+    function:
+      'Gives structural stiffness to the eyelids and houses Meibomian glands whose lipid secretion prevents rapid tear evaporation.',
+    clinical:
+      'Chronic painless granulomatous obstruction of a Meibomian gland within the tarsal plate forms a chalazion (in contrast to an acutely painful infectious hordeolum/stye).',
+  },
+  'external ear': {
+    summary:
+      'Sound-collecting outer portion of the auditory apparatus comprising the elastic-cartilage auricle (pinna) and the external acoustic meatus terminating at the tympanic membrane.',
+    innervation: 'Great auricular nerve (C2-C3), auriculotemporal nerve (CN V3), and vagus auricular branch (Arnold nerve, CN X).',
+    bloodSupply: 'Posterior auricular and superficial temporal arteries (external carotid).',
+    function:
+      'Funnels and localizes airborne sound waves toward the tympanic membrane and protects the middle ear via cerumen secretion.',
+    clinical:
+      'Blunt shear trauma strips perichondrium from auricular cartilage causing an auricular hematoma ("cauliflower ear" if undrained). Otitis externa ("swimmer ear", often Pseudomonas) causes exquisite pain on tragal traction.',
+  },
+  'choroid plexus': {
+    summary:
+      'Vascularized frond-like infoldings of pia mater lined by specialized cuboidal ependymal cells projecting into the lateral, third, and fourth cerebral ventricles.',
+    bloodSupply: 'Anterior choroidal artery (ICA), posterior choroidal arteries (PCA), and PICA (fourth ventricle).',
+    function:
+      'Actively filters blood plasma across tight-junctioned ependyma (blood-CSF barrier) to produce ~500 mL/day of cerebrospinal fluid.',
+    clinical:
+      'Choroid plexus papillomas (typically in the lateral ventricle in children or fourth ventricle in adults) cause CSF overproduction and communicating hydrocephalus.',
+  },
+  'lacrimal bone': {
+    summary:
+      'Smallest, most fragile fingernail-sized bone of the viscerocranium forming the anterior portion of the medial orbital wall.',
+    attachments:
+      'Articulates with the frontal process of the maxilla anteriorly (forming the lacrimal fossa for the lacrimal sac) and the ethmoid bone posteriorly.',
+    function:
+      'Cradles the lacrimal sac and contributes to the medial orbital wall and nasolacrimal canal.',
+    clinical:
+      'Perforated surgically during dacryocystorhinostomy (DCR) to create a direct bypass from the lacrimal sac into the nasal cavity for refractory nasolacrimal duct obstruction.',
+  },
+
+  // -- Digestive System ------------------------------------------------------
+  cecum: {
+    summary:
+      'Blind-ended intraperitoneal pouch (~6-8 cm) forming the first segment of the large intestine in the right iliac fossa immediately inferior to the ileocecal junction.',
+    attachments:
+      'Receives the terminal ileum medially and gives origin to the vermiform appendix posteromedially where the three taeniae coli converge.',
+    innervation: 'Superior mesenteric plexus (vagal parasympathetic and T10-L1 sympathetic).',
+    bloodSupply: 'Anterior and posterior cecal arteries from the ileocolic artery (SMA).',
+    function:
+      'Receives liquid chyme from the ileum and initiates colonic water and electrolyte absorption.',
+    clinical:
+      'Because the cecum has the largest diameter of any colonic segment, Laplace law (wall tension proportional to radius) makes it the most likely site of perforation in distal large-bowel obstruction (critical diameter >9-12 cm).',
+  },
+  appendix: {
+    summary:
+      'Narrow blind-ended muscular tube (~6-10 cm, vermiform appendix) rich in lymphoid tissue arising from the posteromedial cecal wall at the convergence of the three taeniae coli.',
+    attachments:
+      'Suspended by its own triangular peritoneal fold (mesoappendix); most commonly retrocecal (~65%) or pelvic (~30%) in position.',
+    innervation: 'Superior mesenteric plexus (T10 visceral pain afferents initially refer pain to the periumbilical region).',
+    bloodSupply: 'Appendicular artery (end artery from the ileocolic branch of the SMA) coursing in the free edge of the mesoappendix.',
+    function:
+      'Acts as a mucosal lymphoid organ (GALT) and microbial reservoir supporting colonic flora recolonization.',
+    clinical:
+      'Luminal obstruction (fecalith in adults, lymphoid hyperplasia in children) causes acute appendicitis: periumbilical visceral pain migrating to McBurney point (one-third distance from right ASIS to umbilicus) once parietal peritoneum is inflamed.',
+  },
+  'ascending colon': {
+    summary:
+      'Secondarily retroperitoneal segment of the large intestine (~15-20 cm) ascending along the right paracolic gutter from the cecum to the right colic (hepatic) flexure beneath the liver.',
+    attachments:
+      'Fused posteriorly to the right iliacus, quadratus lumborum, and lower pole of the right kidney; features haustra, taeniae coli, and epiploic appendages.',
+    innervation: 'Superior mesenteric plexus (vagal parasympathetic, T10-L1 sympathetic).',
+    bloodSupply: 'Ileocolic and right colic arteries (from SMA) via the marginal artery of Drummond.',
+    function:
+      'Absorbs water, sodium, and chloride from liquid ileal effluent while propelling contents superiorly toward the transverse colon.',
+    clinical:
+      'Right-sided colon cancers grow into the wide, liquid-filled lumen as exophytic masses that rarely obstruct early, instead presenting with occult bleeding and iron-deficiency anemia.',
+  },
+  'transverse colon': {
+    summary:
+      'Longest (~45-50 cm) and most mobile intraperitoneal segment of the large intestine arching across the upper abdomen from the hepatic flexure to the higher splenic flexure.',
+    attachments:
+      'Suspended from the posterior abdominal wall by the transverse mesocolon and fused anteriorly with the greater omentum.',
+    innervation: 'Proximal two-thirds (midgut): vagus nerve (CN X); distal third (hindgut): pelvic splanchnic nerves (S2-S4).',
+    bloodSupply: 'Middle colic artery (SMA) for proximal two-thirds; left colic artery (IMA) for distal third via the marginal artery.',
+    function:
+      'Continues water absorption, bacterial fermentation, and haustral mixing across the midgut-hindgut embryologic transition.',
+    clinical:
+      'The splenic flexure at its distal end is a classic arterial watershed (Griffith point between SMA and IMA territories), making it the most frequent site of ischemic colitis during systemic hypotension.',
+  },
+  'descending colon': {
+    summary:
+      'Secondarily retroperitoneal segment of the hindgut (~25-30 cm) descending along the left paracolic gutter from the splenic flexure to the pelvic brim.',
+    attachments:
+      'Anchored posteriorly to the left kidney, quadratus lumborum, and iliacus; narrower and thicker-walled than the ascending colon.',
+    innervation: 'Inferior mesenteric plexus (S2-S4 pelvic splanchnic parasympathetic; L1-L2 sympathetic).',
+    bloodSupply: 'Left colic artery (from IMA) and marginal artery of Drummond.',
+    function:
+      'Desiccates semi-solid feces further and stores stool before propulsion into the sigmoid colon.',
+    clinical:
+      'Left-sided colon carcinomas typically grow circumferentially ("apple-core" lesion on contrast enema), causing narrowed stools, constipation, and early large-bowel obstruction.',
+  },
+  'sigmoid colon': {
+    summary:
+      'S-shaped mobile intraperitoneal loop (~35-40 cm) extending from the left pelvic brim to the rectosigmoid junction at S3.',
+    attachments:
+      'Suspended by the inverted-V-shaped sigmoid mesocolon (whose apex overlies the left ureter and left common iliac bifurcation).',
+    innervation: 'Inferior mesenteric and hypogastric plexuses (S2-S4 parasympathetic).',
+    bloodSupply: 'Sigmoid arteries (from IMA); rectosigmoid junction marks Sudeck watershed point.',
+    function:
+      'Acts as a high-pressure storage reservoir regulating delivery of formed stool into the rectum.',
+    clinical:
+      'Highest intraluminal pressures in the GI tract make the sigmoid colon the most common site of diverticulosis and diverticulitis (left lower quadrant pain, fever) as well as colonic volvulus ("coffee-bean" sign on abdominal X-ray).',
+  },
+  'epiploic appendage': {
+    summary:
+      'Small pedunculated peritoneal pouches of fat (appendices epiploicae) hanging along the antimesenteric serosal surface of the colon (most abundant on the transverse and sigmoid colon; absent on the appendix and rectum).',
+    bloodSupply: 'One or two small terminal vasa recta branches with a single draining vein.',
+    function:
+      'Provides local fat cushioning and minor serosal immune defense along the mobile colon.',
+    clinical:
+      'Spontaneous torsion and venous thrombosis of an appendage causes epiploic appendagitis: sudden focal lower quadrant pain mimicking diverticulitis or appendicitis, diagnosed by a fat-density oval with hyperdense rim on CT and managed conservatively.',
+  },
+  'taeniae coli': {
+    summary:
+      'Three distinct longitudinal bands of outer smooth muscle (taenia libera, taenia mesocolica, and taenia omentalis) running along the cecum and colon from the appendiceal base to the rectosigmoid junction.',
+    attachments:
+      'Converge proximally at the base of the appendix and fan out distally into a continuous longitudinal muscle coat over the rectum.',
+    function:
+      'Tonic contraction shortens the colon relative to its inner wall, puckering the lumen into characteristic sacculations (haustra) that slow transit for water absorption.',
+    clinical:
+      'Surgeons follow the taeniae coli distally on the cecum to locate a difficult retrocecal appendix. Diverticula herniate through weak spots where vasa recta pierce the circular muscle between the taeniae.',
+  },
+  jejunum: {
+    summary:
+      'Proximal two-fifths (~2.5 m) of the mobile intraperitoneal small intestine beginning at the duodenojejunal flexure (ligament of Treitz) and occupying mainly the left upper abdominal quadrant.',
+    attachments:
+      'Suspended by the mesentery of the small intestine; distinguished from the ileum by wider caliber, thicker wall, prominent tall plicae circulares, long vasa recta, and fewer mesenteric arterial arcades.',
+    innervation: 'Superior mesenteric plexus (vagal parasympathetic, T9-T11 sympathetic).',
+    bloodSupply: 'Jejunal arteries arising from the left side of the superior mesenteric artery (SMA).',
+    function:
+      'Primary site of enzymatic digestion and absorption of carbohydrates, amino acids, lipids, iron, and folate.',
+    clinical:
+      'Duodenal-jejunal villous blunting in celiac disease impairs proximal nutrient uptake, causing steatorrhea, folate/iron-deficiency anemia, and weight loss.',
+  },
+  ileum: {
+    summary:
+      'Distal three-fifths (~3.5 m) of the intraperitoneal small intestine occupying mainly the right lower quadrant and pelvis before terminating at the ileocecal junction.',
+    attachments:
+      'Suspended by the small-bowel mesentery; characterized by thinner walls, abundant mesenteric fat, multiple arterial arcades with short vasa recta, and prominent submucosal Peyer patches.',
+    innervation: 'Superior mesenteric plexus (vagal parasympathetic, T9-T11 sympathetic).',
+    bloodSupply: 'Ileal arteries and ileocolic artery (from SMA).',
+    function:
+      'Uniquely absorbs vitamin B12 (bound to intrinsic factor) and conjugated bile salts (enterohepatic circulation) in the terminal ileum, while Peyer patches sample luminal antigens.',
+    clinical:
+      'Terminal ileum is the most common site of Crohn disease (transmural inflammation, "string sign", B12 deficiency, and gallstones/oxalate kidney stones from bile salt malabsorption) and Meckel diverticulum (~2 feet proximal to the ileocecal valve).',
+  },
+  'ileocecal junction': {
+    summary:
+      'Sphincteric musculomucosal junction (ileocecal valve) where the terminal ileum invaginates into the posteromedial wall of the cecum.',
+    attachments:
+      'Formed by superior and inferior ileocecal lips continuous with the frenula of the valve.',
+    innervation: 'Superior mesenteric autonomic plexus (gastroileal reflex relaxes the valve after meals).',
+    bloodSupply: 'Ileocolic artery (SMA).',
+    function:
+      'Regulates periodic entry of ileal chyme into the cecum and prevents reflux of bacteria-rich colonic contents back into the small intestine.',
+    clinical:
+      'A competent ileocecal valve in distal colonic obstruction creates a dangerous "closed-loop" obstruction that rapidly distends the cecum toward perforation. Common lead site for ileocolic intussusception in toddlers.',
+  },
+  'pancreatic duct': {
+    summary:
+      'Main longitudinal exocrine channel (duct of Wirsung) running through the tail, body, and head of the pancreas to join the common bile duct at the hepatopancreatic ampulla (plus variable accessory duct of Santorini).',
+    attachments:
+      'Opens into the posteromedial wall of the descending (2nd) duodenum at the major duodenal papilla.',
+    bloodSupply: 'Pancreaticoduodenal and splenic pancreatic branches.',
+    function:
+      'Delivers bicarbonate-rich alkaline fluid and digestive proenzymes (trypsinogen, lipase, amylase) into the duodenum.',
+    clinical:
+      'Simultaneous dilation of both the main pancreatic duct and common bile duct ("double duct sign" on CT/MRCP) strongly suggests pancreatic head adenocarcinoma or ampullary carcinoma. Failed dorsal-ventral duct fusion causes pancreas divisum.',
+  },
+  'common hepatic duct': {
+    summary:
+      'Extrahepatic biliary channel (~3-4 cm) formed at the porta hepatis by the union of the right and left hepatic ducts.',
+    attachments:
+      'Descends inside the free right border of the lesser omentum (hepatoduodenal ligament) before joining the cystic duct to form the common bile duct; forms the medial border of Calot triangle.',
+    bloodSupply: 'Right hepatic and cystic arteries.',
+    function:
+      'Conducts bile synthesized by right and left hepatic lobes distally toward the gallbladder and duodenum.',
+    clinical:
+      'A Klatskin tumor (perihilar cholangiocarcinoma) at the confluence of the right and left hepatic ducts causes painless obstructive jaundice with intrahepatic biliary dilation and a collapsed gallbladder.',
+  },
+  'cystic duct': {
+    summary:
+      'Short (~3-4 cm) convoluted biliary duct connecting the neck of the gallbladder to the common hepatic duct, lined internally by spiral mucosal folds (valves of Heister).',
+    attachments:
+      'Forms the inferior/lateral border of the hepatocystic (Calot) triangle alongside the common hepatic duct and inferior liver margin.',
+    bloodSupply: 'Cystic artery (usually from the right hepatic artery).',
+    function:
+      'Permits bidirectional bile flow into the gallbladder for storage/concentration and out into the common bile duct upon CCK-stimulated contraction.',
+    clinical:
+      'Gallstone impaction in the cystic duct causes acute cholecystitis (RUQ pain, fever, positive Murphy sign); misidentifying the common bile duct as the cystic duct is the most serious iatrogenic injury during laparoscopic cholecystectomy.',
+  },
+  'common bile duct': {
+    summary:
+      'Principal extrahepatic biliary duct (~7-8 cm) formed by the union of the common hepatic and cystic ducts, descending behind the first duodenum and through the pancreatic head to the major duodenal papilla.',
+    attachments:
+      'Occupies the anterolateral right edge of the portal triad in the hepatoduodenal ligament before joining the main pancreatic duct at the ampulla of Vater.',
+    bloodSupply: 'Retroduodenal, cystic, and right hepatic arteries (axial 3 and 9 o-clock plexuses).',
+    function:
+      'Delivers hepatic and gallbladder bile into the descending duodenum for dietary fat emulsification.',
+    clinical:
+      'Stone obstruction in the common bile duct (choledocholithiasis) causes biliary colic, obstructive jaundice, and can trigger ascending cholangitis (Charcot triad: fever, jaundice, RUQ pain) or gallstone pancreatitis.',
+  },
+  'hepatopancreatic ampulla': {
+    summary:
+      'Dilated mucosal union (ampulla of Vater) within the posteromedial wall of the descending (2nd) duodenum where the common bile duct and main pancreatic duct merge.',
+    attachments:
+      'Surrounded by the smooth-muscle sphincter of Oddi and opens into the duodenal lumen atop the major duodenal papilla.',
+    bloodSupply: 'Superior and inferior pancreaticoduodenal arteries.',
+    function:
+      'Regulates coordinated release of bile and pancreatic enzymes into the duodenum in response to cholecystokinin (CCK).',
+    clinical:
+      'A gallstone impacted at the ampulla of Vater blocks both biliary and pancreatic outflow, triggering acute gallstone pancreatitis. Periampullary carcinoma presents early with painless fluctuating jaundice.',
+  },
+  'sphincter of oddi': {
+    summary:
+      'Ring of circular smooth muscle fibers (sphincter of the hepatopancreatic ampulla) enveloping the distal common bile duct, main pancreatic duct, and ampulla of Vater.',
+    innervation: 'Vagal parasympathetic fibers and enteric neurons (relaxed by cholecystokinin, contracted by morphine/opioids).',
+    function:
+      'Prevents reflux of duodenal contents into the biliary/pancreatic trees and diverts fasting hepatic bile into the gallbladder.',
+    clinical:
+      'Sphincter of Oddi dysfunction causes recurrent biliary-type pain after cholecystectomy; endoscopic sphincterotomy via ERCP relieves ampullary stone impaction and stenosis.',
+  },
+  'hepatovenous segment': {
+    summary:
+      'One of eight anatomically and functionally independent Couinaud segments (I-VIII) of the liver, each centered on its own portal triad pedicle and drained peripherally by hepatic veins.',
+    attachments:
+      'Divided vertically by the right, middle (Cantlie line), and left hepatic veins and horizontally by the plane of the right and left portal vein branches.',
+    bloodSupply: 'Dedicated segmental branches of the hepatic portal vein (~75%) and hepatic artery proper (~25%); drained by intersegmental hepatic veins into the IVC.',
+    function:
+      'Serves as the smallest surgically resectable functional hepatic unit capable of independent perfusion, bile drainage, and regeneration.',
+    clinical:
+      'Couinaud segmental anatomy guides precision liver resections (segmentectomy/lobectomy) for hepatocellular carcinoma and colorectal metastases while preserving maximal functional liver remnant.',
+  },
+  'caudate lobe of liver': {
+    summary:
+      'Anatomically autonomous Couinaud Segment I on the posterior liver surface nestled between the inferior vena cava on the right and the fissure for the ligamentum venosum on the left.',
+    attachments:
+      'Projects into the superior recess of the lesser sac (omental bursa) directly superior to the porta hepatis.',
+    bloodSupply: 'Unique dual inflow from BOTH right and left branches of the portal vein and hepatic artery, with direct venous drainage into the IVC via short emissary hepatic veins.',
+    function:
+      'Performs hepatic metabolic and biliary functions independently of the main right and left hepatic veins.',
+    clinical:
+      'Because the caudate lobe drains directly into the IVC, it is spared and undergoes compensatory hypertrophy in Budd-Chiari syndrome (hepatic vein thrombosis).',
+  },
+  'quadrate lobe of liver': {
+    summary:
+      'Rectangular anterior visceral lobe of the liver (anatomically part of Couinaud Segment IVb, functional left lobe) lying between the gallbladder fossa on the right and the round ligament fissure on the left.',
+    attachments:
+      'Bounded posteriorly by the porta hepatis and anteriorly by the sharp inferior liver margin.',
+    bloodSupply: 'Left hepatic artery and left portal vein branch.',
+    function:
+      'Contributes to functional left-lobe hepatic metabolism and bile synthesis.',
+    clinical:
+      'Although topographically located to the right of the falciform ligament, its vascular and biliary supply belong to the functional left liver (Cantlie line passes through the gallbladder fossa to the IVC).',
+  },
+  'porta hepatis': {
+    summary:
+      'Deep transverse fissure (~5 cm) on the visceral surface of the liver separating the caudate and quadrate lobes, serving as the neurovascular and biliary hilum of the liver.',
+    attachments:
+      'Enclosed by the hepatoduodenal ligament (free edge of lesser omentum) and transmits the portal vein (posterior), hepatic artery proper (anterior left), and common hepatic duct (anterior right), plus lymphatics and autonomic nerves.',
+    function:
+      'Conducts dual hepatic blood inflow and extrahepatic biliary drainage into and out of the liver.',
+    clinical:
+      'Lymphadenopathy or tumor compression at the porta hepatis causes obstructive jaundice and portal hypertension. Clamping the hepatoduodenal ligament just below the porta hepatis (Pringle maneuver) controls hepatic inflow hemorrhage.',
+  },
+  'falciform ligament': {
+    summary:
+      'Sickle-shaped double-layered peritoneal fold anchoring the anterior convex surface of the liver to the anterior abdominal wall and inferior diaphragm.',
+    attachments:
+      'Divides the liver superficially into anatomic right and left lobes; its thickened inferior free margin encloses the round ligament of the liver (ligamentum teres) and paraumbilical veins.',
+    function:
+      'Suspends the anterior liver and marks the embryonic ventral mesentery remnant.',
+    clinical:
+      'In portal hypertension, recanalization of paraumbilical veins within the falciform ligament produces radiating dilated abdominal wall veins around the umbilicus (caput medusae).',
+  },
+  'round ligament of liver': {
+    summary:
+      'Fibrous cord (ligamentum teres hepatis) running within the free inferior border of the falciform ligament from the umbilicus to the left branch of the portal vein.',
+    attachments:
+      'Embryologic remnant of the obliterated fetal left umbilical vein; grooves the inferior liver surface between the left lateral segment and quadrate lobe.',
+    function:
+      'Marks the anatomical boundary of the umbilical fissure and accompanies small paraumbilical portacaval veins.',
+    clinical:
+      'Recanalization of adjacent paraumbilical veins in cirrhosis creates a classic portosystemic collateral shunt (caput medusae) and can be used surgically as a vascularized patch.',
+  },
+  'ligamentum venosum': {
+    summary:
+      'Fibrous cord seated in a deep fissure on the posterior visceral surface of the liver separating the caudate lobe from the left lateral hepatic segment.',
+    attachments:
+      'Embryologic remnant of the obliterated fetal ductus venosus connecting the left portal vein to the left hepatic vein/IVC; gives attachment to the lesser omentum.',
+    function:
+      'Serves as a key surgical landmark delineating the posterior margin of the caudate lobe and left hepatic vein.',
+    clinical:
+      'In fetal life, the ductus venosus shunted oxygenated umbilical venous blood past the liver directly into the IVC; persistent patent ductus venosus postnatally causes congenital portosystemic shunting and hyperammonemia.',
+  },
+  'coronary ligament of liver': {
+    summary:
+      'Broad reflection of parietal peritoneum from the inferior diaphragm onto the superior and posterior surfaces of the liver, framing the non-peritonealized bare area.',
+    attachments:
+      'Consists of anterior and posterior layers that converge laterally into the right and left triangular ligaments.',
+    function:
+      'Suspends the heavy posterior liver directly to the diaphragm and bounds the right subphrenic and hepatorenal (Morison) recesses.',
+    clinical:
+      'Prevents intraperitoneal fluid in the right subphrenic space from tracking directly across the bare area; must be divided during surgical mobilization of the right hepatic lobe.',
+  },
+  'triangular ligament of liver': {
+    summary:
+      'Paired sharp lateral peritoneal folds (right and left) formed where the anterior and posterior reflections of the coronary ligament meet at the lateral extremities of the liver.',
+    attachments:
+      'Anchors the lateral hepatic margins tightly to the inferior surface of the diaphragm.',
+    function:
+      'Stabilizes the right and left hepatic lobes against respiratory excursions of the diaphragm.',
+    clinical:
+      'Divided routinely during hepatic mobilization, liver transplantation, or exposure of the abdominal esophagus and IVC.',
+  },
+  'bare area of liver': {
+    summary:
+      'Triangular posterosuperior region of the right hepatic lobe devoid of visceral peritoneum, lying in direct contact with the diaphragm and right adrenal gland.',
+    attachments:
+      'Framed peripherally by the reflections of the coronary and right triangular ligaments and medially by the IVC groove.',
+    bloodSupply: 'Contains small portacaval venous anastomoses linking hepatic capsule venules to diaphragmatic systemic veins.',
+    function:
+      'Provides direct retroperitoneal fixation of the liver to the diaphragm.',
+    clinical:
+      'Offers an extraperitoneal route for retroperitoneal or hepatic infections to spread directly across the diaphragm into the right pleural cavity, and contributes to retroperitoneal portosystemic collaterals in cirrhosis.',
+  },
+  'capsule of the liver': {
+    summary:
+      'Thin, tough fibrous connective-tissue envelope (Glisson capsule) investing the entire hepatic parenchyma and extending inward at the porta hepatis to sheath the portal triads.',
+    innervation: 'Rich sensory innervation from lower intercostal nerves and right phrenic nerve (C3-C5) via the hepatic plexus.',
+    function:
+      'Maintains structural integrity of the friable liver parenchyma and sheaths intrahepatic portal vessels and bile ducts.',
+    clinical:
+      'Because hepatic parenchyma itself lacks pain fibers, rapid liver swelling (acute hepatitis, congestive hepatopathy, abscess) causes dull RUQ pain and referred right shoulder pain by stretching Glisson capsule. Violin-string adhesions on Glisson capsule characterize Fitz-Hugh-Curtis perihepatitis.',
+  },
+  mesentery: {
+    summary:
+      'Fan-shaped double-layered peritoneal fold anchoring the jejunum and ileum (~6 m of bowel) to an oblique ~15 cm root along the posterior abdominal wall from the duodenojejunal flexure (L2) to the right sacroiliac joint.',
+    attachments:
+      'Crosses anteriorly over the horizontal duodenum, abdominal aorta, IVC, right psoas major, and right ureter.',
+    bloodSupply: 'Encloses the superior mesenteric artery and vein, jejunal/ileal arterial arcades, autonomic nerves, lacteals, and mesenteric lymph nodes.',
+    function:
+      'Suspends the mobile small intestine without kinking while transmitting its entire vascular, neural, and lipid-absorbing lymphatic supply.',
+    clinical:
+      'Malrotation creates a narrow mesenteric base prone to midgut volvulus and catastrophic SMA ischemia. Internal herniation through mesenteric defects causes closed-loop small-bowel obstruction.',
+  },
+  'submandibular gland': {
+    summary:
+      'Paired mixed (seromucous) major salivary glands wrapping around the posterior free border of the mylohyoid muscle in the submandibular triangle, producing ~70% of resting saliva.',
+    attachments:
+      'Superficial and deep lobes drain via the submandibular (Wharton) duct running anteriorly across the floor of the mouth (looped by the lingual nerve) to the sublingual caruncle.',
+    innervation: 'Parasympathetic secretomotor fibers via CN VII (chorda tympani -> lingual nerve -> submandibular ganglion).',
+    bloodSupply: 'Facial and lingual arteries (facial artery grooves its posterosuperior surface).',
+    function:
+      'Secretes continuous resting mucin-rich saliva that lubricates oral mucosa and initiates starch digestion.',
+    clinical:
+      'Because Wharton duct runs uphill and secretes alkaline mucoid saliva, ~80-90% of salivary stones (sialolithiasis) occur in the submandibular gland, causing painful swelling beneath the jaw during meals.',
+  },
+  'sublingual gland': {
+    summary:
+      'Smallest of the three paired major salivary glands, predominantly mucous, lying submucosally in the anterior floor of the mouth above the mylohyoid muscle.',
+    attachments:
+      'Rests in the sublingual fossa of the mandible and drains through 8 to 20 short ducts (of Rivinus) directly along the sublingual fold.',
+    innervation: 'Parasympathetic secretomotor fibers via CN VII (chorda tympani -> submandibular ganglion).',
+    bloodSupply: 'Sublingual (lingual) and submental (facial) arteries.',
+    function:
+      'Secretes thick mucous saliva (~5% of total volume) that coats and protects the oral floor and tongue.',
+    clinical:
+      'Ductal disruption or extravasation of mucus from the sublingual gland forms a painless bluish cystic swelling in the floor of the mouth (ranula), which can plunge through the mylohyoid into the neck.',
+  },
+  'parotid gland': {
+    summary:
+      'Largest paired major salivary gland (purely serous) occupying the retromandibular fossa anterior and inferior to the external ear, draining via Stensen duct opposite the upper 2nd molar.',
+    attachments:
+      'Traversed from superficial to deep by the facial nerve (CN VII, dividing it into superficial and deep lobes), retromandibular vein, and external carotid artery.',
+    innervation: 'Parasympathetic secretomotor fibers via CN IX (lesser petrosal nerve -> otic ganglion -> auriculotemporal nerve V3); sensory capsule via great auricular nerve.',
+    bloodSupply: 'External carotid, transverse facial, and superficial temporal arteries.',
+    function:
+      'Secretes watery, amylase-rich stimulated saliva (~25% of total volume) during chewing.',
+    clinical:
+      'Pleomorphic adenoma is the most common parotid tumor; facial nerve preservation is the chief surgical priority during parotidectomy. Mumps virus classically causes painful bilateral parotitis (swelling lifting the earlobe).',
+  },
+  tongue: {
+    summary:
+      'Highly mobile muscular organ in the floor of the oral cavity composed of intrinsic and extrinsic skeletal muscles covered by specialized gustatory papillae (filiform, fungiform, foliate, circumvallate) and posterior lingual tonsils.',
+    attachments:
+      'Divided by the V-shaped sulcus terminalis into anterior two-thirds (oral) and posterior one-third (pharyngeal); anchored to the hyoid, mandible, styloid process, and soft palate.',
+    innervation: 'Motor: CN XII (all except palatoglossus = CN X). Anterior 2/3 sensory: CN V3 (lingual), taste: CN VII (chorda tympani). Posterior 1/3 sensory and taste: CN IX.',
+    bloodSupply: 'Lingual artery (from external carotid); drained by lingual veins into the IJV.',
+    function:
+      'Manipulates food boluses during mastication, initiates swallowing, articulates speech, and mediates taste sensation.',
+    clinical:
+      'Unilateral CN XII palsy causes the protruded tongue to deviate toward the weak side. Squamous cell carcinoma of the lateral tongue border drains rapidly to deep cervical lymph nodes.',
+  },
+  'hard palate': {
+    summary:
+      'Bony anterior two-thirds of the roof of the oral cavity separating the oral and nasal cavities, formed by the palatine processes of the maxillae and horizontal plates of the palatine bones.',
+    attachments:
+      'Covered by tightly adherent keratinized mucoperiosteum bearing transverse palatine rugae and the anterior incisive papilla.',
+    innervation: 'Greater palatine and nasopalatine nerves (CN V2).',
+    bloodSupply: 'Greater palatine and sphenopalatine arteries (maxillary artery).',
+    function:
+      'Provides a rigid platform against which the tongue compresses food during chewing and seals the nasal cavity during speech and swallowing.',
+    clinical:
+      'Failed midline fusion of the palatine shelves causes cleft palate, impairing infant suckling and producing hypernasal speech. Torus palatinus is a common benign midline bony exostosis.',
+  },
+  'soft palate': {
+    summary:
+      'Mobile fibromuscular posterior third of the palate suspended from the posterior border of the hard palate and terminating medially as the uvula.',
+    attachments:
+      'Contains five paired muscles (levator and tensor veli palatini, palatoglossus, palatopharyngeus, musculus uvulae) framing the palatoglossal and palatopharyngeal arches.',
+    innervation: 'Motor: pharyngeal plexus (CN X) for all muscles except tensor veli palatini (CN V3). Sensory: lesser palatine nerves (CN V2).',
+    bloodSupply: 'Lesser palatine, ascending palatine (facial), and ascending pharyngeal arteries.',
+    function:
+      'Elevates and tenses during swallowing to seal the nasopharynx against nasal regurgitation and opens the Eustachian tube during yawning/swallowing.',
+    clinical:
+      'Unilateral vagus nerve (CN X) lesion causes the soft palate to droop on the affected side and the uvula to deviate away toward the intact side when saying "ah".',
+  },
+  'palatine tonsil': {
+    summary:
+      'Paired oval lymphoid masses seated in the tonsillar fossae of the lateral oropharynx between the anterior palatoglossal and posterior palatopharyngeal arches.',
+    attachments:
+      'Part of Waldeyer lymphoid ring; separated laterally from the superior pharyngeal constrictor and internal carotid artery by a thin fibrous hemicapsule.',
+    innervation: 'Glossopharyngeal nerve (CN IX) and lesser palatine branches (CN V2); shared CN IX pathway causes referred ear pain (otalgia).',
+    bloodSupply: 'Tonsillar branch of the facial artery (primary), plus lingual, ascending palatine, and ascending pharyngeal arteries.',
+    function:
+      'Provides first-line mucosal immune surveillance against inhaled and ingested pathogens.',
+    clinical:
+      'Peritonsillar abscess (quinsy) pushes the uvula toward the contralateral side and causes trismus and "hot potato" voice. External paratonsillar vein bleeding is the main hazard during tonsillectomy.',
+  },
+  gingiva: {
+    summary:
+      'Dense keratinized fibrous mucoperiosteum (gums) tightly cuffing the alveolar processes of the maxilla and mandible and sealing around the necks of the teeth.',
+    innervation: 'Maxillary (CN V2) and mandibular (CN V3) alveolar and palatine/lingual branches.',
+    bloodSupply: 'Superior and inferior alveolar, greater palatine, and buccal arteries.',
+    function:
+      'Seals the periodontal ligament and alveolar bone against oral bacteria and resists masticatory shear forces.',
+    clinical:
+      'Bacterial plaque triggers gingivitis and periodontitis (alveolar bone loss). Gingival hyperplasia is a classic adverse effect of phenytoin, cyclosporine, and calcium channel blockers (nifedipine).',
+  },
+  teeth: {
+    summary:
+      'Calcified masticatory organs anchored in maxillary and mandibular alveolar sockets by fibrous periodontal ligaments (gomphosis joints); 32 permanent teeth (incisors, canines, premolars, molars).',
+    innervation: 'Superior alveolar nerves (CN V2) for upper teeth; inferior alveolar nerve (CN V3) for lower teeth.',
+    bloodSupply: 'Superior and inferior alveolar arteries (from maxillary artery).',
+    function:
+      'Incise, tear, and grind food into swallowable boluses and support articulation and facial vertical dimension.',
+    clinical:
+      'Odontogenic infections of lower molar roots (below the mylohyoid line) can spread rapidly into the submandibular and sublingual spaces, causing life-threatening airway-compromising Ludwig angina.',
+  },
+  'buccal mucosa': {
+    summary:
+      'Non-keratinized stratified squamous mucous membrane lining the inner surface of the cheeks and forming the lateral wall of the oral vestibule.',
+    attachments:
+      'Directly overlies the buccinator muscle and is pierced by the parotid (Stensen) duct papilla opposite the maxillary second molar.',
+    innervation: 'Buccal nerve (sensory branch of CN V3).',
+    bloodSupply: 'Buccal (maxillary) and facial arteries.',
+    function:
+      'Protects the inner cheek during mastication, houses minor salivary glands, and provides a rapidly absorptive mucosal surface.',
+    clinical:
+      'Koplik spots (blue-white dots on erythematous buccal mucosa) are pathognomonic for prodromal measles; white lacy Wickham striae characterize oral lichen planus.',
+  },
+  'mouth floor': {
+    summary:
+      'Horseshoe-shaped submucosal space beneath the free anterior tongue, supported inferiorly by the mylohyoid muscular diaphragm and geniohyoid muscles.',
+    attachments:
+      'Houses the sublingual glands, submandibular (Wharton) ducts, lingual nerves, and sublingual vessels.',
+    innervation: 'Lingual nerve (CN V3) for mucosa; mylohyoid nerve (V3) for the mylohyoid muscular sling.',
+    bloodSupply: 'Sublingual branch of the lingual artery.',
+    function:
+      'Supports the tongue and elevates during the oral phase of swallowing while providing a rich vascular bed for sublingual medication absorption.',
+    clinical:
+      'Thin non-keratinized mucosa and dense capillary plexus allow rapid systemic absorption of sublingual nitroglycerin (bypassing hepatic first-pass metabolism).',
+  },
+  'labial frenulum': {
+    summary:
+      'Midline mucosal folds connecting the inner surface of the upper and lower lips to the alveolar gingiva between the central incisors.',
+    innervation: 'Infraorbital (CN V2, upper) and mental (CN V3, lower) nerves.',
+    bloodSupply: 'Superior and inferior labial arterial branches.',
+    function:
+      'Stabilizes the upper and lower lips along the dental midline during speech and facial expression.',
+    clinical:
+      'A thick, low-attaching maxillary labial frenulum can maintain a midline gap between the upper central incisors (diastema).',
+  },
+  'nucleus pulposus': {
+    summary:
+      'Gelatinous, highly hydrated proteoglycan-rich (aggrecan and type II collagen) central core of each intervertebral disc, derived embryologically from the notochord.',
+    attachments:
+      'Contained radially by the concentric fibrocartilaginous lamellae of the annulus fibrosus and axially by the cartilaginous vertebral endplates.',
+    bloodSupply: 'Avascular; receives glucose and oxygen solely by diffusion across the vertebral endplates.',
+    function:
+      'Distributes axial compressive spinal loads evenly outward as radial hoop stress across the annulus fibrosus and acts as a fluid pivot for spinal motion.',
+    clinical:
+      'Progressive proteoglycan dehydration with aging reduces disc height and shock absorption; posterolateral herniation through a torn annulus fibrosus compresses adjacent spinal nerve roots (sciatica/radiculopathy).',
+  },
 };
 
 const ALIASES: Record<string, string> = {
@@ -2932,6 +4686,109 @@ const ALIASES: Record<string, string> = {
   'deep inguinal lymph nodes': 'inguinal lymph nodes',
   'poupart ligament': 'inguinal ligament',
   'hepatoduodenal ligament': 'lesser omentum',
+
+  // Reproductive & Mammary
+  'deferent duct': 'ductus deferens',
+  'cooper ligaments': 'suspensory ligaments',
+  'suspensory ligaments of breast': 'suspensory ligaments',
+  fat: 'breast fat',
+  'hair of head': 'hair',
+  eyebrow: 'hair',
+  'pubic hair': 'hair',
+
+  // Endocrine
+  'pineal gland': 'pineal body',
+
+  // Urinary
+  'outer cortex of kidney': 'renal cortex',
+  'fundus of urinary bladder dome': 'urinary bladder dome',
+  'fundus of urinary bladder base': 'urinary bladder',
+  'urinary bladder neck smooth muscle': 'urinary bladder neck',
+  'urinary bladder neck smooth': 'urinary bladder neck',
+
+  // Lymphatic
+  'lobe of thymus': 'thymus',
+  'thymus lobe': 'thymus',
+  'efferent lymph node': 'efferent lymphatic vessel',
+  'gastric surface of spleen': 'spleen',
+  'diaphragmatic surface of spleen': 'spleen',
+  'colic surface of spleen': 'spleen',
+  'renal surface of spleen': 'spleen',
+
+  // Cardiac
+  'wall of ventricle': 'ventricular myocardium',
+
+  // Sensory & Eye
+  'optic choroid': 'choroid',
+  'ora serrata of retina': 'ora serrata',
+  'corneo scleral junction': 'corneoscleral junction',
+  "schlemm's canal": 'schlemm canal',
+  'vitreous body': 'vitreous humor',
+  'bulbar conjunctiva': 'conjunctiva',
+  'anterior chamber of eyeball': 'anterior chamber',
+  'optic part of retina': 'retina',
+  'choroid plexus of cerebral hemisphere': 'choroid plexus',
+  ciliary: 'ciliary muscle',
+
+  // Digestive
+  caecum: 'cecum',
+  'vermiform appendix': 'appendix',
+  'ileocecal valve': 'ileocecal junction',
+  'taenia libera': 'taeniae coli',
+  'taenia mesocolica': 'taeniae coli',
+  'taenia omentalis': 'taeniae coli',
+  'epiploic appendage of transverse colon': 'epiploic appendage',
+  'proximal part of ileum': 'ileum',
+  'middle part of ileum': 'ileum',
+  'distal part of ileum': 'ileum',
+  'ileum terminal': 'ileum',
+  'proximal part of jejunum': 'jejunum',
+  'middle part of jejunum': 'jejunum',
+  'distal part of jejunum': 'jejunum',
+  'parenchyma of pancreas': 'pancreas',
+  'head of pancreas': 'pancreas',
+  'neck of pancreas': 'pancreas',
+  'tail of pancreas': 'pancreas',
+  'uncinate process': 'pancreas',
+  'pancreatic duct tree': 'pancreatic duct',
+  'dorsal pancreatic duct': 'pancreatic duct',
+  'ventral pancreatic duct': 'pancreatic duct',
+  'hepatic flexure of colon': 'ascending colon',
+  'splenic flexure of colon': 'descending colon',
+  'left hepatic duct': 'common hepatic duct',
+  'right hepatic duct': 'common hepatic duct',
+  'left duct of caudate lobe of liver': 'common hepatic duct',
+  'sphincter of hepatopancreatic ampulla': 'sphincter of oddi',
+  'caudate lobe': 'caudate lobe of liver',
+  'quadrate lobe': 'quadrate lobe of liver',
+  'diaphragmatic surface of liver': 'liver',
+  'gastric impression of liver': 'liver',
+  'suprarenal impression of liver': 'liver',
+  'renal impression of liver': 'liver',
+  'duodenal impression of liver': 'liver',
+  'esophageal impression of liver': 'liver',
+  'colic impression of liver': 'liver',
+  'mesentery of small intestine': 'mesentery',
+  mesoappendix: 'mesentery',
+  omentum: 'greater omentum',
+  'duodenum superior': 'duodenum',
+  'duodenal ampulla': 'duodenum',
+  'duodenum descending': 'duodenum',
+  'duodenum ascending': 'duodenum',
+  'duodenum horizontal': 'duodenum',
+  'posterior part of tongue': 'tongue',
+  'dorsal tongue': 'tongue',
+  'ventral tongue': 'tongue',
+  'fungiform papillae': 'tongue',
+  'circumvallate papillae': 'tongue',
+  'mucosa of soft palate': 'soft palate',
+  'frenulum of upper lip': 'labial frenulum',
+  'frenulum of lower lip': 'labial frenulum',
+  'gingiva of lower jaw': 'gingiva',
+  'ginviva of upper jaw': 'gingiva',
+  'gingiva of upper jaw': 'gingiva',
+  'set of lower jaw teeth': 'teeth',
+  'set of upper jaw teeth': 'teeth',
 };
 
 const ORDINAL_RIB =
@@ -2953,6 +4810,7 @@ function normalize(raw: string): string {
     .replace(/\s+[a-z]$/g, '')
     .replace(/\s+extraocular\s+muscle$/g, '')
     .replace(/\s+muscle$/g, '')
+    .replace(/\s+(?:compact|spongy)\s+bone$/g, '')
     .replace(/crico-arytenoid/g, 'cricoarytenoid')
     .replace(/\bintervertebral\s+disk\b/g, 'intervertebral disc')
     .replace(/\s+/g, ' ')
@@ -2984,12 +4842,20 @@ export function medicalCard(name: string): MedicalCard | undefined {
   const direct = lookupDirect(raw);
   if (direct) return direct;
 
+  // Check exact match after stripping only trailing (left)/(right) before removing "muscle"
+  const rawNoSide = raw.replace(/\s*\((?:left|right)\)\s*$/g, '').trim();
+  if (rawNoSide !== raw) {
+    const fromNoSide = lookupDirect(rawNoSide);
+    if (fromNoSide) return fromNoSide;
+  }
+
   // Try preserving left/right on subpart names first (e.g. "wall of right atrium", "trunk of right coronary artery")
   const rawCleaned = raw
     .replace(/\s*\((?:left|right)\)\s*$/g, '')
     .replace(/\s+[a-z]$/g, '')
     .replace(/\s+extraocular\s+muscle$/g, '')
     .replace(/\s+muscle$/g, '')
+    .replace(/\s+(?:compact|spongy)\s+bone$/g, '')
     .replace(/crico-arytenoid/g, 'cricoarytenoid')
     .replace(/\bintervertebral\s+disk\b/g, 'intervertebral disc')
     .replace(/\s+/g, ' ')
@@ -3009,7 +4875,25 @@ export function medicalCard(name: string): MedicalCard | undefined {
   if (fromNorm) return fromNorm;
 
   if (norm.startsWith('intervertebral disc of ')) return CARDS['intervertebral disc'];
+  if (norm.startsWith('nucleus pulposus of intervertebral disc')) return CARDS['nucleus pulposus'];
   if (norm.startsWith('flexor retinaculum of ')) return CARDS['flexor retinaculum'];
+  if (norm.startsWith('papillary muscle of heart')) return CARDS['papillary muscle'];
+  if (norm.startsWith('subcutaneous abdominal adipose tissue')) {
+    return CARDS['subcutaneous abdominal adipose tissue'];
+  }
+  if (norm.startsWith('palpebral conjunctiva of ')) return CARDS.conjunctiva;
+  if (norm.startsWith('tarsal plate of ')) return CARDS['tarsal plate'];
+  if (norm.startsWith('hepatovenous segment')) return CARDS['hepatovenous segment'];
+  if (
+    /^(?:anterolateral|superomedial|inferomedial|anterosuperior|posteroinferior|posteromedial|posterosuperior|anteroinferior)\s+segment(?:\s+\d+)?$/.test(
+      norm,
+    )
+  ) {
+    return CARDS['hepatovenous segment'];
+  }
+  if (norm.includes('tributary of') && norm.includes('hepatic biliary tree')) {
+    return CARDS['common hepatic duct'];
+  }
 
   const vert = norm.match(ORDINAL_VERTEBRA);
   if (vert) {
@@ -3026,12 +4910,23 @@ export function medicalCard(name: string): MedicalCard | undefined {
     if (strippedVert) return CARDS[`${strippedVert[1]} vertebra`];
   }
 
+  // Strip trailing numeric suffix (e.g. "umbilical artery 1", "uncinate process 1")
+  const noNum = norm.replace(/\s+\d+$/, '');
+  if (noNum !== norm) {
+    const fromNoNum = lookupDirect(noNum);
+    if (fromNoNum) return fromNoNum;
+  }
+
   if (norm === 'superior pulmonary vein' || norm === 'inferior pulmonary vein') {
     return CARDS['pulmonary vein'];
   }
   if (norm.endsWith('costal cartilage')) return CARDS['costal cartilage'];
-  if (norm.includes('lingula') && norm.includes('bronchopulmonary segment')) return CARDS['lingula'];
-  if (norm.endsWith('bronchopulmonary segment')) return CARDS['bronchopulmonary segment'];
+  if (norm.includes('lingula') && (norm.includes('bronchopulmonary segment') || norm.includes('bronchial tree'))) {
+    return CARDS.lingula;
+  }
+  if (norm.endsWith('bronchopulmonary segment') || norm.endsWith('segmental bronchial tree')) {
+    return CARDS['bronchopulmonary segment'];
+  }
   if (/^hilum(?:\s+(?:upper|middle|lower))?$/.test(norm)) return CARDS['hilum of lung'];
   if (ORDINAL_RIB.test(norm)) return CARDS.rib;
   if (ORDINAL_METACARPAL.test(norm)) return CARDS.metacarpal;
