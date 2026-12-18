@@ -1,5 +1,7 @@
 # Regional gross anatomy course map
 
+For optional thorax practice, open the [male diagrams](male-guides.md). Compare the vagus nerves with each illustrated route and answer the phrenic and recurrent laryngeal questions before revealing the explanations. These checks are ungraded.
+
 Start with the [first reading](https://anaba5is.github.io/anatomy-studio/?course=1&track=all&block=foundations). Each block has short readings followed by two to six model-based labs. Read the block once, then do one lab at a time. Before turning on a label, name the structure, give one relationship and predict what would change if its function were lost.
 
 The **full course** includes 31 labs with 155 guided steps and 155 questions. Of these, 93 ask you to identify a structure on a model and 62 ask you to apply a concept. The listed lab times add up to 295 minutes before reading and review. The [male model track](https://anaba5is.github.io/anatomy-studio/?course=1&track=male) includes 24 labs across all eight blocks, totaling 230 minutes. The numbers below follow the full sequence.

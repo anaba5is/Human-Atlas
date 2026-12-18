@@ -1685,3 +1685,8 @@
   width: 100%;
   font-size: 13px;
 }
+
+.members button[aria-pressed="true"] {
+  color: var(--teal);
+  font-weight: 650;
+}

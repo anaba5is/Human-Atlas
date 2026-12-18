@@ -2,6 +2,8 @@
 
 In the male explorer, open **Layers → 3D diagrams** or search by structure name. Select a topic to view it with a small set of landmarks. **Show in body** restores broader context. Select an individual path to see its reading. A selected guide appears in teal. Purple indicates an unselected guide. Restore moved structures before judging spatial relationships.
 
+Open **Inspect diagram and landmarks** to select a small structure by name. Switching between landmarks and body views preserves dissection moves and undo history. The phrenic and recurrent laryngeal diagrams include fitted Z-Anatomy vagus nerves for orientation. Exact branch points are unknown.
+
 These are illustrations anchored to the BodyParts3D coordinate system. They indicate typical locations or paths. None was extracted from the reference specimen. The ten source gaps stay open in the [coverage audit](anatomy-audit.md). Do not infer tissue dimensions, surgical clearances, branching details, individual variation or measured distances. Nerves can overlap adjacent vessels and airways, particularly at the aortic arch. Sinuses are potential spaces. Purple volumes in those views mark positions rather than solid structures.
 
 ## Source search

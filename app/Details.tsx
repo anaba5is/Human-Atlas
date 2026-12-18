@@ -14,7 +14,7 @@ import {
 import { familiar, groupDescription } from './common-names';
 import { held } from './dissection';
 import { boneNote } from './bone-notes';
-import { guideNotes, isGuide } from './guides';
+import { clinicalChecks, type Guide, guideNotes, isGuide } from './guides';
 import { medicalCard } from './medical-notes';
 import {
   type Atlas,
@@ -54,6 +54,7 @@ export function Details({
   concept,
   scene,
   onClose,
+  guide,
   changeContext,
   onSelect,
   focus,
@@ -68,6 +69,7 @@ export function Details({
   concept: Concept;
   scene: SceneState;
   onClose: () => void;
+  guide?: Guide;
   changeContext?: () => void;
   onSelect: (id: string) => void;
   focus: () => void;
@@ -232,6 +234,7 @@ export function Details({
     }),
   );
   const actual = [...sources].join(' + ');
+  const check = guide && clinicalChecks[guide.id];
   const illustrated = parts.filter(p=>isGuide(p.id));
   const notes = [...new Map(illustrated.map(p=>[guideNotes[p.id].summary,guideNotes[p.id]])).values()];
   const readings = [...new Map(notes.map(n=>[n.url,n])).values()];
@@ -302,6 +305,25 @@ export function Details({
       <div className="reader-scroll">
         <h2>{displayName(concept.name)}</h2>
         {common && <div className="common-name">{common}</div>}
+        {guide && (
+          <>
+            <details className="members">
+              <summary>Inspect diagram and landmarks <ChevronDown /></summary>
+              {guide.elements.map(id => {
+                const part = partLookup.get(id);
+                return part && (
+                  <button key={id} onClick={() => onSelect(id)} aria-pressed={concept.elements.includes(id)}>
+                    {isGuide(id) ? 'Diagram · ' : ''}{displayName(part.name)}
+                    <ChevronRight />
+                  </button>
+                );
+              })}
+            </details>
+            <button className="outline guide-context" onClick={changeContext}>
+              {scene.only ? 'Show in body' : 'Show nearby landmarks'}
+            </button>
+          </>
+        )}
         {donor && (
           <div className="organ-origin">
             <strong>
@@ -316,10 +338,16 @@ export function Details({
             <div className="organ-origin"><strong>Illustrative 3D guide</strong>
               <span>Inferred location only. Sizes and paths are illustrative and may overlap nearby structures. Do not use for measurements.</span>
             </div>
-            {changeContext && <button className="outline guide-context" onClick={changeContext}>
-              {scene.only ? 'Show in body' : 'Show nearby landmarks'}
-            </button>}
             {notes.map(n=><p key={n.summary}>{n.summary}</p>)}
+            {check && (
+              <details className="members" key={guide?.id}>
+                <summary>{check[0]}</summary>
+                <p>{check[1]}</p>
+                <a className="ref-link" target="_blank" rel="noreferrer" href="https://www.ncbi.nlm.nih.gov/books/NBK557710/">
+                  StatPearls · Anatomy, Thorax ↗
+                </a>
+              </details>
+            )}
             {readings.map(n=><a className="ref-link" target="_blank" rel="noreferrer" key={n.url} href={n.url}>{n.source} ↗</a>)}
           </>
         ) : card ? (
@@ -464,7 +492,7 @@ export function Details({
             )}
           </dd>
         </dl>
-        {parts.length > 1 && (
+        {parts.length > 1 && !(guide && illustrated.length) && (
           <details className="members" open={groupText ? true : undefined}>
             <summary>
               {'Included structures'} ({parts.length}) <ChevronDown />

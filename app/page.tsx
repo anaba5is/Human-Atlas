@@ -93,7 +93,7 @@ import {
   upperLimbLayerElements,
 } from './limb-layers';
 import { thoraxLayers, thoraxLayerElements } from './thorax-layers';
-import { guides, guideFor, guideIds, withGuides } from './guides';
+import { guides, guideFor, guideIds, toggleGuideContext, withGuides } from './guides';
 import { BrandMark } from './BrandMark';
 
 const Details = lazy(() => import('./Details'));
@@ -637,6 +637,12 @@ export default function Home() {
   const selectExactPart = (id: string) => {
     const p = parts.get(id);
     if (!p) return;
+    if (guide?.elements.includes(id)) {
+      setHidden(old => old.filter(key => key !== id));
+      setChosen({ id: p.conceptId, name: p.name, elements: [id] });
+      setScene(s => ({ ...s, selected: [id], isolate: false, rotate: false, focus: [id] }));
+      return;
+    }
     if (scene.dissection || scene.explode > 0) {
       setChosen({ id: p.conceptId, name: p.name, elements: [id] });
       setScene((s) => ({ ...s, selected: [id], rotate: false }));
@@ -1386,14 +1392,8 @@ export default function Home() {
           <Details
             atlas={atlas}
             concept={chosen}
-            changeContext={guide ? () => {
-              setHidden([]);
-              setScene(s=>({
-                ...initial('male'), view:guide.view, selected:chosen.elements,
-                only:s.only ? undefined : guide.elements,
-                focus:chosen.elements, reset:s.reset+1,
-              }));
-            } : undefined}
+            guide={guide}
+            changeContext={guide ? () => setScene(s => toggleGuideContext(s, guide)) : undefined}
             scene={sceneState}
             onClose={clear}
             onSelect={selectExactPart}

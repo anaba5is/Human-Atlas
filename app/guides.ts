@@ -1,5 +1,5 @@
 import data from './guide-data.json' with { type: 'json' };
-import type { Atlas, Concept, Part, View } from './anatomy';
+import type { Atlas, Concept, Part, SceneState, View } from './anatomy';
 import type { Region } from './studio';
 
 export const isGuide = (id: string) => id.startsWith('GUIDE:');
@@ -33,13 +33,17 @@ export interface Guide extends Region {
 
 export const guides: Guide[] = topics.map(([key, title, context, view]) => {
   const target = data.concepts.find((c) => c.id === 'GUIDE:' + key)!;
+  const landmarks = context.split(' ').map((k) => 'FJ' + k);
+  if (key === 'phrenic' || key === 'recurrent-laryngeal') {
+    landmarks.unshift('ZA:vagus-l', 'ZA:vagus-r');
+  }
   return {
     id: 'guide-' + key,
     title,
     view,
     target,
     description: 'Illustrative 3D guide',
-    elements: [...target.elements, ...context.split(' ').map((k) => 'FJ' + k)],
+    elements: [...target.elements, ...landmarks],
   };
 });
 export function guideFor(c: Concept) {
@@ -58,3 +62,24 @@ export function withGuides(atlas: Atlas): Atlas {
     triangles: atlas.triangles + parts.reduce((n, p) => n + p.indexCount / 3, 0),
   };
 }
+
+export function toggleGuideContext(scene: SceneState, guide: Guide): SceneState {
+  return {
+    ...scene,
+    only: scene.only ? undefined : guide.elements,
+    isolate: false,
+    focus: scene.selected,
+    reset: scene.reset + 1,
+  };
+}
+
+export const clinicalChecks: Record<string, [string, string]> = {
+  'guide-phrenic': [
+    'Which muscle could lose function after injury to the nerve in front of the lung root?',
+    'The phrenic nerve supplies the diaphragm. Injury on one side can paralyze that half of the diaphragm.',
+  ],
+  'guide-recurrent-laryngeal': [
+    'How could enlargement of the aortic arch affect the voice?',
+    'The left recurrent laryngeal nerve loops under the arch. Compression can impair vocal fold movement and cause hoarseness. On the right, the nerve loops under the subclavian artery.',
+  ],
+};

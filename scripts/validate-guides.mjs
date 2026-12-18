@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { guideFor, guideIds, guideNotes, guides, isGuide, withGuides } from '../app/guides.ts';
+import { toggleGuideContext, clinicalChecks, guideFor, guideIds, guideNotes, guides, isGuide, withGuides } from '../app/guides.ts';
 import { prepareAtlas, nativeCatalog, searchAtlas } from '../app/discovery.ts';
 import { provenanceOf } from '../app/anatomy.ts';
 import { initial, visibleIds } from '../app/studio.ts';
@@ -37,6 +37,29 @@ for (const g of guides) {
   );
   assert.ok(g.elements.some((id) => !isGuide(id)));
   assert.equal(guideFor(searchAtlas(atlas, g.title)[0])?.id, g.id, g.title);
+  const id = g.target.elements[0];
+  const state = {
+    ...initial('male'), only: g.elements, selected: [id], dissection: true,
+    offsets: { [id]: [0.01, 0, 0] }, moveHistory: [{ id }], redoHistory: [{ id }],
+  };
+  const body = toggleGuideContext(state, g);
+  assert.equal(body.only, undefined);
+  const back = toggleGuideContext(body, g);
+  assert.deepEqual(back, { ...state, focus: [id], reset: state.reset + 2 });
+  assert.deepEqual(visibleIds(atlas, back), g.elements);
+  if (['guide-phrenic', 'guide-recurrent-laryngeal'].includes(g.id)) {
+    assert.ok(clinicalChecks[g.id].every(Boolean));
+    for (const side of ['l', 'r']) {
+      assert.ok(g.elements.includes('ZA:vagus-' + side));
+      const nerve = atlas.parts.find(p => p.id === g.target.id + '-' + side);
+      const [low, high] = nerve.bounds;
+      assert.ok(side === 'l' ? low[0] > 0 : high[0] < 0, nerve.id);
+      // Coarse vertical alignment only. Bounds cannot establish contact.
+      const landmark = g.id === 'guide-phrenic' ? 'FJ3131' : side === 'l' ? 'FJ3411' : 'FJ3579';
+      const [base, top] = atlas.parts.find(p => p.id === landmark).bounds;
+      assert.ok(low[1] <= top[1] && high[1] > base[1], nerve.id);
+    }
+  }
   assert.ok(g.target.elements.every(isGuide));
 }
 assert.deepEqual(new Set(guides.flatMap((g) => g.target.elements)), new Set(guideIds));

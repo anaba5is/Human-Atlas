@@ -12,6 +12,8 @@ Bring an independent science graduate to **U.S. preclinical medical school gross
 
 ## Current baseline
 
+All ten diagrams support direct landmark selection and preserve dissection history across context changes. The two nerve diagrams with vagus landmarks include clinical recall prompts. Verify branch geometry independently before representing any connection as measured.
+
 The [male diagram library](male-guides.md) offers spatial illustrations for all ten missing topics. Replace them only with verified source geometry after checking provenance, fit and the expected relationships.
 
 - The female reference now includes paired deep back muscles and registered CT bones. Its five thoracic stages include the mammary structures, shoulder girdle, and two registered brachiocephalic veins. The male thorax separately exposes the derived visceral pleura. The female diaphragm is reconstructed from female organ interfaces. A direct segmentation is still needed.
