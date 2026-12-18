@@ -342,6 +342,12 @@ export function Details({
                 )}
               </dl>
             )}
+            {card.explore && <div className="medical-clinical"><strong>Try in 3D</strong><p>{card.explore}</p></div>}
+            {card.reading && (
+              <a className="ref-link" href={card.reading.url} target="_blank" rel="noreferrer">
+                OpenStax · {card.reading.title} ↗
+              </a>
+            )}
             {card.clinical && (
               <div className="medical-clinical">
                 <strong>Clinical</strong>

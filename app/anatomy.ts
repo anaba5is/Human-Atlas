@@ -67,6 +67,7 @@ export interface SceneState {
  grabScope?: GrabScope;
  dissection?: boolean;
  moveHistory?: MoveHistoryEntry[];
+ redoHistory?: MoveHistoryEntry[];
  moveParts?: boolean;
  offsets?: Record<string,[number,number,number]>;
  anchor?: string[];

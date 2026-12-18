@@ -4,6 +4,7 @@ import {
   Move,
   Orbit,
   Undo2,
+  Redo2,
   RotateCcw,
   Box,
   ChevronDown,
@@ -189,6 +190,7 @@ export function SeparationDock({
   systems,
   update,
   undo,
+  redo,
   restore,
 }: {
   scene: SceneState;
@@ -198,6 +200,7 @@ export function SeparationDock({
   systems: number;
   update: (s: Partial<SceneState>) => void;
   undo: () => void;
+  redo: () => void;
   restore: () => void;
 }) {
   const open = !!scene.dissection && scene.explode !== 1;
@@ -256,6 +259,9 @@ export function SeparationDock({
           <i />
           <IconButton title="Undo last move (⌘/Ctrl Z)" disabled={!scene.moveHistory?.length} onClick={undo}>
             <Undo2 />
+          </IconButton>
+          <IconButton title="Redo move (⌘/Ctrl Shift Z)" disabled={!scene.redoHistory?.length} onClick={redo}>
+            <Redo2 />
           </IconButton>
           <button
             className="restore-parts"

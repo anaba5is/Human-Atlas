@@ -30,6 +30,7 @@ import {
   Search,
   Sun,
   Undo2,
+  Redo2,
   X,
 } from 'lucide-react';
 import {
@@ -39,6 +40,7 @@ import {
   resolveGroup,
   restoreGroup,
   undoMove,
+  redoMove,
   spread,
   type Offset,
 } from './dissection';
@@ -994,7 +996,7 @@ export default function Home() {
     }
     if ((dissect || labMove) && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
       e.preventDefault();
-      setScene(undoMove);
+      setScene(e.shiftKey ? redoMove : undoMove);
       return;
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1517,6 +1519,7 @@ export default function Home() {
             update={(value) => setScene((s) => ({ ...s, ...value }))}
             slide={(p) => changeLayout((p / 100) * EXPLORE_END, true)}
             undo={() => setScene(undoMove)}
+            redo={() => setScene(redoMove)}
             restore={restoreAll}
           />
         )}
@@ -1544,6 +1547,9 @@ export default function Home() {
                   }}
                 >
                   <Undo2 />
+                </IconButton>
+                <IconButton title="Redo move" disabled={!scene.redoHistory?.length} onClick={() => setScene(redoMove)}>
+                  <Redo2 />
                 </IconButton>
                 <button title="Reset this step" onClick={reset}>
                   <RotateCcw />
@@ -1674,6 +1680,7 @@ export default function Home() {
               ['Select a structure', 'Click or tap'],
               ['Body · Systems · Parts', '1  ·  2  ·  3'],
               ['Move parts · Undo move', 'M  ·  Cmd/Ctrl + Z'],
+              ['Redo move', 'Cmd/Ctrl + Shift + Z'],
               ['Lessons · Multiple choice', 'Enter to advance · A to D'],
               ['Orbit', 'Drag or arrow keys'],
               ['Zoom', 'Scroll, pinch, + / −'],

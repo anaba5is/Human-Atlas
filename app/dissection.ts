@@ -10,7 +10,7 @@ import {
 } from './anatomy.ts';
 
 export type Offset = [number, number, number];
-export const clearMoves = { offsets: undefined, moveHistory: undefined, anchor: undefined };
+export const clearMoves = { offsets: undefined, moveHistory: undefined, redoHistory: undefined, anchor: undefined };
 
 const ORGAN_CONCEPT_IDS = [
   // Male BodyParts3D
@@ -187,7 +187,7 @@ export function movePiece(scene: SceneState, id: string, offset: Offset): SceneS
     delete offsets[id];
   } else offsets[id] = [...offset];
   const moveHistory = [...(scene.moveHistory ?? []), { id, previous }].slice(-80);
-  return { ...scene, offsets, moveHistory, rotate: false };
+  return { ...scene, offsets, moveHistory, redoHistory: undefined, rotate: false };
 }
 
 export function moveGroup(scene: SceneState, ids: string[], delta: Offset): SceneState {
@@ -219,7 +219,7 @@ export function moveGroup(scene: SceneState, ids: string[], delta: Offset): Scen
       ? { id: batch[0].id, previous: batch[0].previous }
       : { id: batch[0].id, previous: batch[0].previous, batch };
   const moveHistory = [...(scene.moveHistory ?? []), entry].slice(-80);
-  return { ...scene, offsets, moveHistory, rotate: false };
+  return { ...scene, offsets, moveHistory, redoHistory: undefined, rotate: false };
 }
 
 // Commit exactly the group picked on pointer-down. Never pick again at
@@ -245,21 +245,30 @@ export function restoreGroup(scene: SceneState, ids: string[]): SceneState {
       ? { id: batch[0].id, previous: batch[0].previous }
       : { id: batch[0].id, previous: batch[0].previous, batch };
   const moveHistory = [...(scene.moveHistory ?? []), entry].slice(-80);
-  return { ...scene, offsets, moveHistory, rotate: false };
+  return { ...scene, offsets, moveHistory, redoHistory: undefined, rotate: false };
 }
 
-export function undoMove(scene: SceneState): SceneState {
-  const event = scene.moveHistory?.at(-1);
+function replayMove(scene: SceneState, from: 'moveHistory' | 'redoHistory'): SceneState {
+  const event = scene[from]?.at(-1);
   if (!event) return scene;
+  const to = from === 'moveHistory' ? 'redoHistory' : 'moveHistory';
   const offsets = { ...scene.offsets };
-  if (event.batch?.length) {
-    for (const item of event.batch) {
-      if (item.previous) offsets[item.id] = item.previous;
-      else delete offsets[item.id];
-    }
-  } else if (event.previous) offsets[event.id] = event.previous;
-  else delete offsets[event.id];
-  return { ...scene, offsets, moveHistory: scene.moveHistory?.slice(0, -1) };
+  const items = event.batch ?? [event];
+  const inverse = items.map(({ id }) => ({ id, previous: offsets[id] }));
+  for (const { id, previous } of items) {
+    if (previous) offsets[id] = previous;
+    else delete offsets[id];
+  }
+  const entry = inverse.length === 1 ? inverse[0] : { ...inverse[0], batch: inverse };
+  return { ...scene, offsets, [from]: scene[from]?.slice(0, -1), [to]: [...(scene[to] ?? []), entry].slice(-80) };
+}
+
+export function undoMove(scene: SceneState) {
+  return replayMove(scene, 'moveHistory');
+}
+
+export function redoMove(scene: SceneState) {
+  return replayMove(scene, 'redoHistory');
 }
 
 export function held(scene: SceneState) {
@@ -289,6 +298,7 @@ export function holdSelection(scene: SceneState): SceneState {
     anchor: scene.selected,
     offsets,
     moveHistory,
+    redoHistory: undefined,
   };
 }
 

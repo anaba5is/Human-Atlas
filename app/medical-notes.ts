@@ -1,5 +1,7 @@
 export type MedicalCard = {
   summary: string;
+  reading?: { title: string; url: string };
+  explore?: string;
   attachments?: string;
   innervation?: string;
   bloodSupply?: string;
@@ -7,7 +9,54 @@ export type MedicalCard = {
   clinical?: string;
 };
 
+const openStax = (title: string, page: string) => ({
+  title, url: 'https://openstax.org/books/anatomy-and-physiology-2e/pages/' + page,
+});
+const centralNervousSystem = openStax('The central nervous system', '13-2-the-central-nervous-system');
 const CARDS: Record<string, MedicalCard> = {
+  heart: {
+    summary: 'The heart lies between the lungs, behind the sternum and above the diaphragm. The right ventricle forms much of the anterior surface. The left ventricle forms the apex.',
+    function: 'The right ventricle pumps blood through the pulmonary trunk toward the lungs. The left ventricle pumps through the aorta into the systemic circulation.',
+    bloodSupply: 'The right and left coronary arteries arise from the ascending aorta near the aortic valve.',
+    explore: 'Start anteriorly. Rotate toward the back and identify the pulmonary veins entering the left atrium. Which chamber would you encounter first from the sternum?',
+    reading: openStax('Heart anatomy', '19-1-heart-anatomy'),
+  },
+  brain: {
+    summary: 'Use the cerebral hemispheres, cerebellum and brainstem to orient yourself. The diencephalon lies deep between the hemispheres.',
+    function: 'The cerebrum integrates sensory information and plans voluntary actions. The cerebellum helps correct movements. The brainstem links these regions with the spinal cord.',
+    explore: 'Rotate to the inferior surface. Find the brainstem in front of the cerebellum, then follow it toward the spinal cord.',
+    reading: centralNervousSystem,
+  },
+  brainstem: {
+    summary: 'From superior to inferior, the brainstem consists of the midbrain, pons and medulla. The medulla continues into the spinal cord.',
+    function: 'Ascending and descending pathways travel alongside cranial nerve nuclei and circuits involved in breathing and arousal.',
+    explore: 'Locate the bulge of the pons. Turn to a lateral view and predict where the fourth ventricle lies between the brainstem and cerebellum.',
+    reading: centralNervousSystem,
+  },
+  'spinal cord': {
+    summary: 'The cord occupies the vertebral canal. Its segments give rise to spinal nerve roots. Lower roots descend within the canal before reaching their exit levels.',
+    function: 'Ascending tracts relay sensory signals and descending tracts carry motor commands. Local spinal circuits also mediate reflexes.',
+    explore: 'Compare the lower end of the cord with the lower end of the vertebral column. Why does a lumbar cord segment differ in height from the vertebra of the same number?',
+    reading: centralNervousSystem,
+  },
+  'ventricular system of brain': {
+    summary: 'The paired lateral ventricles communicate with the third ventricle through the interventricular foramina. The cerebral aqueduct connects the third ventricle to the fourth.',
+    function: 'Cerebrospinal fluid circulates through these cavities before leaving the fourth ventricle for the subarachnoid space.',
+    explore: 'Trace the route from one lateral ventricle. If the aqueduct were blocked, which cavities would lie upstream?',
+    reading: openStax('Cerebrospinal fluid circulation', '13-3-circulation-and-the-central-nervous-system'),
+  },
+  'small intestine': {
+    summary: 'Follow the digestive tract from the pylorus through the duodenum, jejunum and ileum to the cecum. The duodenum curves around the pancreatic head.',
+    function: 'The duodenum receives bile and pancreatic secretions. Folds, villi and microvilli increase the area available for absorption.',
+    explore: 'Find the short curve beside the pancreas and the terminal loop near the cecum. Use these two landmarks to orient the intervening coils.',
+    reading: openStax('The small and large intestines', '23-5-the-small-and-large-intestines'),
+  },
+  'visceral pleura': {
+    summary: 'The visceral pleura covers the lung surface and extends into the fissures. At the lung root it reflects to become continuous with the parietal pleura.',
+    function: 'A thin film of fluid between the layers lets the lung slide against the chest wall as the thorax moves.',
+    explore: 'In the male thorax, compare stages three and four. Which layer would follow the lung as it moves? The reconstructed shells illustrate location. Their thickness and fissure detail are approximate.',
+    reading: openStax('The lungs and pleura', '22-2-the-lungs'),
+  },
   // ── Thorax & Heart ──────────────────────────────────────────────────────────
   sternum: {
     summary:

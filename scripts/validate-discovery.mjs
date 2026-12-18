@@ -4,8 +4,9 @@ import { thoraxLayerElements, thoraxLayers } from '../app/thorax-layers.ts';
 import { displayName, getRegions, prepareAtlas, searchAtlas, nativeCatalog } from '../app/discovery.ts';
 
 import { abdominalSeparation, lungSeparation, backSeparation } from '../app/explosion-layout.ts';
-import { resolveGroup, moveAndSelect, undoMove, restoreGroup } from '../app/dissection.ts';
+import { resolveGroup, moveAndSelect, undoMove, redoMove, restoreGroup, clearMoves, holdSelection } from '../app/dissection.ts';
 
+import { medicalCard } from '../app/medical-notes.ts';
 import { familiar } from '../app/common-names.ts';
 import { initial, searchScene, visibleIds, organs } from '../app/studio.ts';
 
@@ -216,6 +217,13 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   }
   // A drag from any member should inspect the original target and retain
   // one-step undo even when only a subset is visible.
+  const cards = ['heart', 'brain', 'spinal cord', 'small intestine'];
+  if (!female) cards.push('brainstem', 'ventricular system', 'left visceral pleura', 'right visceral pleura');
+  for (const query of cards) {
+    const card = medicalCard(find(query).name);
+    assert.ok(card?.explore && card.function, query + ' requires a direct study card');
+    assert.equal(new URL(card.reading.url).hostname, 'openstax.org');
+  }
   const heart = find('heart').elements;
   const hit = heart.at(-1);
   const subset = new Set([heart[0], hit]);
@@ -230,6 +238,16 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     assert.equal(moved.moveHistory.length, 1);
     assert.equal(Object.keys(undoMove(moved).offsets ?? {}).length, 0);
     assert.equal(Object.keys(restoreGroup(moved, moved.selected).offsets ?? {}).length, 0);
+    const undone = undoMove(moved);
+    assert.deepEqual(redoMove(undone).offsets, moved.offsets);
+    const twice = moveAndSelect(moved, target, [0, 0.2, 0]);
+    assert.deepEqual(redoMove(redoMove(undoMove(undoMove(twice)))).offsets, twice.offsets);
+    const returned = restoreGroup(twice, target.elements);
+    assert.deepEqual(undoMove(returned).offsets, twice.offsets);
+    assert.deepEqual(redoMove(undoMove(returned)).offsets, returned.offsets);
+    for (const changed of [moveAndSelect(undone, target, [0, 0, 0.2]), holdSelection(undone), { ...undone, ...clearMoves }]) {
+      assert.equal(redoMove(changed), changed);
+    }
     const quiz = { ...start, hideHints: true };
     assert.equal(moveAndSelect(quiz, target, [1, 0, 0]), quiz);
   }
