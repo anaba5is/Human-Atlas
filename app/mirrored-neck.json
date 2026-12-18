@@ -1,0 +1,552 @@
+{
+  "parts": [
+    {
+      "id": "GUIDE:neck-FJ4173",
+      "name": "Trunk of right great auricular nerve (mirrored)",
+      "conceptId": "GUIDE:neck-FJ4173",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 0,
+      "normals": 7572,
+      "indices": 11360,
+      "vertexCount": 631,
+      "indexCount": 3774,
+      "bounds": [
+        [
+          -0.05174599960446358,
+          1.5053499937057495,
+          -0.025977199897170067
+        ],
+        [
+          -0.03203209862112999,
+          1.5374799966812134,
+          0.023615999147295952
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:neck-FJ4244",
+      "name": "Right supraclavicular nerve (mirrored)",
+      "conceptId": "GUIDE:neck-FJ4244",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 26456,
+      "normals": 36668,
+      "indices": 41776,
+      "vertexCount": 851,
+      "indexCount": 5094,
+      "bounds": [
+        [
+          -0.12765799462795258,
+          1.4175900220870972,
+          -0.027092700824141502
+        ],
+        [
+          -0.030705900862812996,
+          1.5003299713134766,
+          0.03836499899625778
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:neck-FJ4245",
+      "name": "Trunk of right first thoracic nerve (mirrored)",
+      "conceptId": "GUIDE:neck-FJ4245",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 62152,
+      "normals": 64240,
+      "indices": 65284,
+      "vertexCount": 174,
+      "indexCount": 1032,
+      "bounds": [
+        [
+          -0.025760000571608543,
+          1.4369800090789795,
+          -0.04299889877438545
+        ],
+        [
+          -0.001139870029874146,
+          1.4423799514770508,
+          -0.03346719965338707
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:neck-FJ4248",
+      "name": "Trunk of right second thoracic nerve (mirrored)",
+      "conceptId": "GUIDE:neck-FJ4248",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 69412,
+      "normals": 72076,
+      "indices": 73408,
+      "vertexCount": 222,
+      "indexCount": 1320,
+      "bounds": [
+        [
+          -0.022569799795746803,
+          1.414929986000061,
+          -0.05189789831638336
+        ],
+        [
+          -0.00022376400011125952,
+          1.4191299676895142,
+          -0.043682798743247986
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:neck-FJ4260",
+      "name": "Right first cervical nerve (mirrored)",
+      "conceptId": "GUIDE:neck-FJ4260",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 78688,
+      "normals": 91708,
+      "indices": 98220,
+      "vertexCount": 1085,
+      "indexCount": 6498,
+      "bounds": [
+        [
+          -0.03253389894962311,
+          1.501670002937317,
+          -0.0433070994913578
+        ],
+        [
+          -0.0009486600174568594,
+          1.5576599836349487,
+          0.04015199840068817
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:neck-FJ4261",
+      "name": "Trunk of right second cervical nerve (mirrored)",
+      "conceptId": "GUIDE:neck-FJ4261",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 124212,
+      "normals": 130836,
+      "indices": 134148,
+      "vertexCount": 552,
+      "indexCount": 3300,
+      "bounds": [
+        [
+          -0.039261698722839355,
+          1.5089099407196045,
+          -0.04341230168938637
+        ],
+        [
+          -0.0006795430090278387,
+          1.5413299798965454,
+          -0.023919299244880676
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:neck-FJ4262",
+      "name": "Trunk of right third cervical nerve (mirrored)",
+      "conceptId": "GUIDE:neck-FJ4262",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 147348,
+      "normals": 155556,
+      "indices": 159660,
+      "vertexCount": 684,
+      "indexCount": 4092,
+      "bounds": [
+        [
+          -0.03914109990000725,
+          1.49753999710083,
+          -0.040810998529195786
+        ],
+        [
+          -0.0028643999248743057,
+          1.5242899656295776,
+          -0.0179750993847847
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:neck-FJ4263",
+      "name": "Trunk of right fourth cervical nerve (mirrored)",
+      "conceptId": "GUIDE:neck-FJ4263",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 176028,
+      "normals": 181656,
+      "indices": 184472,
+      "vertexCount": 469,
+      "indexCount": 2802,
+      "bounds": [
+        [
+          -0.028994200751185417,
+          1.4924499988555908,
+          -0.03747589886188507
+        ],
+        [
+          -0.001003699959255755,
+          1.5066800117492676,
+          -0.015829099342226982
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:neck-FJ4264",
+      "name": "Trunk of right fifth cervical nerve (mirrored)",
+      "conceptId": "GUIDE:neck-FJ4264",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 195680,
+      "normals": 207260,
+      "indices": 213052,
+      "vertexCount": 965,
+      "indexCount": 5778,
+      "bounds": [
+        [
+          -0.04002150148153305,
+          1.4570499658584595,
+          -0.03527909889817238
+        ],
+        [
+          -0.0010019399924203753,
+          1.4967800378799438,
+          -0.010592499747872353
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:neck-FJ4265",
+      "name": "Trunk of right sixth cervical nerve (mirrored)",
+      "conceptId": "GUIDE:neck-FJ4265",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 236164,
+      "normals": 242824,
+      "indices": 246156,
+      "vertexCount": 555,
+      "indexCount": 3318,
+      "bounds": [
+        [
+          -0.04174470156431198,
+          1.4498499631881714,
+          -0.03465669974684715
+        ],
+        [
+          -0.0007275359821505845,
+          1.479259967803955,
+          -0.01656690053641796
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:neck-FJ4266",
+      "name": "Trunk of right seventh cervical nerve (mirrored)",
+      "conceptId": "GUIDE:neck-FJ4266",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 259428,
+      "normals": 265188,
+      "indices": 268068,
+      "vertexCount": 480,
+      "indexCount": 2868,
+      "bounds": [
+        [
+          -0.042344000190496445,
+          1.4397599697113037,
+          -0.036552999168634415
+        ],
+        [
+          -0.0006784679717384279,
+          1.4693000316619873,
+          -0.023326300084590912
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:neck-FJ4267",
+      "name": "Trunk of right eighth cervical nerve (mirrored)",
+      "conceptId": "GUIDE:neck-FJ4267",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 279540,
+      "normals": 285384,
+      "indices": 288308,
+      "vertexCount": 487,
+      "indexCount": 2910,
+      "bounds": [
+        [
+          -0.046401798725128174,
+          1.4314500093460083,
+          -0.03964269906282425
+        ],
+        [
+          -0.0013118600472807884,
+          1.4554599523544312,
+          -0.01966479979455471
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:neck-FJ4272",
+      "name": "Inferior root of right ansa cervicalis (mirrored)",
+      "conceptId": "GUIDE:neck-FJ4272",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 299948,
+      "normals": 312392,
+      "indices": 318616,
+      "vertexCount": 1037,
+      "indexCount": 6210,
+      "bounds": [
+        [
+          -0.03947160020470619,
+          1.4585100412368774,
+          -0.024775100871920586
+        ],
+        [
+          -0.026760000735521317,
+          1.5096900463104248,
+          -0.00973919965326786
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:neck-FJ4289",
+      "name": "Superior root of right ansa cervicalis (mirrored)",
+      "conceptId": "GUIDE:neck-FJ4289",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 343456,
+      "normals": 362548,
+      "indices": 372096,
+      "vertexCount": 1591,
+      "indexCount": 9534,
+      "bounds": [
+        [
+          -0.03486090153455734,
+          1.4585800170898438,
+          -0.010469100438058376
+        ],
+        [
+          -0.02796260081231594,
+          1.5370399951934814,
+          -0.00074230000609532
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "GUIDE:neck-FJ4173",
+      "name": "Trunk of right great auricular nerve (mirrored)",
+      "elements": [
+        "GUIDE:neck-FJ4173"
+      ]
+    },
+    {
+      "id": "GUIDE:neck-FJ4244",
+      "name": "Right supraclavicular nerve (mirrored)",
+      "elements": [
+        "GUIDE:neck-FJ4244"
+      ]
+    },
+    {
+      "id": "GUIDE:neck-FJ4245",
+      "name": "Trunk of right first thoracic nerve (mirrored)",
+      "elements": [
+        "GUIDE:neck-FJ4245"
+      ]
+    },
+    {
+      "id": "GUIDE:neck-FJ4248",
+      "name": "Trunk of right second thoracic nerve (mirrored)",
+      "elements": [
+        "GUIDE:neck-FJ4248"
+      ]
+    },
+    {
+      "id": "GUIDE:neck-FJ4260",
+      "name": "Right first cervical nerve (mirrored)",
+      "elements": [
+        "GUIDE:neck-FJ4260"
+      ]
+    },
+    {
+      "id": "GUIDE:neck-FJ4261",
+      "name": "Trunk of right second cervical nerve (mirrored)",
+      "elements": [
+        "GUIDE:neck-FJ4261"
+      ]
+    },
+    {
+      "id": "GUIDE:neck-FJ4262",
+      "name": "Trunk of right third cervical nerve (mirrored)",
+      "elements": [
+        "GUIDE:neck-FJ4262"
+      ]
+    },
+    {
+      "id": "GUIDE:neck-FJ4263",
+      "name": "Trunk of right fourth cervical nerve (mirrored)",
+      "elements": [
+        "GUIDE:neck-FJ4263"
+      ]
+    },
+    {
+      "id": "GUIDE:neck-FJ4264",
+      "name": "Trunk of right fifth cervical nerve (mirrored)",
+      "elements": [
+        "GUIDE:neck-FJ4264"
+      ]
+    },
+    {
+      "id": "GUIDE:neck-FJ4265",
+      "name": "Trunk of right sixth cervical nerve (mirrored)",
+      "elements": [
+        "GUIDE:neck-FJ4265"
+      ]
+    },
+    {
+      "id": "GUIDE:neck-FJ4266",
+      "name": "Trunk of right seventh cervical nerve (mirrored)",
+      "elements": [
+        "GUIDE:neck-FJ4266"
+      ]
+    },
+    {
+      "id": "GUIDE:neck-FJ4267",
+      "name": "Trunk of right eighth cervical nerve (mirrored)",
+      "elements": [
+        "GUIDE:neck-FJ4267"
+      ]
+    },
+    {
+      "id": "GUIDE:neck-FJ4272",
+      "name": "Inferior root of right ansa cervicalis (mirrored)",
+      "elements": [
+        "GUIDE:neck-FJ4272"
+      ]
+    },
+    {
+      "id": "GUIDE:neck-FJ4289",
+      "name": "Superior root of right ansa cervicalis (mirrored)",
+      "elements": [
+        "GUIDE:neck-FJ4289"
+      ]
+    },
+    {
+      "id": "GUIDE:right-neck",
+      "name": "Right cervical nerves (mirrored)",
+      "elements": [
+        "GUIDE:neck-FJ4173",
+        "GUIDE:neck-FJ4244",
+        "GUIDE:neck-FJ4245",
+        "GUIDE:neck-FJ4248",
+        "GUIDE:neck-FJ4260",
+        "GUIDE:neck-FJ4261",
+        "GUIDE:neck-FJ4262",
+        "GUIDE:neck-FJ4263",
+        "GUIDE:neck-FJ4264",
+        "GUIDE:neck-FJ4265",
+        "GUIDE:neck-FJ4266",
+        "GUIDE:neck-FJ4267",
+        "GUIDE:neck-FJ4272",
+        "GUIDE:neck-FJ4289"
+      ]
+    }
+  ],
+  "notes": {
+    "GUIDE:neck-FJ4173": {
+      "summary": "This teaching view reflects left-sided BodyParts3D 4.3 nerves across the midline. Actual right-sided branching and distances may differ.",
+      "source": "DBCLS · BodyParts3D 4.3 · CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:neck-FJ4244": {
+      "summary": "This teaching view reflects left-sided BodyParts3D 4.3 nerves across the midline. Actual right-sided branching and distances may differ.",
+      "source": "DBCLS · BodyParts3D 4.3 · CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:neck-FJ4245": {
+      "summary": "This teaching view reflects left-sided BodyParts3D 4.3 nerves across the midline. Actual right-sided branching and distances may differ.",
+      "source": "DBCLS · BodyParts3D 4.3 · CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:neck-FJ4248": {
+      "summary": "This teaching view reflects left-sided BodyParts3D 4.3 nerves across the midline. Actual right-sided branching and distances may differ.",
+      "source": "DBCLS · BodyParts3D 4.3 · CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:neck-FJ4260": {
+      "summary": "This teaching view reflects left-sided BodyParts3D 4.3 nerves across the midline. Actual right-sided branching and distances may differ.",
+      "source": "DBCLS · BodyParts3D 4.3 · CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:neck-FJ4261": {
+      "summary": "This teaching view reflects left-sided BodyParts3D 4.3 nerves across the midline. Actual right-sided branching and distances may differ.",
+      "source": "DBCLS · BodyParts3D 4.3 · CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:neck-FJ4262": {
+      "summary": "This teaching view reflects left-sided BodyParts3D 4.3 nerves across the midline. Actual right-sided branching and distances may differ.",
+      "source": "DBCLS · BodyParts3D 4.3 · CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:neck-FJ4263": {
+      "summary": "This teaching view reflects left-sided BodyParts3D 4.3 nerves across the midline. Actual right-sided branching and distances may differ.",
+      "source": "DBCLS · BodyParts3D 4.3 · CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:neck-FJ4264": {
+      "summary": "This teaching view reflects left-sided BodyParts3D 4.3 nerves across the midline. Actual right-sided branching and distances may differ.",
+      "source": "DBCLS · BodyParts3D 4.3 · CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:neck-FJ4265": {
+      "summary": "This teaching view reflects left-sided BodyParts3D 4.3 nerves across the midline. Actual right-sided branching and distances may differ.",
+      "source": "DBCLS · BodyParts3D 4.3 · CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:neck-FJ4266": {
+      "summary": "This teaching view reflects left-sided BodyParts3D 4.3 nerves across the midline. Actual right-sided branching and distances may differ.",
+      "source": "DBCLS · BodyParts3D 4.3 · CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:neck-FJ4267": {
+      "summary": "This teaching view reflects left-sided BodyParts3D 4.3 nerves across the midline. Actual right-sided branching and distances may differ.",
+      "source": "DBCLS · BodyParts3D 4.3 · CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:neck-FJ4272": {
+      "summary": "This teaching view reflects left-sided BodyParts3D 4.3 nerves across the midline. Actual right-sided branching and distances may differ.",
+      "source": "DBCLS · BodyParts3D 4.3 · CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:neck-FJ4289": {
+      "summary": "This teaching view reflects left-sided BodyParts3D 4.3 nerves across the midline. Actual right-sided branching and distances may differ.",
+      "source": "DBCLS · BodyParts3D 4.3 · CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    }
+  },
+  "chunk": {
+    "url": "/models/bp43-neck-mirrored.bin",
+    "bytes": 410232,
+    "gzip": "/models/bp43-neck-mirrored.bin.gz",
+    "gzipBytes": 240447
+  }
+}

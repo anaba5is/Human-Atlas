@@ -1,13 +1,15 @@
+import neck from './mirrored-neck.json' with { type: 'json' };
 import bp43 from './bp43.json' with { type: 'json' };
 import teaching from './guide-data.json' with { type: 'json' };
 import type { Atlas, Concept, Part, SceneState, View } from './anatomy';
 import type { Region } from './studio';
 
 const data = {
-  parts: [...teaching.parts, ...bp43.parts.map(p => ({...p, chunk: teaching.chunks.length}))],
-  concepts: [...teaching.concepts, ...bp43.concepts],
-  chunks: [...teaching.chunks, bp43.chunk],
-  notes: {...teaching.notes, ...bp43.notes},
+  parts: [...teaching.parts, ...bp43.parts.map(p => ({...p, chunk: teaching.chunks.length})),
+    ...neck.parts.map(p => ({...p, chunk: teaching.chunks.length + 1}))],
+  concepts: [...teaching.concepts, ...bp43.concepts, ...neck.concepts],
+  chunks: [...teaching.chunks, bp43.chunk, neck.chunk],
+  notes: {...teaching.notes, ...bp43.notes, ...neck.notes},
 };
 export const isComparison = (id: string) => id.startsWith('GUIDE:bp43-');
 export const isGuide = (id: string) => id.startsWith('GUIDE:');
@@ -17,6 +19,7 @@ export const guideNotes: Record<string, { summary: string; source: string; url: 
 // Each scene shows a small set of actual reference landmarks with the
 // schematic. No guide may enter the source manifests, CT or study bundles.
 const topics: [string, string, string, View][] = [
+  ['right-neck', 'Right cervical nerves (mirrored)', '3176 3177 3161 3164 3167 3170 3172 3158 3362 2772', 'front'],
   ['phrenic', 'Phrenic nerves', '1570 1592 3479 3579 3486 3587 2450 2539 3645 3131 2541', 'front'],
   ['recurrent-laryngeal', 'Recurrent laryngeal nerves', '3411 3579 2541 2563 2769 2808 2924', 'front'],
   [

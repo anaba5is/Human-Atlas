@@ -282,14 +282,20 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   const regions = getRegions(raw);
   assert.deepEqual(
     regions.map((r) => r.id),
-    female ? regionIds : [...regionIds, 'cranial-nerve-trunks', 'facial-sensation', 'cervical-nerves', 'hand-nerves'],
+    female ? regionIds : [...regionIds, 'cranial-nerve-trunks', 'facial-sensation', 'cervical-nerves', 'hand-nerves', 'right-shoulder-nerves', 'right-hand-nerves'],
   );
   if (!female) {
     assert.deepEqual(searchAtlas(raw, 'left CN VI').map(c => c.id), ['BP43:FJ3927']);
     assert.equal(find('FJ3894').id, 'BP43:FJ3894');
     const imported = raw.parts.filter(p => p.id.startsWith('BP43:'));
     assert.equal(imported.length, 59);
-    const featured = regions.slice(-4).flatMap(r => r.focus);
+    const right = regions.slice(-2).flatMap(r => r.focus);
+    assert.equal(new Set(right).size, 12);
+    assert.ok(right.every(id => id.startsWith('ZA:nerve-') && parts.get(id).bounds[1][0] < 0));
+    assert.ok(right.every(id => medicalCard(parts.get(id).name)?.reading?.url), 'Missing right upper limb reference');
+    assert.equal(find('right nerve to subclavius').id, 'ZA:nerve-subclavian-r');
+    assert.equal(find('right AIN').id, 'ZA:nerve-ain-r');
+    const featured = regions.slice(-6,-2).flatMap(r => r.focus);
     assert.deepEqual(featured.sort(), imported.map(p => p.id).sort());
     for (const [query, number] of [
       ['right CN III', 4033], ['left CN VI', 3927], ['right CN VIII', 3894],

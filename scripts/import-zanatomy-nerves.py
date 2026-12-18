@@ -287,6 +287,59 @@ TARGETS: list[tuple[str, str, int, list[str]]] = [
     ),
 ]
 
+
+# The right median trunk originally included eight separately traceable paths.
+# Keep its ID stable while exporting the AIN and digital paths independently.
+RIGHT_BRANCHES = {
+    "superior-subscapular": "Superior subscapular nerve",
+    "inferior-subscapular": "Inferior subscapular nerve",
+    "thoracodorsal": "Thoracodorsal nerve",
+    "dorsal-scapular": "Dorsal scapular nerve",
+    "subclavian": "Subclavian nerve",
+    "medial-pectoral": "Medial pectoral nerve",
+    "lateral-pectoral": "Lateral pectoral nerve",
+    "ain": "Anterior interosseous nerve of forearm",
+}
+DIGITAL = "Proper palmar digital branches of median nerve.r"
+for pid, _, _, objects in TARGETS:
+    if pid == ID_PREFIX + "median-r":
+        objects.remove(RIGHT_BRANCHES["ain"] + ".r")
+        objects.remove(DIGITAL)
+for slug, label in RIGHT_BRANCHES.items():
+    name = "Right " + label[0].lower() + label[1:]
+    TARGETS.append((ID_PREFIX + slug + "-r", name.removesuffix(" of forearm"), 2000, [label + ".r"]))
+
+
+def digital_targets():
+    """Group the seven source splines by distal digit, using the original spline order."""
+    source = bpy.data.objects[DIGITAL]
+    assert len(source.data.splines) == 7
+    # Three paths cross the skin in the initial thorax fit. These small
+    # translations (atlas mm) are checked against skin and distal bones.
+    digits = {
+        "thumb": [(1, (0, 0, 0)), (2, (-2.5, 2, 1.5))],
+        "index finger": [(0, (0, 0, 0)), (3, (-4, 0, -1))],
+        "middle finger": [(4, (0, 0, 0)), (5, (-3, .5, -.5))],
+        "ring finger": [(6, (0, 0, 0))],
+    }
+    targets = []
+    offsets = {}
+    for digit, splines in digits.items():
+        names = []
+        for index, offset in splines:
+            dup = source.copy()
+            dup.data = source.data.copy()
+            bpy.context.collection.objects.link(dup)
+            for sp in [s for i, s in enumerate(dup.data.splines) if i != index]:
+                dup.data.splines.remove(sp)
+            names.append(dup.name)
+            offsets[dup.name] = np.array(offset) / 1000
+        pid = ID_PREFIX + "digital-" + digit.split()[0] + "-r"
+        label = "Proper palmar digital " + ("branches" if len(splines)>1 else "branch")
+        targets.append((pid, label + " of right median nerve to right " + digit, 2400, names))
+    return targets, offsets
+
+
 PAIR_CONCEPTS: list[tuple[str, str]] = [
     ("brachial-plexus", "Brachial plexus"),
     ("median", "Median nerve"),
@@ -583,6 +636,7 @@ def evaluate_merged_nerve(
     scale: float,
     R: np.ndarray,
     t: np.ndarray,
+    offsets: dict[str, np.ndarray],
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, int]:
     """Evaluate and merge a nerve's Z-Anatomy objects into one packed Y-up mesh."""
     per_obj_budget = max(120, max_tris // max(1, len(obj_names)))
@@ -596,7 +650,7 @@ def evaluate_merged_nerve(
         obj = bpy.data.objects.get(name)
         if obj is None:
             raise RuntimeError(f"Target object missing in Startup.blend: {name}")
-        comps, src_tris = evaluate_single_object(obj, per_obj_budget, scale, R, t)
+        comps, src_tris = evaluate_single_object(obj, per_obj_budget, scale, R, t + offsets.get(name, 0))
         if not comps:
             raise RuntimeError(f"Empty evaluated mesh for {name}")
         total_source_tris += src_tris
@@ -689,8 +743,9 @@ def main():
     topology_issues = []
 
     print(f"\n=== Evaluating & packing {len(TARGETS)} Z-Anatomy peripheral & cranial nerves ===")
-    for part_id, display_name, max_tris, obj_names in TARGETS:
-        pos_f32, norm_i16, tri_u32, src_tris = evaluate_merged_nerve(obj_names, max_tris, scale, R, t)
+    digital, offsets = digital_targets()
+    for part_id, display_name, max_tris, obj_names in TARGETS + digital:
+        pos_f32, norm_i16, tri_u32, src_tris = evaluate_merged_nerve(obj_names, max_tris, scale, R, t, offsets)
         stats = audit_mesh_stats(pos_f32.astype(np.float64), tri_u32)
 
         print(
@@ -779,6 +834,7 @@ def main():
     atlas["concepts"].extend(new_concepts)
     atlas["triangles"] = int(atlas["triangles"]) - prev_nerve_tris + total_tris
 
+    atlas["sourceTriangles"] += total_tris - prev_nerve_tris
     ATLAS_PATH.write_text(json.dumps(atlas, ensure_ascii=False, separators=(",", ":")))
     print(
         f"Updated {ATLAS_PATH.name}: {len(atlas['parts'])} parts, "

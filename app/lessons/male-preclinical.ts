@@ -715,6 +715,11 @@ const terminalUpperNerves = [
   'ZA:nerve-musculocutaneous-r',
   'ZA:nerve-radial-r',
   'ZA:nerve-median-r',
+  'ZA:nerve-ain-r',
+  'ZA:nerve-digital-thumb-r',
+  'ZA:nerve-digital-index-r',
+  'ZA:nerve-digital-middle-r',
+  'ZA:nerve-digital-ring-r',
   'ZA:nerve-ulnar-r',
 ];
 const allUpperNerves = [...plexusCore, ...terminalUpperNerves];
@@ -773,7 +778,7 @@ export const brachialPlexusNerves: Practical = {
       cue: 'Trace the shorter musculocutaneous nerve in the anterior arm and follow the median nerve down into the anterior forearm.',
       clinical:
         'Compression of the median nerve beneath the flexor retinaculum causes carpal tunnel syndrome: numbness in the lateral three and a half digits and thenar muscle wasting, with spared sensation over the central palm via the superficial palmar cutaneous branch.',
-      only: [...armForearmBones, 'ZA:nerve-musculocutaneous-r', 'ZA:nerve-median-r'],
+      only: [...armForearmBones, 'ZA:nerve-musculocutaneous-r', 'ZA:nerve-median-r', 'ZA:nerve-ain-r'],
       highlight: ['ZA:nerve-musculocutaneous-r', 'ZA:nerve-median-r', ...bp(3349)],
       focus: ['ZA:nerve-median-r', ...bp(3349)],
       angle: -15,

@@ -131,15 +131,15 @@
   },
   "ZA:nerve-median-r": {
     "file": "za-nerve-median-r.bin.gz",
-    "verts": 2672,
-    "tris": 5272,
-    "baseTris": 1548,
-    "sourceTris": 22752,
-    "bytes": 79728,
-    "gzipBytes": 63796,
+    "verts": 1232,
+    "tris": 2424,
+    "baseTris": 1376,
+    "sourceTris": 10368,
+    "bytes": 36720,
+    "gzipBytes": 29840,
     "positions": 0,
-    "normals": 32064,
-    "indices": 48096,
+    "normals": 14784,
+    "indices": 22176,
     "indexType": "u16"
   },
   "ZA:nerve-ulnar-l": {

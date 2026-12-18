@@ -58,9 +58,49 @@ const CARDS: Record<string, MedicalCard> = {
     explore: 'Locate its exit on the front of the mandible and trace the parent nerve back toward the ramus.',
     reading: nerveSource('Inferior alveolar and lingual nerves', 589668),
   },
+  'superior subscapular nerve': {
+    summary: 'The superior (upper) subscapular nerve branches from the posterior cord of the brachial plexus and supplies subscapularis.',
+    explore: 'Find the upper branch on the anterior surface of the scapula, then compare its course with the inferior branch.',
+    reading: nerveSource('Brachial plexus', 500016),
+  },
+  'inferior subscapular nerve': {
+    summary: 'The inferior (lower) subscapular nerve leaves the posterior cord to supply subscapularis and teres major.',
+    explore: 'Which of the two subscapular nerves supplies a second muscle beyond subscapularis?',
+    reading: nerveSource('Brachial plexus', 500016),
+  },
+  'dorsal scapular nerve': {
+    summary: 'The dorsal scapular nerve usually arises from C5 and supplies the rhomboids. It may also supply levator scapulae.',
+    explore: 'Rotate to a posterior view and trace the branch toward the medial border of the scapula.',
+    reading: nerveSource('Brachial plexus', 500016),
+  },
+  'thoracodorsal nerve': {
+    summary: 'The thoracodorsal nerve carries motor fibers from the posterior cord to latissimus dorsi.',
+    explore: 'Compare its descent with the shorter subscapular branches. Which nerve would you follow toward latissimus dorsi?',
+    reading: nerveSource('Brachial plexus', 500016),
+  },
+  'subclavian nerve': {
+    summary: 'The nerve to subclavius travels from the superior trunk of the brachial plexus toward the muscle beneath the clavicle.',
+    explore: 'Locate the clavicle. Hide it to inspect the nearby course of this short branch.',
+    reading: nerveSource('Shoulder and upper limb', 532942),
+  },
+  'medial pectoral nerve': {
+    summary: 'The medial pectoral nerve arises from the medial cord and supplies pectoralis minor and pectoralis major.',
+    explore: 'Use pectoralis minor as a landmark. Which pectoral nerve supplies both pectoral muscles?',
+    reading: nerveSource('Brachial plexus', 500016),
+  },
+  'lateral pectoral nerve': {
+    summary: 'The lateral pectoral nerve arises from the lateral cord of the brachial plexus and supplies pectoralis major.',
+    explore: 'Trace this branch from the plexus and compare it with the medial pectoral nerve.',
+    reading: nerveSource('Brachial plexus', 500016),
+  },
+  'median palmar digital branches': {
+    summary: 'The median nerve supplies the palmar surfaces of the thumb, index and middle fingers and the thumb-facing half of the ring finger through digital branches.',
+    explore: 'Compare the number of branches reaching the middle and ring fingers. Which side of the ring finger has a different nerve supply?',
+    reading: { title: 'Palmar digital nerve anatomy and variation', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6637065/' },
+  },
   'anterior interosseous nerve': {
-    summary: 'This deep branch of the median nerve supplies flexor pollicis longus, pronator quadratus and part of flexor digitorum profundus. The model shows only a proximal segment.',
-    explore: 'Locate the segment between the radius and ulna. Find pronator quadratus farther down the forearm and predict the missing course.',
+    summary: 'This deep branch of the median nerve supplies flexor pollicis longus, pronator quadratus and part of flexor digitorum profundus. The left model shows a proximal segment. The right model extends toward pronator quadratus.',
+    explore: 'Locate the nerve between the radius and ulna. Compare how far each side extends toward pronator quadratus.',
     reading: nerveSource('Anterior interosseous nerve', 532280),
   },
   heart: {
@@ -4937,6 +4977,8 @@ function lookupDirect(key: string): MedicalCard | undefined {
 
 export function medicalCard(name: string): MedicalCard | undefined {
   const raw = name.toLowerCase().trim();
+  if (/proper palmar digital branch(?:es)? of (?:(?:left|right) )?median nerve/.test(raw))
+    return CARDS['median palmar digital branches'];
   const direct = lookupDirect(raw);
   if (direct) return direct;
 

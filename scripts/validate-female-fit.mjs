@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { Triangle, Vector3 } from 'three';
+import { withGuides } from '../app/guides.ts';
+import { getRegions } from '../app/discovery.ts';
 import { fitFemaleChunk, fittedBounds } from '../app/female-fit.ts';
 
 const folder = new URL('../public/models/', import.meta.url);
@@ -14,9 +16,9 @@ checkFit(false);
 checkFit(false, 1);
 checkFit(false, 2);
 function checkFit(female, axis = 0) {
-  const source = JSON.parse(
+  const source = withGuides(JSON.parse(
     readFileSync(new URL(female ? 'atlas-female.json' : 'atlas.json', folder), 'utf8'),
-  );
+  ));
   const atlas = { ...source, parts: fittedBounds(source.parts) };
   const originals = new Map(source.parts.map((p) => [p.id, p]));
   const parts = new Map(atlas.parts.map((p) => [p.id, p]));
@@ -127,7 +129,13 @@ function checkFit(female, axis = 0) {
   }
   const deep = ['BP43:FJ3951', 'BP43:FJ3954', 'BP43:FJ3985', 'BP43:FJ3988'];
   const peripheral = atlas.parts.filter(p => p.id.startsWith('BP43:')).map(p => p.id);
-  const maleGroups = axis ? deep : ['FIT:lungs', 'FIT:thyroid-male', ...peripheral.filter(id => !deep.includes(id))];
+  const right = female ? [] : getRegions(source).filter(r=>r.id==='right-shoulder-nerves' || r.id==='right-hand-nerves').flatMap(r=>r.focus);
+  const neck = atlas.parts.filter(p=>p.id.startsWith('GUIDE:neck-')).map(p=>p.id);
+  if (!female) {
+    assert.equal(neck.length,14);
+    assert.equal(right.length,12);
+  }
+  const maleGroups = axis ? deep : ['FIT:lungs', 'FIT:thyroid-male', ...peripheral.filter(id => !deep.includes(id)), ...right, ...neck];
   for (const group of female
     ? [
         'BH:arm',
@@ -183,7 +191,7 @@ function checkFit(female, axis = 0) {
         );
       }
     }
-    if (group.startsWith('BP43:')) {
+    if (group.startsWith('BP43:') || right.includes(group) || neck.includes(group)) {
       assert.equal(after, 0, group + ' outside skin on axis ' + axis);
       continue;
     }
@@ -227,6 +235,13 @@ function checkFit(female, axis = 0) {
       [4158,1498,8], [4158,2214,10], [4281,3188,3], [4284,3183,4], [4285,3186,4], [4286,3187,5],
       [4264,3167,12], [4267,3158,8], [4244,3237,12], [4256,3279,18],
     ]) close('BP43:FJ' + nerve, 'FJ' + bone + (bone === 1498 ? 'M' : ''), limit);
+    for (const slug of ['superior-subscapular','inferior-subscapular','thoracodorsal','dorsal-scapular','subclavian','medial-pectoral','lateral-pectoral'])
+      close('ZA:nerve-'+slug+'-r','ZA:nerve-brachial-plexus-r',2);
+    for(const [slug,id,limit] of [['ain','FJ1503',3],['digital-thumb','FJ3198',4],['digital-index','FJ3193',4],
+      ['digital-middle','FJ3196',4],['digital-ring','FJ3197',4],['superior-subscapular','FJ1504',3],['thoracodorsal','FJ3384',4]])
+      close('ZA:nerve-'+slug+'-r',id,limit);
+    for(const [n,b] of [[4264,3167],[4267,3158],[4244,3362]])
+      close('GUIDE:neck-FJ'+n,'FJ'+b,12);
     console.log('Peripheral nerve skin, frame and landmark checks passed.');
     close('FIT:thyroid-male', 'FJ2541', 4);
     return;

@@ -224,6 +224,7 @@ export function Details({
     parts.map((p) => {
       if (p.id.startsWith('BP43:') || isComparison(p.id)) return 'BodyParts3D 4.3 · CC BY-SA 2.1 JP';
       if (p.id.startsWith('GUIDE:recurrent-laryngeal-')) return 'SPARC M000 · fitted teaching route';
+      if (p.id.startsWith('GUIDE:neck-')) return 'Mirrored left nerve · BodyParts3D 4.3';
       if (isGuide(p.id)) return 'Illustration · BodyParts3D landmarks';
       if (isBoneHub) return boneSource.dataset;
       if (p.id.startsWith('BH:COSTAL_')) return 'Female rib and sternum landmarks · BoneHub + HRA';
@@ -246,7 +247,7 @@ export function Details({
   const illustrated = parts.filter(p=>isGuide(p.id));
   const notes = [...new Map(illustrated.map(p=>[guideNotes[p.id].summary,guideNotes[p.id]])).values()];
   const readings = [...new Map(notes.map(n=>[n.url,n])).values()];
-  const donor = !illustrated.length && !isBoneHub && parts.some((p) => p.fittedSource || p.id.startsWith('BH:'));
+  const donor = !illustrated.length && !isBoneHub && parts.some((p) => p.id.startsWith('ZA:nerve-digital-') || p.fittedSource || p.id.startsWith('BH:'));
   const mixed = sources.size > 1;
   const donorName = actual;
   const derived = parts.find(
@@ -257,7 +258,9 @@ export function Details({
       p.id.startsWith('FIT:visceral-pleura'),
   );
   const explanationOfFit =
-    first.id.startsWith('BP43:')
+    first.id.startsWith('ZA:nerve-digital-')
+      ? 'Right median nerve branches grouped by digit. Some paths were shifted slightly to fit the hand. Branch junctions are approximate.'
+      : first.id.startsWith('BP43:')
       ? 'Aligned to the male atlas using shared skeletal landmarks. Source ID ' + first.id.slice(5) + '. Adjacent nerves from other references may overlap or end separately.'
       : derived?.id === 'FIT:diaphragm'
       ? 'Estimated dome from adjacent female organs. The openings are approximate. Individual attachments, crura and the central tendon are not modeled.'

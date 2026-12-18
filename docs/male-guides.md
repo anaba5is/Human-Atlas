@@ -16,6 +16,19 @@ Open either nerve diagram and choose **Compare BodyParts3D 4.3**. **Show in body
 
 The validator checks every packed teaching tube ring, proximity to the ipsilateral vagus and cricoid, and clearance along each centerline against the aortic arch, right subclavian artery, trachea, esophagus, cricoid, thyroid cartilage and left pulmonary artery. It subtracts the tube radius and sampling allowance. This test covers the two fitted M000 paths in the assembled pose only. The separate 4.3 comparisons are checked for topology, side and isolation from normal study scenes.
 
+## Additional thoracic source checks
+
+The ten original gaps remain outside the graded model. The optional [mirrored neck diagram](peripheral-nerves.md#right-sided-sources) is a separate aid.
+
+| Targets | Evidence and limitation |
+| --- | --- |
+| Phrenic and recurrent laryngeal nerves | The broader DBCLS catalog lists FJ4292, but the public export supplied no right phrenic OBJ. The 4.3 recurrent meshes remain comparison-only because of overlaps. |
+| Splanchnic nerves and cardiac plexus | The [Physiome file](https://models.cellml.org/workspace/add/file/0e87cfe22ee373402a1db5d73b82383e8bd34fba/nerve_centerlines.exf) represents the cardiac plexus with one node. Its generic splanchnic group does not distinguish all three bilateral thoracic targets. |
+| Thoracic duct and cisterna chyli | The [Human Reference Atlas male lymph node v1.4 crosswalk](https://github.com/hubmapconsortium/hra-kg/blob/7950003fff8a837f252551eb777055cfd8186e6d/digital-objects/ref-organ/lymph-node-male/v1.4/raw/crosswalk.csv) includes local lymphatic vessels without a central duct or reservoir. |
+| Ligamentum arteriosum and pericardial sinuses | Neither the [male blood vessel](https://github.com/hubmapconsortium/hra-kg/blob/7950003fff8a837f252551eb777055cfd8186e6d/digital-objects/ref-organ/blood-vasculature-male/v1.3/raw/crosswalk.csv) nor [male heart](https://github.com/hubmapconsortium/hra-kg/blob/7950003fff8a837f252551eb777055cfd8186e6d/digital-objects/ref-organ/heart-male/v1.3/raw/crosswalk.csv) crosswalk identifies those targets. The Z-Anatomy object named Node of ligamentum arteriosum is a lymph node. |
+| SA and AV nodes | The [HiP-CT study](https://pmc.ncbi.nlm.nih.gov/articles/PMC13244724/) identifies a normally connected control heart. Its [CC BY 4.0 scan record](https://doi.org/10.15151/ESRF-DC-2299337095) describes a 9.595 µm image volume. The [analysis repository](https://github.com/VaishnaviSabari/conduction-tools) supplied no labeled AV node mesh. Acquiring a reviewed mask remains necessary for registration. |
+| Male mammary gland | The [HRA reference organ catalog](https://github.com/hubmapconsortium/hra-kg/tree/7950003fff8a837f252551eb777055cfd8186e6d/digital-objects/ref-organ) lists female mammary glands. [ICRP 110](https://www.icrp.org/publication.asp?id=ICRP+Publication+110) describes computational phantoms. No redistributable male gland segmentation was verified. |
+
 ## Source search
 
 The original BodyParts3D 4.0 release lacked the ten targets. The Z-Anatomy scene included empty collections, surface regions and a nearby lymph node bearing the ligament name. None supplied the requested missing structures. The HuBMAP male heart asset had no separate conduction nodes or pericardial recesses.

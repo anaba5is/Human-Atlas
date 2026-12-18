@@ -16,10 +16,12 @@ const female = prepareAtlas(JSON.parse(read('atlas-female.json')));
 assert.equal(withGuides(female), female);
 const atlas = withGuides(male);
 assert.equal(withGuides(atlas), atlas);
-assert.equal(guides.length, 12);
-assert.equal(guideIds.length, 24);
+assert.equal(guides.length, 13);
+assert.equal(guideIds.length, 38);
 assert.ok(!male.parts.some((p) => isGuide(p.id)));
 assert.ok(!nativeCatalog(atlas).concepts.some((c) => isGuide(c.id)));
+assert.equal(searchAtlas(atlas, 'right C8 nerve')[0].id, 'GUIDE:neck-FJ4267');
+assert.ok(!searchAtlas(male, 'right C8 nerve').some(c => isGuide(c.id)));
 const normal = visibleIds(atlas, { ...initial('male'), hidden: guideIds });
 assert.deepEqual(normal, visibleIds(male, initial('male')));
 const ids = new Set(atlas.parts.map((p) => p.id));
@@ -67,6 +69,20 @@ for (const g of guides) {
 }
 assert.deepEqual(new Set(guides.flatMap((g) => g.target.elements)), new Set(guideIds));
 for (const p of atlas.parts.filter((p) => isGuide(p.id))) {
+  if (p.id.startsWith('GUIDE:neck-')) {
+    const original = male.parts.find(q => q.id === p.id.replace('GUIDE:neck-', 'BP43:'));
+    assert.ok(original && p.name.endsWith('(mirrored)') && p.bounds[1][0]<0);
+    const source=surface(original.id), mirror=surface(p.id);
+    assert.equal(source.vertices.length,mirror.vertices.length);
+    for (const [i,v] of source.vertices.entries()) {
+      assert.ok(mirror.vertices[i].equals(v.clone().setX(-v.x)));
+    }
+    for(let j=0;j<source.faces.length;j+=3) {
+      assert.equal(mirror.faces[j], source.faces[j]);
+      assert.equal(mirror.faces[j+1], source.faces[j+2]);
+      assert.equal(mirror.faces[j+2], source.faces[j+1]);
+    }
+  }
   const comparison = isComparison(p.id);
   if (comparison) {
     const g = guides.find(g => g.elements.includes(p.id));
@@ -99,7 +115,7 @@ for (const p of atlas.parts.filter((p) => isGuide(p.id))) {
   for (const [count, dir] of edges.values()) assert.ok(count === 2 && dir === 0, p.id);
 }
 console.log(
-  'Verified 10 illustrative topics, 21 closed guides, three BP43 comparison meshes, contextual landmarks, search, and source separation.',
+  'Verified 11 illustrative topics, 35 closed guides, three BP43 comparison meshes, contextual landmarks, search, and source separation.',
 );
 
 // Keep the external histology volume independent of the atlas coordinates.

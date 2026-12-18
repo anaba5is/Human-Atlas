@@ -88,6 +88,9 @@ const UPPER_LIMB_NERVE_IDS = new Set([
   'ZA:nerve-brachial-plexus-r',
   'ZA:nerve-median-l',
   'ZA:nerve-median-r',
+  ...['superior-subscapular','inferior-subscapular','thoracodorsal','dorsal-scapular','subclavian',
+    'medial-pectoral','lateral-pectoral','ain','digital-thumb','digital-index','digital-middle','digital-ring']
+    .map(key => 'ZA:nerve-' + key + '-r'),
   'ZA:nerve-ulnar-l',
   'ZA:nerve-ulnar-r',
   'ZA:nerve-radial-l',

@@ -290,6 +290,19 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
       [4158,4281,4284,4285,4286],
       ['FJ3277','FJ3286','FJ1503M','FJ1498M','FJ3240','FJ3243','FJ3246','FJ3249',
         'FJ3183','FJ3186','FJ3187','FJ3188','FJ3291','FJ3296','FJ3299','FJ3313','FJ3316','FJ3317','FJ3318']);
+    const addRight = (id: string, title: string, description: string, keys: string[], landmarks: string[]) => {
+      const focus = pick(...keys.map(k => 'ZA:nerve-' + k + '-r'));
+      if (focus.length) peripheral.push({id, title, description, elements: pick(...focus, ...landmarks), focus});
+    };
+    addRight('right-shoulder-nerves', 'Right shoulder nerves',
+      'Trace the pectoral, subscapular, scapular and thoracodorsal branches near the brachial plexus.',
+      ['superior-subscapular','inferior-subscapular','thoracodorsal','dorsal-scapular','subclavian','medial-pectoral','lateral-pectoral'],
+      ['ZA:nerve-brachial-plexus-r','FJ3362','FJ3384','FJ3368','FJ1456','FJ1504']);
+    addRight('right-hand-nerves', 'Right forearm and hand nerves',
+      'Inspect the anterior interosseous nerve and median nerve branches to the thumb, index, middle and ring fingers.',
+      ['ain','digital-thumb','digital-index','digital-middle','digital-ring'],
+      ['ZA:nerve-median-r','FJ3349','FJ3391','FJ1503','FJ1498','FJ3350','FJ3352','FJ3354','FJ3356',
+       'FJ3193','FJ3196','FJ3197','FJ3198','FJ3292','FJ3303','FJ3306','FJ3322','FJ3325','FJ3326','FJ3327']);
   }
   return [
     {
@@ -546,6 +559,9 @@ const synonyms = new Map<string, string[]>(
     'oculomotor nerve': ['CN III','CN 3','third cranial nerve'],
     'maxillary nerve': ['V2','maxillary division'],
     'mandibular nerve': ['V3','mandibular division'],
+    'superior subscapular nerve': ['upper subscapular nerve'],
+    'inferior subscapular nerve': ['lower subscapular nerve'],
+    'subclavian nerve': ['nerve to subclavius'],
     'anterior interosseous nerve': ['AIN'],
     'phrenic nerves': ['phrenic nerve'],
     'thoracic splanchnic nerves': ['splanchnic nerves','splanchnic nerve'],
@@ -603,7 +619,7 @@ const ordinals = [
 
 function aliases(label: string): string[] {
   const alternatives = [...(synonyms.get(label) ?? [])];
-  const trunk = label.replace(/^trunk of /, '');
+  const trunk = label.replace(/^trunk of /, '').replace(/ mirrored$/, '');
   const side = /^(left|right) (.+)$/.exec(trunk);
   if (trunk !== label) alternatives.push(trunk);
   if (side) {

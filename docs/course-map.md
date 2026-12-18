@@ -1,5 +1,7 @@
 # Regional gross anatomy course map
 
+In the brachial plexus lab, locate the right anterior interosseous nerve beside the median nerve. In [the right hand view](https://anaba5is.github.io/anatomy-studio/?body=male&region=right-hand-nerves), select each digit’s median nerve branches. Compare the extent of the trace with the partial left reference. The separate mirrored cervical diagram is for orientation only.
+
 In the recurrent laryngeal guide, use **Compare BodyParts3D 4.3** and **Return to teaching diagram**. Identify which geometry was deformed around the vessels and why the donor segments alone cannot locate the entire loop.
 
 In the male cranial nerves lab, compare the CN III trunks with the midbrain. Find CN VI and VIII on either side of CN VII in the temporal bone step. For additional ungraded practice, use the [four peripheral nerve views](peripheral-nerves.md). Search for `left CN VI`, `right V3`, `C8 nerve` or `AIN`.
