@@ -265,6 +265,32 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
   const bone = (id: string) => parts.get(id)?.system === 'skeletal';
   const arm = female ? pick('BH:arm-right') : pick('FMA7185').filter(bone);
   const leg = female ? pick('HRA:lower_limb_R', 'BH:foot-right') : pick('FMA7187').filter(bone);
+  // Keep these source-specific views out of female, native-only and lesson catalogs.
+  const peripheral: Region[] = [];
+  if (!female && parts.has('BP43:FJ3927')) {
+    const nerve = (n: number) => 'BP43:FJ' + n;
+    const add = (id: string, title: string, description: string, keys: number[], landmarks: string[]) => {
+      const focus = pick(...keys.map(nerve));
+      if (focus.length) peripheral.push({id, title, description, elements: pick(...focus, ...landmarks), focus});
+    };
+    const cranial = [3968,4033,3927,3891,3932,3894];
+    add('cranial-nerve-trunks','Cranial nerves III, VI and VIII',
+      'Compare the paired nerves at the brainstem and follow their courses toward the orbits and ears.',
+      cranial, ['FJ1770','FJ1817','FJ1775','FJ1822','FJ1769','FJ1831','FJ1304','FJ1355','FJ1772','FJ1819']);
+    const keys = atlas.parts.filter(p => p.id.startsWith('BP43:')).map(p => Number(p.id.slice(7)));
+    add('facial-sensation','Face and jaw nerves',
+      'Inspect maxillary and mandibular branches alongside the jaws and tongue.',
+      keys.filter(n => n < 4100 && !cranial.includes(n)), ['FJ3269','FJ3375','FJ3289','FJ2761','FJ1312','FJ1363']);
+    add('cervical-nerves','Left cervical and shoulder nerves',
+      'Find C1 through C8, the ansa cervicalis and branches to the shoulder.',
+      keys.filter(n => n > 4158 && (n < 4281 || n === 4289)),
+      ['FJ3176','FJ3177','FJ3161','FJ3164','FJ3167','FJ3170','FJ3172','FJ3158','FJ3237','FJ3279','FJ2772']);
+    add('hand-nerves','Left forearm and hand nerves',
+      'Inspect the proximal anterior interosseous segment and selected palmar digital branches.',
+      [4158,4281,4284,4285,4286],
+      ['FJ3277','FJ3286','FJ1503M','FJ1498M','FJ3240','FJ3243','FJ3246','FJ3249',
+        'FJ3183','FJ3186','FJ3187','FJ3188','FJ3291','FJ3296','FJ3299','FJ3313','FJ3316','FJ3317','FJ3318']);
+  }
   return [
     {
       id: 'thorax',
@@ -355,6 +381,7 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
         ? 'Right hip to foot, including registered CT foot bones.'
         : 'Bones from the right hip to the toes.',
     },
+    ...peripheral,
   ].filter((region) => region.elements.length);
 }
 
@@ -514,6 +541,12 @@ const synonyms = new Map<string, string[]>(
     'pericardial sinuses': ['pericardial sinus'],
     'mammary gland locations': ['male breast', 'breast', 'mammary gland'],
     'recurrent laryngeal nerves': ['RLN','recurrent laryngeal nerve'],
+    'abducens nerve': ['CN VI','CN 6','sixth cranial nerve'],
+    'vestibulocochlear nerve': ['CN VIII','CN 8','eighth cranial nerve'],
+    'oculomotor nerve': ['CN III','CN 3','third cranial nerve'],
+    'maxillary nerve': ['V2','maxillary division'],
+    'mandibular nerve': ['V3','mandibular division'],
+    'anterior interosseous nerve': ['AIN'],
     'phrenic nerves': ['phrenic nerve'],
     'thoracic splanchnic nerves': ['splanchnic nerves','splanchnic nerve'],
     'thyroid gland': ['thyroid'],
@@ -570,9 +603,19 @@ const ordinals = [
 
 function aliases(label: string): string[] {
   const alternatives = [...(synonyms.get(label) ?? [])];
-  const side = /^(left|right) (.+)$/.exec(label);
+  const trunk = label.replace(/^trunk of /, '');
+  const side = /^(left|right) (.+)$/.exec(trunk);
+  if (trunk !== label) alternatives.push(trunk);
   if (side) {
-    for (const alias of synonyms.get(side[2]) ?? []) alternatives.push(side[1] + ' ' + alias);
+    for (const alias of synonyms.get(side[2]) ?? []) {
+      alternatives.push(side[1] + ' ' + alias);
+      if (side[2].endsWith(' nerve')) alternatives.push(alias);
+    }
+    const spinal = /^(\w+) (cervical|thoracic) nerve$/.exec(side[2]);
+    if (spinal) {
+      const code = spinal[2][0] + (ordinals.indexOf(spinal[1]) + 1) + ' nerve';
+      alternatives.push(code, side[1] + ' ' + code);
+    }
     if (side[2] === 'lung') alternatives.push(side[1] + ' lungs');
   }
   const vertebra = /^(?:(\w+) )?(cervical|thoracic|lumbar) vertebra(?: (\d+))?$/.exec(label);
@@ -695,7 +738,7 @@ export function searchAtlas(raw: Atlas, query: string, language: 'en' = 'en', li
   const tokens = q.split(' ');
   const rawId = query.trim().toLowerCase();
   const part = /^(fj|hraf|bm|vhf)\d/.test(rawId)
-    ? atlas.parts.find((p) => p.id.toLowerCase() === rawId)
+    ? atlas.parts.find((p) => p.id.toLowerCase() === rawId || p.id.toLowerCase() === 'bp43:' + rawId)
     : undefined;
   const identifier = /^(?:bh|fma|hra|borrowed|vhf)/.test(q);
   const found: { entry: Entry; score: number }[] = [];
@@ -729,7 +772,8 @@ export function searchAtlas(raw: Atlas, query: string, language: 'en' = 'en', li
         : 0) ||
       a.entry.label.length - b.entry.label.length,
   );
-  const exactOnly = found[0]?.score === 0 && (abbreviations.has(q) || /^[ctl]\d{1,2}$/.test(q));
+  const cranialCode = /^(?:(?:left|right) )?cn (?:iii|vi|viii|3|6|8)$/.test(q);
+  const exactOnly = found[0]?.score === 0 && (cranialCode || abbreviations.has(q) || /^[ctl]\d{1,2}$/.test(q));
   return found
     .slice(0, max)
     .filter((match) => !exactOnly || match.score === 0)

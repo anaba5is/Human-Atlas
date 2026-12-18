@@ -1221,7 +1221,7 @@ const cnMidbrain = bp(1770, 1817);
 const cnPons = bp(1775, 1822);
 const cnMedulla = bp(1769, 1831);
 const cnBrainstem = [...cnMidbrain, ...cnPons, ...cnMedulla];
-const cnOpticOculomotor = bp(1819, 1772, 1344, 1372);
+const cnOpticOculomotor = [...bp(1819, 1772, 1344, 1372), 'BP43:FJ3968', 'BP43:FJ4033'];
 const cnSkullBase = bp(3394, 3386, 3309);
 
 export const cranialNervesBrainstem: Practical = {
@@ -1266,7 +1266,7 @@ export const cranialNervesBrainstem: Practical = {
       cue: 'Rotate laterally to trace the highlighted right facial nerve passing through the temporal bone and branching across the face.',
       clinical:
         'A lower motor neuron (LMN) facial nerve lesion such as Bell palsy paralyzes both the upper and lower ipsilateral face (inability to wrinkle the forehead or close the eye). An upper motor neuron (UMN) cortical stroke spares the forehead because the upper facial nucleus receives bilateral corticobulbar input.',
-      only: [...cnBrainstem, ...bp(3386, 3289), 'ZA:nerve-facial-r', 'ZA:nerve-trigeminal-r'],
+      only: [...cnBrainstem, ...bp(3386, 3289), 'ZA:nerve-facial-r', 'ZA:nerve-trigeminal-r', 'BP43:FJ3891', 'BP43:FJ3894'],
       highlight: ['ZA:nerve-facial-r', ...bp(3386)],
       focus: [...cnPons, ...bp(3386), 'ZA:nerve-facial-r'],
       angle: -70,
@@ -1336,7 +1336,7 @@ export const cranialNervesBrainstem: Practical = {
     },
     choice(
       'A 34-year-old woman wakes up unable to close her right eye, raise her right eyebrow or smile on the right side, with hyperacusis and lost taste on the anterior two-thirds of the right tongue. Touching the right cornea fails to elicit a right blink, though the left eye blinks normally. Which lesion best explains these findings?',
-      [...cnBrainstem, ...bp(3386, 3289), 'ZA:nerve-facial-r', 'ZA:nerve-trigeminal-r'],
+      [...cnBrainstem, ...bp(3386, 3289), 'ZA:nerve-facial-r', 'ZA:nerve-trigeminal-r', 'BP43:FJ3891', 'BP43:FJ3894'],
       -70,
       [
         'Right lower motor neuron facial nerve (CN VII) lesion proximal to the chorda tympani',

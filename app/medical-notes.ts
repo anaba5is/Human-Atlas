@@ -13,7 +13,56 @@ const openStax = (title: string, page: string) => ({
   title, url: 'https://openstax.org/books/anatomy-and-physiology-2e/pages/' + page,
 });
 const centralNervousSystem = openStax('The central nervous system', '13-2-the-central-nervous-system');
+const nerveSource = (title: string, id: number) => ({
+  title: 'StatPearls · ' + title, url: 'https://www.ncbi.nlm.nih.gov/books/NBK' + id + '/',
+});
 const CARDS: Record<string, MedicalCard> = {
+  'oculomotor nerve': {
+    summary: 'CN III leaves the midbrain and enters the orbit through the superior orbital fissure. Its branches move the eye, raise the upper eyelid and carry fibers that constrict the pupil.',
+    explore: 'Trace the trunk toward the orbit. Which eye movements would still be possible if only CN IV and VI were working?',
+    reading: nerveSource('Oculomotor nerve', 537126),
+  },
+  'abducens nerve': {
+    summary: 'CN VI emerges near the midline at the junction of the pons and medulla. It runs to the lateral rectus, which turns the eye outward.',
+    clinical: 'Loss of abduction can produce horizontal double vision that worsens when looking toward the affected side.',
+    explore: 'Find the lateral rectus on the same side and compare the path of CN VI with CN VIII.',
+    reading: nerveSource('Abducens nerve', 430711),
+  },
+  'vestibulocochlear nerve': {
+    summary: 'CN VIII carries sensory signals from the inner ear to the brainstem. The cochlear division conveys sound and the vestibular division conveys head motion and position.',
+    explore: 'Start at the lateral border of the brainstem. Which paired nerve in this view travels toward the ear instead of the orbit?',
+    reading: nerveSource('Neuroanatomy of the ear', 551658),
+  },
+  'maxillary nerve': {
+    summary: 'The second trigeminal division (V2) carries sensation from the midface. It passes through the foramen rotundum to the pterygopalatine fossa.',
+    explore: 'Locate the superior alveolar branches along the upper jaw. Which division supplies the lower teeth?',
+    reading: nerveSource('Permanent dentition', 570590),
+  },
+  'mandibular nerve': {
+    summary: 'The third trigeminal division (V3) passes through the foramen ovale. It carries sensation from the lower face and motor fibers to the muscles of mastication.',
+    explore: 'Compare the lingual and inferior alveolar nerves. Which one enters the mandible?',
+    reading: nerveSource('Mandibular nerve', 507820),
+  },
+  'inferior alveolar nerve': {
+    summary: 'This branch of V3 enters the mandibular foramen and travels in the mandibular canal. Its dental branches supply the lower teeth.',
+    explore: 'Hide the mandible and follow the course toward the mental nerve. Restore the bone to see which segment it encloses.',
+    reading: nerveSource('Inferior alveolar and lingual nerves', 589668),
+  },
+  'lingual nerve': {
+    summary: 'This V3 branch carries general sensation from the anterior two-thirds of the tongue. Taste fibers from the chorda tympani join it along its course.',
+    explore: 'Compare the paths of the lingual and inferior alveolar nerves near the inner surface of the jaw.',
+    reading: nerveSource('Inferior alveolar and lingual nerves', 589668),
+  },
+  'mental nerve': {
+    summary: 'The mental nerve branches from the inferior alveolar nerve. It emerges through the mental foramen and supplies sensation to the lower lip and chin.',
+    explore: 'Locate its exit on the front of the mandible and trace the parent nerve back toward the ramus.',
+    reading: nerveSource('Inferior alveolar and lingual nerves', 589668),
+  },
+  'anterior interosseous nerve': {
+    summary: 'This deep branch of the median nerve supplies flexor pollicis longus, pronator quadratus and part of flexor digitorum profundus. The model shows only a proximal segment.',
+    explore: 'Locate the segment between the radius and ulna. Find pronator quadratus farther down the forearm and predict the missing course.',
+    reading: nerveSource('Anterior interosseous nerve', 532280),
+  },
   heart: {
     summary: 'The heart lies between the lungs, behind the sternum and above the diaphragm. The right ventricle forms much of the anterior surface. The left ventricle forms the apex.',
     function: 'The right ventricle pumps blood through the pulmonary trunk toward the lungs. The left ventricle pumps through the aorta into the systemic circulation.',

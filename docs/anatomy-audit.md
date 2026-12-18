@@ -10,10 +10,10 @@ This audit measures the shipped geometry. It finds coverage gaps, mixed sources 
 | --- | --- | ---: | ---: |
 | native | Same specimen as the reference body | 1,993 | 964 |
 | mirrored | Source-published mirror of the contralateral mesh | 241 | 0 |
-| registered | Additional geometry aligned to this reference | 109 | 191 |
+| registered | Additional geometry aligned to this reference | 168 | 191 |
 | approximate | Derived from surfaces or landmarks | 3 | 3 |
 
-Native geometry carries 81.0% of male triangles and 80.0% of female triangles.
+Native geometry carries 78.5% of male triangles and 80.0% of female triangles.
 
 Male lymphatic meshes: 18. Female muscular meshes: 19. Separate female lower-limb donor meshes: 76.
 
@@ -114,7 +114,7 @@ The [optional diagrams](male-guides.md) are excluded from these counts. Their ma
 | Median / ulnar / radial nerves | critical | mesh (6, registered) | missing | Left median nerve |
 | Lumbosacral plexus | critical | grouped | missing |  |
 | Sciatic / femoral nerves | critical | mesh (4, registered) | missing | Left sciatic nerve |
-| Cranial nerves (any) | high | mesh (24, native/registered) | mesh (2) | Inferior branch of left oculomotor nerve |
+| Cranial nerves (any) | high | mesh (30, native/registered) | mesh (2) | Inferior branch of left oculomotor nerve |
 | Rectus abdominis | critical | mesh (2, registered) | missing | Left rectus abdominis |
 | Internal oblique | critical | mesh (2, registered) | missing | Left internal abdominal oblique |
 | Transversus abdominis | critical | mesh (2, registered) | missing | Left transversus abdominis |
@@ -135,8 +135,8 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 
 | Check | Male | Female |
 | --- | ---: | ---: |
-| Meshes | 2,346 | 1,158 |
-| Closed, manifold surfaces | 2,076 | 667 |
+| Meshes | 2,405 | 1,158 |
+| Closed, manifold surfaces | 2,135 | 667 |
 | Meshes with holes (boundary edges) | 31 | 465 |
 | Meshes with non-manifold edges | 242 | 46 |
 | Meshes with inconsistent face winding | 0 | 4 |
@@ -147,7 +147,7 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 
 Detached fragments include structures that are legitimately multi-part, such as intercostal muscles in separate spaces. Holes and non-manifold edges are the actionable defects; holes in the HuBMAP lung segments are walls stored once and shared with a neighbor.
 
-Triangle budget: male 2,438,505 of 6,681,030 source triangles (63.5% removed); female 2,883,640 of 7,786,935 (63.0% removed). The male source is already BodyParts3D's 99% reduction set.
+Triangle budget: male 2,515,795 of 6,758,320 source triangles (62.8% removed); female 2,883,640 of 7,786,935 (63.0% removed). The male source is already BodyParts3D's 99% reduction set.
 
 ### Male: largest topology defects
 

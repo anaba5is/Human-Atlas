@@ -28,7 +28,7 @@ export interface Atlas {version:string;sex?:Sex;source?:string;scope?:string;par
 export interface Edition {sex:Sex;label:string;caption:string;manifest:string;dataset:string;summary:string;limits:string;credit:string;licence:string;download:string;publication?:string;suggestions:string[];hidden:SystemId[]}
 export const EDITIONS:Edition[] = [
  {sex:'male',label:'Male',caption:'ADULT HUMAN · MALE',manifest:'./models/atlas.json',dataset:'BodyParts3D 4.0',
-  summary:'2,234 original meshes plus fitted male lung surfaces from HuBMAP and a CT-derived male thyroid.',
+  summary:'2,405 meshes including 59 registered BodyParts3D 4.3 nerves, HuBMAP lung surfaces and a CT-derived thyroid.',
   limits:'A whole-body reference covering every modeled system, built from MRI and anatomical illustration. Its reproductive structures start hidden; switch that system on to show them.',
   credit:'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.',
   licence:'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html',
@@ -415,7 +415,7 @@ export function provenanceOf(sex: Sex | undefined, id: string): ProvenanceTier {
   if (id.startsWith('FIT:') || id.startsWith('VHF') || id.startsWith('BH:')) return 'registered';
   return 'native';
  }
- if (id.startsWith('GUIDE:bp43-')) return 'registered';
+ if (id.startsWith('BP43:') || id.startsWith('GUIDE:bp43-')) return 'registered';
  if (id.startsWith('GUIDE:')) return 'approximate';
  if (id === 'FIT:fibrous-pericardium' || id.startsWith('FIT:visceral-pleura')) return 'approximate';
  if (id.startsWith('FIT:') || id.startsWith('ZA:')) return 'registered';

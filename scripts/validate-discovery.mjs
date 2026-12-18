@@ -256,7 +256,7 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   assert.equal(native.parts.length, female ? 964 : 1993);
   const allowed = new Set(native.parts.map((p) => p.id));
   for (const c of native.concepts) assert.ok(c.elements.length && c.elements.every((id) => allowed.has(id)));
-  assert.ok(!native.parts.some((p) => /^(BH:|ZA:|VHF|FIT:)/.test(p.id)));
+  assert.ok(!native.parts.some((p) => /^(BP43:|BH:|ZA:|VHF|FIT:)/.test(p.id)));
   const stages = thoraxLayers(atlas.sex).map((_, i) => new Set(thoraxLayerElements(atlas, i)));
   for (const [i, stage] of stages.entries()) {
     assert.ok(stage.size > 0 && [...stage].every((id) => parts.has(id)));
@@ -282,8 +282,24 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   const regions = getRegions(raw);
   assert.deepEqual(
     regions.map((r) => r.id),
-    regionIds,
+    female ? regionIds : [...regionIds, 'cranial-nerve-trunks', 'facial-sensation', 'cervical-nerves', 'hand-nerves'],
   );
+  if (!female) {
+    assert.deepEqual(searchAtlas(raw, 'left CN VI').map(c => c.id), ['BP43:FJ3927']);
+    assert.equal(find('FJ3894').id, 'BP43:FJ3894');
+    const imported = raw.parts.filter(p => p.id.startsWith('BP43:'));
+    assert.equal(imported.length, 59);
+    const featured = regions.slice(-4).flatMap(r => r.focus);
+    assert.deepEqual(featured.sort(), imported.map(p => p.id).sort());
+    for (const [query, number] of [
+      ['right CN III', 4033], ['left CN VI', 3927], ['right CN VIII', 3894],
+      ['left V2', 3954], ['right V3', 3985], ['AIN', 4158], ['C8 nerve', 4267],
+    ]) assert.equal(find(query).id, 'BP43:FJ' + number, query);
+    for (const n of [3968,3927,3932,3954,3951,3942,3949,3956,4158]) {
+      const p = parts.get('BP43:FJ' + n);
+      assert.ok(medicalCard(p.name)?.reading?.url.includes('ncbi.nlm.nih.gov'), p.name);
+    }
+  }
   for (const region of regions) {
     const ids = new Set(region.elements);
     assert.ok(region.title && region.description && ids.size && ids.size === region.elements.length);

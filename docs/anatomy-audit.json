@@ -4,25 +4,25 @@
   "male": {
    "file": "atlas.json",
    "source": "BodyParts3D",
-   "parts": 2346,
-   "triangles": 2438505,
-   "sourceTriangles": 6681030,
+   "parts": 2405,
+   "triangles": 2515795,
+   "sourceTriangles": 6758320,
    "provenance": {
     "native": 1993,
     "mirrored": 241,
-    "registered": 109,
+    "registered": 168,
     "approximate": 3
    },
    "provenanceTriangles": {
     "native": 1975620,
     "mirrored": 312648,
-    "registered": 133237,
+    "registered": 210527,
     "approximate": 17000
    },
    "systems": {
     "skeletal": 296,
     "sensory": 45,
-    "nervous": 189,
+    "nervous": 248,
     "connective": 50,
     "muscular": 410,
     "arterial": 639,
@@ -859,7 +859,7 @@
      "structure": "Cranial nerves (any)",
      "priority": "high",
      "status": "mesh",
-     "meshes": 24,
+     "meshes": 30,
      "examples": [
       "Inferior branch of left oculomotor nerve",
       "Left infratrochlear nerve",
@@ -997,8 +997,8 @@
     }
    ],
    "geometry": {
-    "parts": 2346,
-    "closed": 2076,
+    "parts": 2405,
+    "closed": 2135,
     "open": 31,
     "nonManifold": 242,
     "inconsistentWinding": 0,

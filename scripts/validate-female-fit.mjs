@@ -9,7 +9,11 @@ import { fitFemaleChunk, fittedBounds } from '../app/female-fit.ts';
 const folder = new URL('../public/models/', import.meta.url);
 checkFit(true);
 checkFit(false);
-function checkFit(female) {
+// A Z ray through the deep V2 and V3 paths can miss the double skin boundary.
+// Require both orthogonal views to enclose every vertex of these four meshes.
+checkFit(false, 1);
+checkFit(false, 2);
+function checkFit(female, axis = 0) {
   const source = JSON.parse(
     readFileSync(new URL(female ? 'atlas-female.json' : 'atlas.json', folder), 'utf8'),
   );
@@ -30,6 +34,17 @@ function checkFit(female) {
         atlas.parts.filter((p) => p.chunk === i).every((p) => p.fittedSource && p.id.startsWith('FIT:')),
       );
     }
+    if (chunk.url.endsWith('/bp43-peripheral.bin')) {
+      const gz = readFileSync(new URL(chunk.gzip.split('/').at(-1), folder));
+      assert.equal(gz.length, chunk.gzipBytes);
+      assert.ok(gunzipSync(gz).equals(file));
+      const added = atlas.parts.filter(p => p.chunk === i);
+      assert.equal(added.length, 59);
+      for (const p of added) {
+        assert.ok(p.id.startsWith('BP43:') && p.fittedSource === 'BodyParts3D 4.3');
+        assert.ok(/right/i.test(p.name) ? p.bounds[1][0] < 0 : p.bounds[0][0] > 0, p.id);
+      }
+    }
     raw.set(i, file);
     const copy = Buffer.from(file);
     fitFemaleChunk(atlas, i, copy.buffer, copy.byteOffset);
@@ -39,7 +54,8 @@ function checkFit(female) {
   }
   function xyz(p, files = buffers) {
     const file = files.get(p.chunk);
-    return new Float32Array(file.buffer, file.byteOffset + p.positions, p.vertexCount * 3);
+    const v = new Float32Array(file.buffer, file.byteOffset + p.positions, p.vertexCount * 3);
+    return axis ? v.map((_, i) => v[i - i % 3 + (i + axis) % 3]) : v;
   }
   const skin = parts.get(female ? 'HRAF0003' : 'FJ2810');
   assert.equal(skin.name, 'Skin');
@@ -67,7 +83,7 @@ function checkFit(female) {
       }
     }
   }
-  // Ray crossing along +z against the exact, unmodified reference skin triangles.
+  // Ray crossing along local +z after cycling both skin and test coordinates.
   // The tiny offset avoids the ray passing through a shared edge exactly.
   function inside(p) {
     const x = p.x + 1.7e-10,
@@ -109,6 +125,9 @@ function checkFit(female) {
       for (const t of triangles) best = Math.min(best, t.face.closestPointToPoint(p, near).distanceTo(p));
     return best * 1000;
   }
+  const deep = ['BP43:FJ3951', 'BP43:FJ3954', 'BP43:FJ3985', 'BP43:FJ3988'];
+  const peripheral = atlas.parts.filter(p => p.id.startsWith('BP43:')).map(p => p.id);
+  const maleGroups = axis ? deep : ['FIT:lungs', 'FIT:thyroid-male', ...peripheral.filter(id => !deep.includes(id))];
   for (const group of female
     ? [
         'BH:arm',
@@ -120,7 +139,7 @@ function checkFit(female) {
         'VHF:all',
         ...atlas.parts.filter((p) => p.fittedSource).map((p) => p.id),
       ]
-    : ['FIT:lungs', 'FIT:thyroid-male']) {
+    : maleGroups) {
     const ids = population(group);
     let count = 0,
       before = 0,
@@ -159,10 +178,14 @@ function checkFit(female) {
         // transformed bounds must match the emitted Float32 vertices precisely.
         const tolerance = originals.get(id) === part ? 0.0005 : 2e-6;
         assert.ok(
-          measured.distanceTo(new Vector3(...part.bounds[side])) < tolerance,
+          measured.distanceTo(new Vector3(...part.bounds[side].map((_, i) => part.bounds[side][(i + axis) % 3]))) < tolerance,
           id + ' frame bounds disagree with render geometry',
         );
       }
+    }
+    if (group.startsWith('BP43:')) {
+      assert.equal(after, 0, group + ' outside skin on axis ' + axis);
+      continue;
     }
     assert.equal(beyond1, 0, group + ' extends over 1 mm outside reference skin at ' + maxId);
     assert.ok(after / count < 0.001, group + ' has too many vertices outside the reference skin');
@@ -181,6 +204,8 @@ function checkFit(female) {
     );
   }
 
+  if (axis) return;
+
   // Skin containment alone could put a disconnected hand inside the arm.
   // Bound nearest opposing vertex distances at every major articulation.
   const close = (first, second, limit) => {
@@ -195,6 +220,14 @@ function checkFit(female) {
     assert.ok(Math.sqrt(least) * 1000 < limit, first + ' and ' + second + ' have separated');
   };
   if (!female) {
+    for (const [nerve, bone, limit] of [
+      [3927,1775,4], [3891,1822,4], [3932,1775,5], [3894,1822,5],
+      [3968,1770,6], [4033,1817,6], [3951,3394,3], [3985,3394,3],
+      [3942,3289,2], [3903,3289,2], [3956,3289,3], [3990,3289,3],
+      [4158,1498,8], [4158,2214,10], [4281,3188,3], [4284,3183,4], [4285,3186,4], [4286,3187,5],
+      [4264,3167,12], [4267,3158,8], [4244,3237,12], [4256,3279,18],
+    ]) close('BP43:FJ' + nerve, 'FJ' + bone + (bone === 1498 ? 'M' : ''), limit);
+    console.log('Peripheral nerve skin, frame and landmark checks passed.');
     close('FIT:thyroid-male', 'FJ2541', 4);
     return;
   }

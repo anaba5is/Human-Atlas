@@ -41,6 +41,7 @@ function provenance(sex, part, atlas) {
     if (id === 'FIT:interventricular-septum') return { tier: 'registered', source: 'HuBMAP heart, male v1.3' };
     if (id.startsWith('FIT:lung')) return { tier: 'registered', source: 'HuBMAP lung, male v1.4' };
     if (id.startsWith('FIT:')) return { tier: 'registered', source: 'TotalSegmentator CT (different male)' };
+    if (id.startsWith('BP43:')) return { tier: 'registered', source: 'BodyParts3D 4.3 (CC BY-SA 2.1 JP)' };
     if (id.startsWith('ZA:')) return { tier: 'registered', source: 'Z-Anatomy (CC BY-SA 4.0)' };
     if (/^FJ\d+M$/.test(id)) return { tier: 'mirrored', source: atlas.source };
     return { tier: 'native', source: atlas.source };

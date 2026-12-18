@@ -222,7 +222,7 @@ export function Details({
   const id = first.system;
   const sources = new Set(
     parts.map((p) => {
-      if (isComparison(p.id)) return 'BodyParts3D 4.3 · CC BY-SA 2.1 JP';
+      if (p.id.startsWith('BP43:') || isComparison(p.id)) return 'BodyParts3D 4.3 · CC BY-SA 2.1 JP';
       if (p.id.startsWith('GUIDE:recurrent-laryngeal-')) return 'SPARC M000 · fitted teaching route';
       if (isGuide(p.id)) return 'Illustration · BodyParts3D landmarks';
       if (isBoneHub) return boneSource.dataset;
@@ -257,7 +257,9 @@ export function Details({
       p.id.startsWith('FIT:visceral-pleura'),
   );
   const explanationOfFit =
-    derived?.id === 'FIT:diaphragm'
+    first.id.startsWith('BP43:')
+      ? 'Aligned to the male atlas using shared skeletal landmarks. Source ID ' + first.id.slice(5) + '. Adjacent nerves from other references may overlap or end separately.'
+      : derived?.id === 'FIT:diaphragm'
       ? 'Estimated dome from adjacent female organs. The openings are approximate. Individual attachments, crura and the central tendon are not modeled.'
       : derived?.id.startsWith('BH:COSTAL_')
         ? 'Reconstructed arches follow female rib and sternum landmarks. The cartilage was not directly segmented.'
@@ -407,7 +409,7 @@ export function Details({
             {card.explore && <div className="medical-clinical"><strong>Try in 3D</strong><p>{card.explore}</p></div>}
             {card.reading && (
               <a className="ref-link" href={card.reading.url} target="_blank" rel="noreferrer">
-                OpenStax · {card.reading.title} ↗
+                {card.reading.url.startsWith('https://openstax.org/') ? 'OpenStax · ' : ''}{card.reading.title} ↗
               </a>
             )}
             {card.clinical && (
