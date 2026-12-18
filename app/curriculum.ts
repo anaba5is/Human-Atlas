@@ -11,7 +11,6 @@ export const chapters = BLOCKS.map((block, index) => ({
 }));
 export const orderedLabs = chapters.flatMap((b) => b.labs);
 export const chapterFor = (id?: string) => chapters.find((b) => b.id === id || b.lessons.includes(id ?? ''));
-export const labFor = (id?: string) => (id ? lookup.get(id) : undefined);
 export const ordinal = (index: number) => String(index + 1).padStart(2, '0');
 export const labNumber = (id: string) => ordinal(orderedLabs.findIndex((l) => l.id === id));
 

@@ -441,3 +441,17 @@ export function provenanceLabel(
 export function nativeExclusions(atlas: Atlas): string[] {
  return atlas.parts.filter(p => provenanceOf(atlas.sex,p.id) !== 'native').map(p => p.id);
 }
+
+export function isMammaryPart(part: Pick<Part, 'id'>): boolean {
+ return /^HRAF00(0[4-9]|1[0-9])$/.test(part.id);
+}
+
+export function isOuterSkin(part: Pick<Part, 'id' | 'name' | 'system'>): boolean {
+ if (isMammaryPart(part)) return false;
+ return (
+  part.id === 'HRAF0003' ||
+  part.id === 'FJ2810' ||
+  /^skin$/i.test(part.name) ||
+  part.system === 'integumentary'
+ );
+}

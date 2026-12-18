@@ -117,12 +117,6 @@ interface CompareProps {
   cache: Map<string, Atlas>;
 }
 
-interface OrbitPacket {
-  dx: number;
-  dy: number;
-  key: number;
-}
-
 export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache }: CompareProps) {
   const [presetId, setPresetId] = useState<ComparePresetId>(initialPreset);
   const [view, setView] = useState<View>('front');
@@ -139,9 +133,8 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
   const [maleSelectedId, setMaleSelectedId] = useState<string | null>(null);
   const [femaleSelectedId, setFemaleSelectedId] = useState<string | null>(null);
 
-  const orbitCounter = useRef(1);
-  const [leftOrbit, setLeftOrbit] = useState<OrbitPacket | undefined>(undefined);
-  const [rightOrbit, setRightOrbit] = useState<OrbitPacket | undefined>(undefined);
+  const leftOrbitBridge = useRef<((dx: number, dy: number) => void) | null>(null);
+  const rightOrbitBridge = useRef<((dx: number, dy: number) => void) | null>(null);
 
   const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0];
   const femaleAssetKey = preset.femaleSource === 'bonehub' ? 'bonehub' : 'female';
@@ -235,13 +228,11 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
   };
 
   const handleLeftOrbit = useCallback((dx: number, dy: number) => {
-    const key = orbitCounter.current++;
-    setRightOrbit({ dx, dy, key });
+    rightOrbitBridge.current?.(dx, dy);
   }, []);
 
   const handleRightOrbit = useCallback((dx: number, dy: number) => {
-    const key = orbitCounter.current++;
-    setLeftOrbit({ dx, dy, key });
+    leftOrbitBridge.current?.(dx, dy);
   }, []);
 
   const maleError = maleManifestError || maleSceneError;
@@ -317,7 +308,7 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
               framing={PANE_FRAMING}
               onSelect={(id) => setMaleSelectedId((prev) => (prev === id ? null : id))}
               onOrbitDelta={syncOrbit ? handleLeftOrbit : undefined}
-              externalOrbit={leftOrbit}
+              orbitBridgeRef={leftOrbitBridge}
               onProgress={setMaleProgress}
               onError={setMaleSceneError}
             />
@@ -381,7 +372,7 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
               framing={PANE_FRAMING}
               onSelect={(id) => setFemaleSelectedId((prev) => (prev === id ? null : id))}
               onOrbitDelta={syncOrbit ? handleRightOrbit : undefined}
-              externalOrbit={rightOrbit}
+              orbitBridgeRef={rightOrbitBridge}
               onProgress={setFemaleProgress}
               onError={setFemaleSceneError}
             />

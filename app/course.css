@@ -313,30 +313,6 @@
   color: var(--teal);
   margin-top: 2px;
 }
-.course-ref {
-  border-top: 1px solid var(--line);
-  margin-top: 18px;
-}
-.course-ref summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
-  padding: 14px 0;
-  color: var(--muted);
-}
-.course-ref summary svg {
-  width: 15px;
-  height: 15px;
-}
-.course-ref[open] summary svg {
-  transform: rotate(90deg);
-}
-.course-ref a {
-  display: block;
-  padding: 5px 0;
-  font-size: 12px;
-}
 .unit-actions {
   padding: 15px 31px 18px;
   border-top: 1px solid var(--line);

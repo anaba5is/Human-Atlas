@@ -1,0 +1,504 @@
+import { useMemo, useSyncExternalStore } from 'react';
+import {
+  ArrowUpRight,
+  Bookmark,
+  BookmarkCheck,
+  Box,
+  ChevronDown,
+  ChevronRight,
+  EyeOff,
+  Layers3,
+  LocateFixed,
+  Undo2,
+} from 'lucide-react';
+import { familiar, groupDescription } from './common-names';
+import { held } from './dissection';
+import { boneNote } from './bone-notes';
+import { medicalCard } from './medical-notes';
+import {
+  type Atlas,
+  type Concept,
+  type SceneState,
+  systemName,
+  edition,
+  described,
+  explanation,
+  provenanceLabel,
+} from './anatomy';
+import { displayName, getRegions } from './discovery';
+import { findNeighbors, neighborPartId } from './neighbors';
+import { Close, IconButton, SystemGlyph } from './controls';
+import { boneSource } from './osteology';
+import { getHdStatus, subscribeHdStatus } from './scene';
+import type { Region } from './studio';
+
+const GENERIC_PARENT_CONCEPT =
+  /^(body|human body|organ|organ system|organ component|organ part|anatomical|subdivision of|segment of|set of|zone of|portion of|tree organ|vascular tree|arterial tree|venous tree|systemic|blood vasculature|vasculature|cardiovascular|musculoskeletal|skeletal system|muscular system|nervous system|respiratory system|digestive system|urinary system|reproductive system|endocrine system|lymphatic system|integumentary system|connective tissue|wall of|cavity of|trunk of|branch of|tributary of)/i;
+
+function stripSideLabel(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/\s*\((?:left|right)\)\s*$/g, '')
+    .replace(/^(?:left|right)\s+/g, '')
+    .trim();
+}
+
+function lookupCard(name: string) {
+  return medicalCard(name) ?? medicalCard(displayName(name));
+}
+
+export function Details({
+  atlas,
+  concept,
+  scene,
+  onClose,
+  onSelect,
+  focus,
+  anchor,
+  restorePart,
+  isolate,
+  hide,
+  pinned,
+  pin,
+}: {
+  atlas: Atlas;
+  concept: Concept;
+  scene: SceneState;
+  onClose: () => void;
+  onSelect: (id: string) => void;
+  focus: () => void;
+  anchor: () => void;
+  restorePart: () => void;
+  isolate: () => void;
+  hide: () => void;
+  pinned: boolean;
+  pin: () => void;
+}) {
+  const partLookup = useMemo(() => new Map(atlas.parts.map((p) => [p.id, p])), [atlas]);
+  const parts = useMemo(
+    () => concept.elements.map((id) => partLookup.get(id)!).filter(Boolean),
+    [concept, partLookup],
+  );
+  const visiblePartIds = useMemo(() => {
+    const enabled = new Set(scene.visible);
+    const hiddenSet = new Set(scene.hidden ?? []);
+    const onlySet = scene.only?.length ? new Set(scene.only) : undefined;
+    const set = new Set<string>();
+    for (const p of atlas.parts) {
+      if (!enabled.has(p.system)) continue;
+      if (hiddenSet.has(p.id)) continue;
+      if (onlySet && !onlySet.has(p.id)) continue;
+      set.add(p.id);
+    }
+    return set;
+  }, [atlas, scene.visible, scene.hidden, scene.only]);
+  const neighbors = useMemo(
+    () => findNeighbors(atlas, concept, visiblePartIds, 6),
+    [atlas, concept, visiblePartIds],
+  );
+  const hd = useSyncExternalStore(subscribeHdStatus, getHdStatus, getHdStatus);
+  const regions = useMemo(
+    () => getRegions(atlas).slice().sort((a, b) => a.elements.length - b.elements.length),
+    [atlas],
+  );
+  const first = parts[0];
+  const inspectorLookup = useMemo(() => {
+    if (!first) {
+      return {
+        card: undefined,
+        cardParent: undefined as Concept | undefined,
+        descParent: undefined as Concept | undefined,
+        parentGroup: undefined as Concept | undefined,
+        region: undefined as Region | undefined,
+      };
+    }
+    const gText = groupDescription(concept.id);
+    if (gText) {
+      return {
+        card: undefined,
+        cardParent: undefined as Concept | undefined,
+        descParent: undefined as Concept | undefined,
+        parentGroup: undefined as Concept | undefined,
+        region: undefined as Region | undefined,
+      };
+    }
+
+    // 1. Direct match on concept name, normalized display name, single-part name, or exact-element alias.
+    let directCard = lookupCard(concept.name);
+    if (!directCard && concept.elements.length === 1) {
+      directCard = lookupCard(first.name);
+    }
+    if (!directCard) {
+      const alias = atlas.concepts.find(
+        (c) =>
+          c.id !== concept.id &&
+          c.elements.length === concept.elements.length &&
+          c.elements.includes(first.id) &&
+          concept.elements.every((el) => c.elements.includes(el)) &&
+          Boolean(lookupCard(c.name)),
+      );
+      if (alias) directCard = lookupCard(alias.name);
+    }
+    if (directCard) {
+      return {
+        card: directCard,
+        cardParent: undefined as Concept | undefined,
+        descParent: undefined as Concept | undefined,
+        parentGroup: undefined as Concept | undefined,
+        region: undefined as Region | undefined,
+      };
+    }
+
+    // 2. Preserve structure-specific explanations rather than overriding them with a broader parent card.
+    const hasOwnDescription =
+      described(concept.name) || (concept.elements.length === 1 && described(first.name));
+    const region = regions.find((r) => concept.elements.every((el) => r.elements.includes(el)));
+    if (hasOwnDescription) {
+      return {
+        card: undefined,
+        cardParent: undefined as Concept | undefined,
+        descParent: undefined as Concept | undefined,
+        parentGroup: undefined as Concept | undefined,
+        region,
+      };
+    }
+
+    // 3. Find smallest meaningful enclosing anatomical parent concept in atlas.concepts.
+    const baseName = stripSideLabel(displayName(concept.name));
+    const enclosing = atlas.concepts
+      .filter(
+        (c) =>
+          c.id !== concept.id &&
+          c.elements.length > concept.elements.length &&
+          c.elements.length <= 120 &&
+          c.elements.includes(first.id) &&
+          concept.elements.every((el) => c.elements.includes(el)) &&
+          !GENERIC_PARENT_CONCEPT.test(c.name) &&
+          stripSideLabel(displayName(c.name)) !== baseName,
+      )
+      .sort((a, b) => a.elements.length - b.elements.length);
+
+    const cardParent = enclosing.find((c) => Boolean(lookupCard(c.name)));
+    if (cardParent) {
+      return {
+        card: lookupCard(cardParent.name),
+        cardParent,
+        descParent: undefined as Concept | undefined,
+        parentGroup: cardParent,
+        region,
+      };
+    }
+
+    const descParent = enclosing.find((c) => described(c.name));
+    return {
+      card: undefined,
+      cardParent: undefined as Concept | undefined,
+      descParent,
+      parentGroup: descParent ?? enclosing[0],
+      region,
+    };
+  }, [atlas.concepts, concept, first, regions]);
+  if (!first) return null;
+  const hdActive =
+    scene.isolate && hd.active && parts.some((p) => hd.partIds.includes(p.id));
+  const isBoneHub = atlas.version === boneSource.dataset;
+  const source = isBoneHub ? boneSource : edition(atlas.sex ?? 'male');
+  const prov = provenanceLabel(
+    atlas.sex,
+    parts.map((p) => p.id),
+    isBoneHub,
+  );
+  const syss = new Set(parts.map((m) => m.system));
+  const id = first.system;
+  const sources = new Set(
+    parts.map((p) => {
+      if (isBoneHub) return boneSource.dataset;
+      if (p.id.startsWith('BH:COSTAL_')) return 'Female rib and sternum landmarks · BoneHub + HRA';
+      if (p.id === 'FIT:diaphragm') return 'Female organ boundaries · HRA + CT Lite';
+      if (p.id === 'FIT:fibrous-pericardium') return 'Derived heart envelope · BodyParts3D';
+      if (p.fittedSource === 'CT') return 'TotalSegmentator CT';
+      if (p.id.startsWith('BH:')) return 'BoneHub · Visible Human Female';
+      if (p.id.startsWith('ZA:')) return 'Z-Anatomy · CC BY-SA 4.0';
+      if (p.id.startsWith('VHF')) return 'Andreassen et al. · Female lower limb';
+      if (p.id.startsWith('FIT:visceral-pleura')) return 'Derived shell · HuBMAP male lung';
+      if (p.fittedSource === 'HRA') return 'HuBMAP · Visible Human Male';
+      if (p.fittedSource === 'BodyParts3D') return 'BodyParts3D · Male';
+      return source.dataset;
+    }),
+  );
+  const actual = [...sources].join(' + ');
+  const donor = !isBoneHub && parts.some((p) => p.fittedSource || p.id.startsWith('BH:'));
+  const mixed = sources.size > 1;
+  const donorName = actual;
+  const derived = parts.find(
+    (p) =>
+      p.id.startsWith('BH:COSTAL_') ||
+      p.id === 'FIT:diaphragm' ||
+      p.id === 'FIT:fibrous-pericardium' ||
+      p.id.startsWith('FIT:visceral-pleura'),
+  );
+  const explanationOfFit =
+    derived?.id === 'FIT:diaphragm'
+      ? 'Estimated dome from adjacent female organs. The openings are approximate. Individual attachments, crura and the central tendon are not modeled.'
+      : derived?.id.startsWith('BH:COSTAL_')
+        ? 'Reconstructed arches follow female rib and sternum landmarks. The cartilage was not directly segmented.'
+        : derived
+          ? 'Estimated from the adjacent organ surface. The shell thickness is illustrative.'
+          : 'Placement is approximate. See the source details below.';
+  const note = isBoneHub ? boneNote(concept.name) : undefined;
+  const groupText = groupDescription(concept.id);
+  const common = familiar(concept.name).label;
+  const { card, cardParent, descParent, parentGroup, region } = inspectorLookup;
+  const ownDescribed =
+    described(concept.name) || (concept.elements.length === 1 && described(first.name));
+  const ownDescription = described(concept.name)
+    ? explanation(concept.name, id, atlas.sex)
+    : concept.elements.length === 1 && described(first.name)
+      ? explanation(first.name, id, atlas.sex)
+      : '';
+  const fallbackContextLabel =
+    parentGroup && region
+      ? `Part of ${displayName(parentGroup.name)} · ${region.title}`
+      : parentGroup
+        ? `Part of ${displayName(parentGroup.name)}`
+        : region
+          ? `${region.title} · ${systemName(id)}`
+          : `${systemName(id)} overview`;
+  const description =
+    groupText ??
+    note?.text ??
+    (ownDescribed
+      ? ownDescription
+      : descParent
+        ? explanation(descParent.name, id, atlas.sex)
+        : parentGroup
+          ? `Anatomical subdivision of ${displayName(parentGroup.name)} in ${systemName(id)} (${prov.label.toLowerCase()} source).`
+          : region
+            ? `Individually labeled structure in ${region.title} (${prov.label.toLowerCase()} source).`
+            : syss.size === 1
+              ? explanation(concept.name, id, atlas.sex)
+              : '');
+  return (
+    <aside key={concept.id} className="details panel reader" aria-label={'Selected structure'}>
+      <div className="panel-head">
+        <span className="detail-type">
+          <SystemGlyph id={id} />
+          {scene.isolate && <strong role="status">Isolated · </strong>}
+          {syss.size === 1 ? systemName(id) : 'Anatomy'}
+        </span>
+        <IconButton title={pinned ? 'Remove bookmark' : 'Save structure'} onClick={pin} active={pinned}>
+          {pinned ? <BookmarkCheck /> : <Bookmark />}
+        </IconButton>
+        <Close label={'Clear selection'} onClick={onClose} />
+      </div>
+      <div className="reader-scroll">
+        <h2>{displayName(concept.name)}</h2>
+        {common && <div className="common-name">{common}</div>}
+        {donor && (
+          <div className="organ-origin">
+            <strong>
+              {derived ? 'Reconstructed surface' : mixed ? 'Includes fitted surfaces' : 'Fitted reference'} ·{' '}
+              {donorName}
+            </strong>
+            <span>{explanationOfFit}</span>
+          </div>
+        )}
+        {card ? (
+          <>
+            {cardParent && (
+              <span className="category">
+                {region
+                  ? `Part of ${displayName(cardParent.name)} · ${region.title}`
+                  : `Part of ${displayName(cardParent.name)}`}
+              </span>
+            )}
+            <p className="medical-summary">{card.summary}</p>
+            {(card.function || card.attachments || card.innervation || card.bloodSupply) && (
+              <dl className="medical-facts">
+                {card.function && (
+                  <div className="medical-fact">
+                    <dt>Function</dt>
+                    <dd>{card.function}</dd>
+                  </div>
+                )}
+                {card.attachments && (
+                  <div className="medical-fact">
+                    <dt>Attachments</dt>
+                    <dd>{card.attachments}</dd>
+                  </div>
+                )}
+                {card.innervation && (
+                  <div className="medical-fact">
+                    <dt>Innervation</dt>
+                    <dd>{card.innervation}</dd>
+                  </div>
+                )}
+                {card.bloodSupply && (
+                  <div className="medical-fact">
+                    <dt>Vascular</dt>
+                    <dd>{card.bloodSupply}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
+            {card.clinical && (
+              <div className="medical-clinical">
+                <strong>Clinical</strong>
+                <p>{card.clinical}</p>
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            {description && !groupText && !note && !ownDescribed && (
+              <span className="category">{fallbackContextLabel}</span>
+            )}
+            {description && <p>{description}</p>}
+          </>
+        )}
+        {note && (
+          <a className="ref-link" href={note.url} rel="noreferrer" target="_blank">
+            {note.url.includes('openstax') ? 'Read in OpenStax' : 'Specimen notes'}
+            <ArrowUpRight />
+          </a>
+        )}
+        {neighbors.length > 0 && (
+          <section
+            className="members"
+            aria-label="Spatial relations"
+            style={{ marginTop: 14, paddingTop: 10, borderTop: '1px solid var(--line)' }}
+          >
+            <div
+              style={{
+                fontSize: '11.5px',
+                fontWeight: 500,
+                color: 'var(--muted)',
+                marginBottom: 6,
+              }}
+            >
+              Spatial relations
+            </div>
+            {neighbors.map((n) => {
+              const targetId = neighborPartId(atlas, n, visiblePartIds);
+              return (
+                <button
+                  key={`${n.direction}-${n.concept.id}-${n.concept.name}`}
+                  type="button"
+                  onClick={() => targetId && onSelect(targetId)}
+                  style={{
+                    minHeight: 32,
+                    paddingBlock: 5,
+                    gap: 10,
+                    alignItems: 'center',
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 64,
+                      flexShrink: 0,
+                      fontSize: '11px',
+                      fontWeight: 500,
+                      color: 'var(--muted)',
+                    }}
+                  >
+                    {n.direction}
+                  </span>
+                  <span style={{ flex: 1, textAlign: 'start' }}>
+                    {displayName(n.concept.name)}
+                  </span>
+                  <ChevronRight style={{ flexShrink: 0, opacity: 0.45 }} />
+                </button>
+              );
+            })}
+          </section>
+        )}
+        <dl className="meta-grid">
+          <dt>{'Atlas reference'}</dt>
+          <dd dir="ltr">
+            {groupText ? 'Muscle group' : concept.id.startsWith('MUSCLE:') ? 'Combined heads' : concept.id}
+          </dd>
+          <dt>{'Source'}</dt>
+          <dd>{actual}</dd>
+          <dt>{'Provenance'}</dt>
+          <dd title={prov.detail}>
+            {prov.label}
+            {hdActive && (
+              <span
+                className="hd-tag"
+                title={`High-detail isolated mesh (${hd.hdTris.toLocaleString('en-US')} triangles vs ${hd.baseTris.toLocaleString('en-US')} whole-body)`}
+                style={{
+                  marginLeft: '0.45em',
+                  fontSize: '0.75em',
+                  letterSpacing: '0.04em',
+                  opacity: 0.62,
+                  fontWeight: 500,
+                }}
+              >
+                HD
+              </span>
+            )}
+          </dd>
+        </dl>
+        {parts.length > 1 && (
+          <details className="members" open={groupText ? true : undefined}>
+            <summary>
+              {'Included structures'} ({parts.length}) <ChevronDown />
+            </summary>
+            {parts.map((p) => (
+              <button key={p.id} onClick={() => onSelect(p.id)}>
+                {displayName(p.name)}
+                <ChevronRight />
+              </button>
+            ))}
+          </details>
+        )}
+        <a className="ref-link" href="./ATTRIBUTION.md" rel="noreferrer" target="_blank">
+          {'Source & credits'}
+          <ArrowUpRight />
+        </a>
+      </div>
+      <div className="detail-actions">
+        {scene.dissection && !scene.isolate && (
+          <div className="actions-row dissection-actions">
+            <button className="outline" onClick={anchor} aria-pressed={held(scene)}>
+              {held(scene) ? 'Release anchor' : 'Hold in place'}
+            </button>
+            {concept.elements.some((el) => !!scene.offsets?.[el]) && (
+              <button className="outline" onClick={restorePart}>
+                <Undo2 />
+                {concept.elements.length > 1
+                  ? concept.id.startsWith('SYS:')
+                    ? 'Return system'
+                    : 'Return organ'
+                  : 'Return part'}
+              </button>
+            )}
+          </div>
+        )}
+        <button className="primary" onClick={isolate}>
+          {scene.isolate ? <Layers3 /> : <Box />}
+          {scene.isolate
+            ? scene.explode === 1
+              ? 'Back to inventory'
+              : scene.explode
+                ? 'Back to exploded view'
+                : 'Show surrounding anatomy'
+            : 'Isolate structure'}
+        </button>
+        <div className="actions-row">
+          <button className="outline" onClick={focus}>
+            <LocateFixed />
+            {scene.explode ? 'In body' : 'Focus'}
+          </button>
+          <button className="outline" onClick={hide}>
+            <EyeOff />
+            {'Hide'}
+          </button>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+export default Details;

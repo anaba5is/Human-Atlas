@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from 'react';
 import * as T from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -98,6 +98,7 @@ interface Props {
   onError: (s: string) => void;
   onOrbitDelta?: (dx: number, dy: number) => void;
   externalOrbit?: { dx: number; dy: number; key: number };
+  orbitBridgeRef?: MutableRefObject<((dx: number, dy: number) => void) | null>;
 }
 
 type MaterialId =
@@ -541,10 +542,21 @@ export default function AnatomyScene(props: Props) {
   const host = useRef<HTMLDivElement>(null);
   const latest = useRef(props);
   const redraw = useRef<(() => void) | null>(null);
+  const orbitHandler = useRef<((dx: number, dy: number) => void) | null>(null);
   useLayoutEffect(() => {
     latest.current = props;
-    redraw.current?.();
   });
+  useLayoutEffect(() => {
+    redraw.current?.();
+  }, [props.state, props.framing, props.externalOrbit]);
+  useLayoutEffect(() => {
+    const ref = props.orbitBridgeRef;
+    if (!ref) return;
+    ref.current = orbitHandler.current;
+    return () => {
+      if (ref.current === orbitHandler.current) ref.current = null;
+    };
+  }, [props.orbitBridgeRef]);
   const { atlas } = props;
   useEffect(() => {
     const el = host.current!;
@@ -663,6 +675,13 @@ export default function AnatomyScene(props: Props) {
       if (!disposed && !frame) frame = requestAnimationFrame(draw);
     }
     redraw.current = requestDraw;
+    const applyExternalOrbit = (dx: number, dy: number) => {
+      if (disposed) return;
+      nav.orbit(dx, dy, true);
+      requestDraw();
+    };
+    orbitHandler.current = applyExternalOrbit;
+    if (latest.current.orbitBridgeRef) latest.current.orbitBridgeRef.current = applyExternalOrbit;
 
     function ensureHdForSelection(s: SceneState) {
       if (
@@ -813,6 +832,9 @@ export default function AnatomyScene(props: Props) {
       moved: boolean;
     };
     let grab: Grab | undefined;
+    let lastActiveGrab: Grab | undefined;
+    let cachedSkinAlone = false;
+    let dragStaticGuides: number[] = [];
     let dragDirty = false;
     // Use the last rendered displacement, including any interrupted return.
     const returning = new Map<number, T.Vector3>();
@@ -820,12 +842,94 @@ export default function AnatomyScene(props: Props) {
     let isolateTime = 0;
     const guideEnd = new T.Vector3();
     const delta = new T.Vector3();
-    function updateParts(s: SceneState) {
+    function baseStateEqual(a: SceneState, b: SceneState) {
+      return (
+        a.visible === b.visible &&
+        a.selected === b.selected &&
+        a.only === b.only &&
+        a.hidden === b.hidden &&
+        a.isolate === b.isolate &&
+        a.monochrome === b.monochrome &&
+        a.regionLayout === b.regionLayout &&
+        a.spreadBy === b.spreadBy &&
+        a.anchor === b.anchor &&
+        a.dissection === b.dissection &&
+        a.offsets === b.offsets &&
+        a.focus === b.focus &&
+        a.hideHints === b.hideHints
+      );
+    }
+    function updateParts(s: SceneState, fullRequired = false) {
+      const activeGrab = grab?.moved ? grab : undefined;
+      if (!fullRequired && lastParts && baseStateEqual(lastParts, s)) {
+        const skinChanged = lastParts.skinOpacity !== s.skinOpacity;
+        const clipChanged = lastParts.clip !== s.clip;
+        // Fast path: skin opacity slider only changed.
+        if (skinChanged && !clipChanged && !dragDirty && !activeGrab && !lastActiveGrab) {
+          const skinMat = materials.get('integumentary');
+          if (skinMat) {
+            const fraction = T.MathUtils.smoothstep(amount, EXPLORE_END, 1);
+            const alpha = s.skinOpacity ?? (atlas.sex === 'female' ? 0.16 : 0.09);
+            skinMat.opacity = cachedSkinAlone
+              ? 0.88
+              : T.MathUtils.lerp(T.MathUtils.clamp(alpha, 0, 1), 0.94, fraction);
+          }
+          lastParts = s;
+          return;
+        }
+        // Fast path: clip plane position/axis/flip only changed while already clipping.
+        if (clipChanged && !skinChanged && !dragDirty && !activeGrab && !lastActiveGrab && s.clip && clipActive) {
+          const { axis, position, flip } = s.clip;
+          const t = T.MathUtils.clamp(position, 0, 1);
+          const minVal = clipBounds.min[axis];
+          const maxVal = clipBounds.max[axis];
+          const pad = Math.max(0.002, (maxVal - minVal) * 0.01);
+          const coord = T.MathUtils.lerp(minVal - pad, maxVal + pad, t);
+          const sign = flip ? 1 : -1;
+          clipPlane.normal.set(axis === 'x' ? sign : 0, axis === 'y' ? sign : 0, axis === 'z' ? sign : 0);
+          clipPlane.constant = -sign * coord;
+          lastParts = s;
+          return;
+        }
+        // Fast path: active part drag with unchanged state.
+        if (dragDirty && !skinChanged && !clipChanged && activeGrab && activeGrab === lastActiveGrab && !clipActive) {
+          const spreadFactor = Math.min(1, amount / EXPLORE_END);
+          for (const i of activeGrab.indices) {
+            delta.copy(spread[i]).multiplyScalar(i === skinIndex ? 0 : spreadFactor);
+            const grabbedBase = activeGrab.baseByIndex.get(i);
+            if (grabbedBase) delta.add(grabbedBase).add(activeGrab.delta);
+            delta.toArray(data, i * 4);
+            data[i * 4 + 3] = 1;
+            translated[i].min.copy(bounds[i].min).add(delta);
+            translated[i].max.copy(bounds[i].max).add(delta);
+            const picker = pickers[i];
+            if (picker && (!picker.position.equals(delta) || picker.scale.x !== 1)) {
+              picker.position.copy(delta);
+              picker.scale.setScalar(1);
+              picker.updateMatrix();
+              picker.updateMatrixWorld(true);
+            }
+            nav.include(translated[i]);
+          }
+          guides.start();
+          for (const i of dragStaticGuides) {
+            guideEnd.set(data[i * 4], data[i * 4 + 1], data[i * 4 + 2]).add(centers[i]);
+            guides.link(centers[i], guideEnd);
+          }
+          const primaryIdx = activeGrab.index;
+          const origin = activeGrab.indices.length > 1 ? activeGrab.groupCenter : centers[primaryIdx];
+          guideEnd.set(data[primaryIdx * 4], data[primaryIdx * 4 + 1], data[primaryIdx * 4 + 2]).add(origin);
+          guides.link(origin, guideEnd, activeGrab.indices.length === 1 ? pickers[primaryIdx] : undefined);
+          guides.finish();
+          partTexture.needsUpdate = true;
+          lastParts = s;
+          return;
+        }
+      }
       const only = s.only ? new Set(s.only) : null;
       const hidden = new Set(s.hidden);
       const selection = new Set(s.selected);
       const systems = new Set(s.visible);
-      const activeGrab = grab?.moved ? grab : undefined;
       visibleIndices = [];
       parts.forEach((p, i) => {
         const shown = s.isolate
@@ -881,6 +985,7 @@ export default function AnatomyScene(props: Props) {
       }
       const fraction = T.MathUtils.smoothstep(amount, EXPLORE_END, 1);
       const skinAlone = !visibleIndices.some((i) => !isOuterSkin(parts[i]));
+      cachedSkinAlone = skinAlone;
       const mammaryFatAlone =
         visibleIndices.length > 0 && visibleIndices.every((i) => materialKey(parts[i]) === 'mammary-fat');
       // The envelope is one continuous mesh. Leaving it between separated
@@ -923,6 +1028,7 @@ export default function AnatomyScene(props: Props) {
         movedCount > 12
           ? new Set((s.moveHistory ?? []).map((h) => h.id).filter((id) => !!s.offsets?.[id]))
           : undefined;
+      dragStaticGuides = [];
       guides.start();
       for (const i of visibleIndices) {
         const cell = collection?.cells.get(parts[i].id);
@@ -981,6 +1087,7 @@ export default function AnatomyScene(props: Props) {
               (saved && (!historyHeads || historyHeads.has(parts[i].id))) ||
               (selection.size <= 4 && selection.has(parts[i].id));
             if (drawGuide) {
+              if (activeGrab) dragStaticGuides.push(i);
               guides.link(
                 centers[i],
                 guideEnd.copy(centers[i]).add(delta),
@@ -1071,6 +1178,7 @@ export default function AnatomyScene(props: Props) {
         visibleIndices.some((i) => bounds[i].max.y > 1.3);
       partTexture.needsUpdate = true;
       selectionTexture.needsUpdate = true;
+      lastActiveGrab = activeGrab;
       lastParts = s;
     }
 
@@ -1151,9 +1259,17 @@ export default function AnatomyScene(props: Props) {
       if (canvas.style.cursor === 'pointer' || (canvas.style.cursor === 'move' && !latest.current.state.pan))
         canvas.style.cursor = '';
     }
-    function position(e: MouseEvent) {
-      const rect = canvas.getBoundingClientRect();
-      return new T.Vector2(e.clientX - rect.left, e.clientY - rect.top);
+    let canvasRect: DOMRect | null = null;
+    function invalidateCanvasRect() {
+      canvasRect = null;
+    }
+    function updateCanvasRect() {
+      canvasRect = canvas.getBoundingClientRect();
+    }
+    const pointerNdc = new T.Vector2();
+    function position(e: MouseEvent, target = pointerNdc) {
+      if (!canvasRect) canvasRect = canvas.getBoundingClientRect();
+      return target.set(e.clientX - canvasRect.left, e.clientY - canvasRect.top);
     }
     function showHover(e: PointerEvent) {
       hideHover();
@@ -1242,9 +1358,10 @@ export default function AnatomyScene(props: Props) {
     }
     function down(e: PointerEvent) {
       hideHover();
+      updateCanvasRect();
       canvas.setPointerCapture(e.pointerId);
       tap.down(e.pointerId, e.clientX, e.clientY, e.pointerType === 'touch' ? 12 : 5);
-      const start = position(e);
+      const start = position(e, new T.Vector2());
       if (touches.size === 0) {
         panMode = !!(e.button || e.shiftKey || e.ctrlKey || e.metaKey || latest.current.state.pan);
         const { state, onMovePart, onMoveGroup } = latest.current;
@@ -1374,6 +1491,8 @@ export default function AnatomyScene(props: Props) {
     canvas.addEventListener('pointerleave', hideHover, { signal });
     canvas.addEventListener('wheel', wheel, { passive: false, signal });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
+    window.addEventListener('scroll', invalidateCanvasRect, { passive: true, capture: true, signal });
+    window.addEventListener('resize', invalidateCanvasRect, { passive: true, signal });
     canvas.addEventListener(
       'webglcontextlost',
       (e) => {
@@ -1402,6 +1521,7 @@ export default function AnatomyScene(props: Props) {
       if (resized) {
         w = clientWidth;
         h = clientHeight;
+        canvasRect = null;
         renderer.setPixelRatio(Math.min(devicePixelRatio, w < 768 || h < 600 ? 1.5 : 2));
         hatchMaterial.uniforms.dpr.value = renderer.getPixelRatio();
         renderer.setSize(w, h, false);
@@ -1477,7 +1597,7 @@ export default function AnatomyScene(props: Props) {
       if (fitAll) overview = true;
       inventoryChanged = membersChanged = false;
       if (partsChanged || wasMoving || (reframe && amount > 0) || fitAll || locating || dragDirty) {
-        updateParts(s);
+        updateParts(s, wasMoving || animating || (reframe && amount > 0) || fitAll || locating);
         dragDirty = false;
         hideHover();
       }
@@ -1592,13 +1712,20 @@ export default function AnatomyScene(props: Props) {
       renderer.render(scene, camera);
       if (moving || spinning || returnTime || isolateTime || (!grab && amount !== requested)) requestDraw();
     }
-    const observer = new ResizeObserver(requestDraw);
+    const observer = new ResizeObserver(() => {
+      canvasRect = null;
+      requestDraw();
+    });
     observer.observe(el);
     requestDraw();
     return () => {
       if (grab?.moved) latest.current.onDraggingPart?.(null);
       disposed = true;
       redraw.current = null;
+      orbitHandler.current = null;
+      if (latest.current.orbitBridgeRef?.current === applyExternalOrbit) {
+        latest.current.orbitBridgeRef.current = null;
+      }
       abort.abort();
       cancelAnimationFrame(frame);
       observer.disconnect();

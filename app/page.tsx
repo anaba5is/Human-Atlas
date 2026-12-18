@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   ArrowUpRight,
@@ -60,11 +60,7 @@ import { displayName, getRegions, prepareAtlas, nativeCatalog } from './discover
 import { SYSTEM_SPREAD, EXPLORE_END } from './explosion-layout';
 import { Inventory, SeparationDock, type PartFilter, filterParts, emptyFilter } from './Inventory';
 import { Close, IconButton, Modal, ViewCube } from './controls';
-import { Details, Layers, SearchDialog } from './Explore';
-import { Study } from './Study';
-import { Library } from './Library';
-import { PRACTICALS } from './practicals';
-import { orderedLabs } from './curriculum';
+import { Layers, SearchDialog, type PeelRegion, type RegionDepthState } from './Explore';
 import {
   type Session,
   type RecordsByLesson,
@@ -84,7 +80,7 @@ import {
   verifiedScene,
 } from './studio';
 import AnatomyScene from './scene';
-import { Compare, parseComparePreset, type ComparePresetId } from './Compare';
+import type { ComparePresetId } from './Compare';
 import { boneSource, boneRegions } from './osteology';
 import { cubeRotation } from './scene-math';
 import { abdomenLayers, abdomenLayerElements } from './abdomen-layers';
@@ -95,29 +91,31 @@ import {
   upperLimbLayerElements,
 } from './limb-layers';
 import { thoraxLayers, thoraxLayerElements } from './thorax-layers';
-import { ThoraxCT } from './ThoraxCT';
 import { BrandMark } from './BrandMark';
 
+const Details = lazy(() => import('./Details'));
+const Library = lazy(() => import('./Library').then((m) => ({ default: m.Library })));
+const Study = lazy(() => import('./Study').then((m) => ({ default: m.Study })));
+const Compare = lazy(() => import('./Compare').then((m) => ({ default: m.Compare })));
+const ThoraxCT = lazy(() => import('./ThoraxCT').then((m) => ({ default: m.ThoraxCT })));
+
+function parseComparePreset(param: string | null): ComparePresetId | null {
+  if (param === null) return null;
+  const norm = param.trim().toLowerCase();
+  if (norm === 'skeleton' || norm === 'bones') return 'skeleton';
+  if (norm === 'pelvic-organs' || norm === 'viscera' || norm === 'pelvis-organs') return 'pelvic-organs';
+  if (norm === 'thorax' || norm === 'lungs') return 'thorax';
+  if (norm === 'abdomen') return 'abdomen';
+  return 'pelvis-bones';
+}
+
 const urlParams = new URLSearchParams(location.search);
+const hasPracticalParam = urlParams.has('practical');
 const startMaleOnly =
   urlParams.get('track') === 'male' ||
-  (!urlParams.has('practical') && urlParams.get('track') !== 'all' && readLocal('coreOnly', true));
-const firstLesson =
-  urlParams.get('practical') === 'mixed'
-    ? mixedSet(
-        orderedLabs.filter((l) => !startMaleOnly || l.sex === 'male'),
-        Number(urlParams.get('round')),
-      )
-    : PRACTICALS.find((l) => l.id === urlParams.get('practical'));
-const startingRun = firstLesson
-  ? begin(
-      firstLesson,
-      firstLesson.id === 'mixed' || urlParams.has('quiz') ? 'quiz' : 'learn',
-      Number(urlParams.get('step')) - 1,
-    )
-  : null;
-const startBones = urlParams.get('model') === 'bonehub' && !firstLesson;
-const initialCompare = !startingRun ? parseComparePreset(urlParams.get('compare')) : null;
+  (!hasPracticalParam && urlParams.get('track') !== 'all' && readLocal('coreOnly', true));
+const startBones = urlParams.get('model') === 'bonehub' && !hasPracticalParam;
+const initialCompare = !hasPracticalParam ? parseComparePreset(urlParams.get('compare')) : null;
 const startingSex: Sex = startBones
   ? 'female'
   : (urlParams.get('body') ?? readLocal('body', 'male' as Sex)) === 'female'
@@ -154,34 +152,31 @@ export default function Home() {
   const [room, setRoom] = useState(() => matchMedia(compactQuery).matches);
   const [closed, setClosed] = useState(room);
   const [overlay, setOverlay] = useState<Overlay>(
-    urlParams.has('course') && !startingRun && !initialCompare ? 'library' : null,
+    urlParams.has('course') && !hasPracticalParam && !initialCompare ? 'library' : null,
   );
-  const [run, setRun] = useState<Session | null>(startingRun);
+  const [bootingPractical, setBootingPractical] = useState(hasPracticalParam);
+  const [run, setRun] = useState<Session | null>(null);
   const [records, setRecords] = useState<RecordsByLesson>(() => readLocal('lessons', {}));
   const unit = run ? sourceLesson(run) : null;
   const body = unit?.sex ?? sex;
   const pack = !!run && import.meta.env.PROD;
   const bones = boneMode && !run && sex === 'female';
   const assetKey = pack ? 'study-' + body : bones ? 'bonehub' : body;
-  const deferExplorer = compareMode || (!run && overlay === 'library' && urlParams.has('course'));
+  const deferExplorer =
+    compareMode || bootingPractical || (!run && overlay === 'library' && urlParams.has('course'));
   const [asset, setAsset] = useState<Atlas | null>(null);
   const atlas = asset?.sex === body && asset === cache.get(assetKey) ? asset : null;
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
-  const [scene, setScene] = useState<SceneState>(() =>
-    startingRun ? lessonScene(startingRun, 0, { randomizeAngle: true }) : initial(sex),
-  );
+  const [scene, setScene] = useState<SceneState>(() => initial(sex));
   const [recallMode, setRecallMode] = useState(false);
   const [selection, setChosen] = useState<Concept | null>(null);
   const [dragTarget, setDragTarget] = useState<Concept | null>(null);
   const chosen = dragTarget ?? selection;
   const [inspect, setInspect] = useState('');
   const [regionId, setRegionId] = useState<string>();
-  const [thoraxDepth, setThoraxDepth] = useState<number | undefined>(undefined);
-  const [abdomenDepth, setAbdomenDepth] = useState<number | undefined>(undefined);
-  const [upperLimbDepth, setUpperLimbDepth] = useState<number | undefined>(undefined);
-  const [lowerLimbDepth, setLowerLimbDepth] = useState<number | undefined>(undefined);
+  const [regionDepth, setRegionDepth] = useState<RegionDepthState>(null);
   const [regionTab, setRegionTab] = useState(false);
   const [presetId, setPresetId] = useState('default');
   const [pins, setPins] = useState<Record<Sex, Concept[]>>(() => readLocal('pins', { male: [], female: [] }));
@@ -207,7 +202,7 @@ export default function Home() {
   const lastPart =
     latestEntry && lastMovedIds.some((id) => !!scene.offsets?.[id]) ? latestEntry.id : undefined;
   const grid = inventory && !scene.isolate;
-  const requestedLayout = useRef(!firstLesson ? urlParams.get('layout') : null);
+  const requestedLayout = useRef(!hasPracticalParam ? urlParams.get('layout') : null);
   const updateRange = (first: number, last: number, total: number) => {
     if (first > 0) setGridStart(Math.floor((first - 1) / 60));
     if (rangeRef.current)
@@ -228,7 +223,7 @@ export default function Home() {
   const counter = useRef(1);
   const priorScene = useRef<SceneState>(initial(sex));
   const pendingRegion = useRef<string | undefined>(
-    firstLesson ? undefined : (urlParams.get('region') ?? undefined),
+    hasPracticalParam ? undefined : (urlParams.get('region') ?? undefined),
   );
 
   const source = bones ? boneSource : edition(body);
@@ -317,6 +312,38 @@ export default function Home() {
   const pinned =
     !!chosen && pins[sex].some((x) => x.id === chosen.id && x.elements.join() === chosen.elements.join());
 
+  useEffect(() => {
+    if (!hasPracticalParam) return;
+    let cancelled = false;
+    Promise.all([import('./practicals'), import('./curriculum')])
+      .then(([{ PRACTICALS }, { orderedLabs }]) => {
+        if (cancelled) return;
+        const param = urlParams.get('practical');
+        const lesson =
+          param === 'mixed'
+            ? mixedSet(
+                orderedLabs.filter((l) => !startMaleOnly || l.sex === 'male'),
+                Number(urlParams.get('round')),
+              )
+            : PRACTICALS.find((l) => l.id === param);
+        if (lesson) {
+          const next = begin(
+            lesson,
+            lesson.id === 'mixed' || urlParams.has('quiz') ? 'quiz' : 'learn',
+            Number(urlParams.get('step')) - 1,
+          );
+          setRun(next);
+          setScene(lessonScene(next, 0, { randomizeAngle: true }));
+        }
+        setBootingPractical(false);
+      })
+      .catch(() => {
+        if (!cancelled) setBootingPractical(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#202424' : '#f7f6f2');
@@ -418,10 +445,7 @@ export default function Home() {
     setChosen(null);
     setHidden([]);
     setRegionId(undefined);
-    setThoraxDepth(undefined);
-    setAbdomenDepth(undefined);
-    setUpperLimbDepth(undefined);
-    setLowerLimbDepth(undefined);
+    setRegionDepth(null);
     setPresetId('default');
   };
   const clear = () => {
@@ -433,10 +457,7 @@ export default function Home() {
     setBoneMode(value);
     setRegionTab(value);
     setRegionId(undefined);
-    setThoraxDepth(undefined);
-    setAbdomenDepth(undefined);
-    setUpperLimbDepth(undefined);
-    setLowerLimbDepth(undefined);
+    setRegionDepth(null);
     setPresetId('default');
     pendingRegion.current = undefined;
     setFilter(emptyFilter);
@@ -454,10 +475,7 @@ export default function Home() {
     setChosen(null);
     setHidden([]);
     setRegionId(undefined);
-    setThoraxDepth(undefined);
-    setAbdomenDepth(undefined);
-    setUpperLimbDepth(undefined);
-    setLowerLimbDepth(undefined);
+    setRegionDepth(null);
     setPresetId('default');
     setScene(initial(next));
     setSex(next);
@@ -565,10 +583,7 @@ export default function Home() {
     setOverlay(null);
     setChosen(c);
     setRegionId(undefined);
-    setThoraxDepth(undefined);
-    setAbdomenDepth(undefined);
-    setUpperLimbDepth(undefined);
-    setLowerLimbDepth(undefined);
+    setRegionDepth(null);
     setHidden([]);
     setFilter(emptyFilter);
     setPresetId(nativeOnly ? 'native' : 'default');
@@ -583,10 +598,7 @@ export default function Home() {
     const outside = !!scene.only && c.elements.some((id) => !scene.only!.includes(id));
     if (outside) {
       setRegionId(undefined);
-      setThoraxDepth(undefined);
-      setAbdomenDepth(undefined);
-      setUpperLimbDepth(undefined);
-      setLowerLimbDepth(undefined);
+      setRegionDepth(null);
       setHidden([]);
       setPresetId('default');
     } else if (isolate) setHidden((old) => old.filter((id) => !c.elements.includes(id)));
@@ -648,10 +660,7 @@ export default function Home() {
   const applyLayers = (ids: SystemId[], preset: string) => {
     setChosen(null);
     setRegionId(undefined);
-    setThoraxDepth(undefined);
-    setAbdomenDepth(undefined);
-    setUpperLimbDepth(undefined);
-    setLowerLimbDepth(undefined);
+    setRegionDepth(null);
     setHidden([]);
     setPresetId(preset);
     setScene((s) => ({
@@ -686,10 +695,7 @@ export default function Home() {
           return;
         }
         setChosen(null);
-        setThoraxDepth(undefined);
-        setAbdomenDepth(undefined);
-        setUpperLimbDepth(undefined);
-        setLowerLimbDepth(undefined);
+        setRegionDepth(null);
         setScene((s) => ({ ...s, only: withinRegion, selected: [], isolate: false, focus: region.elements }));
         return;
       }
@@ -735,10 +741,7 @@ export default function Home() {
     setChosen(null);
     setHidden([]);
     setRegionId(r.id);
-    setThoraxDepth(undefined);
-    setAbdomenDepth(undefined);
-    setUpperLimbDepth(undefined);
-    setLowerLimbDepth(undefined);
+    setRegionDepth(null);
     setPresetId('region');
     setScene((s) => ({
       ...initial(sex),
@@ -767,134 +770,43 @@ export default function Home() {
       reset: s.reset + 1,
     }));
   };
-  const setThoraxLayer = (depth?: number) => {
-    if (!atlas || bones || regionId !== 'thorax') return;
+  const setRegionLayer = (target: PeelRegion, depth?: number) => {
+    if (!atlas || bones || regionId !== target) return;
+    const layers =
+      target === 'thorax'
+        ? thoraxLayers(sex)
+        : target === 'abdomen'
+          ? abdomenLayers(sex)
+          : target === 'upper-limb'
+            ? upperLimbLayers(sex)
+            : lowerLimbLayers(sex);
+    if (!layers.length) return;
     setChosen(null);
     setHidden([]);
-    setAbdomenDepth(undefined);
-    setUpperLimbDepth(undefined);
-    setLowerLimbDepth(undefined);
     if (depth === undefined) {
-      const thoraxRegion = regions.find((r) => r.id === 'thorax');
-      setThoraxDepth(undefined);
+      const match = regions.find((r) => r.id === target);
+      setRegionDepth(null);
       setScene((s) => ({
         ...s,
         ...clearMoves,
-        only: thoraxRegion?.elements ?? s.only,
+        only: match?.elements ?? s.only,
         selected: [],
         isolate: false,
-        focus: thoraxRegion?.focus,
-      }));
-      return;
-    }
-    const clamped = Math.max(0, Math.min(thoraxLayers(sex).length - 1, Math.round(depth)));
-    const nextElements = thoraxLayerElements(atlas, clamped);
-    setThoraxDepth(clamped);
-    setScene((s) => ({
-      ...s,
-      ...clearMoves,
-      only: nextElements,
-      selected: [],
-      isolate: false,
-      focus: undefined,
-    }));
-  };
-  const setAbdomenLayer = (depth?: number) => {
-    const layers = abdomenLayers(sex);
-    if (!atlas || bones || !layers.length || regionId !== 'abdomen') return;
-    setChosen(null);
-    setHidden([]);
-    setThoraxDepth(undefined);
-    setUpperLimbDepth(undefined);
-    setLowerLimbDepth(undefined);
-    if (depth === undefined) {
-      const abdomenRegion = regions.find((r) => r.id === 'abdomen');
-      setAbdomenDepth(undefined);
-      setScene((s) => ({
-        ...s,
-        ...clearMoves,
-        only: abdomenRegion?.elements ?? s.only,
-        selected: [],
-        isolate: false,
-        focus: abdomenRegion?.focus,
+        focus: match?.focus,
       }));
       return;
     }
     const clamped = Math.max(0, Math.min(layers.length - 1, Math.round(depth)));
-    const nextElements = abdomenLayerElements(atlas, clamped, {
-      nativeOnly: presetId === 'native',
-    });
-    setAbdomenDepth(clamped);
-    setScene((s) => ({
-      ...s,
-      ...clearMoves,
-      only: nextElements,
-      selected: [],
-      isolate: false,
-      focus: undefined,
-    }));
-  };
-  const setUpperLimbLayer = (depth?: number) => {
-    const layers = upperLimbLayers(sex);
-    if (!atlas || bones || !layers.length || regionId !== 'upper-limb') return;
-    setChosen(null);
-    setHidden([]);
-    setThoraxDepth(undefined);
-    setAbdomenDepth(undefined);
-    setLowerLimbDepth(undefined);
-    if (depth === undefined) {
-      const upperRegion = regions.find((r) => r.id === 'upper-limb');
-      setUpperLimbDepth(undefined);
-      setScene((s) => ({
-        ...s,
-        ...clearMoves,
-        only: upperRegion?.elements ?? s.only,
-        selected: [],
-        isolate: false,
-        focus: upperRegion?.focus,
-      }));
-      return;
-    }
-    const clamped = Math.max(0, Math.min(layers.length - 1, Math.round(depth)));
-    const nextElements = upperLimbLayerElements(atlas, clamped, {
-      nativeOnly: presetId === 'native',
-    });
-    setUpperLimbDepth(clamped);
-    setScene((s) => ({
-      ...s,
-      ...clearMoves,
-      only: nextElements,
-      selected: [],
-      isolate: false,
-      focus: undefined,
-    }));
-  };
-  const setLowerLimbLayer = (depth?: number) => {
-    const layers = lowerLimbLayers(sex);
-    if (!atlas || bones || !layers.length || regionId !== 'lower-limb') return;
-    setChosen(null);
-    setHidden([]);
-    setThoraxDepth(undefined);
-    setAbdomenDepth(undefined);
-    setUpperLimbDepth(undefined);
-    if (depth === undefined) {
-      const lowerRegion = regions.find((r) => r.id === 'lower-limb');
-      setLowerLimbDepth(undefined);
-      setScene((s) => ({
-        ...s,
-        ...clearMoves,
-        only: lowerRegion?.elements ?? s.only,
-        selected: [],
-        isolate: false,
-        focus: lowerRegion?.focus,
-      }));
-      return;
-    }
-    const clamped = Math.max(0, Math.min(layers.length - 1, Math.round(depth)));
-    const nextElements = lowerLimbLayerElements(atlas, clamped, {
-      nativeOnly: presetId === 'native',
-    });
-    setLowerLimbDepth(clamped);
+    const opts = { nativeOnly: presetId === 'native' };
+    const nextElements =
+      target === 'thorax'
+        ? thoraxLayerElements(atlas, clamped)
+        : target === 'abdomen'
+          ? abdomenLayerElements(atlas, clamped, opts)
+          : target === 'upper-limb'
+            ? upperLimbLayerElements(atlas, clamped, opts)
+            : lowerLimbLayerElements(atlas, clamped, opts);
+    setRegionDepth({ region: target, depth: clamped });
     setScene((s) => ({
       ...s,
       ...clearMoves,
@@ -1061,119 +973,121 @@ export default function Home() {
     }
     setOverlay(null);
   };
-  useEffect(() => {
-    const keys = (e: KeyboardEvent) => {
-      if (
-        overlay ||
-        e.defaultPrevented ||
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement ||
-        e.target instanceof HTMLSelectElement
-      )
-        return;
-      if (compareMode) {
-        if (e.key === '?') setOverlay('info');
-        return;
-      }
-      if (!run && (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'))) {
-        e.preventDefault();
-        setOverlay('search');
-        return;
-      }
-      if ((dissect || labMove) && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
-        e.preventDefault();
-        setScene(undoMove);
-        return;
-      }
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (run?.phase === 'learn' && e.key.toLowerCase() === 'm') {
-        toggleStudyMove();
-        return;
-      }
-      if (!run && !scene.isolate && !inventory && e.key.toLowerCase() === 'm') {
-        setScene((s) => ({
-          ...s,
-          moveParts: !s.moveParts || s.pan,
-          pan: false,
-          rotate: false,
-          dissection: true,
-        }));
-        return;
-      }
-      if (e.key === 'Escape') {
-        if (room && !closed) setClosed(true);
-        else if (labMove) toggleStudyMove();
-        else if (run) leaveStudy();
-        else if (chosen) clear();
-        else if (scene.clip) setScene((s) => ({ ...s, clip: undefined }));
-        else if (scene.dissection || scene.explode > 0) changeLayout(0);
-        else if (regionId) reset();
-        return;
-      }
-      if (run && run.phase === 'quiz' && !run.attempts[run.index] && /^[a-dA-D]$/.test(e.key)) {
-        const option = e.key.toUpperCase().charCodeAt(0) - 65;
-        if (run.lesson.questions[run.order[run.index]].options?.[option]) grade(option);
-        return;
-      }
-      if (!run && !scene.isolate && ['1', '2', '3'].includes(e.key)) {
-        e.preventDefault();
-        if (e.key === '1') changeLayout(0);
-        else if (e.key === '2') changeLayout(SYSTEM_SPREAD, false, 'system');
-        else changeLayout(EXPLORE_END, false, 'part');
-        return;
-      }
-      if (run && ready && !e.repeat && !e.shiftKey && !(e.target instanceof HTMLButtonElement)) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          if (run.phase === 'learn' || (run.phase === 'quiz' && run.attempts[run.index])) {
-            e.preventDefault();
-            document.querySelector<HTMLButtonElement>('.study-actions .primary')?.click();
-            return;
-          }
+  const keydownRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  keydownRef.current = (e: KeyboardEvent) => {
+    if (
+      overlay ||
+      e.defaultPrevented ||
+      e.target instanceof HTMLInputElement ||
+      e.target instanceof HTMLTextAreaElement ||
+      e.target instanceof HTMLSelectElement
+    )
+      return;
+    if (compareMode) {
+      if (e.key === '?') setOverlay('info');
+      return;
+    }
+    if (!run && (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'))) {
+      e.preventDefault();
+      setOverlay('search');
+      return;
+    }
+    if ((dissect || labMove) && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      setScene(undoMove);
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (run?.phase === 'learn' && e.key.toLowerCase() === 'm') {
+      toggleStudyMove();
+      return;
+    }
+    if (!run && !scene.isolate && !inventory && e.key.toLowerCase() === 'm') {
+      setScene((s) => ({
+        ...s,
+        moveParts: !s.moveParts || s.pan,
+        pan: false,
+        rotate: false,
+        dissection: true,
+      }));
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (room && !closed) setClosed(true);
+      else if (labMove) toggleStudyMove();
+      else if (run) leaveStudy();
+      else if (chosen) clear();
+      else if (scene.clip) setScene((s) => ({ ...s, clip: undefined }));
+      else if (scene.dissection || scene.explode > 0) changeLayout(0);
+      else if (regionId) reset();
+      return;
+    }
+    if (run && run.phase === 'quiz' && !run.attempts[run.index] && /^[a-dA-D]$/.test(e.key)) {
+      const option = e.key.toUpperCase().charCodeAt(0) - 65;
+      if (run.lesson.questions[run.order[run.index]].options?.[option]) grade(option);
+      return;
+    }
+    if (!run && !scene.isolate && ['1', '2', '3'].includes(e.key)) {
+      e.preventDefault();
+      if (e.key === '1') changeLayout(0);
+      else if (e.key === '2') changeLayout(SYSTEM_SPREAD, false, 'system');
+      else changeLayout(EXPLORE_END, false, 'part');
+      return;
+    }
+    if (run && ready && !e.repeat && !e.shiftKey && !(e.target instanceof HTMLButtonElement)) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        if (run.phase === 'learn' || (run.phase === 'quiz' && run.attempts[run.index])) {
+          e.preventDefault();
+          document.querySelector<HTMLButtonElement>('.study-actions .primary')?.click();
+          return;
         }
       }
-      if (e.key === '?') {
-        setOverlay('info');
-        return;
-      }
-      if (e.key === ' ' && e.target instanceof HTMLButtonElement) return;
-      if (e.key === '0') {
-        command('fit');
-        return;
-      }
-      if (e.key === 'f' || e.key === 'F') {
-        if (chosen && !run) frameSelected();
-        else command('fit');
-        return;
-      }
-      if (e.key === 'h' || e.key === 'H') {
-        if (chosen && !run) hideChosen();
-        return;
-      }
-      if (e.key === 'p' || e.key === 'P') {
-        panning();
-        return;
-      }
-      if (e.key === 'r' || e.key === 'R') {
-        reset();
-        return;
-      }
-      const action: Record<string, CameraCommand> = {
-        '=': 'in',
-        '+': 'in',
-        '-': 'out',
-        ArrowLeft: 'left',
-        ArrowRight: 'right',
-        ArrowUp: 'up',
-        ArrowDown: 'down',
-      };
-      if (action[e.key] && !(e.target instanceof HTMLElement && e.target.closest('.reader,.system-list'))) {
-        e.preventDefault();
-        command(action[e.key]);
-      }
+    }
+    if (e.key === '?') {
+      setOverlay('info');
+      return;
+    }
+    if (e.key === ' ' && e.target instanceof HTMLButtonElement) return;
+    if (e.key === '0') {
+      command('fit');
+      return;
+    }
+    if (e.key === 'f' || e.key === 'F') {
+      if (chosen && !run) frameSelected();
+      else command('fit');
+      return;
+    }
+    if (e.key === 'h' || e.key === 'H') {
+      if (chosen && !run) hideChosen();
+      return;
+    }
+    if (e.key === 'p' || e.key === 'P') {
+      panning();
+      return;
+    }
+    if (e.key === 'r' || e.key === 'R') {
+      reset();
+      return;
+    }
+    const action: Record<string, CameraCommand> = {
+      '=': 'in',
+      '+': 'in',
+      '-': 'out',
+      ArrowLeft: 'left',
+      ArrowRight: 'right',
+      ArrowUp: 'up',
+      ArrowDown: 'down',
     };
-    window.addEventListener('keydown', keys);
-    return () => window.removeEventListener('keydown', keys);
-  });
+    if (action[e.key] && !(e.target instanceof HTMLElement && e.target.closest('.reader,.system-list'))) {
+      e.preventDefault();
+      command(action[e.key]);
+    }
+  };
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => keydownRef.current(e);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   function syncCube(x: number, y: number, z: number) {
     const { pitch, yaw } = cubeRotation(x, y, z);
     if (cube.current) cube.current.style.transform = `rotateX(${pitch}rad) rotateY(${yaw}rad)`;
@@ -1278,7 +1192,9 @@ export default function Home() {
         </div>
       </header>
       {compareMode ? (
-        <Compare initialPreset={comparePreset} onPresetChange={handleComparePreset} cache={cache} />
+        <Suspense fallback={null}>
+          <Compare initialPreset={comparePreset} onPresetChange={handleComparePreset} cache={cache} />
+        </Suspense>
       ) : (
         <>
       {room && showLayers && atlas && (
@@ -1320,14 +1236,8 @@ export default function Home() {
               reset: s.reset + 1,
             }));
           }}
-          thoraxDepth={thoraxDepth}
-          setThoraxDepth={setThoraxLayer}
-          abdomenDepth={abdomenDepth}
-          setAbdomenDepth={setAbdomenLayer}
-          upperLimbDepth={upperLimbDepth}
-          setUpperLimbDepth={setUpperLimbLayer}
-          lowerLimbDepth={lowerLimbDepth}
-          setLowerLimbDepth={setLowerLimbLayer}
+          regionDepth={regionDepth}
+          setRegionDepth={setRegionLayer}
           collapsed={!showLayers}
           skinOpacity={scene.skinOpacity ?? 0.12}
           setSkinOpacity={(value) => setScene((s) => ({ ...s, skinOpacity: value }))}
@@ -1447,59 +1357,62 @@ export default function Home() {
         )}
       </nav>
       {!run && chosen && atlas && (
-        <Details
-          atlas={atlas}
-          concept={chosen}
-
-          scene={scene}
-          onClose={clear}
-          onSelect={selectExactPart}
-          pinned={pinned}
-          pin={bookmark}
-          hide={hideChosen}
-          focus={frameSelected}
-          anchor={() => setScene(holdSelection)}
-          restorePart={() => restoreSelection(chosen.elements)}
-          isolate={() =>
-            setScene((s) => ({
-              ...s,
-              isolate: !s.isolate,
-              focus: s.isolate && !s.explode ? chosen.elements : undefined,
-              pan: s.isolate && s.explode === 1,
-              rotate: false,
-              reset: s.reset + 1,
-            }))
-          }
-        />
+        <Suspense fallback={null}>
+          <Details
+            atlas={atlas}
+            concept={chosen}
+            scene={scene}
+            onClose={clear}
+            onSelect={selectExactPart}
+            pinned={pinned}
+            pin={bookmark}
+            hide={hideChosen}
+            focus={frameSelected}
+            anchor={() => setScene(holdSelection)}
+            restorePart={() => restoreSelection(chosen.elements)}
+            isolate={() =>
+              setScene((s) => ({
+                ...s,
+                isolate: !s.isolate,
+                focus: s.isolate && !s.explode ? chosen.elements : undefined,
+                pan: s.isolate && s.explode === 1,
+                rotate: false,
+                reset: s.reset + 1,
+              }))
+            }
+          />
+        </Suspense>
       )}
       {run && (
-        <Study
-          key={run.lesson.id}
-          run={run}
-          transition={transition}
-          answer={grade}
-          ready={ready && valid}
-          onClose={leaveStudy}
-          maleOnly={maleOnly}
-          onLibrary={(id) => openCourse(id ?? run.lesson.id)}
-          onReview={(idx) => {
-            if (idx == null)
-              setScene({
-                ...lessonScene(run, scene.reset + 1, { randomizeAngle: true }),
-                selected: run.lesson.questions[run.order[run.index]].correctIds ?? [],
-                monochrome: false,
-              });
-            else setScene(lessonScene(begin(sourceLesson(run), 'learn', idx), scene.reset + 1));
-          }}
-          inspect={inspect}
-          unselect={() => {
-            setInspect('');
-            setScene((s) => ({ ...s, selected: run.lesson.steps[run.index].highlight }));
-          }}
-          recallMode={recallMode}
-          onRecallMode={toggleRecallMode}
-          answerRecall={gradeRecall}
-        />
+        <Suspense fallback={null}>
+          <Study
+            key={run.lesson.id}
+            run={run}
+            transition={transition}
+            answer={grade}
+            ready={ready && valid}
+            onClose={leaveStudy}
+            maleOnly={maleOnly}
+            onLibrary={(id) => openCourse(id ?? run.lesson.id)}
+            onReview={(idx) => {
+              if (idx == null)
+                setScene({
+                  ...lessonScene(run, scene.reset + 1, { randomizeAngle: true }),
+                  selected: run.lesson.questions[run.order[run.index]].correctIds ?? [],
+                  monochrome: false,
+                });
+              else setScene(lessonScene(begin(sourceLesson(run), 'learn', idx), scene.reset + 1));
+            }}
+            inspect={inspect}
+            unselect={() => {
+              setInspect('');
+              setScene((s) => ({ ...s, selected: run.lesson.steps[run.index].highlight }));
+            }}
+            recallMode={recallMode}
+            onRecallMode={toggleRecallMode}
+            answerRecall={gradeRecall}
+          />
+        </Suspense>
       )}
       {dissect && lastPart && parts.has(lastPart) && !scene.selected.includes(lastPart) && (
         <div className="dissection-notice float">
@@ -1517,17 +1430,19 @@ export default function Home() {
         </div>
       )}
       {slicing && scene.clip?.axis === 'y' && body === 'male' && !bones && atlas && (
-        <ThoraxCT
-          atlas={atlas}
-          visible={visible}
-          position={scene.clip.position}
-          offsets={scene.offsets}
-          selected={scene.selected}
-          chosen={chosen}
-          onJumpPosition={(position) =>
-            setScene((s) => (s.clip ? { ...s, clip: { ...s.clip, position } } : s))
-          }
-        />
+        <Suspense fallback={null}>
+          <ThoraxCT
+            atlas={atlas}
+            visible={visible}
+            position={scene.clip.position}
+            offsets={scene.offsets}
+            selected={scene.selected}
+            chosen={chosen}
+            onJumpPosition={(position) =>
+              setScene((s) => (s.clip ? { ...s, clip: { ...s.clip, position } } : s))
+            }
+          />
+        </Suspense>
       )}
       <div className="stage-bottom">
         {slicing && scene.clip && (
@@ -1717,18 +1632,20 @@ export default function Home() {
         </>
       )}
       {overlay === 'library' && (
-        <Library
-          current={courseSelection}
-          records={records}
-          start={transition}
-          onClose={closeOverlay}
-          maleOnly={maleOnly}
-          onTrack={setTrack}
-          onRestore={(next) => {
-            setRecords(next);
-            writeLocal('lessons', next);
-          }}
-        />
+        <Suspense fallback={null}>
+          <Library
+            current={courseSelection}
+            records={records}
+            start={transition}
+            onClose={closeOverlay}
+            maleOnly={maleOnly}
+            onTrack={setTrack}
+            onRestore={(next) => {
+              setRecords(next);
+              writeLocal('lessons', next);
+            }}
+          />
+        </Suspense>
       )}
       {overlay === 'search' && catalog && (
         <SearchDialog
