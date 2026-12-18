@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readSan } from "../app/san.ts";
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
@@ -92,3 +94,16 @@ for (const p of atlas.parts.filter((p) => isGuide(p.id))) {
 console.log(
   'Verified 10 illustrative topics, 21 closed guides, contextual landmarks, search, and source separation.',
 );
+
+// Keep the external histology volume independent of the atlas coordinates.
+const san = readFileSync(new URL('../public/models/san/originalSAN.vtk', import.meta.url));
+assert.equal(createHash('sha256').update(san).digest('hex'),
+  'cc370ea03bf25be63d8b6230ad5d7fa92ac0fd7da4e1ae4576232b4fe61ce429');
+const voxels = readSan(san.toString());
+assert.equal(voxels.length, 4233);
+assert.deepEqual([0, 1, 2].map(axis => {
+  const values = voxels.map(point => point[axis]);
+  return [Math.min(...values), Math.max(...values)];
+}), [[7.75, 17.5], [11, 16], [3.5, 28.5]]);
+assert.throws(() => readSan(san.toString().slice(0, -100)));
+console.log('Verified original human SAN volume, voxel spacing and source checksum.');

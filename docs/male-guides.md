@@ -8,7 +8,21 @@ These are illustrations anchored to the BodyParts3D coordinate system. They indi
 
 ## Source search
 
-The local BodyParts3D release lacked the ten targets. The Z-Anatomy scene included empty collections, surface regions and a nearby lymph node bearing the ligament name. None supplied the requested missing structures. The HuBMAP male heart asset had no separate conduction nodes or pericardial recesses. [SPARC vagus scaffolds](https://docs.sparc.science/docs/subject-specific-vagus-ssv-scaffolds) and a [human sinoatrial node model](https://github.com/mccsssk2/Human-Sinoatrial-Node-Anatomical-Model) remain leads for further review. We did not verify a compatible male registration and redistribution path for these sources.
+The local BodyParts3D release lacked the ten targets. The Z-Anatomy scene included empty collections, surface regions and a nearby lymph node bearing the ligament name. None supplied the requested missing structures. The HuBMAP male heart asset had no separate conduction nodes or pericardial recesses.
+
+### External model review
+
+| Topic | Evidence and decision |
+| --- | --- |
+| SA and AV nodes | Open **Explore the SA node in 3D** in this diagram. [Kharche's original volume](https://github.com/mccsssk2/Human-Sinoatrial-Node-Anatomical-Model/tree/c902033916f3fdec96b9a0653ceed6602577dc5f) provides 4,233 labeled voxels from [human histology](https://doi.org/10.1002/ar.21379). The viewer retains the source proportions and uses the original volume instead of the modified ellipsoid. No AV node or atlas transform is supplied. [Human conduction imaging](https://www.nature.com/articles/s41598-017-07694-8) is a lead for AV tissue. |
+| Recurrent laryngeal nerves | [SPARC f007](https://doi.org/10.26275/dp8r-bb7w) is a CC BY 4.0 male cadaver dataset. In the [manifest](https://sparc-prod-aod-discover-publish50-use1.s3.amazonaws.com/678/manifest.json), the T3R right and T7L left recurrent laryngeal markups each contain one LPS fiducial in a separate segment. Joining these points would invent a path. Seek the [stitched scaffold](https://docs.sparc.science/docs/subject-specific-vagus-ssv-scaffolds) with branch labels and registration landmarks. |
+| Phrenic nerves, thoracic splanchnic nerves, cardiac plexus | The [scaffoldmaker test file](https://github.com/ABI-Software/scaffoldmaker/blob/main/tests/resources/vagus_test_data1.exf) includes cardiopulmonary vagal branches. These cannot represent the whole plexus or the other two nerve groups. No suitable full paths verified. |
+| Thoracic duct and cisterna chyli | [LyNoS](https://github.com/raidionics/LyNoS) addresses lymph nodes. No separately labeled duct and reservoir verified in this review. |
+| Ligamentum arteriosum | No adult ligament segmentation verified. A fetal duct or nearby lymph node would misrepresent the target. |
+| Pericardial sinuses | [Candidate illustration](https://sketchfab.com/3d-models/pericardial-sinuses-e7cc55a7dfc94c07a36e38a125897bc2) lacks verified specimen provenance and reuse terms in this review. |
+| Male mammary glands | No compatible male gland segmentation verified. Breast simulation phantoms alone cannot establish tissue boundaries in this specimen. |
+
+The separate GPLv3 volume is distributed unchanged with its [license and citations](../public/ATTRIBUTION.md). The VTK reader checks dimensions, spacing and labels. The guide validator pins the file hash and checks the occupied bounds. These checks establish fidelity to the source file, not clinical validation.
 
 ## Study and review
 

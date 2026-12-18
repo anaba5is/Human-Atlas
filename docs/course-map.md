@@ -1,5 +1,7 @@
 # Regional gross anatomy course map
 
+For cardiac conduction, open **SA and AV nodes** under 3D diagrams and rotate the independent SA node histology volume. Compare its shape with the enlarged location marker.
+
 For optional thorax practice, open the [male diagrams](male-guides.md). Compare the vagus nerves with each illustrated route and answer the phrenic and recurrent laryngeal questions before revealing the explanations. These checks are ungraded.
 
 Start with the [first reading](https://anaba5is.github.io/anatomy-studio/?course=1&track=all&block=foundations). Each block has short readings followed by two to six model-based labs. Read the block once, then do one lab at a time. Before turning on a label, name the structure, give one relationship and predict what would change if its function were lost.

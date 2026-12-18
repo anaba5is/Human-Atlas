@@ -38,7 +38,7 @@ if (scripts.length !== 1 || scripts[0].imports.length) throw new Error('Expected
 const payload = {};
 for (const dir of ['models', 'ct']) {
   for (const file of readdirSync(resolve(dist, dir), { recursive: true })) {
-    if (!/\.(json|gz)$/.test(file)) continue;
+    if (!/\.(json|gz|vtk)$/.test(file)) continue;
     const path = resolve(dist, dir, file);
     payload[relative(dist, path)] = readFileSync(path).toString('base64');
   }

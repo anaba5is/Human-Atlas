@@ -1,3 +1,4 @@
+import { SanView } from "./SanView";
 import { useMemo, useSyncExternalStore } from 'react';
 import {
   ArrowUpRight,
@@ -338,6 +339,7 @@ export function Details({
             <div className="organ-origin"><strong>Illustrative 3D guide</strong>
               <span>Inferred location only. Sizes and paths are illustrative and may overlap nearby structures. Do not use for measurements.</span>
             </div>
+            {illustrated.some(p => p.id === "GUIDE:sinoatrial-node") && <SanView />}
             {notes.map(n=><p key={n.summary}>{n.summary}</p>)}
             {check && (
               <details className="members" key={guide?.id}>

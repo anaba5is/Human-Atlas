@@ -117,3 +117,10 @@ The left and right surfaces are derived from labels 86 and 87 in female case s11
 These 21 illustrative paths and markers were authored for Anatomy Studio using spatial landmarks from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. The diagram buffers (`male-guide-nerves`, `male-guide-lymph`, `male-guide-cardiac`) and their derived plates are distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Their control points, radii and shape estimates are teaching choices. No Z-Anatomy vertices, patient segmentations or third-party illustrations were copied into the diagrams.
 
 The paths and markers carry the prefix `GUIDE:`. They are excluded from specimen coverage and assessments. Each topic links to the anatomy reading used for its interpretation. See [sources, construction and limitations](https://github.com/anaba5is/anatomy-studio/blob/main/docs/male-guides.md).
+
+### Independent sinoatrial node volume
+
+[Original human SAN](https://github.com/mccsssk2/Human-Sinoatrial-Node-Anatomical-Model/tree/c902033916f3fdec96b9a0653ceed6602577dc5f) from Sanjay Kharche, 2017. [Unmodified VTK source](models/san/originalSAN.vtk) and [GNU GPL v3 license](models/san/LICENSE.txt). This separate data file retains its own license. The viewer displays the original histological reconstruction in source coordinates. No sex or registration to the atlas is assumed.
+
+- Chandler et al. (2011). [Computer three-dimensional anatomical reconstruction of the human sinus node and a novel paranodal area](https://doi.org/10.1002/ar.21379).
+- Kharche et al. (2017). [Computational assessment of the functional role of sinoatrial node exit pathways in the human heart](https://doi.org/10.1371/journal.pone.0183727).

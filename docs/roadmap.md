@@ -1,5 +1,7 @@
 # Anatomy Studio Roadmap
 
+The [external model review](male-guides.md#external-model-review) records all ten gaps. An independent SA node reconstruction is available. Registration to the male heart and AV node sourcing remain open.
+
 [Course map](course-map.md) · [Model quality plan](model-quality-plan.md) · [Anatomy audit](anatomy-audit.md) · [Attribution](../public/ATTRIBUTION.md)
 
 > Current work prioritizes the male reference, starting with thoracic geometry, accurate picking and dissection controls. See the [model quality plan](model-quality-plan.md).
