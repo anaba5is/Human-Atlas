@@ -1,5 +1,7 @@
 # Anatomy Studio Roadmap
 
+The [SPARC comparison](male-guides.md#sparc-source-review) adds seven donor segments and bilateral virtual recurrent and cardiac branches. Full specimen registration remains open.
+
 The [external model review](male-guides.md#external-model-review) records all ten gaps. An independent SA node reconstruction is available. Registration to the male heart and AV node sourcing remain open.
 
 [Course map](course-map.md) · [Model quality plan](model-quality-plan.md) · [Anatomy audit](anatomy-audit.md) · [Attribution](../public/ATTRIBUTION.md)

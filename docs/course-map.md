@@ -1,5 +1,7 @@
 # Regional gross anatomy course map
 
+Open **Explore SPARC** under recurrent laryngeal nerves. Compare a virtual path with a donor segment. Identify where the source stops and explain why a complete loop cannot be inferred from that segment alone.
+
 For cardiac conduction, open **SA and AV nodes** under 3D diagrams and rotate the independent SA node histology volume. Compare its shape with the enlarged location marker.
 
 For optional thorax practice, open the [male diagrams](male-guides.md). Compare the vagus nerves with each illustrated route and answer the phrenic and recurrent laryngeal questions before revealing the explanations. These checks are ungraded.

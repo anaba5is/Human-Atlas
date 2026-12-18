@@ -124,3 +124,9 @@ The paths and markers carry the prefix `GUIDE:`. They are excluded from specimen
 
 - Chandler et al. (2011). [Computer three-dimensional anatomical reconstruction of the human sinus node and a novel paranodal area](https://doi.org/10.1002/ar.21379).
 - Kharche et al. (2017). [Computational assessment of the functional role of sinoatrial node exit pathways in the human heart](https://doi.org/10.1371/journal.pone.0183727).
+
+### SPARC vagus nerve comparisons
+
+Mabelle Lin and colleagues, [Scaffold map – Human vagus nerve, version 7](https://doi.org/10.26275/tjzi-muqm), SPARC dataset 426, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The comparison viewer extracts connected node coordinates, trims adjacent trunk segments and displays rotatable line projections. The displayed line widths are arbitrary. These coordinates remain independent of the atlas specimen.
+
+The virtual paths come from [Human vagus nerve segmentation](https://doi.org/10.26275/k7hi-uttf). Donor segments come from stitched SPARC derivatives of [f001](https://doi.org/10.26275/rvfz-bdo3), [f006](https://doi.org/10.26275/uzk6-5ntj), [f007](https://doi.org/10.26275/dp8r-bb7w), [f010](https://doi.org/10.26275/ohiz-hpe2) and [f018](https://doi.org/10.26275/xulq-rf3s). Original node identifiers and file paths accompany the extracted coordinates.

@@ -107,3 +107,27 @@ assert.deepEqual([0, 1, 2].map(axis => {
 }), [[7.75, 17.5], [11, 16], [3.5, 28.5]]);
 assert.throws(() => readSan(san.toString().slice(0, -100)));
 console.log('Verified original human SAN volume, voxel spacing and source checksum.');
+
+const sparc = JSON.parse(readFileSync(new URL('../app/sparc.json', import.meta.url)));
+for (const side of ['left', 'right']) {
+  const counts = side === 'left' ? {f001:108, f006:654, f018:231, f007:2} : {f010:284, f018:220, f007:2};
+  for (const subject of ['M000', ...Object.keys(counts)]) {
+    const data = sparc[subject][side];
+    assert.ok(data.source.includes('sub-' + subject + '/' + side[0].toUpperCase() + '/'));
+    for (const key of subject === 'M000' ? ['recurrent', 'cardiac'] : ['recurrent']) {
+      const { trunk, branch } = data[key];
+      assert.equal(branch.length, counts[subject] ?? (key === 'cardiac' ? 2 : side === 'left' ? 9 : 8));
+      assert.equal(trunk.length, subject === 'M000' ? 11 : subject === 'f007' ? 33 : 121);
+      assert.deepEqual(branch.filter(i => trunk.includes(i)), [trunk[trunk.length >> 1]]);
+      const ids = [...trunk, ...branch.slice(1)];
+      assert.equal(new Set(ids).size, ids.length);
+      for (const id of ids) {
+        assert.equal(data.points[id].length, 3);
+        assert.ok(data.points[id].every(Number.isFinite));
+      }
+      if (subject === 'M000' && key === 'recurrent')
+        assert.ok(branch.every(i => data.points[i][0] * (side === 'left' ? 1 : -1) > 0));
+    }
+  }
+}
+console.log('Verified bilateral SPARC virtual paths, cardiac branches and seven donor segments.');

@@ -15,14 +15,33 @@ The local BodyParts3D release lacked the ten targets. The Z-Anatomy scene includ
 | Topic | Evidence and decision |
 | --- | --- |
 | SA and AV nodes | Open **Explore the SA node in 3D** in this diagram. [Kharche's original volume](https://github.com/mccsssk2/Human-Sinoatrial-Node-Anatomical-Model/tree/c902033916f3fdec96b9a0653ceed6602577dc5f) provides 4,233 labeled voxels from [human histology](https://doi.org/10.1002/ar.21379). The viewer retains the source proportions and uses the original volume instead of the modified ellipsoid. No AV node or atlas transform is supplied. [Human conduction imaging](https://www.nature.com/articles/s41598-017-07694-8) is a lead for AV tissue. |
-| Recurrent laryngeal nerves | [SPARC f007](https://doi.org/10.26275/dp8r-bb7w) is a CC BY 4.0 male cadaver dataset. In the [manifest](https://sparc-prod-aod-discover-publish50-use1.s3.amazonaws.com/678/manifest.json), the T3R right and T7L left recurrent laryngeal markups each contain one LPS fiducial in a separate segment. Joining these points would invent a path. Seek the [stitched scaffold](https://docs.sparc.science/docs/subject-specific-vagus-ssv-scaffolds) with branch labels and registration landmarks. |
-| Phrenic nerves, thoracic splanchnic nerves, cardiac plexus | The [scaffoldmaker test file](https://github.com/ABI-Software/scaffoldmaker/blob/main/tests/resources/vagus_test_data1.exf) includes cardiopulmonary vagal branches. These cannot represent the whole plexus or the other two nerve groups. No suitable full paths verified. |
+| Recurrent laryngeal nerves | [SPARC 426 v7](https://doi.org/10.26275/tjzi-muqm) supplies seven partial donor traces and two virtual routes in the independent viewer. No full donor course has been registered to the male body. |
+| Cardiac plexus | M000 provides two virtual cardiac branches directed toward the deep plexus. Each has two points. The plexus itself is missing. |
+| Phrenic and thoracic splanchnic nerves | The [Physiome centerlines](https://models.physiomeproject.org/workspace/add/file/0e87cfe22ee373402a1db5d73b82383e8bd34fba/nerve_centerlines.exf) contain a two-node phrenic group and a generic splanchnic group. These labels do not establish bilateral courses for the individual targets. |
 | Thoracic duct and cisterna chyli | [LyNoS](https://github.com/raidionics/LyNoS) addresses lymph nodes. No separately labeled duct and reservoir verified in this review. |
 | Ligamentum arteriosum | No adult ligament segmentation verified. A fetal duct or nearby lymph node would misrepresent the target. |
 | Pericardial sinuses | [Candidate illustration](https://sketchfab.com/3d-models/pericardial-sinuses-e7cc55a7dfc94c07a36e38a125897bc2) lacks verified specimen provenance and reuse terms in this review. |
 | Male mammary glands | No compatible male gland segmentation verified. Breast simulation phantoms alone cannot establish tissue boundaries in this specimen. |
 
 The separate GPLv3 volume is distributed unchanged with its [license and citations](../public/ATTRIBUTION.md). The VTK reader checks dimensions, spacing and labels. The guide validator pins the file hash and checks the occupied bounds. These checks establish fidelity to the source file, not clinical validation.
+
+### SPARC source review
+
+We checked the annotation groups of 42 scaffold files and the stitched file endings for 40 donor sides in the [v7 manifest](https://sparc-prod-aod-discover-publish50-use1.s3.amazonaws.com/426/manifest.json). Reduced scaffolds can hide the density of the original trace. The viewer uses connected segments from the stitched EXF files. Each donor branch shares exactly one node with its adjacent vagus trunk.
+
+| Donor | Left points | Right points |
+| --- | ---: | ---: |
+| f001, male | 108 | — |
+| f010, male | — | 284 |
+| f007, male | 2 | 2 |
+| f018, female | 231 | 220 |
+| f006, female | 654 | — |
+
+A dash means the side is omitted from this viewer. Point counts include the junction and do not measure completeness. The [virtual M000 model](https://doi.org/10.26275/k7hi-uttf) uses literature-based branches. Straight lines between source nodes omit higher-order interpolation. Donor and virtual views are scaled independently. They cannot be used to compare distances or infer anatomical placement.
+
+Rebuild with `python3 scripts/import-sparc.py /tmp/sparc-v7` from the repository root. Allow approximately 1.2 GB for cached source files. The importer checks SHA-256 hashes, follows EXF connectivity and retains source IDs. Run `node scripts/validate-guides.mjs` to check the extracted data.
+
+The [Visible Human Male object catalog](https://zenodo.org/records/15882019) lists pericardium without separate sinus labels and has no male mammary gland label. [Lymph Atlas](https://satviktri.github.io/lymph-atlas/) describes its routes as schematic. Neither resolved the remaining segmentation gaps.
 
 ## Study and review
 
