@@ -81,6 +81,8 @@ Across all 20 segmental bronchial trees (`8,767` sampled vertices), overall lung
 
 ## 4. Known Missing Structures and Caveats
 
+The [supplemental diagrams](male-guides.md) are separate from the specimen review. Please evaluate the direction and landmark choices independently. Diagram markers do not count as evidence of measured anatomy.
+
 ### Missing Thoracic Checklist Structures
 
 Direct inspection of both BodyParts3D 4.0 (`public/models/atlas.json`) and Z-Anatomy `Startup.blend` confirms the following thoracic structures are currently absent as 3D meshes:

@@ -415,6 +415,7 @@ export function provenanceOf(sex: Sex | undefined, id: string): ProvenanceTier {
   if (id.startsWith('FIT:') || id.startsWith('VHF') || id.startsWith('BH:')) return 'registered';
   return 'native';
  }
+ if (id.startsWith('GUIDE:')) return 'approximate';
  if (id === 'FIT:fibrous-pericardium' || id.startsWith('FIT:visceral-pleura')) return 'approximate';
  if (id.startsWith('FIT:') || id.startsWith('ZA:')) return 'registered';
  if (/^FJ\d+M$/.test(id)) return 'mirrored';

@@ -78,6 +78,8 @@ For a different view of the same anatomy, use [Michigan Medicine’s practice pr
 
 ## Thorax comparison
 
+Use [male 3D diagrams](male-guides.md) to compare the left and right recurrent laryngeal nerve routes or trace lymphatic drainage. These illustrations are optional and are excluded from practicals.
+
 Open the female thorax and advance from the breast through the rib cage and lungs to the great vessels. Trace the two brachiocephalic veins toward the superior vena cava. The diaphragm and cartilage are inferred surfaces. Pectoral and intercostal muscles remain absent on this reference.
 
 ## Verification and model limits

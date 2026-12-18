@@ -1,0 +1,60 @@
+import data from './guide-data.json' with { type: 'json' };
+import type { Atlas, Concept, Part, View } from './anatomy';
+import type { Region } from './studio';
+
+export const isGuide = (id: string) => id.startsWith('GUIDE:');
+export const guideIds = data.parts.map((p) => p.id);
+export const guideNotes: Record<string, { summary: string; source: string; url: string }> = data.notes;
+
+// Each scene shows a small set of actual reference landmarks with the
+// schematic. No guide may enter the source manifests, CT or study bundles.
+const topics: [string, string, string, View][] = [
+  ['phrenic', 'Phrenic nerves', '1570 1592 3479 3579 3486 3587 2450 2539 3645 3131 2541', 'front'],
+  ['recurrent-laryngeal', 'Recurrent laryngeal nerves', '3411 3579 2541 2563 2769 2808 2924', 'front'],
+  [
+    'splanchnic',
+    'Thoracic splanchnic nerves',
+    '3169 3171 3173 3174 3175 3154 3155 3156 1932 3421 2038 2046',
+    'front',
+  ],
+  ['cardiac-plexus', 'Cardiac plexus', '3411 2541 2966 3019 2924 2450 2539', 'three-quarter'],
+  ['thoracic-duct', 'Thoracic duct', '1931 1932 3416 2563 3485 3486 3482 3169 3156', 'front'],
+  ['cisterna-chyli', 'Cisterna chyli', '1932 3156 3157 3159 3421', 'front'],
+  ['ligamentum-arteriosum', 'Ligamentum arteriosum', '3411 2924 3479 2966', 'three-quarter'],
+  ['cardiac-conduction-nodes', 'SA and AV nodes', '3645 2439 2424 2436 2655 2425', 'three-quarter'],
+  ['sinuses', 'Pericardial sinuses', '3413 2966 3645 2438 2925 2955 3020 3040 3441', 'back'],
+  ['mammary', 'Mammary gland locations', '1464M 3231 3232 1464 3340 3342 3153 3178 3290', 'front'],
+];
+
+export interface Guide extends Region {
+  target: Concept;
+  view: View;
+}
+
+export const guides: Guide[] = topics.map(([key, title, context, view]) => {
+  const target = data.concepts.find((c) => c.id === 'GUIDE:' + key)!;
+  return {
+    id: 'guide-' + key,
+    title,
+    view,
+    target,
+    description: 'Illustrative 3D guide',
+    elements: [...target.elements, ...context.split(' ').map((k) => 'FJ' + k)],
+  };
+});
+export function guideFor(c: Concept) {
+  return isGuide(c.id)
+    ? guides.find((g) => c.elements.every((id) => g.target.elements.includes(id)))
+    : undefined;
+}
+export function withGuides(atlas: Atlas): Atlas {
+  if (atlas.sex !== 'male' || atlas.parts.some((p) => isGuide(p.id))) return atlas;
+  const parts = data.parts.map((p) => ({ ...p, chunk: p.chunk + atlas.chunks.length }) as Part);
+  return {
+    ...atlas,
+    parts: [...atlas.parts, ...parts],
+    concepts: [...atlas.concepts, ...data.concepts],
+    chunks: [...atlas.chunks, ...data.chunks],
+    triangles: atlas.triangles + parts.reduce((n, p) => n + p.indexCount / 3, 0),
+  };
+}

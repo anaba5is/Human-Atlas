@@ -12,6 +12,8 @@ Bring an independent science graduate to **U.S. preclinical medical school gross
 
 ## Current baseline
 
+The [male diagram library](male-guides.md) offers spatial illustrations for all ten missing topics. Replace them only with verified source geometry after checking provenance, fit and the expected relationships.
+
 - The female reference now includes paired deep back muscles and registered CT bones. Its five thoracic stages include the mammary structures, shoulder girdle, and two registered brachiocephalic veins. The male thorax separately exposes the derived visceral pleura. The female diaphragm is reconstructed from female organ interfaces. A direct segmentation is still needed.
 
 - **Fitted organs.** Both bodies include lungs, stomach and thyroid. In the abdomen the grouped layout separates organs to reveal the stomach and pancreas. [Input sources and registration limits](organ-sources.md) describe which structures come from additional donors.

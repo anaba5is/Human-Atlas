@@ -1,0 +1,890 @@
+{
+  "parts": [
+    {
+      "id": "GUIDE:phrenic-l",
+      "name": "Left phrenic nerve",
+      "system": "nervous",
+      "conceptId": "GUIDE:phrenic-l",
+      "chunk": 0,
+      "positions": 0,
+      "normals": 21360,
+      "indices": 32040,
+      "vertexCount": 1780,
+      "indexCount": 10668,
+      "bounds": [
+        [
+          0.02338438853621483,
+          1.248674988746643,
+          -0.009171380661427975
+        ],
+        [
+          0.07990766316652298,
+          1.4852322340011597,
+          0.052933480590581894
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:recurrent-laryngeal-l",
+      "name": "Left recurrent laryngeal nerve",
+      "system": "nervous",
+      "conceptId": "GUIDE:recurrent-laryngeal-l",
+      "chunk": 0,
+      "positions": 74712,
+      "normals": 87912,
+      "indices": 94512,
+      "vertexCount": 1100,
+      "indexCount": 6588,
+      "bounds": [
+        [
+          0.009186246432363987,
+          1.369172215461731,
+          -0.02283536270260811
+        ],
+        [
+          0.036857619881629944,
+          1.4741865396499634,
+          0.009818052873015404
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:splanchnic-greater-l",
+      "name": "Left greater thoracic splanchnic nerve",
+      "system": "nervous",
+      "conceptId": "GUIDE:splanchnic-greater-l",
+      "chunk": 0,
+      "positions": 120864,
+      "normals": 136704,
+      "indices": 144624,
+      "vertexCount": 1320,
+      "indexCount": 7908,
+      "bounds": [
+        [
+          0.019162919372320175,
+          1.1604773998260498,
+          -0.05079323798418045
+        ],
+        [
+          0.03183507174253464,
+          1.3451544046401978,
+          0.0136290667578578
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:splanchnic-lesser-l",
+      "name": "Left lesser thoracic splanchnic nerve",
+      "system": "nervous",
+      "conceptId": "GUIDE:splanchnic-lesser-l",
+      "chunk": 0,
+      "positions": 176256,
+      "normals": 183576,
+      "indices": 187236,
+      "vertexCount": 610,
+      "indexCount": 3648,
+      "bounds": [
+        [
+          0.022176135331392288,
+          1.1335039138793945,
+          -0.0377485565841198
+        ],
+        [
+          0.03283999487757683,
+          1.2142804861068726,
+          0.00868325587362051
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:splanchnic-least-l",
+      "name": "Left least thoracic splanchnic nerve",
+      "system": "nervous",
+      "conceptId": "GUIDE:splanchnic-least-l",
+      "chunk": 0,
+      "positions": 201828,
+      "normals": 205428,
+      "indices": 207228,
+      "vertexCount": 300,
+      "indexCount": 1788,
+      "bounds": [
+        [
+          0.028160730376839638,
+          1.125382900238037,
+          -0.028569601476192474
+        ],
+        [
+          0.03483456000685692,
+          1.1606013774871826,
+          0.0015237628249451518
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:phrenic-r",
+      "name": "Right phrenic nerve",
+      "system": "nervous",
+      "conceptId": "GUIDE:phrenic-r",
+      "chunk": 0,
+      "positions": 214380,
+      "normals": 233220,
+      "indices": 242640,
+      "vertexCount": 1570,
+      "indexCount": 9408,
+      "bounds": [
+        [
+          -0.04193775728344917,
+          1.2618520259857178,
+          -0.009451870806515217
+        ],
+        [
+          -0.02450941689312458,
+          1.485245943069458,
+          0.0349079854786396
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:recurrent-laryngeal-r",
+      "name": "Right recurrent laryngeal nerve",
+      "system": "nervous",
+      "conceptId": "GUIDE:recurrent-laryngeal-r",
+      "chunk": 0,
+      "positions": 280272,
+      "normals": 288912,
+      "indices": 293232,
+      "vertexCount": 720,
+      "indexCount": 4308,
+      "bounds": [
+        [
+          -0.023859914392232895,
+          1.4067833423614502,
+          -0.012822120450437069
+        ],
+        [
+          -0.010151741094887257,
+          1.4741860628128052,
+          0.016819462180137634
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:splanchnic-greater-r",
+      "name": "Right greater thoracic splanchnic nerve",
+      "system": "nervous",
+      "conceptId": "GUIDE:splanchnic-greater-r",
+      "chunk": 0,
+      "positions": 310464,
+      "normals": 326304,
+      "indices": 334224,
+      "vertexCount": 1320,
+      "indexCount": 7908,
+      "bounds": [
+        [
+          -0.03183507174253464,
+          1.1604773998260498,
+          -0.05079323798418045
+        ],
+        [
+          -0.019162919372320175,
+          1.3451544046401978,
+          0.0136290667578578
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:splanchnic-lesser-r",
+      "name": "Right lesser thoracic splanchnic nerve",
+      "system": "nervous",
+      "conceptId": "GUIDE:splanchnic-lesser-r",
+      "chunk": 0,
+      "positions": 365856,
+      "normals": 373176,
+      "indices": 376836,
+      "vertexCount": 610,
+      "indexCount": 3648,
+      "bounds": [
+        [
+          -0.03283999487757683,
+          1.1335039138793945,
+          -0.0377485565841198
+        ],
+        [
+          -0.022176135331392288,
+          1.2142804861068726,
+          0.00868325587362051
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:splanchnic-least-r",
+      "name": "Right least thoracic splanchnic nerve",
+      "system": "nervous",
+      "conceptId": "GUIDE:splanchnic-least-r",
+      "chunk": 0,
+      "positions": 391428,
+      "normals": 395028,
+      "indices": 396828,
+      "vertexCount": 300,
+      "indexCount": 1788,
+      "bounds": [
+        [
+          -0.03483456000685692,
+          1.125382900238037,
+          -0.028569601476192474
+        ],
+        [
+          -0.028160730376839638,
+          1.1606013774871826,
+          0.0015237628249451518
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:cardiac-plexus-superficial",
+      "name": "Superficial cardiac plexus region",
+      "system": "nervous",
+      "conceptId": "GUIDE:cardiac-plexus-superficial",
+      "chunk": 0,
+      "positions": 403980,
+      "normals": 405924,
+      "indices": 406896,
+      "vertexCount": 162,
+      "indexCount": 960,
+      "bounds": [
+        [
+          0.00800000037997961,
+          1.3580000400543213,
+          0.039000000804662704
+        ],
+        [
+          0.017999999225139618,
+          1.3639999628067017,
+          0.0430000014603138
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:cardiac-plexus-deep",
+      "name": "Deep cardiac plexus region",
+      "system": "nervous",
+      "conceptId": "GUIDE:cardiac-plexus-deep",
+      "chunk": 0,
+      "positions": 410736,
+      "normals": 412680,
+      "indices": 413652,
+      "vertexCount": 162,
+      "indexCount": 960,
+      "bounds": [
+        [
+          -0.0020000000949949026,
+          1.371000051498413,
+          -0.004000000189989805
+        ],
+        [
+          0.00800000037997961,
+          1.375,
+          0
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:thoracic-duct",
+      "name": "Thoracic duct",
+      "conceptId": "GUIDE:thoracic-duct",
+      "system": "lymphatic",
+      "fittedSource": "Illustrative",
+      "chunk": 1,
+      "positions": 0,
+      "normals": 27360,
+      "indices": 41040,
+      "vertexCount": 2280,
+      "indexCount": 13668,
+      "bounds": [
+        [
+          -0.005847121123224497,
+          1.1296902894973755,
+          -0.03580937907099724
+        ],
+        [
+          0.038764405995607376,
+          1.4552080631256104,
+          0.01847745105624199
+        ]
+      ]
+    },
+    {
+      "id": "GUIDE:cisterna-chyli",
+      "name": "Cisterna chyli",
+      "conceptId": "GUIDE:cisterna-chyli",
+      "system": "lymphatic",
+      "fittedSource": "Illustrative",
+      "chunk": 1,
+      "positions": 95712,
+      "normals": 103416,
+      "indices": 107268,
+      "vertexCount": 642,
+      "indexCount": 3840,
+      "bounds": [
+        [
+          -0.008249999955296516,
+          1.1100000143051147,
+          0.01080000028014183
+        ],
+        [
+          -0.0017500000540167093,
+          1.1299999952316284,
+          0.01720000058412552
+        ]
+      ]
+    },
+    {
+      "id": "GUIDE:mammary-left",
+      "name": "Left mammary gland location",
+      "conceptId": "GUIDE:mammary-left",
+      "system": "connective",
+      "fittedSource": "Illustrative",
+      "chunk": 1,
+      "positions": 122628,
+      "normals": 130332,
+      "indices": 134184,
+      "vertexCount": 642,
+      "indexCount": 3840,
+      "bounds": [
+        [
+          0.07900000363588333,
+          1.2769999504089355,
+          0.11362040787935257
+        ],
+        [
+          0.09099999815225601,
+          1.2890000343322754,
+          0.11790883541107178
+        ]
+      ]
+    },
+    {
+      "id": "GUIDE:mammary-right",
+      "name": "Right mammary gland location",
+      "conceptId": "GUIDE:mammary-right",
+      "system": "connective",
+      "fittedSource": "Illustrative",
+      "chunk": 1,
+      "positions": 149544,
+      "normals": 157248,
+      "indices": 161100,
+      "vertexCount": 642,
+      "indexCount": 3840,
+      "bounds": [
+        [
+          -0.09099999815225601,
+          1.2769999504089355,
+          0.11363868415355682
+        ],
+        [
+          -0.07900000363588333,
+          1.2890000343322754,
+          0.11800582706928253
+        ]
+      ]
+    },
+    {
+      "id": "GUIDE:ligamentum-arteriosum",
+      "name": "Ligamentum arteriosum",
+      "system": "connective",
+      "conceptId": "GUIDE:ligamentum-arteriosum",
+      "chunk": 2,
+      "positions": 0,
+      "normals": 504,
+      "indices": 756,
+      "vertexCount": 42,
+      "indexCount": 240,
+      "bounds": [
+        [
+          0.022238275036215782,
+          1.3624742031097412,
+          -0.019342487677931786
+        ],
+        [
+          0.030417025089263916,
+          1.3699582815170288,
+          -0.015146513469517231
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:transverse-pericardial-sinus",
+      "name": "Transverse pericardial sinus",
+      "system": "connective",
+      "conceptId": "GUIDE:transverse-pericardial-sinus",
+      "chunk": 2,
+      "positions": 1716,
+      "normals": 3660,
+      "indices": 4632,
+      "vertexCount": 162,
+      "indexCount": 960,
+      "bounds": [
+        [
+          0.008282327093183994,
+          1.3462811708450317,
+          0.008240999653935432
+        ],
+        [
+          0.028282327577471733,
+          1.3496812582015991,
+          0.011641000397503376
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:oblique-pericardial-sinus",
+      "name": "Oblique pericardial sinus",
+      "system": "connective",
+      "conceptId": "GUIDE:oblique-pericardial-sinus",
+      "chunk": 2,
+      "positions": 8472,
+      "normals": 10416,
+      "indices": 11388,
+      "vertexCount": 162,
+      "indexCount": 960,
+      "bounds": [
+        [
+          0.0032829390838742256,
+          1.3044772148132324,
+          -0.03447220101952553
+        ],
+        [
+          0.023282939568161964,
+          1.330477237701416,
+          -0.03107219934463501
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:sinoatrial-node",
+      "name": "Sinoatrial node",
+      "system": "cardiac",
+      "conceptId": "GUIDE:sinoatrial-node",
+      "chunk": 2,
+      "positions": 15228,
+      "normals": 17172,
+      "indices": 18144,
+      "vertexCount": 162,
+      "indexCount": 960,
+      "bounds": [
+        [
+          -0.02566870115697384,
+          1.3510112762451172,
+          0.023161999881267548
+        ],
+        [
+          -0.02006869949400425,
+          1.3606112003326416,
+          0.02836199849843979
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    },
+    {
+      "id": "GUIDE:atrioventricular-node",
+      "name": "Atrioventricular node",
+      "system": "cardiac",
+      "conceptId": "GUIDE:atrioventricular-node",
+      "chunk": 2,
+      "positions": 21984,
+      "normals": 23928,
+      "indices": 24900,
+      "vertexCount": 162,
+      "indexCount": 960,
+      "bounds": [
+        [
+          -0.0023535368964076042,
+          1.2898812294006348,
+          0.004658000078052282
+        ],
+        [
+          0.003246462903916836,
+          1.2954812049865723,
+          0.01025800034403801
+        ]
+      ],
+      "fittedSource": "Illustrative"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "GUIDE:phrenic-l",
+      "name": "Left phrenic nerve",
+      "elements": [
+        "GUIDE:phrenic-l"
+      ]
+    },
+    {
+      "id": "GUIDE:recurrent-laryngeal-l",
+      "name": "Left recurrent laryngeal nerve",
+      "elements": [
+        "GUIDE:recurrent-laryngeal-l"
+      ]
+    },
+    {
+      "id": "GUIDE:splanchnic-greater-l",
+      "name": "Left greater thoracic splanchnic nerve",
+      "elements": [
+        "GUIDE:splanchnic-greater-l"
+      ]
+    },
+    {
+      "id": "GUIDE:splanchnic-lesser-l",
+      "name": "Left lesser thoracic splanchnic nerve",
+      "elements": [
+        "GUIDE:splanchnic-lesser-l"
+      ]
+    },
+    {
+      "id": "GUIDE:splanchnic-least-l",
+      "name": "Left least thoracic splanchnic nerve",
+      "elements": [
+        "GUIDE:splanchnic-least-l"
+      ]
+    },
+    {
+      "id": "GUIDE:phrenic-r",
+      "name": "Right phrenic nerve",
+      "elements": [
+        "GUIDE:phrenic-r"
+      ]
+    },
+    {
+      "id": "GUIDE:recurrent-laryngeal-r",
+      "name": "Right recurrent laryngeal nerve",
+      "elements": [
+        "GUIDE:recurrent-laryngeal-r"
+      ]
+    },
+    {
+      "id": "GUIDE:splanchnic-greater-r",
+      "name": "Right greater thoracic splanchnic nerve",
+      "elements": [
+        "GUIDE:splanchnic-greater-r"
+      ]
+    },
+    {
+      "id": "GUIDE:splanchnic-lesser-r",
+      "name": "Right lesser thoracic splanchnic nerve",
+      "elements": [
+        "GUIDE:splanchnic-lesser-r"
+      ]
+    },
+    {
+      "id": "GUIDE:splanchnic-least-r",
+      "name": "Right least thoracic splanchnic nerve",
+      "elements": [
+        "GUIDE:splanchnic-least-r"
+      ]
+    },
+    {
+      "id": "GUIDE:cardiac-plexus-superficial",
+      "name": "Superficial cardiac plexus region",
+      "elements": [
+        "GUIDE:cardiac-plexus-superficial"
+      ]
+    },
+    {
+      "id": "GUIDE:cardiac-plexus-deep",
+      "name": "Deep cardiac plexus region",
+      "elements": [
+        "GUIDE:cardiac-plexus-deep"
+      ]
+    },
+    {
+      "id": "GUIDE:phrenic",
+      "name": "Phrenic nerves",
+      "elements": [
+        "GUIDE:phrenic-l",
+        "GUIDE:phrenic-r"
+      ]
+    },
+    {
+      "id": "GUIDE:recurrent-laryngeal",
+      "name": "Recurrent laryngeal nerves",
+      "elements": [
+        "GUIDE:recurrent-laryngeal-l",
+        "GUIDE:recurrent-laryngeal-r"
+      ]
+    },
+    {
+      "id": "GUIDE:splanchnic",
+      "name": "Thoracic splanchnic nerves",
+      "elements": [
+        "GUIDE:splanchnic-greater-l",
+        "GUIDE:splanchnic-lesser-l",
+        "GUIDE:splanchnic-least-l",
+        "GUIDE:splanchnic-greater-r",
+        "GUIDE:splanchnic-lesser-r",
+        "GUIDE:splanchnic-least-r"
+      ]
+    },
+    {
+      "id": "GUIDE:cardiac-plexus",
+      "name": "Cardiac plexus",
+      "elements": [
+        "GUIDE:cardiac-plexus-superficial",
+        "GUIDE:cardiac-plexus-deep"
+      ]
+    },
+    {
+      "id": "GUIDE:thoracic-duct",
+      "name": "Thoracic duct",
+      "elements": [
+        "GUIDE:thoracic-duct"
+      ]
+    },
+    {
+      "id": "GUIDE:cisterna-chyli",
+      "name": "Cisterna chyli",
+      "elements": [
+        "GUIDE:cisterna-chyli"
+      ]
+    },
+    {
+      "id": "GUIDE:mammary-left",
+      "name": "Left mammary gland location",
+      "elements": [
+        "GUIDE:mammary-left"
+      ]
+    },
+    {
+      "id": "GUIDE:mammary-right",
+      "name": "Right mammary gland location",
+      "elements": [
+        "GUIDE:mammary-right"
+      ]
+    },
+    {
+      "id": "GUIDE:mammary",
+      "name": "Mammary gland locations",
+      "elements": [
+        "GUIDE:mammary-left",
+        "GUIDE:mammary-right"
+      ]
+    },
+    {
+      "id": "GUIDE:ligamentum-arteriosum",
+      "name": "Ligamentum arteriosum",
+      "elements": [
+        "GUIDE:ligamentum-arteriosum"
+      ]
+    },
+    {
+      "id": "GUIDE:transverse-pericardial-sinus",
+      "name": "Transverse pericardial sinus",
+      "elements": [
+        "GUIDE:transverse-pericardial-sinus"
+      ]
+    },
+    {
+      "id": "GUIDE:oblique-pericardial-sinus",
+      "name": "Oblique pericardial sinus",
+      "elements": [
+        "GUIDE:oblique-pericardial-sinus"
+      ]
+    },
+    {
+      "id": "GUIDE:sinoatrial-node",
+      "name": "Sinoatrial node",
+      "elements": [
+        "GUIDE:sinoatrial-node"
+      ]
+    },
+    {
+      "id": "GUIDE:atrioventricular-node",
+      "name": "Atrioventricular node",
+      "elements": [
+        "GUIDE:atrioventricular-node"
+      ]
+    },
+    {
+      "id": "GUIDE:cardiac-conduction-nodes",
+      "name": "Cardiac conduction nodes",
+      "elements": [
+        "GUIDE:sinoatrial-node",
+        "GUIDE:atrioventricular-node"
+      ]
+    },
+    {
+      "id": "GUIDE:sinuses",
+      "name": "Pericardial sinuses",
+      "elements": [
+        "GUIDE:transverse-pericardial-sinus",
+        "GUIDE:oblique-pericardial-sinus"
+      ]
+    }
+  ],
+  "chunks": [
+    {
+      "url": "/models/male-guide-nerves.bin",
+      "bytes": 417492,
+      "gzip": "/models/male-guide-nerves.bin.gz",
+      "gzipBytes": 224954
+    },
+    {
+      "url": "/models/male-guide-lymph.bin",
+      "bytes": 176460,
+      "gzip": "/models/male-guide-lymph.bin.gz",
+      "gzipBytes": 77915
+    },
+    {
+      "url": "/models/male-guide-cardiac.bin",
+      "bytes": 28740,
+      "gzip": "/models/male-guide-cardiac.bin.gz",
+      "gzipBytes": 8082
+    }
+  ],
+  "notes": {
+    "GUIDE:phrenic-l": {
+      "summary": "Follow this illustrative route from the anterior scalene past the front of the lung root to the diaphragm. Cervical rootlets and terminal branches are omitted.",
+      "source": "StatPearls · Anatomy, Thorax, Phrenic Nerves",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK513325/"
+    },
+    "GUIDE:recurrent-laryngeal-l": {
+      "summary": "Trace the turn under the aortic arch and ascent beside the trachea toward the larynx. This diagram omits the exact vagal branch point and intralaryngeal branches.",
+      "source": "StatPearls · Anatomy, Head and Neck, Larynx",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK538202/"
+    },
+    "GUIDE:splanchnic-greater-l": {
+      "summary": "Illustrative descent from the thoracic sympathetic trunk (T5–T9) toward the upper abdomen. Root contributions vary. Individual rootlets and abdominal ganglia are omitted.",
+      "source": "StatPearls · Anatomy, Abdomen and Pelvis, Splanchnic Nerves",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK560504/"
+    },
+    "GUIDE:splanchnic-lesser-l": {
+      "summary": "Illustrative descent from the thoracic sympathetic trunk (T10–T11) toward the upper abdomen. Root contributions vary. Individual rootlets and abdominal ganglia are omitted.",
+      "source": "StatPearls · Anatomy, Abdomen and Pelvis, Splanchnic Nerves",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK560504/"
+    },
+    "GUIDE:splanchnic-least-l": {
+      "summary": "Illustrative descent from the thoracic sympathetic trunk (T12) toward the upper abdomen. Root contributions vary. Individual rootlets and abdominal ganglia are omitted.",
+      "source": "StatPearls · Anatomy, Abdomen and Pelvis, Splanchnic Nerves",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK560504/"
+    },
+    "GUIDE:phrenic-r": {
+      "summary": "Follow this illustrative route from the anterior scalene past the front of the lung root to the diaphragm. Cervical rootlets and terminal branches are omitted.",
+      "source": "StatPearls · Anatomy, Thorax, Phrenic Nerves",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK513325/"
+    },
+    "GUIDE:recurrent-laryngeal-r": {
+      "summary": "Trace the turn under the right subclavian artery and ascent beside the trachea toward the larynx. This diagram omits the exact vagal branch point and intralaryngeal branches.",
+      "source": "StatPearls · Anatomy, Head and Neck, Larynx",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK538202/"
+    },
+    "GUIDE:splanchnic-greater-r": {
+      "summary": "Illustrative descent from the thoracic sympathetic trunk (T5–T9) toward the upper abdomen. Root contributions vary. Individual rootlets and abdominal ganglia are omitted.",
+      "source": "StatPearls · Anatomy, Abdomen and Pelvis, Splanchnic Nerves",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK560504/"
+    },
+    "GUIDE:splanchnic-lesser-r": {
+      "summary": "Illustrative descent from the thoracic sympathetic trunk (T10–T11) toward the upper abdomen. Root contributions vary. Individual rootlets and abdominal ganglia are omitted.",
+      "source": "StatPearls · Anatomy, Abdomen and Pelvis, Splanchnic Nerves",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK560504/"
+    },
+    "GUIDE:splanchnic-least-r": {
+      "summary": "Illustrative descent from the thoracic sympathetic trunk (T12) toward the upper abdomen. Root contributions vary. Individual rootlets and abdominal ganglia are omitted.",
+      "source": "StatPearls · Anatomy, Abdomen and Pelvis, Splanchnic Nerves",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK560504/"
+    },
+    "GUIDE:cardiac-plexus-superficial": {
+      "summary": "Approximate autonomic network region below the aortic arch near the pulmonary trunk. Marker only. Its boundary, size and nerve branching are not modeled.",
+      "source": "Elsevier Complete Anatomy · Cardiac Plexus",
+      "url": "https://www.elsevier.com/resources/anatomy/nervous-system/peripheral-nervous-system/cardiac-plexus/21638"
+    },
+    "GUIDE:cardiac-plexus-deep": {
+      "summary": "Approximate autonomic network region behind the arch and in front of the tracheal bifurcation. Marker only. Its boundary, size and nerve branching are not modeled.",
+      "source": "Elsevier Complete Anatomy · Cardiac Plexus",
+      "url": "https://www.elsevier.com/resources/anatomy/nervous-system/peripheral-nervous-system/cardiac-plexus/21638"
+    },
+    "GUIDE:phrenic": {
+      "summary": "Illustrative pathways only. Select a side to trace its landmarks.",
+      "source": "StatPearls · Anatomy, Thorax, Phrenic Nerves",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK513325/"
+    },
+    "GUIDE:recurrent-laryngeal": {
+      "summary": "Illustrative pathways only. Select a side to trace its landmarks.",
+      "source": "StatPearls · Anatomy, Head and Neck, Larynx",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK538202/"
+    },
+    "GUIDE:splanchnic": {
+      "summary": "Illustrative pathways only. Select a side to trace its landmarks.",
+      "source": "StatPearls · Anatomy, Abdomen and Pelvis, Splanchnic Nerves",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK560504/"
+    },
+    "GUIDE:cardiac-plexus": {
+      "summary": "Illustrative regions only. Inspect each marker separately.",
+      "source": "Elsevier Complete Anatomy · Cardiac Plexus",
+      "url": "https://www.elsevier.com/resources/anatomy/nervous-system/peripheral-nervous-system/cardiac-plexus/21638"
+    },
+    "GUIDE:thoracic-duct": {
+      "summary": "Trace this illustrative route from the cisterna chyli through the aortic hiatus, behind the esophagus, across the midline near T5 and into the left venous angle. The exact route and terminal branches vary.",
+      "source": "Lymphatic Anatomy and Physiology",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7394563/"
+    },
+    "GUIDE:cisterna-chyli": {
+      "summary": "An illustrative lymphatic reservoir just right of the abdominal aorta near L1. Its shape varies and some people have a network of channels instead of a distinct sac.",
+      "source": "Lymphatic Anatomy and Physiology",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7394563/"
+    },
+    "GUIDE:mammary-left": {
+      "summary": "Schematic subareolar location in the fourth intercostal space over pectoralis major. This marker shows neither measured gland volume nor ducts. Nipple position varies.",
+      "source": "Configuration and localization of the nipple-areola complex in men",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/11743381/"
+    },
+    "GUIDE:mammary-right": {
+      "summary": "Schematic subareolar location in the fourth intercostal space over pectoralis major. This marker shows neither measured gland volume nor ducts. Nipple position varies.",
+      "source": "Configuration and localization of the nipple-areola complex in men",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/11743381/"
+    },
+    "GUIDE:mammary": {
+      "summary": "Schematic subareolar location in the fourth intercostal space over pectoralis major. This marker shows neither measured gland volume nor ducts. Nipple position varies.",
+      "source": "Configuration and localization of the nipple-areola complex in men",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/11743381/"
+    },
+    "GUIDE:ligamentum-arteriosum": {
+      "summary": "Illustrative cord between the underside of the aortic arch and the proximal left pulmonary artery. It represents the remnant of the fetal ductus arteriosus. The attachments are estimated.",
+      "source": "Kenhub, Ductus arteriosus and ligamentum arteriosum",
+      "url": "https://www.kenhub.com/en/library/anatomy/ductus-arteriosus"
+    },
+    "GUIDE:transverse-pericardial-sinus": {
+      "summary": "The marker indicates part of the passage behind the ascending aorta and pulmonary trunk, above the left atrium. The passage is open at both ends. Its boundaries are not segmented.",
+      "source": "StatPearls, Anatomy, Thorax, Pericardium",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK482256/"
+    },
+    "GUIDE:oblique-pericardial-sinus": {
+      "summary": "This marker sits behind the left atrium between the pulmonary veins. The oblique sinus is a blind recess that opens inferiorly. The marker shows its location, not its extent.",
+      "source": "StatPearls, Anatomy, Thorax, Pericardium",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK482256/"
+    },
+    "GUIDE:sinoatrial-node": {
+      "summary": "The sinoatrial node usually starts the heartbeat. This enlarged marker indicates the junction of the superior vena cava and right atrium. It does not trace the actual nodal tissue.",
+      "source": "National Library of Medicine, Sinoatrial Node",
+      "url": "https://www.ncbi.nlm.nih.gov/mesh?term=Sinoatrial+Node"
+    },
+    "GUIDE:atrioventricular-node": {
+      "summary": "The AV node slows conduction before ventricular activation. This enlarged marker estimates its position in the triangle of Koch using the septal tricuspid leaflet and coronary sinus. The tendon of Todaro is not separately modeled.",
+      "source": "StatPearls, Atrioventricular Node",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK557664/"
+    }
+  }
+}

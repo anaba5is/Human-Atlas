@@ -1,3 +1,4 @@
+import { guides, isGuide } from './guides';
 import { familiar } from './common-names';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -201,7 +202,7 @@ export function Layers({
 }: LayerProps) {
   const counts = useMemo(() => {
     const c = new Map<SystemId, number>();
-    for (const p of atlas.parts) c.set(p.system, (c.get(p.system) ?? 0) + 1);
+    for (const p of atlas.parts) if (!isGuide(p.id)) c.set(p.system, (c.get(p.system) ?? 0) + 1);
     return c;
   }, [atlas]);
   const list = useRef<HTMLDivElement>(null);
@@ -237,6 +238,16 @@ export function Layers({
             CT skeleton
           </button>
         </div>
+      )}
+      {sex === 'male' && selectedPreset !== 'native' && (
+        <label className="guide-choice">
+          <span>3D diagrams</span>
+          <select aria-label="Illustrative anatomy guides" value={activeRegion?.startsWith('guide-') ? activeRegion : ''}
+            onChange={e => setRegion(guides.find(g=>g.id===e.target.value))}>
+            <option value="">Choose a topic</option>
+            {guides.map(g=><option key={g.id} value={g.id}>{g.title}</option>)}
+          </select>
+        </label>
       )}
       {bones ? (
         <>
@@ -300,7 +311,7 @@ export function Layers({
                   )}
                   {selectedPreset === 'region' && (
                     <option disabled value="region">
-                      {regions.find((r) => r.id === activeRegion)?.title}
+                      {regions.find((r) => r.id === activeRegion)?.title ?? '3D diagram'}
                     </option>
                   )}
                 </select>
@@ -508,7 +519,7 @@ export function SearchDialog({
             <span>
               {displayName(c.name)}
               <small>
-                {c.id.startsWith('GROUP:')
+                {isGuide(c.id) ? 'Illustrative 3D guide' : c.id.startsWith('GROUP:')
                   ? 'Muscle group'
                   : [familiar(c.name).label, c.id.startsWith('MUSCLE:') ? 'Both heads' : c.id]
                       .filter(Boolean)

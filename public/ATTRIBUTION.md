@@ -111,3 +111,9 @@ The supplemental meshes are packed in separate binary chunks with recalculated n
 ## Female deep back muscle groups
 
 The left and right surfaces are derived from labels 86 and 87 in female case s1159 of [TotalSegmentator CT Lite](https://huggingface.co/datasets/YongchengYAO/TotalSegmentator-CT-Lite), combined by YongchengYAO from [TotalSegmentator](https://zenodo.org/records/10047292) by Jakob Wasserthal and collaborators, University Hospital Basel, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The adaptation smooths and simplifies the masks, aligns them along spinal landmarks and adjusts for neighboring bones and skin. Each side is a composite label. Individual muscle boundaries and exact attachments are unavailable. The source CT images are not distributed.
+
+## Male teaching diagrams
+
+These 21 illustrative paths and markers were authored for Anatomy Studio using spatial landmarks from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. The diagram buffers (`male-guide-nerves`, `male-guide-lymph`, `male-guide-cardiac`) and their derived plates are distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Their control points, radii and shape estimates are teaching choices. No Z-Anatomy vertices, patient segmentations or third-party illustrations were copied into the diagrams.
+
+The paths and markers carry the prefix `GUIDE:`. They are excluded from specimen coverage and assessments. Each topic links to the anatomy reading used for its interpretation. See [sources, construction and limitations](https://github.com/anaba5is/anatomy-studio/blob/main/docs/male-guides.md).

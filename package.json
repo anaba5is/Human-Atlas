@@ -9,7 +9,7 @@
     "dev": "vite --host 127.0.0.1 --port 3016",
     "build": "vite build && node scripts/pack-lessons.mjs",
     "check": "tsc --noEmit",
-    "validate": "node scripts/validate-atlas.mjs && node scripts/validate-atlas.mjs atlas-female.json && node scripts/validate-interactions.mjs && node scripts/validate-discovery.mjs && node scripts/validate-navigation.mjs && node scripts/validate-practicals.mjs && node scripts/validate-female-fit.mjs && node scripts/validate-sessions.mjs && node scripts/validate-bonehub.mjs && node scripts/validate-bone-notes.mjs && node scripts/validate-course.mjs && node scripts/audit-anatomy.mjs --check",
+    "validate": "node scripts/validate-atlas.mjs && node scripts/validate-atlas.mjs atlas-female.json && node scripts/validate-interactions.mjs && node scripts/validate-discovery.mjs && node scripts/validate-navigation.mjs && node scripts/validate-practicals.mjs && node scripts/validate-female-fit.mjs && node scripts/validate-sessions.mjs && node scripts/validate-bonehub.mjs && node scripts/validate-bone-notes.mjs && node scripts/validate-course.mjs && node scripts/validate-guides.mjs && node scripts/audit-anatomy.mjs --check",
     "test": "npm run check && npm run lint && npm run validate",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "plates": "node scripts/render-plates.mjs",

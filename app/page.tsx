@@ -93,6 +93,7 @@ import {
   upperLimbLayerElements,
 } from './limb-layers';
 import { thoraxLayers, thoraxLayerElements } from './thorax-layers';
+import { guides, guideFor, guideIds, withGuides } from './guides';
 import { BrandMark } from './BrandMark';
 
 const Details = lazy(() => import('./Details'));
@@ -167,7 +168,9 @@ export default function Home() {
   const deferExplorer =
     compareMode || bootingPractical || (!run && overlay === 'library' && urlParams.has('course'));
   const [asset, setAsset] = useState<Atlas | null>(null);
-  const atlas = asset?.sex === body && asset === cache.get(assetKey) ? asset : null;
+  const baseAtlas = asset?.sex === body && asset === cache.get(assetKey) ? asset : null;
+  const atlas = useMemo(() => baseAtlas && !run && !compareMode && body === 'male'
+    ? withGuides(baseAtlas) : baseAtlas, [baseAtlas, !!run, compareMode, body]);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
@@ -238,7 +241,8 @@ export default function Home() {
     () => (atlas ? (bones ? boneRegions(atlas) : getRegions(atlas)) : []),
     [atlas, bones],
   );
-  const region = regions.find((r) => r.id === regionId);
+  const guide = sex === 'male' && !run ? guides.find(g=>g.id===regionId) : undefined;
+  const region = guide ?? regions.find((r) => r.id === regionId);
   const lungSurfaces = useMemo(
     () =>
       new Set(atlas?.concepts.find((c) => c.id === (sex === 'male' ? 'FIT:lungs' : 'HRA:lungs'))?.elements),
@@ -247,6 +251,10 @@ export default function Home() {
   const suppressed = useMemo(() => {
     if (run) return [];
     if (presetId === 'native' && atlas && !bones) return [...hidden,...nativeExclusions(atlas)];
+    if (sex==='male' && !scene.only) {
+      const excluded = guide ? guideIds.filter(id=>!guide.target.elements.includes(id)) : guideIds;
+      return [...hidden,...excluded];
+    }
     if (scene.regionLayout === 'lungs' && scene.only && scene.lungLayer !== 'Both') {
       const excluded = scene.only.filter((id) =>
         scene.lungLayer === 'Branches'
@@ -265,7 +273,7 @@ export default function Home() {
     return hidden;
   }, [
     hidden,
-    presetId, atlas, bones,
+    presetId, atlas, bones, guide,
     scene.visible,
     scene.selected,
     scene.only,
@@ -485,7 +493,8 @@ export default function Home() {
   };
   useLayoutEffect(() => {
     if (!atlas || run || !pendingRegion.current) return;
-    const match = regions.find((r) => r.id === pendingRegion.current);
+    const match = regions.find((r) => r.id === pendingRegion.current)
+      ?? (sex==='male' ? guides.find(g=>g.id===pendingRegion.current) : undefined);
     pendingRegion.current = undefined;
     if (match) {
       setRegionTab(true);
@@ -581,6 +590,12 @@ export default function Home() {
   }
   const showSearchResult = (c: Concept) => {
     if (run) return;
+    const illustration=guideFor(c);
+    if(illustration && sex==='male'){
+      setOverlay(null);
+      goRegion(illustration,c);
+      return;
+    }
     const nativeOnly = presetId === 'native';
     setOverlay(null);
     setChosen(c);
@@ -734,20 +749,23 @@ export default function Home() {
       id === 'none' ? 'custom' : id,
     );
   };
-  const goRegion = (r?: Region) => {
+  const goRegion = (r?: Region, result?: Concept) => {
     if (room) setClosed(true);
     if (!r) {
       reset();
       return;
     }
-    setChosen(null);
+    const topic=guides.find(g=>g.id===r.id);
+    const target=topic && (result ?? topic.target);
+    setChosen(target ?? null);
     setHidden([]);
     setRegionId(r.id);
     setRegionDepth(null);
     setPresetId('region');
     setScene((s) => ({
       ...initial(sex),
-      view: r.id === 'back' ? 'back' : 'front',
+      view: topic?.view ?? (r.id === 'back' ? 'back' : 'front'),
+      selected: target?.elements ?? [],
       angle: bones
         ? (
             { 'left-hand': 41, 'right-hand': -45, 'left-foot': 82, 'right-foot': -85 } as Record<
@@ -756,7 +774,7 @@ export default function Home() {
             >
           )[r.id]
         : undefined,
-      ...(s.dissection
+      ...(s.dissection && !topic
         ? {
             dissection: true,
             moveParts: true,
@@ -768,12 +786,12 @@ export default function Home() {
       regionLayout: r.id === 'lungs' || r.id === 'stomach' || r.id === 'abdomen' || r.id === 'back' ? r.id : undefined,
       lungLayer: r.id === 'lungs' && sex === 'male' ? 'Surfaces' : 'Both',
       only: r.elements,
-      focus: r.focus,
+      focus: target?.elements ?? r.focus,
       reset: s.reset + 1,
     }));
   };
   const setRegionLayer = (target: PeelRegion, depth?: number) => {
-    if (!atlas || bones || regionId !== target) return;
+    if (!baseAtlas || bones || regionId !== target) return;
     const layers =
       target === 'thorax'
         ? thoraxLayers(sex)
@@ -802,12 +820,12 @@ export default function Home() {
     const opts = { nativeOnly: presetId === 'native' };
     const nextElements =
       target === 'thorax'
-        ? thoraxLayerElements(atlas, clamped)
+        ? thoraxLayerElements(baseAtlas, clamped)
         : target === 'abdomen'
-          ? abdomenLayerElements(atlas, clamped, opts)
+          ? abdomenLayerElements(baseAtlas, clamped, opts)
           : target === 'upper-limb'
-            ? upperLimbLayerElements(atlas, clamped, opts)
-            : lowerLimbLayerElements(atlas, clamped, opts);
+            ? upperLimbLayerElements(baseAtlas, clamped, opts)
+            : lowerLimbLayerElements(baseAtlas, clamped, opts);
     setRegionDepth({ region: target, depth: clamped });
     setScene((s) => ({
       ...s,
@@ -1272,7 +1290,12 @@ export default function Home() {
           <span>{inventory ? 'Parts' : 'Layers'}</span>
         </button>
       )}
-      {!run && !grid && region && !detail && (
+      {guide && !grid && (
+        <button className="region-label float guide-label" title="Close illustrative guide" onClick={reset}>
+          Diagram · {guide.title} <X />
+        </button>
+      )}
+      {!guide && !run && !grid && region && !detail && (
         <button className="region-label float" onClick={() => goRegion()} title={'Reset view and layers'}>
           {region.title}
           <X />
@@ -1363,7 +1386,15 @@ export default function Home() {
           <Details
             atlas={atlas}
             concept={chosen}
-            scene={scene}
+            changeContext={guide ? () => {
+              setHidden([]);
+              setScene(s=>({
+                ...initial('male'), view:guide.view, selected:chosen.elements,
+                only:s.only ? undefined : guide.elements,
+                focus:chosen.elements, reset:s.reset+1,
+              }));
+            } : undefined}
+            scene={sceneState}
             onClose={clear}
             onSelect={selectExactPart}
             pinned={pinned}
@@ -1669,6 +1700,7 @@ export default function Home() {
             <Close label={'Close'} onClick={closeOverlay} />
           </div>
           <h2>{'Viewer guide'}</h2>
+          <p>On the male model, choose 3D diagrams to study routes and locations missing from the specimen. Purple guides turn teal when selected. Sizes, boundaries and contacts are illustrative.</p>
           <div className="appearance-row">
             <button className="outline" onClick={() => setDark(!dark)}>
               {dark ? <Sun /> : <Moon />}

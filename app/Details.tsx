@@ -14,6 +14,7 @@ import {
 import { familiar, groupDescription } from './common-names';
 import { held } from './dissection';
 import { boneNote } from './bone-notes';
+import { guideNotes, isGuide } from './guides';
 import { medicalCard } from './medical-notes';
 import {
   type Atlas,
@@ -53,6 +54,7 @@ export function Details({
   concept,
   scene,
   onClose,
+  changeContext,
   onSelect,
   focus,
   anchor,
@@ -66,6 +68,7 @@ export function Details({
   concept: Concept;
   scene: SceneState;
   onClose: () => void;
+  changeContext?: () => void;
   onSelect: (id: string) => void;
   focus: () => void;
   anchor: () => void;
@@ -86,7 +89,7 @@ export function Details({
     const onlySet = scene.only?.length ? new Set(scene.only) : undefined;
     const set = new Set<string>();
     for (const p of atlas.parts) {
-      if (!enabled.has(p.system)) continue;
+      if (isGuide(p.id) || !enabled.has(p.system)) continue;
       if (hiddenSet.has(p.id)) continue;
       if (onlySet && !onlySet.has(p.id)) continue;
       set.add(p.id);
@@ -94,7 +97,7 @@ export function Details({
     return set;
   }, [atlas, scene.visible, scene.hidden, scene.only]);
   const neighbors = useMemo(
-    () => findNeighbors(atlas, concept, visiblePartIds, 6),
+    () => concept.elements.some(isGuide) ? [] : findNeighbors(atlas, concept, visiblePartIds, 6),
     [atlas, concept, visiblePartIds],
   );
   const hd = useSyncExternalStore(subscribeHdStatus, getHdStatus, getHdStatus);
@@ -213,6 +216,7 @@ export function Details({
   const id = first.system;
   const sources = new Set(
     parts.map((p) => {
+      if (isGuide(p.id)) return 'Illustration · BodyParts3D landmarks';
       if (isBoneHub) return boneSource.dataset;
       if (p.id.startsWith('BH:COSTAL_')) return 'Female rib and sternum landmarks · BoneHub + HRA';
       if (p.id === 'FIT:diaphragm') return 'Female organ boundaries · HRA + CT Lite';
@@ -228,7 +232,10 @@ export function Details({
     }),
   );
   const actual = [...sources].join(' + ');
-  const donor = !isBoneHub && parts.some((p) => p.fittedSource || p.id.startsWith('BH:'));
+  const illustrated = parts.filter(p=>isGuide(p.id));
+  const notes = [...new Map(illustrated.map(p=>[guideNotes[p.id].summary,guideNotes[p.id]])).values()];
+  const readings = [...new Map(notes.map(n=>[n.url,n])).values()];
+  const donor = !illustrated.length && !isBoneHub && parts.some((p) => p.fittedSource || p.id.startsWith('BH:'));
   const mixed = sources.size > 1;
   const donorName = actual;
   const derived = parts.find(
@@ -304,7 +311,18 @@ export function Details({
             <span>{explanationOfFit}</span>
           </div>
         )}
-        {card ? (
+        {illustrated.length ? (
+          <>
+            <div className="organ-origin"><strong>Illustrative 3D guide</strong>
+              <span>Inferred location only. Sizes and paths are illustrative and may overlap nearby structures. Do not use for measurements.</span>
+            </div>
+            {changeContext && <button className="outline guide-context" onClick={changeContext}>
+              {scene.only ? 'Show in body' : 'Show nearby landmarks'}
+            </button>}
+            {notes.map(n=><p key={n.summary}>{n.summary}</p>)}
+            {readings.map(n=><a className="ref-link" target="_blank" rel="noreferrer" key={n.url} href={n.url}>{n.source} ↗</a>)}
+          </>
+        ) : card ? (
           <>
             {cardParent && (
               <span className="category">
@@ -369,7 +387,7 @@ export function Details({
             <ArrowUpRight />
           </a>
         )}
-        {neighbors.length > 0 && (
+        {!illustrated.length && neighbors.length > 0 && (
           <section
             className="members"
             aria-label="Spatial relations"

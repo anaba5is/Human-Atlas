@@ -5,6 +5,7 @@
 
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
+import { guides, withGuides, isGuide } from '../app/guides.ts';
 import { getRegions, prepareAtlas } from '../app/discovery.ts';
 
 const outDir = new URL('../docs/review-plates/', import.meta.url);
@@ -490,6 +491,19 @@ renderPlate('thorax-pericardium.png', [
   ...heartCardiac.filter(p => p.id !== 'FIT:fibrous-pericardium').map(p=>({id:p.id,color:0xaf4942,opacity:1})),
   {id:'FIT:fibrous-pericardium',color:0x269f9b,opacity:0.38},
 ], {yaw:-24,pitch:9,roll:0,fill:0.85});
+
+// Optional diagrams are reviewed separately from the anatomy plates.
+if (process.argv.includes('--diagrams')) {
+  atlas = withGuides(atlas);
+  for(const g of guides) {
+    const entries=g.elements.map(id=>{
+      const part=atlas.parts.find(p=>p.id===id);
+      const color=isGuide(id)?0x853db6:({venous:0x436c9d,arterial:0xca6456,cardiac:0xb95242,muscular:0xad6055})[part.system]??0xc9b89c;
+      return {id,color,opacity:isGuide(id)?1:0.45};
+    });
+    renderPlate(g.id+'.png',entries,{yaw:g.view==='back'?180:g.view==='front'?0:23,fill:0.88});
+  }
+}
 
 // Separate female fit reference, outside the male sign-off scope.
 chunkCache.clear();

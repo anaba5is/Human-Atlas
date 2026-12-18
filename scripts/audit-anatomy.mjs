@@ -410,7 +410,7 @@ function report(out) {
   L.push(`Native geometry carries ${share(male, 'native')} of male triangles and ${share(female, 'native')} of female triangles.`, '');
   L.push(`Male lymphatic meshes: ${male.systems.lymphatic ?? 0}. Female muscular meshes: ${female.systems.muscular ?? 0}. Separate female lower-limb donor meshes: ${female.systems['donor-muscle'] ?? 0}.`, '');
 
-  L.push('## Coverage', '');
+  L.push('## Coverage', '', 'The [optional diagrams](male-guides.md) are excluded from these counts. Their markers have no specimen-level evidence.', '');
   L.push('`mesh` means a dedicated named mesh exists. `grouped` means the name exists only as a concept that groups other meshes; male lung views combine the original branches with fitted HuBMAP surfaces. `missing` means no part or concept name matched. Tiers other than native or mirrored are shown in brackets.', '');
   const regions = [...new Set(male.coverage.map((c) => c.region))];
   const gaps = [];

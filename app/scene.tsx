@@ -107,6 +107,7 @@ type MaterialId =
   | 'mammary-fat'
   | 'mammary-gland'
   | 'mammary-duct'
+  | 'guide'
   | 'mammary-areola';
 
 const CARTILAGE_SYSTEMS = new Set<SystemId>(['skeletal', 'borrowed', 'connective', 'respiratory']);
@@ -149,6 +150,7 @@ function isCartilage(part: Part): boolean {
 }
 
 function materialKey(part: Part): MaterialId {
+  if (part.id.startsWith('GUIDE:')) return 'guide';
   if (MAMMARY_FAT_IDS.has(part.id)) return 'mammary-fat';
   if (MAMMARY_GLAND_IDS.has(part.id)) return 'mammary-gland';
   if (MAMMARY_DUCT_IDS.has(part.id)) return 'mammary-duct';
@@ -626,6 +628,7 @@ export default function AnatomyScene(props: Props) {
           makeMaterial(system.id, system.color, partTexture, selectionTexture),
         ],
       ),
+      ['guide', makeMaterial('guide', '#8f60c7', partTexture, selectionTexture)],
       ['cartilage', makeMaterial('cartilage', '#8eb0c2', partTexture, selectionTexture)],
       ['mammary-fat', makeMaterial('mammary-fat', '#e4c794', partTexture, selectionTexture)],
       ['mammary-gland', makeMaterial('mammary-gland', '#d48d88', partTexture, selectionTexture)],
