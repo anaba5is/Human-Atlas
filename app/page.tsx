@@ -1702,10 +1702,11 @@ export default function Home() {
                 reset: activePreview?.reset ?? counter.current++});
             }}
             onSelect={selectExactPart}
-            onReturnGroup={!regionId && !guide && !grid && !activePreview && !dragTarget && !bones &&
+            onReturnGroup={ready && !regionId && !guide && !grid && !activePreview && !dragTarget && !bones &&
               !scene.isolate && !scene.only && !scene.clip && !scene.dissection && !scene.moveParts &&
               !scene.explode && !scene.offsets && !scene.moveHistory?.length && !scene.redoHistory?.length &&
-              !scene.anchor?.length && !scene.focusBounds && !scene.monochrome && !scene.hideHints &&
+              !scene.anchor?.length && !scene.focusBounds && !scene.regionLayout && !scene.lungLayer &&
+              !scene.hidden?.length && !scene.locate && !scene.monochrome && !scene.hideHints &&
               !scene.pan && !scene.rotate && !hidden.length && presetId === 'default' && !filter.query && !filter.system
               ? (group) => {
                   if (!chosen || chosen.elements.length !== 1 || !group.elements.includes(chosen.elements[0]) ||

@@ -118,10 +118,10 @@ export function Details({
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const pendingSelection = useRef<string | null>(null);
-  const memberParent = useRef<{ group: Concept; memberId: string } | null>(null);
+  const memberParent = useRef<{ group: Concept; memberId: string; atlas: Atlas } | null>(null);
   useLayoutEffect(() => {
-    if (!onReturnGroup) memberParent.current = null;
-  }, [onReturnGroup]);
+    if (!onReturnGroup || memberParent.current?.atlas !== atlas) memberParent.current = null;
+  }, [onReturnGroup, atlas]);
   useLayoutEffect(() => {
     if (memberParent.current &&
       (concept.elements.length !== 1 || concept.elements[0] !== memberParent.current.memberId)) {
@@ -137,7 +137,7 @@ export function Details({
   const selectRelated = (id: string, fromGroup = false) => {
     memberParent.current = fromGroup && onReturnGroup && concept.elements.length > 1 &&
       concept.elements.every((partId) => visiblePartIds.has(partId))
-      ? { group: concept, memberId: id }
+      ? { group: concept, memberId: id, atlas }
       : null;
     if (concept.elements.length !== 1 || concept.elements[0] !== id) pendingSelection.current = id;
     onSelect(id);
@@ -335,7 +335,7 @@ export function Details({
   const groupText = groupDescription(concept.id);
   const common = familiar(concept.name).label;
   const { card, cardParent, descParent, parentGroup, region } = inspectorLookup;
-  const returnGroup = onReturnGroup && memberParent.current && concept.elements.length === 1 &&
+  const returnGroup = onReturnGroup && memberParent.current?.atlas === atlas && concept.elements.length === 1 &&
     concept.elements[0] === memberParent.current.memberId ? memberParent.current.group : null;
   const ownDescribed =
     described(concept.name) || (concept.elements.length === 1 && described(first.name));
