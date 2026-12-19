@@ -328,7 +328,9 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
         : pick('FMA7309', 'FMA7310', 'FMA7394', 'FMA7395', 'FMA7396'),
       description: female
         ? 'Move either lung as an organ or separate its segments with Part.'
-        : 'Fitted male lung surfaces with the original bronchi and vessels.',
+        : parts.has('FIT:lung-00')
+          ? 'Fitted male lung surfaces with the original bronchi and vessels.'
+          : 'Original airways and vessels. Choose default layers for the lung surfaces.',
     },
     {
       id: 'stomach',
@@ -340,11 +342,13 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
     },
     {
       id: 'neck',
-      title: 'Thyroid and airway',
+      title: parts.has('FIT:thyroid-' + atlas.sex) ? 'Thyroid and airway' : 'Larynx and airway',
       elements: female
         ? pick('FIT:thyroid-female', 'HRA:larynx', 'HRA:trachea')
         : pick('FIT:thyroid-male', 'FMA55099', 'FJ2769', 'FMA55130', 'FMA7394'),
-      description: 'Compare the fitted thyroid gland with the laryngeal cartilages and trachea.',
+      description: parts.has('FIT:thyroid-' + atlas.sex)
+        ? 'Compare the fitted thyroid gland with the laryngeal cartilages and trachea.'
+        : 'Inspect the larynx and trachea. Choose default layers for the thyroid gland.',
     },
     {
       id: 'heart',

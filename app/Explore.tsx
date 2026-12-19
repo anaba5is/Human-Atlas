@@ -375,7 +375,7 @@ export function Layers({
                       <img src={`./plates/${sex}-${r.id}.png`} alt="" loading="lazy" />
                       <span>
                         <strong>{r.title}</strong>
-                        <small>{r.description}</small>
+                        <small>{fitted ? r.description : 'Native only · ' + r.elements.length + ' source structures'}</small>
                       </span>
                       <ChevronRight />
                     </button>
