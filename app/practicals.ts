@@ -1,4 +1,4 @@
-import { maleCoronary, maleOrbital } from './lessons/male-unlocked.ts';
+import { maleCoronary, maleKnee, maleOrbital } from './lessons/male-unlocked.ts';
 import {
   thoracicMap,
   bronchialTree,
@@ -1568,6 +1568,7 @@ export const PRACTICALS: Practical[] = [
   wristHand,
   hipThigh,
   lowerLimbNerves,
+  maleKnee,
   kneePractical,
   legAnkleFoot,
   bronchialTree,

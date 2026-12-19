@@ -158,7 +158,7 @@ export const BLOCKS: CourseBlock[] = [
     summary:
       'Follow a load from the pelvis to the ground and explain how a weak muscle, torn ligament or injured nerve changes gait.',
     systems: ['Musculoskeletal', 'Lumbosacral plexus', 'Gait'],
-    lessons: ['hip-thigh', 'lower-limb-nerves', 'knee-stability', 'leg-ankle-foot'],
+    lessons: ['hip-thigh', 'lower-limb-nerves', 'male-knee-stability', 'knee-stability', 'leg-ankle-foot'],
     sections: [
       {
         title: 'Trace the path of body weight',

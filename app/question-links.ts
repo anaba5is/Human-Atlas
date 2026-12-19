@@ -13,6 +13,7 @@ export const reviewMap: Record<string, number[]> = {
   'wrist-hand': [2, 1, 4, 3, 5],
   'hip-thigh': [1, 2, 4, 3, 5],
   'lower-limb-nerves': [3, 2, 5, 1, 5],
+  'male-knee-stability': [2, 3, 4, 5, 5],
   'knee-stability': [4, 5, 2, 3, 2],
   'leg-ankle-foot': [1, 4, 4, 3, 2],
   'bronchial-tree': [1, 2, 3, 3, 4],
@@ -60,6 +61,8 @@ export const connections: Record<string, string> = {
     'When the right side of the pelvis drops as the left foot bears weight, identify the muscles that normally keep the pelvis level.',
   'lower-limb-nerves':
     'Contrast a posterior hip dislocation compressing the sciatic nerve with a fibular neck fracture compressing the common fibular nerve to explain which ankle movements remain intact.',
+  'male-knee-stability':
+    'Contrast a valgus blow stressing the deep MCL and medial meniscus with a varus blow stressing the LCL beside the common fibular nerve to predict which joint line opens and which distal deficit can follow.',
   'knee-stability':
     'If a direct blow drives the upper tibia backward, trace the ligament that normally resists that shift from its tibial attachment to the femur.',
   'leg-ankle-foot':

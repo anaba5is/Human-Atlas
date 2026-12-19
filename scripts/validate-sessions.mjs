@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PRACTICALS } from '../app/practicals.ts';
+import { assembleMaleJoints } from '../app/male-joints.ts';
+import { assembleThorax } from '../app/thorax-fit.ts';
 import {
   begin,
   cumulativeRetry,
@@ -19,7 +21,7 @@ import {
 } from '../app/studio.ts';
 
 const load = (file) => JSON.parse(readFileSync(new URL('../public/models/' + file, import.meta.url)));
-const models = { female: load('atlas-female.json'), male: load('atlas.json') };
+const models = { female: load('atlas-female.json'), male: assembleMaleJoints(assembleThorax(load('atlas.json'))) };
 const ids = new Set(PRACTICALS.map((lesson) => lesson.id));
 assert.equal(ids.size, PRACTICALS.length);
 assert(!ids.has('mixed'));

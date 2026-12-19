@@ -1380,46 +1380,95 @@ const CARDS: Record<string, MedicalCard> = {
       'Intracapsular, extrasynovial ligament of the knee running obliquely from the anterior intercondylar tibia superiorly, posteriorly, and laterally to the lateral femoral condyle.',
     attachments:
       'Anterior intercondylar area of tibia → posteromedial surface of the lateral femoral condyle.',
+    innervation: 'Posterior articular branch of the tibial nerve (mechanoreceptors for knee proprioception).',
     bloodSupply: 'Middle genicular artery.',
     function: 'Primary restraint against anterior translation of the tibia on the femur and prevents hyperextension and internal tibial rotation.',
     clinical:
-      'Torn by non-contact pivoting/deceleration or valgus blow; presents with an audible pop, rapid hemarthrosis, and positive Lachman (most sensitive) and anterior drawer tests. Part of the "unhappy triad" (ACL, MCL, medial/lateral meniscus).',
+      'Torn by non-contact pivoting/deceleration or valgus blow; presents with an audible pop, rapid hemarthrosis, and positive Lachman (most sensitive, at 20–30° flexion) and anterior drawer tests. Part of the "unhappy triad" (ACL, MCL, meniscus).',
   },
   'posterior cruciate ligament': {
     summary:
       'Stronger, broader intracapsular knee ligament running from the posterior intercondylar tibia superiorly, anteriorly, and medially to the medial femoral condyle.',
     attachments:
       'Posterior intercondylar area of tibia → anterolateral surface of the medial femoral condyle.',
+    innervation: 'Posterior articular branch of the tibial nerve.',
     bloodSupply: 'Middle genicular artery.',
     function: 'Primary restraint against posterior translation of the tibia on the femur, especially in knee flexion.',
     clinical:
-      'Classically torn in "dashboard injury" (posteriorly directed force to the proximal tibia with the knee flexed); diagnosed by posterior sag sign and positive posterior drawer test.',
+      'Classically torn in "dashboard injury" (posteriorly directed force to the proximal tibia with the knee flexed) or fall onto a flexed knee; diagnosed by posterior sag sign and positive posterior drawer test.',
   },
   'medial collateral ligament': {
     summary:
-      'Broad, flat band (tibial collateral ligament) reinforcing the medial aspect of the knee joint capsule.',
+      'Broad, flat two-layered band (tibial collateral ligament) reinforcing the medial aspect of the knee joint capsule.',
     attachments:
       'Medial femoral epicondyle → medial tibial condyle and superior medial tibial shaft; its deep fibers blend firmly with the medial meniscus.',
-    bloodSupply: 'Medial genicular arteries (well-vascularized, healing well non-operatively).',
+    innervation: 'Medial articular branches of the saphenous and tibial nerves.',
+    bloodSupply: 'Superior and inferior medial genicular arteries (well-vascularized, healing well non-operatively).',
     function: 'Primary static restraint against valgus (abduction) stress at the knee.',
     clinical:
-      'Injured by a lateral blow to the knee (valgus force); tested with valgus stress at 30° flexion. Its firm attachment to the medial meniscus contributes to combined MCL–meniscal injuries.',
+      'Injured by a lateral blow to the knee (valgus force); tested with valgus stress at 30° flexion. Its firm deep attachment to the medial meniscus contributes to combined MCL–meniscal injuries and the O’Donoghue unhappy triad.',
+  },
+  'superficial part of tibial collateral ligament': {
+    summary:
+      'Long, flat extracapsular medial knee band extending from the medial femoral epicondyle to the proximal medial tibia deep to the pes anserinus.',
+    attachments:
+      'Posterior-proximal to the medial femoral epicondyle → anteromedial tibia ~5–6 cm distal to the joint line (deep to sartorius, gracilis, and semitendinosus tendons).',
+    innervation: 'Medial articular branches of the saphenous and tibial nerves.',
+    bloodSupply: 'Superior and inferior medial genicular arteries.',
+    function: 'Primary static restraint against valgus stress across all angles of knee flexion and secondary restraint to external tibial rotation.',
+    clinical:
+      'Grade I–II superficial MCL sprains from lateral knee blows are typically managed non-operatively with hinged bracing because of robust genicular blood supply; tested by valgus stress at 30° flexion.',
+  },
+  'deep part of tibial collateral ligament': {
+    summary:
+      'Short capsular thickening (meniscofemoral and meniscotibial ligaments) lying immediately deep to the superficial MCL and firmly anchored to the medial meniscus.',
+    attachments:
+      'Distal medial femoral condyle → peripheral border of the medial meniscus → proximal medial tibial plateau rim.',
+    innervation: 'Medial articular branches of the saphenous and tibial nerves.',
+    bloodSupply: 'Inferior medial genicular artery and perimeniscal capillary plexus.',
+    function: 'Provides secondary valgus restraint and anchors the medial meniscus to the joint capsule and tibia.',
+    clinical:
+      'Because the deep MCL blends directly into the medial meniscus, a forceful valgus blow that stretches or tears the MCL simultaneously pulls on the medial meniscus, explaining the classic unhappy triad (ACL, MCL, medial meniscus).',
   },
   'lateral collateral ligament': {
     summary:
       'Round, cord-like extracapsular ligament (fibular collateral ligament) on the lateral knee, completely separate from the joint capsule and lateral meniscus.',
     attachments:
-      'Lateral femoral epicondyle → lateral surface of the fibular head; popliteus tendon passes deep to it.',
-    bloodSupply: 'Lateral genicular arteries.',
-    function: 'Primary static restraint against varus (adduction) stress at the knee.',
+      'Lateral femoral epicondyle → lateral surface of the fibular head; popliteus tendon passes deep to it and separates it from the lateral meniscus.',
+    innervation: 'Articular branches of the common fibular nerve.',
+    bloodSupply: 'Superior and inferior lateral genicular arteries.',
+    function: 'Primary static restraint against varus (adduction) stress at the knee and stabilizer of the posterolateral corner.',
     clinical:
-      'Injured by a medial blow to the knee (varus stress) or posterolateral corner trauma; tested with varus stress at 30° flexion.',
+      'Injured by a medial blow to the knee (varus stress) or posterolateral corner trauma; tested with varus stress at 30° flexion. Because the common fibular nerve winds around the adjacent fibular neck, severe varus/LCL injuries can cause foot drop and lost eversion.',
+  },
+  'medial meniscus': {
+    summary:
+      'Larger, C-shaped crescentic fibrocartilage wedge on the medial tibial plateau, wider posteriorly than anteriorly and firmly tethered to the deep MCL.',
+    attachments:
+      'Anterior and posterior roots attach to the intercondylar tibia; peripheral margin adheres firmly to the joint capsule and deep tibial collateral ligament.',
+    innervation: 'Peripheral third innervated by articular branches of the tibial and obturator nerves (nociceptors and mechanoreceptors).',
+    bloodSupply: 'Outer ~10–30% ("red zone") perfused by the medial genicular capillary plexus; inner "white zone" is avascular and nourished by synovial diffusion.',
+    function: 'Deepens medial tibiofemoral congruence, transmits axial load, stabilizes against anterior tibial translation in ACL-deficient knees, and lubricates cartilage.',
+    clinical:
+      'Less mobile than the lateral meniscus due to deep MCL fixation, making it vulnerable to twisting injuries on a flexed knee and valgus trauma (unhappy triad). Presents with medial joint-line tenderness, locking, delayed effusion, and pain/click on McMurray test (external rotation + valgus + extension).',
+  },
+  'lateral meniscus': {
+    summary:
+      'Smaller, more circular (O-shaped) fibrocartilage wedge covering a larger proportion of the lateral tibial plateau and remaining relatively mobile.',
+    attachments:
+      'Anterior and posterior roots anchor close together near the intercondylar eminence; separated from the LCL by the popliteus tendon and stabilized posteriorly by meniscofemoral ligaments.',
+    innervation: 'Peripheral third innervated by articular branches of the tibial and common fibular nerves.',
+    bloodSupply: 'Outer ~10–25% ("red zone") perfused by lateral genicular branches (with an avascular hiatus at the popliteus tendon); inner "white zone" is avascular.',
+    function: 'Absorbs shock, distributes ~70% of lateral compartment axial load, and glides posteriorly with the lateral femoral condyle during knee flexion.',
+    clinical:
+      'Greater mobility protects it from isolated chronic tears compared with the medial meniscus, but it is frequently torn in acute high-energy ACL ruptures. Tested with McMurray maneuver (internal rotation + varus + extension); inner white-zone tears heal poorly.',
   },
   meniscus: {
     summary:
       'Paired crescentic fibrocartilage wedges (C-shaped medial meniscus; smaller, more mobile O-shaped lateral meniscus) resting on the tibial plateau.',
     attachments:
       'Anchored by anterior and posterior roots to the intercondylar tibia; medial meniscus adheres to the deep MCL, whereas lateral meniscus is separated from the LCL by the popliteus tendon.',
+    innervation: 'Peripheral third innervated by articular branches of the tibial, common fibular, and obturator nerves.',
     bloodSupply: 'Only the outer ~10–30% ("red zone") is vascularized by genicular branches; inner "white zone" is avascular.',
     function: 'Deepens tibiofemoral congruence, distributes ~50–70% of axial compressive load, absorbs shock, and lubricates articular cartilage.',
     clinical:
@@ -5142,8 +5191,9 @@ const ALIASES: Record<string, string> = {
   mcl: 'medial collateral ligament',
   'fibular collateral ligament': 'lateral collateral ligament',
   lcl: 'lateral collateral ligament',
-  'medial meniscus': 'meniscus',
-  'lateral meniscus': 'meniscus',
+  'superficial mcl': 'superficial part of tibial collateral ligament',
+  'deep mcl': 'deep part of tibial collateral ligament',
+  'knee menisci': 'meniscus',
   'suprarenal gland': 'adrenal gland',
   'vas deferens': 'ductus deferens',
   'external abdominal oblique': 'external oblique',

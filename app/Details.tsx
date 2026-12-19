@@ -491,14 +491,14 @@ export function Details({
                 >
                   <span
                     style={{
-                      width: 64,
+                      width: 88,
                       flexShrink: 0,
                       fontSize: '11px',
                       fontWeight: 500,
                       color: 'var(--muted)',
                     }}
                   >
-                    {n.direction}
+                    {n.relation ?? n.direction}
                   </span>
                   <span style={{ flex: 1, textAlign: 'start' }}>
                     {displayName(n.concept.name)}

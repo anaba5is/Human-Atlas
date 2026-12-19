@@ -32,11 +32,41 @@ for (const side of [-1, 1]) {
   assert.equal(rows.length, 6);
   for (const row of rows) {
     assert.equal(row.direction, row.concept.name);
+    assert.equal(row.relation, undefined);
     assert.equal(row.distanceMm, ['Medial', 'Lateral'].includes(row.direction) ? 2 : 8);
   }
   assert.deepEqual(findNeighbors(atlas, concept(target), new Set()), []);
   assert.deepEqual(findNeighbors(atlas, concept(target), new Set([target.id])), []);
   assert.equal(neighborPartId(atlas, rows[0], new Set()), undefined);
+}
+
+// Oblique relations trigger when the secondary axis is >= 55% of primary and >= 4 mm,
+// while preserving the 6-way primary direction bucket.
+for (const side of [-1, 1]) {
+  const target = part('origin', 20 * side, 0, 0);
+  const obliqueParts = [
+    target,
+    part('al', 27 * side, 0, 10, 'Anterolateral'),
+    part('pm', 13 * side, 0, -10, 'Posteromedial'),
+    part('sl', 27 * side, 10, 0, 'Superolateral'),
+    part('im', 13 * side, -10, 0, 'Inferomedial'),
+    part('belowRatio', 30 * side, 0, 4, 'BelowRatio'),
+    part('belowMm', 15 * side, 0, 3.5, 'BelowMm'),
+  ];
+  const obliqueAtlas = { parts: obliqueParts, concepts: obliqueParts.map(concept) };
+  const byId = new Map(findNeighbors(obliqueAtlas, concept(target), undefined, 6).map((n) => [n.concept.id, n]));
+  assert.equal(byId.get('al')?.direction, 'Anterior');
+  assert.equal(byId.get('al')?.relation, 'Anterolateral');
+  assert.equal(byId.get('pm')?.direction, 'Posterior');
+  assert.equal(byId.get('pm')?.relation, 'Posteromedial');
+  assert.equal(byId.get('sl')?.direction, 'Superior');
+  assert.equal(byId.get('sl')?.relation, 'Superolateral');
+  assert.equal(byId.get('im')?.direction, 'Inferior');
+  assert.equal(byId.get('im')?.relation, 'Inferomedial');
+  assert.equal(byId.get('belowRatio')?.direction, 'Lateral');
+  assert.equal(byId.get('belowRatio')?.relation, undefined);
+  assert.equal(byId.get('belowMm')?.direction, 'Medial');
+  assert.equal(byId.get('belowMm')?.relation, undefined);
 }
 
 const origin = part('origin', 0, 0, 0);

@@ -2,9 +2,26 @@ import { EXPLANATIONS, type Atlas, type Concept, type Part } from './anatomy.ts'
 
 export type Direction = 'Anterior' | 'Posterior' | 'Superior' | 'Inferior' | 'Medial' | 'Lateral';
 
+export type ObliqueDirection =
+  | 'Anterosuperior'
+  | 'Anteroinferior'
+  | 'Anteromedial'
+  | 'Anterolateral'
+  | 'Posterosuperior'
+  | 'Posteroinferior'
+  | 'Posteromedial'
+  | 'Posterolateral'
+  | 'Superomedial'
+  | 'Superolateral'
+  | 'Inferomedial'
+  | 'Inferolateral';
+
 export interface Neighbor {
   concept: Concept;
   direction: Direction;
+  /** Compound anatomical direction (e.g., "Anterolateral", "Superomedial") when
+   * the secondary axis displacement is >= 55% of the primary axis and >= 4 mm. */
+  relation?: ObliqueDirection;
   /** Lower bound between component boxes in the reference pose. Zero does
    * not imply that the mesh surfaces touch. */
   distanceMm: number;
@@ -220,6 +237,34 @@ function getIndex(atlas: Atlas): AtlasIndex {
   return index;
 }
 
+const OBLIQUE_MIN_RATIO = 0.55;
+const OBLIQUE_MIN_METERS = 0.004;
+
+const OBLIQUE_PREFIX: Record<Exclude<Direction, 'Medial' | 'Lateral'>, string> = {
+  Anterior: 'Antero',
+  Posterior: 'Postero',
+  Superior: 'Supero',
+  Inferior: 'Infero',
+};
+
+const AXIS_RANK: Record<Direction, number> = {
+  Anterior: 0,
+  Posterior: 0,
+  Superior: 1,
+  Inferior: 1,
+  Medial: 2,
+  Lateral: 2,
+};
+
+function combineOblique(a: Direction, b: Direction): ObliqueDirection | undefined {
+  const rankA = AXIS_RANK[a];
+  const rankB = AXIS_RANK[b];
+  if (rankA === rankB) return undefined;
+  const [first, second] = rankA < rankB ? [a, b] : [b, a];
+  const prefix = OBLIQUE_PREFIX[first as Exclude<Direction, 'Medial' | 'Lateral'>];
+  return (prefix + second.toLowerCase()) as ObliqueDirection;
+}
+
 /**
  * Atlas coordinate conventions (verified on male and female manifests, units in meters):
  * +y = Superior, -y = Inferior
@@ -229,17 +274,25 @@ function getIndex(atlas: Atlas): AtlasIndex {
 function classifyDirection(
   selCenter: [number, number, number],
   candCenter: [number, number, number],
-): Direction | undefined {
+): { direction: Direction; relation?: ObliqueDirection } | undefined {
   // Distance to the sagittal plane determines medial versus lateral, even
   // for small offsets. Equal distances on opposite sides imply neither.
   const radial = Math.abs(candCenter[0]) - Math.abs(selCenter[0]);
   const dy = candCenter[1] - selCenter[1];
   const dz = candCenter[2] - selCenter[2];
-  const largest = Math.max(Math.abs(radial), Math.abs(dy), Math.abs(dz));
-  if (!largest) return;
-  if (Math.abs(dz) === largest) return dz > 0 ? 'Anterior' : 'Posterior';
-  if (Math.abs(dy) === largest) return dy > 0 ? 'Superior' : 'Inferior';
-  return radial > 0 ? 'Lateral' : 'Medial';
+  const axes: { mag: number; dir: Direction; tie: number }[] = [
+    { mag: Math.abs(dz), dir: dz >= 0 ? 'Anterior' : 'Posterior', tie: 0 },
+    { mag: Math.abs(dy), dir: dy >= 0 ? 'Superior' : 'Inferior', tie: 1 },
+    { mag: Math.abs(radial), dir: radial >= 0 ? 'Lateral' : 'Medial', tie: 2 },
+  ];
+  axes.sort((a, b) => b.mag - a.mag || a.tie - b.tie);
+  const [primary, secondary] = axes;
+  if (!primary.mag) return undefined;
+  const relation =
+    secondary.mag >= primary.mag * OBLIQUE_MIN_RATIO && secondary.mag >= OBLIQUE_MIN_METERS
+      ? combineOblique(primary.dir, secondary.dir)
+      : undefined;
+  return { direction: primary.dir, relation };
 }
 
 const MAX_GAP_MM = 35;
@@ -330,8 +383,8 @@ export function findNeighbors(atlas: Atlas, selected: Concept, visible?: Set<str
 
     // Direction points to what the button actually selects. The union
     // center of a group may even fall on the opposite side of the body.
-    const direction = classifyDirection(selCenter, boxCenter(closest.bounds));
-    if (!direction) continue;
+    const classified = classifyDirection(selCenter, boxCenter(closest.bounds));
+    if (!classified) continue;
 
     const wrapPenalty = gapMm < 2 && c.diagMm > Math.max(240, selDiagMm * 1.8) ? (c.diagMm - 180) * 0.45 : 0;
     const salienceBonus = c.isKnown ? -28 : 0;
@@ -342,7 +395,8 @@ export function findNeighbors(atlas: Atlas, selected: Concept, visible?: Set<str
 
     scored.push({
       concept: c.concept,
-      direction,
+      direction: classified.direction,
+      ...(classified.relation ? { relation: classified.relation } : {}),
       partId: closest.id,
       distanceMm: Math.round(gapMm * 10) / 10,
       system: closest.system,
@@ -400,10 +454,11 @@ export function findNeighbors(atlas: Atlas, selected: Concept, visible?: Set<str
     return dirDiff !== 0 ? dirDiff : a.score - b.score;
   });
 
-  return picked.map(({ concept, direction, distanceMm, system, partId }) => ({
+  return picked.map(({ concept, direction, relation, distanceMm, system, partId }) => ({
     partId,
     concept,
     direction,
+    ...(relation ? { relation } : {}),
     distanceMm,
     system,
   }));

@@ -4,6 +4,7 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { getRegions, prepareAtlas } from '../app/discovery.ts';
 import { fitFemaleChunk } from '../app/female-fit.ts';
+import { assembleMaleJoints } from '../app/male-joints.ts';
 
 const folder = new URL('../public/plates/', import.meta.url);
 const models = new URL('../public/models/', import.meta.url);
@@ -102,6 +103,13 @@ function pigment(part, cover) {
     if (part.id.startsWith('ZA:abd-internal-oblique-')) return 0xae594e;
     if (part.id.startsWith('ZA:abd-transversus-abdominis-')) return 0xa04d43;
     if (part.id.startsWith('ZA:abd-pyramidalis-')) return 0xc77568;
+    if (part.id.startsWith('ZA:knee-acl-')) return 0x3b8f8c;
+    if (part.id.startsWith('ZA:knee-pcl-')) return 0xb45743;
+    if (part.id.startsWith('ZA:knee-lcl-')) return 0xd4a448;
+    if (part.id.startsWith('ZA:knee-superficial-mcl-') || part.id.startsWith('ZA:knee-deep-mcl-'))
+      return 0x8d6396;
+    if (part.id.startsWith('ZA:knee-medial-meniscus-') || part.id.startsWith('ZA:knee-lateral-meniscus-'))
+      return 0x5c85a6;
   }
   if (n === 406 || n === 407) return 0xb16d68;
   if (n >= 408 && n <= 415) return 0xc44c4b;
@@ -434,9 +442,8 @@ const framing = {
 };
 
 for (const sex of ['female', 'male']) {
-  const atlas = prepareAtlas(
-    JSON.parse(readFileSync(new URL(sex === 'female' ? 'atlas-female.json' : 'atlas.json', models))),
-  );
+  const raw = JSON.parse(readFileSync(new URL(sex === 'female' ? 'atlas-female.json' : 'atlas.json', models)));
+  const atlas = prepareAtlas(sex === 'male' ? assembleMaleJoints(raw) : raw);
   const files = [];
   const regions = getRegions(atlas);
   const render = (name, ids, pose, cover = false) => {
@@ -636,6 +643,21 @@ for (const sex of ['female', 'male']) {
       'male-coronary-circulation',
       atlas.parts.filter(p => /^FJ26[3-9]\d$|^FJ27[0-3]\d$/.test(p.id) && /coronary|cardiac|interventricular/i.test(p.name)).map(p => p.id),
       { yaw: 15, pitch: 12, roll: 0, fill: 0.86 },
+      true,
+    );
+    render(
+      'male-knee-stability',
+      [
+        ...bp(3365, 3387, 3366),
+        'ZA:knee-acl-r',
+        'ZA:knee-pcl-r',
+        'ZA:knee-lcl-r',
+        'ZA:knee-superficial-mcl-r',
+        'ZA:knee-deep-mcl-r',
+        'ZA:knee-medial-meniscus-r',
+        'ZA:knee-lateral-meniscus-r',
+      ],
+      { yaw: -24, pitch: 8, roll: 0, lower: 0.36, upper: 0.54, fill: 0.86 },
       true,
     );
     render(

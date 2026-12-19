@@ -36,9 +36,10 @@ import { boneSource } from './osteology';
 import type { Region } from './studio';
 import { abdomenLayers } from './abdomen-layers';
 import { lowerLimbLayers, upperLimbLayers } from './limb-layers';
+import { backLayers, neckLayers, pelvisLayers } from './region-layers';
 import { thoraxLayers } from './thorax-layers';
 
-export type PeelRegion = 'thorax' | 'abdomen' | 'upper-limb' | 'lower-limb';
+export type PeelRegion = 'thorax' | 'abdomen' | 'upper-limb' | 'lower-limb' | 'neck' | 'back' | 'pelvis';
 
 export type RegionDepthState = {
   region: PeelRegion;
@@ -74,6 +75,24 @@ const PEEL_CONFIG: Record<
     nextTitle: 'Advance to next lower limb layer',
     sliderLabel: 'Lower limb dissection depth',
     defaultText: 'Default lower limb view',
+  },
+  neck: {
+    heading: 'Neck layers',
+    nextTitle: 'Advance to next neck layer',
+    sliderLabel: 'Neck dissection depth',
+    defaultText: 'Default neck view',
+  },
+  back: {
+    heading: 'Back layers',
+    nextTitle: 'Advance to next back layer',
+    sliderLabel: 'Back dissection depth',
+    defaultText: 'Default back view',
+  },
+  pelvis: {
+    heading: 'Pelvic layers',
+    nextTitle: 'Advance to next pelvic layer',
+    sliderLabel: 'Pelvic dissection depth',
+    defaultText: 'Default pelvis view',
   },
 };
 
@@ -225,6 +244,9 @@ export function Layers({
     abdomen: abdomenLayers(sex),
     'upper-limb': upperLimbLayers(sex),
     'lower-limb': lowerLimbLayers(sex),
+    neck: neckLayers(sex),
+    back: backLayers(sex),
+    pelvis: pelvisLayers(sex),
   };
   return (
     <aside className={`layers panel ${collapsed ? 'collapsed' : ''}`} aria-label={'Anatomical layers'}>

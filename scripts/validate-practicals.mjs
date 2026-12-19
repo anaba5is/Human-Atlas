@@ -10,13 +10,15 @@ import {
   Raycaster,
   Vector3,
 } from 'three';
+import { assembleMaleJoints } from '../app/male-joints.ts';
 import { PRACTICALS } from '../app/practicals.ts';
 import { Navigation } from '../app/scene-math.ts';
 
 const models = new URL('../public/models/', import.meta.url);
 const parts = new Map();
 for (const manifest of ['atlas.json', 'atlas-female.json']) {
-  const atlas = JSON.parse(readFileSync(new URL(manifest, models)));
+  const raw = JSON.parse(readFileSync(new URL(manifest, models)));
+  const atlas = raw.sex === 'male' ? assembleMaleJoints(raw) : raw;
   for (const part of atlas.parts) {
     assert(!parts.has(part.id), 'Ambiguous part ID ' + part.id);
     parts.set(part.id, { ...part, sex: atlas.sex, file: atlas.chunks[part.chunk].url.split('/').pop() });
@@ -81,6 +83,9 @@ const targets = new Map([
   ['Anterior cruciate ligament', [/^Anterior cruciate ligament of knee \(right\)$/, 1]],
   ['Posterior cruciate ligament', [/^Posterior cruciate ligament of knee \(right\)$/, 1]],
   ['Medial collateral ligament', [/^Right tibial collateral ligament$/, 1]],
+  ['Right anterior cruciate ligament', [/^Right anterior cruciate ligament of knee$/, 1]],
+  ['Right posterior cruciate ligament', [/^Right posterior cruciate ligament of knee$/, 1]],
+  ['Right tibial collateral ligament', [/^Right (superficial|deep) part of tibial collateral ligament$/, 2]],
   ['Pancreas', [/^Pancreas$/, 1]],
   ['Duodenum', [/^Duodenum$/, 1]],
   ['Spleen', [/^Spleen$/, 1]],

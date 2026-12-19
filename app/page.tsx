@@ -92,6 +92,14 @@ import {
   upperLimbLayers,
   upperLimbLayerElements,
 } from './limb-layers';
+import {
+  backLayers,
+  backLayerElements,
+  neckLayers,
+  neckLayerElements,
+  pelvisLayers,
+  pelvisLayerElements,
+} from './region-layers';
 import { thoraxLayers, thoraxLayerElements } from './thorax-layers';
 import { guides, guideFor, hiddenGuides, toggleGuideContext, withGuides } from './guides';
 import { studyInThorax, thoraxTopicFor, thoraxTopics } from './thorax-topics';
@@ -839,7 +847,13 @@ export default function Home() {
           ? abdomenLayers(sex)
           : target === 'upper-limb'
             ? upperLimbLayers(sex)
-            : lowerLimbLayers(sex);
+            : target === 'lower-limb'
+              ? lowerLimbLayers(sex)
+              : target === 'neck'
+                ? neckLayers(sex)
+                : target === 'back'
+                  ? backLayers(sex)
+                  : pelvisLayers(sex);
     if (!layers.length) return;
     setChosen(null);
     setHidden([]);
@@ -865,7 +879,13 @@ export default function Home() {
           ? abdomenLayerElements(baseAtlas, clamped, opts)
           : target === 'upper-limb'
             ? upperLimbLayerElements(baseAtlas, clamped, opts)
-            : lowerLimbLayerElements(baseAtlas, clamped, opts);
+            : target === 'lower-limb'
+              ? lowerLimbLayerElements(baseAtlas, clamped, opts)
+              : target === 'neck'
+                ? neckLayerElements(baseAtlas, clamped, opts)
+                : target === 'back'
+                  ? backLayerElements(baseAtlas, clamped, opts)
+                  : pelvisLayerElements(baseAtlas, clamped, opts);
     const allowed = new Set(catalog.parts.map(p => p.id));
     const available = nextElements.filter(id => allowed.has(id));
     if (!available.length) {

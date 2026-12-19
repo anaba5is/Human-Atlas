@@ -2,6 +2,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { thoraxLayerElements, thoraxLayers } from '../app/thorax-layers.ts';
 import { abdomenLayerElements, abdomenLayers } from '../app/abdomen-layers.ts';
+import {
+  backLayerElements,
+  backLayers,
+  neckLayerElements,
+  neckLayers,
+  pelvisLayerElements,
+  pelvisLayers,
+} from '../app/region-layers.ts';
 import { displayName, getRegions, prepareAtlas, searchAtlas, nativeCatalog } from '../app/discovery.ts';
 
 import { abdominalSeparation, lungSeparation, backSeparation } from '../app/explosion-layout.ts';
@@ -308,6 +316,51 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     for (const id of ['FJ2573', 'FJ2566', 'FJ2567', 'FJ3421', 'FJ1928', 'FJ3442', 'FJ3464', 'FJ3532', 'FJ1431', 'FJ1431M']) {
       assert.ok(abdStages[5].has(id), id + ' expected in abdomen retroperitoneum');
     }
+    // Neck, back, and pelvis layered peel-back checks (male).
+    for (const [label, layers, layerFn, expectedCount] of [
+      ['neck', neckLayers(atlas.sex), neckLayerElements, 5],
+      ['back', backLayers(atlas.sex), backLayerElements, 4],
+      ['pelvis', pelvisLayers(atlas.sex), pelvisLayerElements, 4],
+    ]) {
+      assert.equal(layers.length, expectedCount, label + ' layer count');
+      const regionStages = layers.map((_, i) => new Set(layerFn(atlas, i)));
+      for (const [i, stage] of regionStages.entries()) {
+        assert.ok(stage.size > 0 && [...stage].every((id) => parts.has(id)), label + ' layer ' + i);
+        if (i) {
+          assert.ok(
+            stage.size < regionStages[i - 1].size && [...stage].every((id) => regionStages[i - 1].has(id)),
+            label + ' layer ' + i + ' must strictly peel from layer ' + (i - 1),
+          );
+        }
+      }
+      const nativeStages = layers.map((_, i) => new Set(layerFn(atlas, i, { nativeOnly: true })));
+      for (const [i, stage] of nativeStages.entries()) {
+        assert.ok(stage.size > 0, label + ' native layer ' + i);
+        if (i) {
+          assert.ok(
+            stage.size < nativeStages[i - 1].size && [...stage].every((id) => nativeStages[i - 1].has(id)),
+            label + ' native layer ' + i + ' must strictly peel',
+          );
+        }
+      }
+    }
+    // Spot-check anatomical depth placement in neck, back, and pelvis.
+    const neckStages = neckLayers(atlas.sex).map((_, i) => new Set(neckLayerElements(atlas, i)));
+    assert.ok(neckStages[0].has('FJ1558') && !neckStages[1].has('FJ1558'), 'platysma in neck layer 0');
+    assert.ok(neckStages[1].has('FIT:thyroid-male') && !neckStages[2].has('FIT:thyroid-male'), 'thyroid in neck layer 1');
+    assert.ok(neckStages[2].has('FJ3483') && !neckStages[3].has('FJ3483'), 'common carotid in neck layer 2');
+    assert.ok(neckStages[3].has('FJ2541') && !neckStages[4].has('FJ2541'), 'trachea in neck layer 3');
+    assert.ok(neckStages[4].has('FJ3176') && neckStages[4].has('FJ1570'), 'atlas & scalenus anterior in neck layer 4');
+    const backStages = backLayers(atlas.sex).map((_, i) => new Set(backLayerElements(atlas, i)));
+    assert.ok(backStages[0].has('FJ1520') && !backStages[1].has('FJ1520'), 'trapezius in back layer 0');
+    assert.ok(backStages[1].has('FJ1536') && !backStages[2].has('FJ1536'), 'rhomboid major in back layer 1');
+    assert.ok(backStages[2].has('FJ1526') && !backStages[3].has('FJ1526'), 'iliocostalis in back layer 2');
+    assert.ok(backStages[3].has('FJ3393') && backStages[3].has('FJ3228'), 'sacrum & ribs in back layer 3');
+    const pelvisStages = pelvisLayers(atlas.sex).map((_, i) => new Set(pelvisLayerElements(atlas, i)));
+    assert.ok(pelvisStages[0].has('FJ3149') && !pelvisStages[1].has('FJ3149'), 'bladder in pelvis layer 0');
+    assert.ok(pelvisStages[1].has('FJ2546') && !pelvisStages[2].has('FJ2546'), 'puborectalis in pelvis layer 1');
+    assert.ok(pelvisStages[2].has('FJ3464') && !pelvisStages[3].has('FJ3464'), 'common iliac artery in pelvis layer 2');
+    assert.ok(pelvisStages[3].has('FJ3152') && pelvisStages[3].has('FJ3393'), 'hip bone & sacrum in pelvis layer 3');
     // Dissection organ and multi-part muscle grouping checks.
     assert.equal(resolveGroup(atlas, 'FJ1451', 'organ', allVisible).ids.length, 6);
     assert.equal(resolveGroup(atlas, 'ZA:abd-rectus-abdominis-l', 'organ', allVisible).ids.length, 2);
