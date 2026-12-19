@@ -1,3 +1,4 @@
+import { contextMaterial } from './context-surface';
 import { registerNeighborSurface } from './neighbors';
 import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from 'react';
 import * as T from 'three';
@@ -98,6 +99,8 @@ function loadHdIndex(): Promise<HdIndex> {
 interface Props {
   atlas: Atlas;
   state: SceneState;
+  contextIds?: string[];
+  dark?: boolean;
   guidedStep?: string;
   practicing?: boolean;
   framing?: Insets;
@@ -562,7 +565,7 @@ export default function AnatomyScene(props: Props) {
   });
   useLayoutEffect(() => {
     redraw.current?.();
-  }, [props.state, props.framing]);
+  }, [props.state, props.framing, props.contextIds, props.dark]);
   useLayoutEffect(() => {
     const ref = props.compareBridge;
     if (!ref) return;
@@ -673,6 +676,39 @@ export default function AnatomyScene(props: Props) {
     const centers = bounds.map((b) => b.getCenter(new T.Vector3()));
     const spread = parts.map(() => new T.Vector3());
     const indexById = new Map(parts.map((part, i) => [part.id, i]));
+    // Reuse the decoded per-part buffers. These meshes never enter the
+    // picking, movement, selection or camera-bounds lists.
+    const outline = contextMaterial(true);
+    const landmark = contextMaterial(false);
+    const contextMeshes = new Map<string, T.Mesh>();
+    let previousContext: string[] | undefined;
+    let contextDark = false;
+    let contextLoaded = -1;
+    function updateContext(ids: string[] | undefined, dark: boolean) {
+      if (ids === previousContext && dark === contextDark && contextLoaded === loaded) return;
+      previousContext = ids;
+      contextDark = dark;
+      contextLoaded = loaded;
+      for (const [id, mesh] of contextMeshes) mesh.visible = !!ids?.includes(id);
+      if (!ids?.length) return;
+      outline.uniforms.ink.value.set(0.25, 0.32, 0.34);
+      if (dark) outline.uniforms.ink.value.set(0.75, 0.82, 0.85);
+      landmark.uniforms.ink.value.set(0.34, 0.29, 0.25);
+      if (dark) landmark.uniforms.ink.value.set(0.82, 0.79, 0.72);
+      for (const id of ids) {
+        if (contextMeshes.has(id)) continue;
+        const index = indexById.get(id);
+        if (index === undefined) continue;
+        const geometry = basePickerGeoms[index];
+        if (!geometry) continue;
+        const isSkin = index === skinIndex;
+        const mesh = new T.Mesh(geometry, isSkin ? outline : landmark);
+        mesh.renderOrder = isSkin ? -2 : -1;
+        mesh.matrixAutoUpdate = false;
+        contextMeshes.set(id, mesh);
+        scene.add(mesh);
+      }
+    }
     const skinIndex = indexById.get(atlas.sex === 'female' ? 'HRAF0003' : 'FJ2810');
     let collection: Inventory | undefined;
     let overview = false;
@@ -1736,6 +1772,7 @@ export default function AnatomyScene(props: Props) {
         reportedRange = rangeKey;
         latest.current.onInventoryRange?.(range[0], range[1], range[2]);
       }
+      updateContext(latest.current.contextIds, !!latest.current.dark);
       renderer.render(scene, camera);
       if (moving || spinning || returnTime || isolateTime || (!grab && amount !== requested)) requestDraw();
     }
@@ -1763,6 +1800,8 @@ export default function AnatomyScene(props: Props) {
       hdEntries.clear();
       setHdStatus(EMPTY_HD_STATUS);
       for (const material of materials.values()) material.dispose();
+      outline.dispose();
+      landmark.dispose();
       maskMaterial.dispose();
       hatchMaterial.dispose();
       pickingMaterial.dispose();

@@ -26,6 +26,8 @@ Bring an independent science graduate to **U.S. preclinical medical school gross
 
 **Course.** The [learning coverage audit](learning-coverage.md) identifies teaching targets that learners can see but do not have to select on a practical. Optional [landmark practice](course-map.md) now covers teres minor, both right menisci and a renal papilla. The geometric picking test samples five viewport sizes. A separate [spotter audit](spotter-visibility.md) checks the scored questions against the packed geometry during the production build. Check the smallest targets on a touch device before considering scored use. A single structure may span multiple meshes.
 
+**Orientation.** Guided steps and practice now include optional contours of the body and nearby landmarks. Verify local alignment with the lesson when introducing new reference sources. Keep outlines out of camera bounds and picking, and keep additional internal landmarks hidden until a scored question has been answered.
+
 **Interface.** Verify touch targets on a physical phone, especially Compare in landscape. Check that small-screen layouts keep the model caveats accessible. Follow the [viewer conventions](brand-identity.md#before-adding-a-viewer-or-study-control).
 
 ## Current baseline

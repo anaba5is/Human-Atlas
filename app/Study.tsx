@@ -264,8 +264,20 @@ export function Study({
   }, [drill]);
 
   if (isLearn && drill) {
-    return <LandmarkPractice state={drill} items={drills} parts={partMap} visible={step.only}
-      ready={ready} change={changeDrill} pick={pickDrill} reset={onResetView} />;
+    return (
+      <LandmarkPractice
+        state={drill}
+        items={drills}
+        parts={partMap}
+        visible={step.only}
+        ready={ready}
+        bodyContext={bodyContext}
+        toggleContext={onToggleBodyContext}
+        change={changeDrill}
+        pick={pickDrill}
+        reset={onResetView}
+      />
+    );
   }
 
   return (
@@ -334,13 +346,13 @@ export function Study({
             <RotateCcw />
             <span>Refocus view</span>
           </button>
-          {isLearn && onToggleBodyContext && (
+          {onToggleBodyContext && (
             <button
               type="button"
               aria-pressed={bodyContext}
               disabled={!ready}
               onClick={onToggleBodyContext}
-              title="Show a translucent body silhouette for spatial context"
+              title={bodyContext ? 'Hide orientation outlines' : 'Show orientation outlines'}
             >
               <User />
               <span>Body context</span>

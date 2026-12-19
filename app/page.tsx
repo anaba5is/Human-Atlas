@@ -1,3 +1,4 @@
+import { studyContextIds } from './study-context';
 import { drillView, pickLandmark, type DrillState } from './drill-state';
 import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -214,7 +215,11 @@ export default function Home() {
   }
   const [inspect, setInspect] = useState('');
   const [inspectIds, setInspectIds] = useState<string[]>([]);
-  const [bodyContext, setBodyContext] = useState(false);
+  const [bodyContext, setBodyContext] = useState(() => readLocal('bodyContext', true));
+  const toggleBodyContext = () => {
+    setBodyContext(!bodyContext);
+    writeLocal('bodyContext', !bodyContext);
+  };
   const [regionId, setRegionId] = useState<string>();
   const [regionDepth, setRegionDepth] = useState<RegionDepthState>(null);
   const [regionTab, setRegionTab] = useState(false);
@@ -230,20 +235,13 @@ export default function Home() {
   const labMove = !drill && run?.phase === 'learn' && !!scene.moveParts;
   const skinId = body === 'female' ? 'HRAF0003' : 'FJ2810';
   const hasSkin = !!atlas?.parts.some((p) => p.id === skinId);
-  const withBodyContext = (s: SceneState, show: boolean): SceneState => {
-    if (!s.only) return s;
-    const baseOnly = s.only.filter((id) => id !== 'FJ2810' && id !== 'HRAF0003');
-    return show && hasSkin
-      ? { ...s, only: [...baseOnly, skinId], skinOpacity: 0.14 }
-      : { ...s, only: baseOnly, skinOpacity: 0 };
-  };
   function toggleStudyMove() {
     if (run?.phase !== 'learn' || drill) return;
     setInspect('');
     setInspectIds([]);
     setScene((s) =>
       s.moveParts
-        ? withBodyContext(lessonScene(run, s.reset + 1), bodyContext)
+        ? lessonScene(run, s.reset + 1)
         : { ...s, hideHints: false, moveParts: true, pan: false, rotate: false },
     );
   }
@@ -416,6 +414,12 @@ export default function Home() {
     if (grid) return { ...scene, only: gridIds, focus: undefined, hidden: undefined };
     return suppressed.length ? { ...scene, hidden: suppressed } : scene;
   }, [scene, suppressed, grid, gridIds, run, activePreview, sex, drill]);
+  const contextIds = useMemo(() =>
+    bodyContext && hasSkin && unit && run
+      ? studyContextIds(unit, sceneState, run.phase === 'learn' || !!run.attempts[run.index])
+      : [],
+    [bodyContext, hasSkin, unit, run, sceneState],
+  );
   const visible = useMemo(() => (atlas ? visibleIds(atlas, sceneState) : []), [atlas, sceneState]);
   const active = useMemo(() => activeSystems(scene, parts), [scene, parts]);
   const valid = useMemo(() => !unit || !atlas || verifiedScene(unit, atlas), [unit, atlas]);
@@ -579,7 +583,7 @@ export default function Home() {
       setInspectIds([]);
       setScene((s) =>
         run.phase === 'learn'
-          ? withBodyContext(lessonScene(run, s.reset + 1), bodyContext)
+          ? lessonScene(run, s.reset + 1)
           : { ...s, rotate: false, pan: false, reset: s.reset + 1,
               ...(run.recallRound && !run.attempts[run.index]
                 ? { angle: run.lesson.questions[run.order[run.index]].angle ?? 0 } : {}) },
@@ -1125,11 +1129,9 @@ export default function Home() {
     const enteringRecall = next.recallRound != null && run?.recallRound !== next.recallRound;
     const useRecall = enteringRecall || (recallMode && !(run?.recallRound && !next.recallRound));
     if (useRecall !== recallMode) setRecallMode(useRecall);
-    const nextBodyContext = phase === 'learn' ? bodyContext : false;
-    if (phase !== 'learn' && bodyContext) setBodyContext(false);
     if (phase !== 'results') {
       const base = lessonScene(next, scene.reset + 1, { recallMode: useRecall, randomizeAngle: true });
-      setScene(phase === 'learn' ? withBodyContext(base, nextBodyContext) : base);
+      setScene(base);
     }
     // An inspector jump is a preview. Merely opening a final step must not
     // mark the entire lesson read or overwrite a prior resume position.
@@ -1150,7 +1152,6 @@ export default function Home() {
     setScene(priorScene.current);
     setInspect('');
     setInspectIds([]);
-    setBodyContext(false);
     setOverlay(null);
   };
   const syncCompareUrl = (preset: ComparePresetId | null) => {
@@ -1392,6 +1393,8 @@ export default function Home() {
           key={assetKey + reload}
           atlas={atlas}
           state={sceneState}
+          contextIds={contextIds}
+          dark={dark}
           guidedStep={run?.phase === 'learn' ? `${run.lesson.id}/${run.index}` : undefined}
           practicing={!!drill}
           framing={frame}
@@ -1699,6 +1702,18 @@ export default function Home() {
                 reset: activePreview?.reset ?? counter.current++});
             }}
             onSelect={selectExactPart}
+            onReturnGroup={!regionId && !guide && !grid && !activePreview && !dragTarget && !bones &&
+              !scene.isolate && !scene.only && !scene.clip && !scene.dissection && !scene.moveParts &&
+              !scene.explode && !scene.offsets && !scene.moveHistory?.length && !scene.redoHistory?.length &&
+              !scene.anchor?.length && !scene.focusBounds && !scene.monochrome && !scene.hideHints &&
+              !scene.pan && !scene.rotate && !hidden.length && presetId === 'default' && !filter.query && !filter.system
+              ? (group) => {
+                  if (!chosen || chosen.elements.length !== 1 || !group.elements.includes(chosen.elements[0]) ||
+                      !group.elements.every((id) => visible.includes(id))) return;
+                  setChosen(group);
+                  setScene((s) => ({ ...s, selected: group.elements, focus: group.elements, reset: s.reset + 1 }));
+                }
+              : undefined}
             pinned={pinned}
             pin={bookmark}
             hide={hideChosen}
@@ -1751,15 +1766,7 @@ export default function Home() {
             }}
             onResetView={reset}
             bodyContext={bodyContext && hasSkin}
-            onToggleBodyContext={
-              hasSkin
-                ? () => {
-                    const next = !bodyContext;
-                    setBodyContext(next);
-                    setScene((s) => withBodyContext(s, next));
-                  }
-                : undefined
-            }
+            onToggleBodyContext={hasSkin ? toggleBodyContext : undefined}
             unselect={() => {
               setInspect('');
               setInspectIds([]);

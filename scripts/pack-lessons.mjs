@@ -64,10 +64,26 @@ function pack(sex, filename) {
       }
     }
   }
+  // Reuse already-packed context surfaces in the male thorax block. Do not
+  // expand the mesh inventory solely for these optional context layers.
+  if (sex === "male") {
+    assert.ok(
+      lessons.some((lesson) => lesson.blockId === "thorax"),
+      "Missing thorax block",
+    );
+    for (const id of ["FJ2428", "FJ3340", "FJ3231"]) {
+      assert.ok(
+        required.has(id) && blocksById.get(id)?.has("foundations"),
+        `Missing foundations context mesh: ${id}`,
+      );
+      blocksById.get(id).add("thorax");
+    }
+  }
   assert(required.size, "No lesson meshes found for " + sex);
   // Include the outer body silhouette so Guided Lab's "Body context" toggle works in production packs.
   const skinId = sex === "female" ? "HRAF0003" : "FJ2810";
-  if (originals.has(skinId)) required.add(skinId);
+  assert.ok(originals.has(skinId), `Missing ${sex} body-context skin: ${skinId}`);
+  required.add(skinId);
 
   const chunks = new Map();
   function readChunk(index) {
@@ -89,7 +105,8 @@ function pack(sex, filename) {
   // constrained networks. Larger cross-block sets stay independently cached.
   const groups = new Map();
   for (const p of parts) {
-    const key = [...(blocksById.get(p.id) ?? [])].sort().join("+");
+    // Skin must stay in the shared chunk even if a lesson references it.
+    const key = p.id === skinId ? "" : [...(blocksById.get(p.id) ?? [])].sort().join("+");
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(p);
   }
@@ -174,6 +191,10 @@ function pack(sex, filename) {
     const local = studyPackFor(saved, block);
     const ids = new Set(local.parts.map((p) => p.id));
     assert.ok(ids.has(skinId), block);
+    if (sex === "male" && (block === "thorax" || block === "foundations")) {
+      for (const id of ["FJ2428", "FJ3340", "FJ3231"])
+        assert.ok(ids.has(id), block + " missing context mesh " + id);
+    }
     for (const p of local.parts) {
       assert.equal(local.chunks[p.chunk].url, saved.chunks[savedById.get(p.id).chunk].url);
     }

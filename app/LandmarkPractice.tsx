@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronLeft, RotateCcw } from 'lucide-react';
+import { ArrowRight, ChevronLeft, RotateCcw, User } from 'lucide-react';
 import { displayName } from './discovery';
 import type { Part } from './anatomy';
 import type { LandmarkDrill } from './landmark-drills';
@@ -11,12 +11,25 @@ type Props = {
   parts: Map<string, Part>;
   visible: string[];
   ready: boolean;
+  bodyContext: boolean;
+  toggleContext?: () => void;
   change: (next: DrillState | null) => void;
   pick: (id: string) => void;
   reset: () => void;
 };
 
-export function LandmarkPractice({ state, items, parts, visible, ready, change, pick, reset }: Props) {
+export function LandmarkPractice({
+  state,
+  items,
+  parts,
+  visible,
+  ready,
+  bodyContext,
+  toggleContext,
+  change,
+  pick,
+  reset,
+}: Props) {
   const { item, picked, result } = state;
   const number = items.indexOf(item) + 1;
   const next = items[number];
@@ -45,6 +58,18 @@ export function LandmarkPractice({ state, items, parts, visible, ready, change, 
         <button className="back-link" onClick={() => change(null)}>
           <ChevronLeft /> Back to step
         </button>
+        {toggleContext && (
+          <button
+            className="drill-context"
+            disabled={!ready}
+            onClick={toggleContext}
+            aria-label="Body context"
+            aria-pressed={bodyContext}
+            title={bodyContext ? 'Hide orientation outlines' : 'Show orientation outlines'}
+          >
+            <User size={16} />
+          </button>
+        )}
         <button className="back-link" disabled={!ready} onClick={reset}>
           <RotateCcw /> Refocus
         </button>

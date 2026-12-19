@@ -2,6 +2,8 @@
 
 Study downloads are grouped by block. Shared meshes are stored once. The cumulative practical uses the complete study subset for each body. Previously scored labs offer **Recall from new angles**. This changes the question order and 3D viewpoint while keeping each answer linked to its original teaching step.
 
+**Body context** is on by default. Faint outlines show the body and nearby structures during guided steps and practice. Zoom out or rotate the model to see the surrounding anatomy. The outlines cannot be selected. While a practical question is unanswered, only the body contour is added. Use the person icon to hide or restore the outlines. Your browser remembers this setting independently of your scores.
+
 For 3D questions, **Select in 3D** accepts the specified parts on the model. **Type name** asks for the structure they form. Include the side when the field asks for it. After grading, **Review in 3D** opens the teaching view with the accepted answer highlighted. **Return to answer** restores the question view without grading it again.
 
 Choose **Practice** beside a step in the dissection sequence, or **Practice in 3D** inside the step. Identify a landmark on the model or choose its name from the list. A miss identifies what you selected and lets you try again. These exercises do not change practical scores or review intervals. Try [lateral knee stability](https://anaba5is.github.io/anatomy-studio/?practical=male-knee-stability&step=5) or [renal drainage](https://anaba5is.github.io/anatomy-studio/?practical=renal-drainage&step=3).

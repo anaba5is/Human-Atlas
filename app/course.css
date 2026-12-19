@@ -1471,6 +1471,9 @@
 }
 .structure-chip {
   display: inline-flex;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
   align-items: center;
   padding: 5px 9px;
   border-radius: 7px;
@@ -1720,4 +1723,19 @@
   .study.reader .study-index { display: flex; white-space: nowrap; font-size: 11px; }
   .study.reader .progress-line { flex: 1; }
   .study.reader .study-caption { margin-bottom: 5px; }
+}
+
+.drill-context {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 34px;
+  margin-inline-start: auto;
+  margin-inline-end: 8px;
+  color: var(--muted);
+  border-radius: 7px;
+}
+.drill-context[aria-pressed="true"] {
+  color: var(--teal);
+  background: var(--mint);
 }
