@@ -330,7 +330,7 @@ const CARDS: Record<string, MedicalCard> = {
       'Right main bronchus is wider, shorter, and more vertical (~25°); left main bronchus is narrower, longer, and more horizontal (~45°), passing beneath the aortic arch and anterior to the esophagus.',
     innervation: 'Pulmonary plexus (parasympathetic vagal bronchoconstriction; sympathetic bronchodilation).',
     bloodSupply: 'Bronchial arteries (from descending thoracic aorta) and bronchial veins (to azygos/hemiazygos).',
-    function: 'Delivers air to each lung and forms the posterior-most major structure at the right hilum (eparterial) and inferior to the pulmonary artery on the left (hyparterial).',
+    function: 'Each main bronchus carries air to the lung on its own side. The right upper lobar bronchus lies above the pulmonary artery (eparterial). The left upper lobar bronchus lies below it (hyparterial).',
     clinical:
       'Aspirated foreign bodies lodge preferentially in the right main bronchus (and right lower lobe in upright patients) because of its wider caliber and steeper vertical angle.',
   },

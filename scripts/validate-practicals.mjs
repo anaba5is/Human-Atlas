@@ -10,6 +10,7 @@ import {
   Raycaster,
   Vector3,
 } from 'three';
+import { assembleThorax } from '../app/thorax-fit.ts';
 import { assembleMaleJoints } from '../app/male-joints.ts';
 import { assembleMaleCns } from '../app/male-cns.ts';
 import { assembleMaleThoraxNerves } from '../app/male-thorax-nerves.ts';
@@ -20,7 +21,7 @@ const models = new URL('../public/models/', import.meta.url);
 const parts = new Map();
 for (const manifest of ['atlas.json', 'atlas-female.json']) {
   const raw = JSON.parse(readFileSync(new URL(manifest, models)));
-  const atlas = raw.sex === 'male' ? assembleMaleThoraxNerves(assembleMaleCns(assembleMaleJoints(raw))) : raw;
+  const atlas = raw.sex === 'male' ? assembleMaleThoraxNerves(assembleMaleCns(assembleMaleJoints(assembleThorax(raw)))) : raw;
   for (const part of atlas.parts) {
     assert(!parts.has(part.id), 'Ambiguous part ID ' + part.id);
     parts.set(part.id, { ...part, sex: atlas.sex, file: atlas.chunks[part.chunk].url.split('/').pop() });
@@ -217,6 +218,19 @@ function station(id, number) {
 function requirePieces(list, ...ids) {
   for (const id of ids) assert.ok(list.includes(id), 'Missing teaching landmark ' + id);
 }
+// A nerve close-up must retain the landmark used to explain its course.
+for (const n of [2, 3]) {
+  const view = station('mediastinal-nerve-routes', n);
+  requirePieces(view.only, 'FJ2539', 'FIT:phrenic-r', 'ZA:vagus-r');
+  for (const frame of frames)
+    assert.ok(findHit(view, ['FJ2539'], frame, 2), 'Right main bronchus obscured at step ' + n);
+}
+const loopView = station('mediastinal-nerve-routes', 4);
+for (const id of ['FJ3411', 'FIT:ligamentum-arteriosum', 'FJ2924']) {
+  requirePieces(loopView.only, id);
+  for (const frame of frames) assert.ok(findHit(loopView, [id], frame, 2), 'Obscured loop landmark: ' + id);
+}
+
 requirePieces(station('thyroid-neck', 3).only, 'ZA:vagus-l', 'ZA:vagus-r', 'FJ3485', 'FJ3585', 'FJ3483', 'FJ3564');
 requirePieces(station('thyroid-neck', 5).only, 'FJ3290', 'FJ2772', 'FJ1574', 'FJ1596');
 requirePieces(station('cranial-nerves-brainstem', 4).highlight,

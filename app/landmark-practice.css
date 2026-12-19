@@ -1,0 +1,51 @@
+.study.drill .drill-context {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.study.drill .drill-reference {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.study.drill .drill-reference-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.study.drill .drill-reference > :last-child { flex: none; }
+
+@media (max-width: 380px) {
+  .study.drill .reader-scroll { padding-top: 10px; }
+  .study.drill .drill-feedback { margin-block: 10px; }
+}
+
+@media (pointer: coarse) {
+  .study.drill .drill-context { min-height: 44px; }
+}
+
+/* Keep focus visible without making a read-only prompt look like an input. */
+.study.drill .reader-scroll h2:focus-visible,
+.study.drill .drill-feedback:focus-visible {
+  outline: none;
+  box-shadow: -3px 0 var(--teal);
+  outline-offset: 2px;
+}
+.study.drill .drill-reference { margin-bottom: 9px; }
+
+@media (max-width: 380px), (max-height: 550px) and (orientation: landscape) {
+  .study.drill .drill-context span { display: none; }
+  .study.drill .drill-context { justify-content: center; margin-inline-end: 4px; }
+  .study.drill .panel-head { gap: 4px; }
+}

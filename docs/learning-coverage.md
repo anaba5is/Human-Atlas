@@ -21,7 +21,7 @@ IDs are meshes, not anatomical concepts: a muscle can have multiple heads and on
 | upper-limb | female | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | lower-limb | male | 8 | 37 | 13 | 15 | 22 | 9 | 0 | 0 |
 | lower-limb | female | 1 | 6 | 20 | 3 | 3 | 3 | 0 | 0 |
-| thorax | male | 8 | 74 | 152 | 20 | 60 | 48 | 6 | 3 |
+| thorax | male | 8 | 74 | 153 | 20 | 60 | 48 | 6 | 3 |
 | thorax | female | 2 | 24 | 41 | 8 | 17 | 16 | 1 | 0 |
 | abdomen | male | 7 | 39 | 26 | 13 | 26 | 11 | 0 | 0 |
 | abdomen | female | 2 | 18 | 41 | 15 | 14 | 13 | 11 | 0 |
@@ -29,14 +29,14 @@ IDs are meshes, not anatomical concepts: a muscle can have multiple heads and on
 | pelvis | female | 1 | 8 | 22 | 3 | 7 | 7 | 2 | 0 |
 | head-neck | male | 9 | 71 | 38 | 25 | 49 | 36 | 3 | 0 |
 | head-neck | female | 1 | 6 | 3 | 3 | 3 | 3 | 0 | 0 |
-| **All blocks (union)** | **male** | **50** | **315** | **312** | **108** | **217** | **135** | **10** | **6** |
+| **All blocks (union)** | **male** | **50** | **315** | **313** | **108** | **217** | **135** | **10** | **6** |
 | **All blocks (union)** | **female** | **7** | **62** | **126** | **32** | **44** | **42** | **14** | **0** |
 
 ### Optional unscored 3D practice
 
 | Block | Reference | Unscored drills | Unique practice IDs | Practice IDs not scored as spotters | Highlighted IDs without either |
 | --- | --- | ---: | ---: | ---: | ---: |
-| foundations | male | 0 | 0 | 0 | 9 |
+| foundations | male | 2 | 3 | 3 | 6 |
 | foundations | female | 0 | 0 | 0 | 0 |
 | back | male | 0 | 0 | 0 | 16 |
 | back | female | 0 | 0 | 0 | 0 |
@@ -44,16 +44,16 @@ IDs are meshes, not anatomical concepts: a muscle can have multiple heads and on
 | upper-limb | female | 0 | 0 | 0 | 0 |
 | lower-limb | male | 5 | 5 | 4 | 18 |
 | lower-limb | female | 0 | 0 | 0 | 3 |
-| thorax | male | 1 | 3 | 0 | 60 |
-| thorax | female | 0 | 0 | 0 | 17 |
+| thorax | male | 14 | 21 | 10 | 50 |
+| thorax | female | 5 | 5 | 4 | 13 |
 | abdomen | male | 0 | 0 | 0 | 26 |
 | abdomen | female | 1 | 1 | 1 | 13 |
 | pelvis | male | 0 | 0 | 0 | 9 |
 | pelvis | female | 0 | 0 | 0 | 7 |
 | head-neck | male | 0 | 0 | 0 | 49 |
 | head-neck | female | 0 | 0 | 0 | 3 |
-| **All blocks (union)** | **male** | **9** | **11** | **7** | **210** |
-| **All blocks (union)** | **female** | **1** | **1** | **1** | **43** |
+| **All blocks (union)** | **male** | **24** | **32** | **19** | **198** |
+| **All blocks (union)** | **female** | **6** | **6** | **5** | **39** |
 
 - male: 380 lab–mesh highlight occurrences, 315 distinct meshes; 65 occurrences repeat a mesh highlighted in another lab.
 - female: 62 lab–mesh highlight occurrences, 62 distinct meshes; 0 occurrences repeat a mesh highlighted in another lab.
@@ -94,7 +94,7 @@ Applied labs: 23; 23 spotters and 92 multiple-choice questions.
 | male | larynx-neck | 1 | Cricoid cartilage | `FJ2769` | 1/1 |
 | male | cerebral-arteries | 1 | Anterior cerebral artery | `FJ1654`, `FJ1654M` | 2/2 |
 
-Curriculum and inventory SHA-256: `deb88ccd85274f06b34dec82a7b43b14d19b4f15913e027e4808d151b29bcc26`.
+Curriculum and inventory SHA-256: `84a73b213d6af85f7f869461bd2e164ad1538b4377688cbc80dff190a7f9c93b`.
 <!-- coverage:end -->
 
 

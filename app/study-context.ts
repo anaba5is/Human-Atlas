@@ -15,6 +15,7 @@ const blockLandmarks: Record<string, string[]> = {
 };
 
 const labLandmarks: Record<string, string[]> = {
+  'mediastinal-nerve-routes': ['FJ2541', 'FJ3178'],
   'male-coronary-circulation': ['FJ2428'],
   'cardiac-flow': ['FJ2428', 'FJ3178'],
   'male-knee-stability': ['FJ3365', 'FJ3381', 'FJ3387', 'FJ3366'],

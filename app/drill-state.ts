@@ -2,9 +2,13 @@ import type { LandmarkDrill } from './landmark-drills';
 import { lessonScene, type Session } from './studio.ts';
 import type { SceneState } from './anatomy';
 
+export type PracticeScope = 'step' | 'lab' | 'block';
+
 // This state is transient. It never becomes a quiz attempt or a progress record.
 export type DrillState = {
   item: LandmarkDrill;
+  scope?: PracticeScope;
+  slot?: number;
   result?: 'found' | 'shown';
   picked?: string;
   orientation?: Pick<SceneState, 'view' | 'angle'>;

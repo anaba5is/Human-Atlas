@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, RotateCcw, User } from 'lucide-react';
 import { displayName } from './discovery';
+import { orderedLabs } from './curriculum';
 import type { Part } from './anatomy';
 import type { LandmarkDrill } from './landmark-drills';
 import type { DrillState } from './drill-state';
+import './landmark-practice.css';
 
 type Props = {
   state: DrillState;
@@ -31,14 +33,27 @@ export function LandmarkPractice({
   reset,
 }: Props) {
   const { item, picked, result } = state;
-  const number = items.indexOf(item) + 1;
-  const next = items[number];
+  const index = items.findIndex(
+    (entry) => entry.labId === item.labId && entry.step === item.step && entry.prompt === item.prompt,
+  );
+  const number = index + 1;
+  const next = index < 0 ? undefined : items[index + 1];
+  const sequenceSpansSteps = items.some((entry) => entry.labId !== item.labId || entry.step !== item.step);
+  const labTitle = sequenceSpansSteps ? orderedLabs.find((lab) => lab.id === item.labId)?.title : undefined;
   const heading = useRef<HTMLHeadingElement>(null);
   const feedback = useRef<HTMLDivElement>(null);
+  const reader = useRef<HTMLDivElement>(null);
   const [choice, setChoice] = useState('');
   useEffect(() => {
     setChoice('');
-    heading.current?.focus();
+    if (reader.current) reader.current.scrollTop = 0;
+    // The course dialog releases focus as it closes. Wait for that handoff
+    // without taking focus back from a control the learner has reached.
+    const frame = requestAnimationFrame(() => {
+      if (document.activeElement === document.body || !document.activeElement?.isConnected)
+        heading.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
   }, [item]);
   useEffect(() => {
     if (result) feedback.current?.focus();
@@ -68,35 +83,33 @@ export function LandmarkPractice({
             title={bodyContext ? 'Hide orientation outlines' : 'Show orientation outlines'}
           >
             <User size={16} />
+            <span>Context</span>
           </button>
         )}
         <button className="back-link" disabled={!ready} onClick={reset}>
           <RotateCcw /> Refocus
         </button>
       </header>
-      <div className="reader-scroll">
+      <div className="reader-scroll" ref={reader}>
         <span className="category">
-          Practice{items.length > 1 && ` ${number} of ${items.length}`} · Unscored
+          Practice{items.length > 1 && index >= 0 && ` ${number} of ${items.length}`} · Unscored
         </span>
+        {sequenceSpansSteps && (
+          <span className="drill-reference">
+            {labTitle && (
+              <>
+                <span className="drill-reference-name" title={labTitle}>
+                  {labTitle}
+                </span>
+                <span aria-hidden="true">·</span>
+              </>
+            )}
+            <span>Step {item.step}</span>
+          </span>
+        )}
         <h2 ref={heading} tabIndex={-1}>
           {item.prompt}
         </h2>
-        <div className="drill-feedback" role="status" ref={feedback} tabIndex={-1}>
-          {result ? (
-            <>
-              <strong>
-                {result === 'found' ? 'Correct' : 'Answer'} · {item.answer}
-              </strong>
-              <p>{item.explanation}</p>
-            </>
-          ) : pickedPart ? (
-            <p>
-              You selected <strong>{displayName(pickedPart.name, 'en')}</strong>. Try again.
-            </p>
-          ) : (
-            <p>Choose a structure on the model or from the list.</p>
-          )}
-        </div>
         {!result && (
           <form
             className="drill-picker"
@@ -108,6 +121,7 @@ export function LandmarkPractice({
           >
             <select
               aria-label="Structure in this view"
+              aria-describedby="drill-feedback"
               onKeyDown={(event) => {
                 // Let the browser dismiss an open native menu first.
                 if (event.key !== 'Escape' || event.defaultPrevented) return;
@@ -120,7 +134,7 @@ export function LandmarkPractice({
               disabled={!ready}
               onChange={(event) => setChoice(event.target.value)}
             >
-              <option value="">Choose a structure</option>
+              <option value="">Choose from list</option>
               {[...labels.keys()].sort().map((label) => (
                 <option key={label}>{label}</option>
               ))}
@@ -130,6 +144,20 @@ export function LandmarkPractice({
             </button>
           </form>
         )}
+        <div id="drill-feedback" className="drill-feedback" role="status" ref={feedback} tabIndex={-1}>
+          {result ? (
+            <>
+              <strong>
+                {result === 'found' ? 'Correct' : 'Answer'} · {item.answer}
+              </strong>
+              <p>{item.explanation}</p>
+            </>
+          ) : pickedPart ? (
+            <p>
+              You selected <strong>{displayName(pickedPart.name, 'en')}</strong>. Try again.
+            </p>
+          ) : null}
+        </div>
       </div>
       <footer className="study-actions">
         {result ? (
@@ -142,7 +170,8 @@ export function LandmarkPractice({
               onClick={() => {
                 setChoice('');
                 change({ item });
-                heading.current?.focus();
+                if (reader.current) reader.current.scrollTop = 0;
+                heading.current?.focus({ preventScroll: true });
               }}
             >
               Try again

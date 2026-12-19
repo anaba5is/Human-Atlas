@@ -1,5 +1,5 @@
 import { LandmarkPractice } from './LandmarkPractice';
-import { landmarkDrills } from './landmark-drills';
+import { practiceItems, practiceSession, practiceState } from './practice-round';
 import type { DrillState } from './drill-state';
 import { connections } from './question-links';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -87,7 +87,7 @@ export function Study({
 }: {
   run: Session;
   drill: DrillState | null;
-  changeDrill: (state: DrillState | null) => void;
+  changeDrill: (state: DrillState | null, session?: Session) => void;
   pickDrill: (id: string) => void;
   transition: (s: Session) => void;
   answer: (index: number) => void;
@@ -255,7 +255,8 @@ export function Study({
   const visibleLandmarks = showAllLandmarks ? landmarks : landmarks.slice(0, LANDMARK_LIMIT);
   const targetNames = targets.map((t) => t.label);
   const activeInspectKey = inspect.toLowerCase();
-  const drills = isLearn ? landmarkDrills.filter(d => d.labId === lesson.id && d.step === index + 1) : [];
+  const scope = drill?.scope ?? 'step';
+  const drills = isLearn ? practiceItems(lesson, scope, maleOnly, index + 1) : [];
   const practiceButton = useRef<HTMLButtonElement>(null);
   const previousDrill = useRef<DrillState | null>(null);
   useEffect(() => {
@@ -273,7 +274,11 @@ export function Study({
         ready={ready}
         bodyContext={bodyContext}
         toggleContext={onToggleBodyContext}
-        change={changeDrill}
+        change={next => {
+          if (!next) return changeDrill(null);
+          const moved = next.item.labId !== lesson.id || next.item.step !== index + 1;
+          changeDrill({ ...next, ...practiceState(next.item, scope) }, moved ? practiceSession(next.item) : undefined);
+        }}
         pick={pickDrill}
         reset={onResetView}
       />
@@ -372,7 +377,7 @@ export function Study({
             </span>
             {drills.length > 0 && (
               <button ref={practiceButton} className="drill-launch" disabled={!ready}
-                onClick={() => changeDrill({ item: drills[0] })}>
+                onClick={() => changeDrill(practiceState(drills[0], 'step'))}>
                 <Crosshair /> Practice in 3D
               </button>
             )}

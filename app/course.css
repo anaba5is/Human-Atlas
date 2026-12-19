@@ -1739,3 +1739,20 @@
   color: var(--teal);
   background: var(--mint);
 }
+
+.course-dialog .practice-round {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--teal);
+  text-align: left;
+}
+.practice-round svg { width: 15px; height: 15px; flex: none; }
+.practice-round:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (pointer: coarse) {
+  .course-dialog .practice-round { min-height: 44px; }
+}

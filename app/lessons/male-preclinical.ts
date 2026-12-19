@@ -643,10 +643,10 @@ export const maleLungLobes: Practical = {
     },
     {
       title: 'Localize aspiration by gravity and patient posture',
-      text: 'Because the right main bronchus is wider, shorter and more vertical than the left, aspirated material enters the right lung preferentially. Patient posture determines which highlighted segment receives the bolus: in a supine patient, gravity directs aspirate into the superior segment of the right lower lobe (or posterior segment of the right upper lobe), whereas in an upright patient it settles in the posterior basal segment of the right lower lobe.',
-      cue: 'Compare the upper highlighted superior segment with the dependent posterior basal segment at the bottom of the right lower lobe.',
+      text: 'Gravity affects where aspirated material settles. In a supine patient, the superior segments of the lower lobes and posterior segments of the upper lobes are often involved. When the patient is upright, the basal segments of the lower lobes are common sites. The right lung is more often affected, but either lung can be involved.',
+      cue: 'Compare the superior and posterior basal segments of the right lower lobe. Which lies closer to the diaphragm?',
       clinical:
-        'An abscess or infiltrate in the superior segment of the right lower lobe in a bedridden or intoxicated patient is a classic USMLE Step 1 clue for supine aspiration pneumonia.',
+        'A dependent opacity can support a history of aspiration. Its location alone cannot establish the cause.',
       only: maleBothLungs,
       highlight: ['FIT:lung-22', 'FIT:lung-21'],
       angle: -155,
@@ -677,13 +677,13 @@ export const maleLungLobes: Practical = {
     },
     {
       prompt:
-        'Select the highest posterior bronchopulmonary segment of the right lower lobe, the classic dependent site for aspiration pneumonia in a supine patient.',
+        'Select the segment at the top of the right lower lobe that can receive aspirated material when a patient is supine.',
       only: [...maleRightLung, ...maleCentralAirways],
       correctIds: ['FIT:lung-22'],
       answer: 'Right superior segment of lower lobe',
       angle: -145,
       explanation:
-        'The superior segment caps the posterior aspect of the right lower lobe directly behind the right main bronchus, making it the most gravity-dependent airway target when lying flat on the back.',
+        'The superior segment occupies the upper posterior part of the right lower lobe. It is one of several regions that can be dependent in a supine patient.',
     },
     choice(
       'During a surgical segmentectomy for a localized pulmonary lesion, the thoracic surgeon follows the connective-tissue septa between adjacent bronchopulmonary segments to preserve neighboring lung tissue. Which vessels travel within these intersegmental planes as anatomical landmarks?',
@@ -709,6 +709,7 @@ export const maleLungLobes: Practical = {
         'sequence-2-cardiology/pulmonary-anatomy-pleura-lungs-posterior-mediastinum/lungs-and-ventilation-pathway-written-learning-objectives',
     ),
     reference('Texas Tech · Lungs, pleura and lung roots', texas + 'cardiovascular_system/sup_med_ans.html'),
+    reference('NCBI Bookshelf · Aspiration risk and body position', 'https://www.ncbi.nlm.nih.gov/books/NBK470169/'),
     reference('NCBI Bookshelf · Bronchopulmonary segments', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK470197/'),
   ],
 };
@@ -1448,7 +1449,7 @@ export const pericardiumPleuralSpaces: Practical = {
     {
       title: 'Separate parietal pleura from visceral pleura',
       text: 'Each lung occupies a closed serous sac. The highlighted outer parietal pleura lines the ribs, diaphragm and mediastinum and receives somatic pain innervation from the intercostal and phrenic nerves. Inside it, the visceral pleura adheres tightly to the lung surface and dips into the fissures, receiving only autonomic innervation (insensitive to sharp pain). A thin serous film in the potential pleural space couples the lung to the chest wall.',
-      cue: 'Inspect the highlighted parietal pleura draping over both lungs and curving down toward the diaphragm.',
+      cue: 'Follow the parietal surface toward the diaphragm. The fitted pleural surfaces cross in places because they come from different donors. Their spacing does not represent the pleural cavity.',
       clinical:
         'In a pneumothorax, air enters the potential pleural cavity between parietal and visceral pleura, breaking surface tension so the elastic lung recoils inward toward the hilum. A tension pneumothorax acts as a one-way valve that compresses the venae cavae and shifts the mediastinum to the contralateral side.',
       only: thoraxPleuraScene,
@@ -1458,7 +1459,7 @@ export const pericardiumPleuralSpaces: Practical = {
     {
       title: 'Use the visceral pleura to infer the costodiaphragmatic recess',
       text: 'The highlighted visceral pleurae follow the lungs. During quiet breathing, the lower lung border typically lies near ribs 6, 8 and 10 at the midclavicular, midaxillary and posterior lines respectively. The parietal pleura extends farther inferiorly, creating the costodiaphragmatic recess. The model shows fitted surfaces without a separate mesh for this potential space.',
-      cue: 'Use the right ribs to orient the lower lung margin. Compare the margin with the diaphragm and predict where fluid could collect.',
+      cue: 'Use the right ribs and diaphragm for orientation. Infer the recess from the surface landmarks. The fitted margins cannot show its exact depth.',
       clinical:
         'Pleural fluid can collect in the dependent recess and blunt the costophrenic angle on an upright chest radiograph. Ultrasound shows how fluid, lung and diaphragm relate in an individual patient.',
       only: thoraxVisceralScene,
@@ -1468,7 +1469,7 @@ export const pericardiumPleuralSpaces: Practical = {
     {
       title: 'Locate the main intercostal bundle relative to a rib',
       text: 'Between each pair of ribs, the intercostal vein, artery and highlighted intercostal nerve (ordered VAN from superior to inferior) run sheltered inside the costal groove along the inferior border of the upper rib, between the internal and innermost intercostal muscles. Posteriorly along the vertebral bodies, the sympathetic trunk gives off rami communicantes and thoracic splanchnic nerves.',
-      cue: 'Rotate laterally to trace the highlighted intercostal nerves running beneath each rib above the highlighted diaphragm.',
+      cue: 'Rotate to the right side and trace the nerves along the ribs. This view shows the nerves and diaphragm. The accompanying veins and arteries are omitted.',
       clinical:
         'The costal groove protects the main bundle, but collateral vessels may lie outside it. Ultrasound is used to identify a suitable fluid pocket and nearby structures before pleural fluid procedures.',
       only: thoraxCostalScene,

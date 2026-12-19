@@ -6,6 +6,9 @@ import { basename } from "node:path";
 import { gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
 import { Box3, BoxGeometry, Triangle, Vector3, Ray } from "three";
+import { crossingPoints } from "./thorax-contact-tools.mjs";
+import { PRACTICALS } from "../app/practicals.ts";
+import { landmarkDrills } from "../app/landmark-drills.ts";
 import { assembleThorax, fittedThoraxIds } from "../app/thorax-fit.ts";
 import { studyInThorax, thoraxTopics } from "../app/thorax-topics.ts";
 import { prepareAtlas, searchAtlas, getRegions, nativeCatalog } from "../app/discovery.ts";
@@ -39,7 +42,21 @@ assert.equal(assembleThorax(female), female);
 if (built) {
   const study = JSON.parse(read("study-male.json"));
   assert.equal(assembleThorax(study), study);
-  assert.ok(!study.parts.some((p) => fittedThoraxIds.includes(p.id)));
+  // The ligament is an estimated landmark for the left recurrent loop.
+  // Do not let fitted thorax markers become assessment or drill targets.
+  const landmark = "FIT:ligamentum-arteriosum";
+  const fitted = study.parts.filter((p) => fittedThoraxIds.includes(p.id));
+  assert.deepEqual(fitted.map((p) => p.id), [landmark]);
+  assert.equal(provenanceOf("male", landmark), "approximate");
+  const contexts = PRACTICALS.flatMap(lab => lab.steps.flatMap((step, i) =>
+    step.only.includes(landmark) ? [[lab.id, i + 1]] : [],
+  ));
+  assert.deepEqual(contexts, [["mediastinal-nerve-routes", 4]]);
+  for (const lab of PRACTICALS) {
+    for (const step of lab.steps) assert.ok(!step.highlight.includes(landmark));
+    for (const q of lab.questions) assert.ok(!q.only.some(id => fittedThoraxIds.includes(id)));
+  }
+  for (const item of landmarkDrills) assert.ok(!item.ids.some(id => fittedThoraxIds.includes(id)));
 }
 const male = prepareAtlas(assembleMaleThoraxNerves(assembleMaleCns(full))),
   atlas = withGuides(male);
@@ -95,6 +112,41 @@ function surface(id, source = male) {
   );
   return { vertices, indices: new Uint32Array(b.buffer, b.byteOffset + p.indices, p.indexCount) };
 }
+// These meshes are registered from different donors. Bound the existing
+// discrepancy and keep the nerve comparison below the crossing region.
+function contactFaces(id) {
+  const {vertices, indices} = surface(id);
+  const faces = [];
+  for (let i = 0; i < indices.length; i += 3) {
+    const points = [0, 1, 2].map(k => vertices[indices[i + k]]);
+    faces.push({points, box: new Box3().setFromPoints(points)});
+  }
+  return faces;
+}
+const nerveView = PRACTICALS.find(lab => lab.id === "mediastinal-nerve-routes").steps[2];
+for (const [nerve, vessel, limit] of [
+  ["ZA:vagus-r", "FJ2539", 28],
+  ["ZA:vagus-l", "FJ2450", 33],
+  ["ZA:vagus-l", "FJ3411", 26],
+]) {
+  const other = contactFaces(vessel);
+  let count = 0;
+  for (const a of contactFaces(nerve)) {
+    for (const b of other) {
+      if (!a.box.intersectsBox(b.box)) continue;
+      const hits = crossingPoints(a.points,b.points);
+      if (!hits.length) continue;
+      count++;
+      if (nerve === "ZA:vagus-r")
+        assert.ok(hits.every(p => p.y > nerveView.focusBounds[1][1] * 1000),
+          "The vagus close-up includes the known bronchial crossing");
+    }
+  }
+  assert.ok(count <= limit, nerve + " / " + vessel + " crossing pairs increased to " + count);
+  if (count) assert.match(thoraxFitNote("male", [nerve]), /intersects/);
+  console.log(nerve, vessel, count, "crossing triangle pairs");
+}
+
 for (const id of fittedThoraxIds) {
   const p = male.parts.find((p) => p.id === id);
   assert.equal(provenanceOf("male", id), "approximate");

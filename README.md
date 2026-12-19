@@ -4,6 +4,10 @@ An interactive browser-based 3D human anatomy explorer paired with a structured 
 
 [Live Demo](https://anaba5is.github.io/anatomy-studio/) · [Start Course](https://anaba5is.github.io/anatomy-studio/?course=1&track=male&block=foundations) · [Compare View](https://anaba5is.github.io/anatomy-studio/?compare=1) · [Course Map](docs/course-map.md) · [Brand Identity](docs/brand-identity.md) · [Roadmap](docs/roadmap.md)
 
+## 3D practice
+
+Try the [19-landmark thorax round](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&practice=block), [14-landmark male round](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&practice=block&track=male) or [five cardiac flow exercises](https://anaba5is.github.io/anatomy-studio/?practical=cardiac-flow&practice=lab). Select a structure in the model or choose it from the list. Practice rounds are unscored. The lesson link opens the current landmark without revealing the answer.
+
 ## Male thorax
 
 Open **Regions → Thorax → Inspect in thorax** to study the [phrenic nerves](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&structure=FIT%3Aphrenic), [recurrent laryngeal nerves](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&structure=FIT%3Arecurrent-laryngeal), [thoracic duct](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&structure=FIT%3Athoracic-duct), cisterna chyli and ligamentum arteriosum. All five reconstructions are approximate. For the five diagram-only topics, **Practice without markers** hides the illustration so you can locate the surrounding anatomy. [Geometry and limits](docs/male-guides.md#reconstructed-thoracic-surfaces)

@@ -465,19 +465,19 @@ const cases: Case[] = [
         "FIT:phrenic-r",
         "Right phrenic nerve (estimated course)",
         "Which estimated course runs anterior to the right lung root toward the right dome?",
-        "The right phrenic nerve supplies the right hemidiaphragm. Its reconstructed course is approximate.",
+        "Use the right main bronchus to locate the lung root. The estimated phrenic nerve passes in front of the root and supplies the right half of the diaphragm.",
       ],
       [
         "ZA:vagus-r",
         "Right vagus nerve",
         "Which nerve passes posterior to the right lung root and contributes to the esophageal plexus?",
-        "The vagus carries parasympathetic fibers into the thorax. Compare its posterior route with the anterior phrenic route.",
+        "The vagus passes behind the lung root. Compare it with the phrenic nerve in front of the root in the previous step. Higher up, the fitted vagus crosses the bronchial surface because the two models do not align exactly.",
       ],
       [
         "FIT:recurrent-laryngeal-l",
         "Left recurrent laryngeal nerve (estimated course)",
         "Which branch is vulnerable near the arterial ligament when the aortic arch enlarges?",
-        "The estimated left recurrent laryngeal nerve turns beneath the arch and returns toward the larynx. Injury can cause hoarseness.",
+        "The left recurrent laryngeal nerve loops under the aortic arch behind the ligamentum arteriosum. Trace the ligament from the left pulmonary artery to the arch. Both the ligament and the nerve course are reconstructed here.",
       ],
       [
         "FIT:recurrent-laryngeal-r",
@@ -946,9 +946,9 @@ const closeups: Record<string, WindowSpec> = {
   "ZA:nerve-deep-fibular-r": [-92, 250, -20, 19, 60, ["FJ3387"]],
   "ZA:nerve-superficial-fibular-r": [-106, 245, -32, 19, -135],
   "ZA:nerve-tibial-r": [-88, 329, -39, 19, 180],
-  "FIT:phrenic-r": [-31, 1374, 16, 15, 0],
-  "ZA:vagus-r": [-11, 1364, -4, 19, 90, ["FJ2539","FJ2450","FJ3579","FJ3411","FJ2541"]],
-  "FIT:recurrent-laryngeal-l": [19, 1372, -14, 12, 140],
+  "FIT:phrenic-r": [-32, 1349, -4, 22, -90],
+  "ZA:vagus-r": [-6, 1335, -36, 12, -90, ["FJ2450", "FJ3579", "FJ3411", "FJ2541"]],
+  "FIT:recurrent-laryngeal-l": [24, 1373, -14, 13, 100],
   "FIT:recurrent-laryngeal-r": [-18, 1419, 0, 12, -135],
   FJ3443: [23, 1066, 20, 29, 0],
   FJ3148: [-1, 848, 26, 21, 90],
@@ -979,6 +979,9 @@ export const applied: Practical[] = cases.map(
       only.push("FJ2539", "FJ2450", "FJ3579", "FJ3411", "FJ2541");
     if (id === "foot-drop") only.push("FJ3387");
     const sources = [region.sources[source]];
+    if (id === "mediastinal-nerve-routes") {
+      sources.push({ title: "NCBI Bookshelf · Vagus nerve", url: "https://www.ncbi.nlm.nih.gov/sites/books/NBK537171/" });
+    }
     if (reading) sources.push({ title: "TeachMeAnatomy · " + title, url: reading });
     return {
       id,
@@ -993,7 +996,7 @@ export const applied: Practical[] = cases.map(
         title: label,
         text,
         highlight: [key],
-        ...detail(key, only),
+        ...detail(key, key === "FIT:recurrent-laryngeal-l" ? [...only, "FIT:ligamentum-arteriosum", "FJ2924"] : only),
         cue: i ? question : "Rotate to orient the region. " + question,
       })),
       questions: stations.map(([key, label, prompt, text, feedback], i) => {

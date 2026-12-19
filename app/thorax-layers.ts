@@ -32,7 +32,7 @@ export const THORAX_LAYERS: readonly ThoraxLayer[] = [
   {
     id: 'lungs',
     title: 'Lungs and airways',
-    summary: 'Lung lobes, bronchopulmonary segments, trachea, main bronchi, bronchial tree, pulmonary vessels, thymus, and anterior mediastinal lymph nodes.',
+    summary: 'Lung lobes, bronchopulmonary segments, trachea, main bronchi, bronchial tree, thymus, and anterior mediastinal lymph nodes.',
   },
   {
     id: 'pericardium',
@@ -42,7 +42,7 @@ export const THORAX_LAYERS: readonly ThoraxLayer[] = [
   {
     id: 'heart',
     title: 'Heart and great vessels',
-    summary: 'Heart chambers, valves, coronaries, aorta, venae cavae, pulmonary trunk, vagus nerves, and recurrent laryngeal nerves.',
+    summary: 'Heart chambers, valves, coronary vessels, aorta, venae cavae, pulmonary vessels, vagus nerves, and recurrent laryngeal nerves.',
   },
   {
     id: 'posterior',
@@ -61,10 +61,10 @@ const femaleLayers = THORAX_LAYERS.filter((l) =>
     {
       wall: 'Inspect the mammary structures over the ribs. The pectoral and intercostal muscles are not available on this reference.',
       ribcage: 'Registered ribs and reconstructed cartilage arches surround the original sternum.',
-      lungs: 'Follow the airways into the lobes. This model lacks separate pleural membranes.',
+      lungs: 'Follow the airways into the lobes and inspect the thymus. This model lacks separate pleural membranes.',
       heart: 'Inspect the cardiac chambers and great vessels in front of the spine.',
       posterior:
-        'Trace the esophagus in front of the thoracic vertebrae. The diaphragm is an inferred dome, with no segmented attachments.',
+        'Trace the esophagus and proximal descending aorta in front of the thoracic vertebrae. The diaphragm is an inferred dome, with no segmented attachments.',
     } as Record<string, string>
   )[l.id],
 }));
@@ -74,6 +74,9 @@ export function thoraxLayers(sex?: Sex) {
 
 const EXCLUDED_IDS = new Set(['FJ2041', 'FJ2044']);
 const CEREBRAL_VENTRICLES = /third ventricle|fourth ventricle|lateral ventricle|interventricular foramen/i;
+// Exact source labels for heart vessels that omit 'coronary' or 'cardiac'.
+// The tissue-system guard prevents matching unrelated structures elsewhere.
+const CORONARY_BRANCH = /^(?:right conus artery|(?:left|right) marginal vein|anterior interventricular vein|posterior vein of left ventricle|(?:first |second )?septal branch of (?:anterior|right posterior) interventricular artery)$/i;
 
 function classifyThoraxPart(part: Part, lungConceptIds: Set<string>): number {
   if (EXCLUDED_IDS.has(part.id) || part.id.startsWith('GUIDE:')) return -1;
@@ -117,6 +120,7 @@ function classifyThoraxPart(part: Part, lungConceptIds: Set<string>): number {
   if (
     (part.system === 'cardiac' && !CEREBRAL_VENTRICLES.test(name)) ||
     /coronary artery|coronary sinus|cardiac vein/i.test(name) ||
+    ((part.system === 'arterial' || part.system === 'venous') && CORONARY_BRANCH.test(name)) ||
     /^(ascending aorta|arch of aorta|aortic arch|pulmonary trunk|(left|right) pulmonary artery|(left|right) (superior|inferior) pulmonary vein|superior vena cava|(left |right )?brachiocephalic (artery|vein))$/i.test(
       name,
     ) ||
@@ -173,19 +177,25 @@ export function thoraxLayerElements(atlas: Atlas, depth: number): string[] {
     const region = (id: string) => regions.find((r) => r.id === id)?.elements ?? [];
     const heart = new Set(region('heart'));
     const lungs = new Set(region('lungs'));
+    const partById = new Map(atlas.parts.map((part) => [part.id, part]));
     const cage = new Set(
       atlas.concepts.filter((c) => ['BH:rib-cage', 'HRA:sternum'].includes(c.id)).flatMap((c) => c.elements),
     );
     const wall = atlas.concepts.find(c=>c.id==='HRA:mammary_gland')?.elements ?? [];
     const supporting = atlas.parts.filter(p=>/^BH:(SCAPULA|CLAVICLE)_/.test(p.id)).map(p=>p.id);
-    const deep = [...new Set([...region('thorax'), ...cage, ...supporting])];
-    if (!target) return [...wall,...deep];
+    // This proximal source part is omitted from the coarse thorax region.
+    // Its distal continuation is not segmented as a thorax-only structure.
+    const posteriorAorta = atlas.parts.filter((p) => p.id === 'HRAF0731').map((p) => p.id);
+    const deep = [...new Set([...region('thorax'), ...cage, ...supporting, ...posteriorAorta])];
+    if (!target) return [...new Set([...wall, ...deep])];
     return deep.filter((id) => {
-      const stage = cage.has(id) || supporting.includes(id)
+      const stage = id === 'HRAF0731'
+        ? 3
+        : cage.has(id) || supporting.includes(id)
         ? 0
-        : lungs.has(id)
+        : lungs.has(id) || /^thymus lobe \((?:left|right)\)$/i.test(partById.get(id)?.name ?? '')
           ? 1
-          : heart.has(id) || atlas.parts.find((p) => p.id === id)?.system === 'lymphatic'
+          : heart.has(id) || partById.get(id)?.system === 'lymphatic'
             ? 2
             : 3;
       return stage >= target - 1;

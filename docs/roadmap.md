@@ -20,6 +20,10 @@ Bring an independent science graduate to **U.S. preclinical medical school gross
 
 ---
 
+## Thorax practice and dissection
+
+The [layer review](thorax-layer-review.md) covers coronary vessels, the thymus and descending aorta. Use the [thorax round](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&practice=block) to practice 19 landmarks across both references. Two more chest-wall exercises are in Foundations. The [coverage audit](learning-coverage.md) counts all 30 optional exercises separately from the scored practicals.
+
 ## Next review
 
 **Thorax.** Inspect the [four axial sections](pleural-fit.md) alongside the [rib and diaphragm contacts](thoracic-contacts.md). Prioritize the left posterior base and the right superior region. The [seven local adjustments](pleural-experiments.md) each worsened at least one check. Moving the [parietal shell alone](pleural-constraints.md) also introduced tradeoffs in both reconstructions. Preserve the existing geometry while evaluating the donor alignment. Any replacement needs a comparison against the same airway samples, both pleural surfaces and adjacent structures, followed by independent anatomical review.
@@ -84,7 +88,7 @@ Prioritized for maximum M1 / USMLE Step 1 readiness using current + near-term ge
 - **Brachial & Lumbosacral Plexuses:** Roots, trunks, divisions, cords, terminal branches, and classic nerve-injury patterns *(partial coverage in the male model; prioritized under Z-Anatomy integration)*.
 
 ### 2. Improve inspector specificity
-- All 499 distinct male teaching labels now resolve to explanatory text. Prioritize clinical peer review and structure-specific relationships for labels that still rely on a shared card.
+- All 500 distinct male teaching labels now resolve to explanatory text. Prioritize clinical peer review and structure-specific relationships for labels that still rely on a shared card.
 
 ### 3. Paired 2D Cross-Sectional Radiology
 - Sync open-licensed 2D **axial CT/MRI slices** alongside the 3D `Slice` clipping plane so learners map 3D organs directly to clinical radiology orientation (patient-right on viewer-left, vertebral level landmarks).

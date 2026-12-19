@@ -209,7 +209,9 @@ export default function Home() {
     setPreview(null);
   }, [selection, !!run, compareMode, body]);
   const [drill, setDrill] = useState<DrillState | null>(null);
-  function changeDrill(next: DrillState | null) {
+  function changeDrill(next: DrillState | null, destination?: Session) {
+    if (destination && next) return transition(destination, false, next);
+    if (next?.item !== drill?.item) setLink(run, next);
     setDrill(next);
     setScene(s => ({ ...s, reset: s.reset + 1 }));
   }
@@ -436,8 +438,8 @@ export default function Home() {
   useEffect(() => {
     if (!hasPracticalParam) return;
     let cancelled = false;
-    Promise.all([import('./practicals'), import('./curriculum')])
-      .then(([{ PRACTICALS }, { orderedLabs }]) => {
+    Promise.all([import('./practicals'), import('./curriculum'), urlParams.has('practice') ? import('./practice-round') : null])
+      .then(([{ PRACTICALS }, { orderedLabs }, practice]) => {
         if (cancelled) return;
         const param = urlParams.get('practical');
         const lesson =
@@ -448,12 +450,15 @@ export default function Home() {
               )
             : PRACTICALS.find((l) => l.id === param);
         if (lesson) {
-          const next = begin(
+          const linked = practice && lesson.id !== 'mixed' ? practice.linkedPractice(lesson, urlParams, startMaleOnly) : null;
+          const next = linked && practice ? practice.practiceSession(linked.item) : begin(
             lesson,
             lesson.id === 'mixed' || urlParams.has('quiz') ? 'quiz' : 'learn',
             Number(urlParams.get('step')) - 1,
           );
           setRun(next);
+          setDrill(linked);
+          if (urlParams.has('practice')) setLink(next, linked);
           setScene(lessonScene(next, 0, { randomizeAngle: true }));
         } else {
           setLink(null);
@@ -1084,12 +1089,14 @@ export default function Home() {
     setPins(next);
     writeLocal('pins', next);
   };
-  const setLink = (next: Session | null) => {
+  const setLink = (next: Session | null, practice: DrillState | null = null) => {
     const url = new URL(location.href);
     for (const name of [
       'structure',
       'isolate',
       'practical',
+      'practice',
+      'landmark',
       'step',
       'quiz',
       'region',
@@ -1110,21 +1117,25 @@ export default function Home() {
       if (next.lesson.round != null) url.searchParams.set('round', String(next.lesson.round));
       if (next.phase === 'learn') url.searchParams.set('step', String(next.index + 1));
       else url.searchParams.set('quiz', '1');
+      if (practice && next.phase === 'learn') {
+        url.searchParams.set('practice', practice.scope ?? 'step');
+        if (practice.slot && practice.slot > 1) url.searchParams.set('landmark', String(practice.slot));
+      }
     }
     history.replaceState(null, '', url);
   };
-  const transition = (next: Session, save = true) => {
+  const transition = (next: Session, save = true, practice: DrillState | null = null) => {
     if (!run) priorScene.current = scene;
     urlParams.delete('course');
     setReuseExplorer(canReuseExplorer(next.lesson, assetKey, atlas, ready));
     setCompareMode(false);
     setRun(next);
-    setDrill(null);
+    setDrill(practice);
     setOverlay(null);
     setInspect('');
     setInspectIds([]);
     setCopied(false);
-    setLink(next);
+    setLink(next, practice);
     const { lesson, phase } = next;
     const enteringRecall = next.recallRound != null && run?.recallRound !== next.recallRound;
     const useRecall = enteringRecall || (recallMode && !(run?.recallRound && !next.recallRound));
@@ -1135,7 +1146,7 @@ export default function Home() {
     }
     // An inspector jump is a preview. Merely opening a final step must not
     // mark the entire lesson read or overwrite a prior resume position.
-    if (!save) return;
+    if (!save || practice) return;
     const recordKey =
       lesson.modules && lesson.modules.every((l) => l.sex === 'male') ? 'mixed-male' : lesson.id;
     const record = recordSession(records[recordKey], next);
@@ -2016,10 +2027,7 @@ export default function Home() {
             current={courseSelection}
             records={records}
             start={transition}
-            practice={(session, item) => {
-              transition(session, false);
-              setDrill({ item });
-            }}
+            practice={(session, state) => transition(session, false, state)}
             onClose={closeOverlay}
             maleOnly={maleOnly}
             onTrack={setTrack}

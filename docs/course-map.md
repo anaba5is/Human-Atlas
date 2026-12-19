@@ -6,13 +6,15 @@ Study downloads are grouped by block. Shared meshes are stored once. The cumulat
 
 For 3D questions, **Select in 3D** accepts the specified parts on the model. **Type name** asks for the structure they form. Include the side when the field asks for it. After grading, **Review in 3D** opens the teaching view with the accepted answer highlighted. **Return to answer** restores the question view without grading it again.
 
+Start an unscored [thorax round with both references](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&practice=block) or use the [male track](https://anaba5is.github.io/anatomy-studio/?practical=bronchial-tree&practice=block&track=male). In the course, choose **Practice 19 landmarks** on the thorax block overview, or **Practice 14 landmarks** with the male track selected. A lab with multiple exercises offers its own shorter round. **Copy link** preserves the current prompt without sharing your answer. Returning to the guided step does not change a score or review date.
+
 Choose **Practice** beside a step in the dissection sequence, or **Practice in 3D** inside the step. Identify a landmark on the model or choose its name from the list. A miss identifies what you selected and lets you try again. These exercises do not change practical scores or review intervals. Try [lateral knee stability](https://anaba5is.github.io/anatomy-studio/?practical=male-knee-stability&step=5) or [renal drainage](https://anaba5is.github.io/anatomy-studio/?practical=renal-drainage&step=3).
 
 The [learning coverage audit](learning-coverage.md) separates teaching highlights from accepted 3D answers for each block and reference. After editing practicals, run `node scripts/audit-learning-coverage.mjs --write` and review the changes before running `npm test`.
 
 The 23 applied labs combine a 3D localization task and four structure–function comparisons. Trace the five landmarks before testing yourself. The mediastinal nerve lab uses estimated courses for teaching. Its 3D spotter assesses the diaphragm. The spinal labs show the fitted cord and lumbar roots, with the distal sacral roots and dural sac omitted.
 
-Use **Study in a lab** in the structure inspector to open a matching step. A highlighted target takes priority over a background landmark. The mapping covers 518 male and 188 female meshes present in teaching steps. It excludes the optional diagrams. Links preserve the reference body and the explorer scene is restored on exit.
+Use **Study in a lab** in the structure inspector to open a matching step. A highlighted target takes priority over a background landmark. The mapping covers 628 male and 188 female meshes present in teaching steps. It excludes the optional diagrams. Links preserve the reference body and the explorer scene is restored on exit.
 
 The male neck, lower-limb nerve, cranial nerve, pleural and spine labs now include additional reference landmarks. The lumbar level exercise uses a posterior view containing both iliac crests. Missed questions can be retried from Review. Repeating a perfect test before it is due does not advance the interval again.
 

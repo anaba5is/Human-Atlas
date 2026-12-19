@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   ArrowRight,
+  Crosshair,
   BookOpen,
   ChevronRight,
   Clock3,
@@ -15,7 +16,9 @@ import {
   Layers3,
   Check,
 } from 'lucide-react';
-import { landmarkDrills, type LandmarkDrill } from './landmark-drills';
+import { landmarkDrills } from './landmark-drills';
+import type { DrillState } from './drill-state';
+import { practiceItems, practiceSession, practiceState } from './practice-round';
 import { connections } from './question-links';
 import { Close, Modal } from './controls';
 import { BrandMark } from './BrandMark';
@@ -54,7 +57,7 @@ export function Library({
   current?: string;
   records: RecordsByLesson;
   start: (s: Session) => void;
-  practice: (s: Session, item: LandmarkDrill) => void;
+  practice: (s: Session, state: DrillState) => void;
   onClose: () => void;
   onRestore?: (records: RecordsByLesson) => void;
 }) {
@@ -103,6 +106,13 @@ export function Library({
   const lab =
     shown?.labs.find((l) => l.id === selected) ?? (filter !== 'all' || needle ? shown?.labs[0] : undefined);
   const lead = lab ?? shown?.labs[0];
+  const roundScope = lab ? 'lab' : 'block';
+  const round = lead ? practiceItems(lead, roundScope, maleOnly) : [];
+  const practiceLink = round.length > 1 && (
+    <button className="practice-round" onClick={() => practice(practiceSession(round[0]), practiceState(round[0], roundScope))}>
+      <Crosshair aria-hidden="true" /> Practice {round.length} landmarks <ArrowRight aria-hidden="true" />
+    </button>
+  );
   const status = records[lead?.id ?? ''] ?? {};
   const results = records[maleOnly ? 'mixed-male' : 'mixed'];
   const mixedReview = cumulativeRetry(path, results);
@@ -355,6 +365,7 @@ export function Library({
                     </button>
                     <h2>{lab.title}</h2>
                     <p>{lab.summary}</p>
+                    {practiceLink}
                     <div className="objectives">
                       {lab.objectives.map((o) => (
                         <div key={o}>
@@ -380,7 +391,7 @@ export function Library({
                             </button>
                             {drill && (
                               <button className="step-practice" aria-label={`Practice in 3D, step ${i + 1}: ${s.title}`}
-                                onClick={() => practice(begin(lab, 'learn', i), drill)}>
+                                onClick={() => practice(begin(lab, 'learn', i), practiceState(drill, 'step'))}>
                                 Practice
                               </button>
                             )}
@@ -412,6 +423,7 @@ export function Library({
                       </div>
                       <h2>{block.title}</h2>
                       <p>{block.summary}</p>
+                      {practiceLink}
                     </div>
                     <img alt="" src={`./plates/${lead.id}.png`} />
                   </div>
