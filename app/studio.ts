@@ -274,7 +274,7 @@ const RECALL_SYNONYMS: readonly (readonly string[])[] = [
   ['manubrium', 'manubrium of sternum', 'manubrium sterni'],
   ['diaphragm', 'thoracic diaphragm'],
   ['renal columns', 'renal column', 'columns of bertin', 'column of bertin', 'bertin columns'],
-  ['right flexor carpi ulnaris', 'right fcu', 'fcu'],
+  ['right flexor carpi ulnaris', 'right fcu', 'r fcu'],
   ['aortic valve', 'aortic semilunar valve'],
   ['gluteus maximus', 'glute max'],
   ['gluteus medius', 'glute med'],
@@ -312,12 +312,17 @@ function recallTokensMatch(a: string[], b: string[]): boolean {
   return !!a.length && !!b.length && canonical(a) === canonical(b);
 }
 
+export function recallNeedsSide(answer: string) {
+  const unsided = answer.replace(/^(right|left) /i, '');
+  return unsided !== answer && !matchRecallAnswer(unsided, answer);
+}
+
 // A picking question can accept several meshes for one named structure.
 export function recallPrompt(question: PracticalQuestion) {
   const prompt = question.recallPrompt ?? question.prompt.replace(/\b(Select|Locate|Identify|select|locate|identify)\b/, verb =>
     verb[0] === verb[0].toUpperCase() ? 'Name' : 'name',
   );
-  return /^(right|left) /i.test(question.answer) ? prompt + ' Include the side.' : prompt;
+  return recallNeedsSide(question.answer) ? prompt + ' Include the side.' : prompt;
 }
 
 export function matchRecallAnswer(typed: string, answer: string, aliases?: string[]): boolean {

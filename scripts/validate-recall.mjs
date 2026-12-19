@@ -17,7 +17,7 @@ const spotters = PRACTICALS.flatMap((lab) => lab.questions.filter((q) => q.corre
 for (const { lab, q } of spotters) {
   const prompt = recallPrompt(q);
   assert.ok(prompt.trim(), lab.id);
-  assert.equal(prompt.endsWith('Include the side.'), /^(right|left) /i.test(q.answer), lab.id + ': laterality cue');
+  assert.equal(prompt.endsWith('Include the side.'), !matchRecallAnswer(q.answer.replace(/^(right|left) /i, ''), q.answer), lab.id + ': laterality cue');
   if (q.correctIds.length > 1) assert.ok(q.recallPrompt, lab.id + ': name the whole structure');
   assert.doesNotMatch(prompt, /\b(select|locate|click|tap the|either head)\b/i, lab.id + ': picking instruction in recall');
   assert.ok(!prompt.toLowerCase().includes(q.answer.toLowerCase()), lab.id + ': recall prompt contains answer');
@@ -54,6 +54,7 @@ for (const [typed, answer] of [
   ['adrenal glands', 'Adrenal gland'], ['suprarenal glands', 'Adrenal gland'],
   ['adrenal gland', 'Adrenal gland'], ['suprarenal gland', 'Adrenal gland'],
   ['right middle lobe', 'Right middle lobe segments'], ['RML', 'Right middle lobe segments'],
+  ['right FCU', 'Right flexor carpi ulnaris'], ['R FCU', 'Right flexor carpi ulnaris'],
   ['C-1', 'Atlas'], ['C.2', 'Axis'], ['L-4', 'Fourth lumbar vertebra'], ['T-12', 'Twelfth thoracic vertebra'],
   ['right ACL', 'Right anterior cruciate ligament'], ['r ACL', 'Right anterior cruciate ligament'],
   ['right PCL', 'Right posterior cruciate ligament'], ['right MCL', 'Right tibial collateral ligament'],
@@ -62,6 +63,7 @@ for (const [typed, answer] of [
 for (const [typed, answer] of [
   ['adrenal glands', 'Right adrenal gland'], ['suprarenal glands', 'Right adrenal gland'],
   ['left adrenal gland', 'Right adrenal gland'], ['right adrenal glands', 'Left adrenal gland'],
+  ['FCU', 'Right flexor carpi ulnaris'], ['left FCU', 'Right flexor carpi ulnaris'],
   ['C-2', 'Atlas'], ['L-5', 'Fourth lumbar vertebra'], ['T-11', 'Twelfth thoracic vertebra'],
   ['left ACL', 'Right anterior cruciate ligament'], ['ACL', 'Right anterior cruciate ligament'],
   ['right PCL', 'Right anterior cruciate ligament'], ['right LCL', 'Right tibial collateral ligament'],

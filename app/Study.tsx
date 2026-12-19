@@ -25,7 +25,7 @@ import { medicalCard } from './medical-notes';
 import type { Practical } from './practicals';
 import { chapterFor, labNumber, orderedLabs, ordinal, reviewIndex } from './curriculum';
 import { Close } from './controls';
-import { begin, sourceLesson, mixedSet, recallPrompt, reviewDemonstration, type Session } from './studio';
+import { begin, sourceLesson, mixedSet, recallNeedsSide, recallPrompt, reviewDemonstration, type Session } from './studio';
 
 type StructureGroup = {
   label: string;
@@ -660,7 +660,7 @@ export function Study({
                           value={recallInput}
                           onChange={(e) => setRecallInput(e.target.value)}
                           placeholder="Structure name"
-                          aria-label={/^(Right|Left) /i.test(q.answer) ? 'Structure name and side' : 'Structure name'}
+                          aria-label={recallNeedsSide(q.answer) ? 'Structure name and side' : 'Structure name'}
                           autoComplete="off"
                           autoCorrect="off"
                           spellCheck={false}
