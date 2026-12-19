@@ -95,6 +95,7 @@ import {
 import { thoraxLayers, thoraxLayerElements } from './thorax-layers';
 import { guides, guideFor, hiddenGuides, toggleGuideContext, withGuides } from './guides';
 import { BrandMark } from './BrandMark';
+import { canPairCT } from './ct-reference';
 
 const Details = lazy(() => import('./Details'));
 const Library = lazy(() => import('./Library').then((m) => ({ default: m.Library })));
@@ -1514,12 +1515,15 @@ export default function Home() {
         </div>
       )}
       {slicing && scene.clip?.axis === 'y' && body === 'male' && !bones && atlas && (
-        <Suspense fallback={null}>
+        !canPairCT(scene, draggingPart) ? (
+          <div className="thorax-ct-pill float ct-paused" role="status">
+            CT paused · Reassemble to compare
+          </div>
+        ) : <Suspense fallback={null}>
           <ThoraxCT
             atlas={atlas}
             visible={visible}
             position={scene.clip.position}
-            offsets={scene.offsets}
             selected={scene.selected}
             chosen={chosen}
             onJumpPosition={(position) =>

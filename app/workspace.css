@@ -1818,3 +1818,10 @@
 .related-study img { width: 42px; height: 42px; object-fit: contain; background: var(--fill); border-radius: 8px; }
 .related-study small { display: block; margin-bottom: 3px; font-size: 11px; color: var(--muted); }
 .related-study svg { width: 14px; color: var(--teal); }
+.ct-source-note { color: var(--body); font-size: 11px; line-height: 1.35; }
+.thorax-ct-levels button:disabled { opacity: .4; cursor: default; }
+.thorax-ct-pill.ct-paused { max-width: min(215px, 55vw); height: auto; min-height:36px; padding: 8px 12px; line-height:1.4; }
+@media (max-width: 850px) {
+  .thorax-ct.float { max-height: calc(100dvh - var(--floor) - var(--head) - 20px); overflow: auto; }
+  .thorax-ct-stage { flex-shrink: 0; }
+}

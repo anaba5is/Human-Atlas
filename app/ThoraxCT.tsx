@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ScanLine } from 'lucide-react';
 import type { Atlas, Concept, Part } from './anatomy';
-import type { Offset } from './dissection';
+import { ctFootprint } from './ct-reference';
 import { displayName } from './discovery';
 
 interface SliceEntry {
@@ -49,7 +49,6 @@ interface Props {
   atlas: Atlas;
   visible: string[];
   position: number;
-  offsets?: Record<string, Offset>;
   selected: string[];
   chosen: Concept | null;
   onJumpPosition: (position: number) => void;
@@ -159,7 +158,6 @@ export function ThoraxCT({
   atlas,
   visible,
   position,
-  offsets,
   selected,
   chosen,
   onJumpPosition,
@@ -185,7 +183,7 @@ export function ThoraxCT({
           setFailed(true);
           return;
         }
-        loadedOnce = true;
+        loadedOnce = Boolean(th && abd);
         cachedThorax = th;
         cachedAbdomen = abd;
         setThorax(th);
@@ -212,21 +210,13 @@ export function ThoraxCT({
     let maxY = -Infinity;
     for (const p of visParts) {
       if (hasSolid && isOuterSkin(p)) continue;
-      const oy = offsets?.[p.id]?.[1] ?? 0;
-      if (p.bounds[0][1] + oy < minY) minY = p.bounds[0][1] + oy;
-      if (p.bounds[1][1] + oy > maxY) maxY = p.bounds[1][1] + oy;
-    }
-    if (!Number.isFinite(minY)) {
-      for (const p of visParts) {
-        const oy = offsets?.[p.id]?.[1] ?? 0;
-        if (p.bounds[0][1] + oy < minY) minY = p.bounds[0][1] + oy;
-        if (p.bounds[1][1] + oy > maxY) maxY = p.bounds[1][1] + oy;
-      }
+      if (p.bounds[0][1] < minY) minY = p.bounds[0][1];
+      if (p.bounds[1][1] > maxY) maxY = p.bounds[1][1];
     }
     if (!Number.isFinite(minY) || !Number.isFinite(maxY)) return null;
     const pad = Math.max(0.002, (maxY - minY) * 0.01);
     return { lo: minY - pad, hi: maxY + pad };
-  }, [visible, partMap, offsets]);
+  }, [visible, partMap]);
 
   const cutY = useMemo(() => {
     if (!yBounds) return null;
@@ -348,23 +338,20 @@ export function ThoraxCT({
 
   // Preload neighboring slices (including across the T12/L1 seam) for smooth scrubbing
   useEffect(() => {
-    if (!allSlices.length || activeGlobalIndex < 0 || collapsed) return;
+    if (!inTrunk || !allSlices.length || activeGlobalIndex < 0 || collapsed) return;
     for (let d = -3; d <= 3; d++) {
       const entry = allSlices[activeGlobalIndex + d];
       if (!entry) continue;
       preloadImage(sliceUrl(entry.slice, windowMode));
     }
-  }, [allSlices, activeGlobalIndex, windowMode, collapsed]);
+  }, [inTrunk, allSlices, activeGlobalIndex, windowMode, collapsed]);
 
   // Compute selected structure highlight footprints at the current slice height
   const overlay = useMemo(() => {
-    if (!activeManifest || !trunkRange || cutY === null || !selected.length) return null;
-    const w = activeManifest.width;
-    const h = activeManifest.height;
-    const xSpan = activeManifest.xMax - activeManifest.xMin;
-    const zSpan = activeManifest.zMax - activeManifest.zMin;
-    const tol = 0.004;
-
+    if (!activeManifest || !activeSlice || !trunkRange || cutY === null || !selected.length ||
+        selected.some(id => id.startsWith('GUIDE:'))) return null;
+    const sliceY = activeSlice.y;
+    let outsideFrame = false;
     const boxes: {
       id: string;
       x: number;
@@ -380,32 +367,13 @@ export function ThoraxCT({
     for (const id of selected) {
       const p = partMap.get(id);
       if (!p) continue;
-      const off = offsets?.[id];
-      const ox = off?.[0] ?? 0;
-      const oy = off?.[1] ?? 0;
-      const oz = off?.[2] ?? 0;
-      const py0 = p.bounds[0][1] + oy;
-      const py1 = p.bounds[1][1] + oy;
-      if (py0 < selMinY) selMinY = py0;
-      if (py1 > selMaxY) selMaxY = py1;
-
-      if (cutY < py0 - tol || cutY > py1 + tol) continue;
-
-      const px0 = p.bounds[0][0] + ox;
-      const px1 = p.bounds[1][0] + ox;
-      const pz0 = p.bounds[0][2] + oz;
-      const pz1 = p.bounds[1][2] + oz;
-
-      const u0 = ((px0 - activeManifest.xMin) / xSpan) * w;
-      const u1 = ((px1 - activeManifest.xMin) / xSpan) * w;
-      const v0 = ((activeManifest.zMax - pz1) / zSpan) * h;
-      const v1 = ((activeManifest.zMax - pz0) / zSpan) * h;
-
-      const rx = Math.max(2, Math.min(w - 4, u0));
-      const ry = Math.max(2, Math.min(h - 4, v0));
-      const rw = Math.max(6, Math.min(w - rx - 2, u1 - u0));
-      const rh = Math.max(6, Math.min(h - ry - 2, v1 - v0));
-      boxes.push({ id, x: rx, y: ry, width: rw, height: rh, cx: rx + rw / 2, cy: ry + rh / 2 });
+      const [lo, hi] = p.bounds;
+      selMinY = Math.min(selMinY, lo[1]);
+      selMaxY = Math.max(selMaxY, hi[1]);
+      if (sliceY < lo[1] || sliceY > hi[1]) continue;
+      const footprint = ctFootprint(activeManifest, p.bounds);
+      if (footprint) boxes.push({id, ...footprint});
+      else outsideFrame = true;
     }
 
     const label = chosen
@@ -424,9 +392,9 @@ export function ThoraxCT({
     const relation =
       boxes.length > 0
         ? 'in-plane'
-        : selMidY === null
-          ? 'none'
-          : cutY < selMinY
+        : outsideFrame || selMidY === null || (sliceY >= selMinY && sliceY <= selMaxY)
+          ? 'unavailable'
+          : sliceY < selMinY
             ? 'above'
             : 'below';
 
@@ -438,9 +406,10 @@ export function ThoraxCT({
       targetY,
       targetLevel: targetY !== null ? levelForY(targetY, allLevels) : '',
     };
-  }, [activeManifest, trunkRange, cutY, selected, partMap, offsets, chosen, allLevels]);
+  }, [activeManifest, activeSlice, trunkRange, cutY, selected, partMap, chosen, allLevels]);
 
-  if (failed || !activeManifest || !trunkRange || !yBounds || cutY === null) return null;
+  if (failed) return <div className="thorax-ct-pill float ct-paused" role="status">CT unavailable · Reopen Slice to retry</div>;
+  if (!activeManifest || !trunkRange || !yBounds || cutY === null) return null;
 
   const jumpToY = (targetY: number) => {
     const span = yBounds.hi - yBounds.lo;
@@ -491,7 +460,7 @@ export function ThoraxCT({
           <span>{regionTitle}</span>
           {inTrunk && activeSlice && (
             <span className="thorax-ct-meta">
-              {activeSlice.level} · {Math.round(cutY * 1000)} mm
+              {activeSlice.level} · {activeSlice.heightMm} mm
             </span>
           )}
         </div>
@@ -540,6 +509,7 @@ export function ThoraxCT({
                   <button
                     type="button"
                     className="thorax-ct-hop"
+                    disabled={hopThoraxY < yBounds.lo || hopThoraxY > yBounds.hi}
                     onClick={() => jumpToY(hopThoraxY)}
                     title="Switch to Thorax CT (T4)"
                   >
@@ -554,7 +524,7 @@ export function ThoraxCT({
                       key={lvl}
                       type="button"
                       aria-pressed={activeSlice.level === lvl}
-                      disabled={!entry}
+                      disabled={!entry || entry.yCenter < yBounds.lo || entry.yCenter > yBounds.hi}
                       onClick={() => entry && jumpToY(entry.yCenter)}
                       title={tip ? `Jump to ${lvl}: ${tip}` : `Jump to ${lvl}`}
                     >
@@ -573,7 +543,7 @@ export function ThoraxCT({
                       key={lvl}
                       type="button"
                       aria-pressed={activeSlice.level === lvl}
-                      disabled={!entry}
+                      disabled={!entry || entry.yCenter < yBounds.lo || entry.yCenter > yBounds.hi}
                       onClick={() => entry && jumpToY(entry.yCenter)}
                       title={tip ? `Jump to ${lvl}: ${tip}` : `Jump to ${lvl}`}
                     >
@@ -585,6 +555,7 @@ export function ThoraxCT({
                   <button
                     type="button"
                     className="thorax-ct-hop"
+                    disabled={hopAbdomenY < yBounds.lo || hopAbdomenY > yBounds.hi}
                     onClick={() => jumpToY(hopAbdomenY)}
                     title="Switch to Abdomen CT (L1)"
                   >
@@ -641,9 +612,12 @@ export function ThoraxCT({
             </p>
           )}
 
+          <small className="ct-source-note">Separate reference scan · Boxes estimate model bounds</small>
           <div className="thorax-ct-foot">
             {overlay ? (
-              overlay.relation === 'in-plane' ? (
+              overlay.relation === 'unavailable' ? (
+                <span className="thorax-ct-hint">No matching area in this image</span>
+              ) : overlay.relation === 'in-plane' ? (
                 <span className="thorax-ct-sel is-hit">
                   <i />
                   <span>{overlay.label}</span>
@@ -668,9 +642,9 @@ export function ThoraxCT({
               )
             ) : (
               <span className="thorax-ct-hint">
-                {isAbdomen
-                  ? 'Select an abdominal structure to highlight'
-                  : 'Select a thoracic structure to highlight'}
+                {selected.some(id => id.startsWith('GUIDE:'))
+                  ? 'Diagram markers are excluded from the scan.'
+                  : isAbdomen ? 'Select an abdominal structure' : 'Select a thoracic structure'}
               </span>
             )}
           </div>

@@ -25,4 +25,6 @@ The [source audit](anatomy-audit.md) measures the original catalog in `public/mo
 - The [lesson packer](../scripts/pack-lessons.mjs) reads the corrected build before extracting the smaller study bundles. The final verifier compares study indices against those same prepared meshes.
 - The [explorer checks](../scripts/validate-explorer.mjs) exercise guide transitions, duplicate handling, saved selections, links, comparison framing and navigation to related labs.
 
+Axial CT uses separate reference scans. Image boxes describe approximate model bounds at the displayed slice height. Off-image selections and diagram markers do not generate boxes. The reference pauses during spread or manual displacement and resumes in the assembled pose. A selected structure can also be inspected in isolation.
+
 The geometry checks establish internal consistency only. The ten thoracic gaps, variant anatomy and exact tissue contacts still require independent anatomical evidence. The inspector estimates spatial relationships from visible reference bounds. It does not measure contact or recalculate anatomy from a learner's dissection.

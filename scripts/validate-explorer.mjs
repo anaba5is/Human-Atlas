@@ -193,3 +193,44 @@ for (const sex of ["male", "female"]) {
   console.log("Related lab links verified for", ids.size, sex, "meshes");
 }
 assert.deepEqual(relatedStudy(PRACTICALS, "male", ["GUIDE:thoracic-duct"]), []);
+
+const { canPairCT, ctFootprint } = await import("../app/ct-reference.ts");
+assert.equal(canPairCT(moved, false), false);
+assert.equal(canPairCT({ ...moved, explode: 0 }, false), false);
+assert.equal(canPairCT({ ...moved, isolate: true }, false), true);
+assert.equal(canPairCT(initial("male"), true), false);
+for (const name of ["thorax", "abdomen"]) {
+  const frame = JSON.parse(
+    readFileSync(new URL("../public/ct/" + name + "-axial.json", import.meta.url)),
+  );
+  assert.equal(
+    ctFootprint(frame, [
+      [0.4, 0, 0],
+      [0.5, 1, 0.1],
+    ]),
+    null,
+  );
+  const area = ctFootprint(frame, [
+    [-1, 0, -1],
+    [1, 1, 1],
+  ]);
+  assert.equal(area.width, frame.width);
+  assert.equal(area.height, frame.height);
+  const right = ctFootprint(frame, [
+    [-0.12, 0, -0.02],
+    [-0.1, 1, 0.02],
+  ]);
+  assert.ok(right.cx < frame.width / 2);
+  for (const s of frame.slices) {
+    assert.ok(Number.isFinite(s.heightMm) && Math.abs(s.heightMm - 1000 * s.y) < 1);
+    for (const file of [s.soft, s.bone ?? s.lung]) {
+      const bytes = readFileSync(
+        new URL("../public/" + file.replace(/^\.?\//, ""), import.meta.url),
+      );
+      assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+    }
+  }
+}
+console.log(
+  "Verified CT reference pose, image cropping, side orientation and both windows for all 60 slices.",
+);
