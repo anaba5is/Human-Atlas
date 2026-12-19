@@ -1,4 +1,5 @@
 import { isThoraxFit } from './thorax-fit.ts';
+import { isEstimatedThoraxNerve } from './male-thorax-nerves.ts';
 import neck from './mirrored-neck.json' with { type: 'json' };
 import bp43 from './bp43.json' with { type: 'json' };
 import teaching from './guide-data.json' with { type: 'json' };
@@ -111,7 +112,7 @@ export function toggleGuideContext(scene: SceneState, guide: Guide): SceneState 
 
 export function hiddenGuides(guide?: Guide) {
   if (!guide) return guideIds;
-  const twins = guide.elements.map(id=>id.replace('GUIDE:', 'FIT:')).filter(isThoraxFit);
+  const twins = guide.elements.map(id=>id.replace('GUIDE:', 'FIT:')).filter(id => isThoraxFit(id) || isEstimatedThoraxNerve(id));
   return [...guideIds.filter(id => !guide.elements.includes(id)), ...twins];
 }
 

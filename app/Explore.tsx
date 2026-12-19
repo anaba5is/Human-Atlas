@@ -1,5 +1,6 @@
 import { guides, isComparison, isGuide } from './guides';
 import { isThoraxFit } from './thorax-fit';
+import { isEstimatedThoraxNerve } from './male-thorax-nerves';
 import { thoraxTopics } from './thorax-topics';
 import { familiar } from './common-names';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -574,7 +575,7 @@ export function SearchDialog({
             <span>
               {displayName(c.name)}
               <small>
-                {isThoraxFit(c.id) ? 'Reconstructed · Approximate' : isComparison(c.id) ? 'Source comparison' : isGuide(c.id) ? 'Illustrative 3D guide' : c.id.startsWith('GROUP:')
+                {isThoraxFit(c.id) || isEstimatedThoraxNerve(c.id) ? 'Reconstructed · Approximate' : isComparison(c.id) ? 'Source comparison' : isGuide(c.id) ? 'Illustrative 3D guide' : c.id.startsWith('GROUP:')
                   ? 'Muscle group'
                   : [familiar(c.name).label, c.id.startsWith('MUSCLE:') ? 'Both heads' : c.id]
                       .filter(Boolean)

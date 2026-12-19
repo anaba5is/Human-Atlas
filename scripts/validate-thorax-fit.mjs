@@ -1,4 +1,5 @@
 import { assembleMaleCns, maleCnsIds } from "../app/male-cns.ts";
+import { assembleMaleJoints } from "../app/male-joints.ts";
 import { assembleMaleThoraxNerves, maleThoraxNerveIds } from "../app/male-thorax-nerves.ts";
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
@@ -10,14 +11,16 @@ import { studyInThorax, thoraxTopics } from "../app/thorax-topics.ts";
 import { prepareAtlas, searchAtlas, getRegions, nativeCatalog } from "../app/discovery.ts";
 import { withGuides, hiddenGuides, guides, isGuide } from "../app/guides.ts";
 import { abdomenLayerElements } from "../app/abdomen-layers.ts";
+import { backLayerElements } from "../app/region-layers.ts";
 import { thoraxLayerElements } from "../app/thorax-layers.ts";
 import { initial, visibleIds } from "../app/studio.ts";
 import { provenanceOf } from "../app/anatomy.ts";
 import { medicalCard } from "../app/medical-notes.ts";
 
 const built = process.argv.includes("--built");
-const root = new URL(built ? "../dist/models/" : "../public/models/", import.meta.url);
-const read = (name) => readFileSync(new URL(basename(name), root));
+const pub = new URL("../public/models/", import.meta.url);
+const root = built ? new URL("../dist/models/", import.meta.url) : pub;
+const read = (name, dir = root) => readFileSync(new URL(basename(name), dir));
 const raw = JSON.parse(read("atlas.json"));
 const full = built ? raw : assembleThorax(raw);
 assert.equal(assembleThorax(full), full);
@@ -70,7 +73,11 @@ function surface(id, source = male) {
   const p = source.parts.find((p) => p.id === id);
   assert.ok(p, id);
   const info = source.chunks[p.chunk];
-  if (!buffers.has(info)) buffers.set(info, read(info.url));
+  if (!buffers.has(info))
+    buffers.set(
+      info,
+      read(info.url, built && source !== male && source !== full ? pub : root),
+    );
   const b = buffers.get(info);
   const xyz = new Float32Array(b.buffer, b.byteOffset + p.positions, 3 * p.vertexCount);
   const vertices = Array.from({ length: p.vertexCount }, (_, i) =>
@@ -225,35 +232,41 @@ console.log(
   "adjacent meshes.",
 );
 
-// Test the opt-in supplements independently of the default viewer. Check the
-// original donor fit for both recurrent nerves as well as the combined fit.
-const cns = assembleMaleCns(full);
+// Test the CNS and bilateral thoracic nerve supplements against the complete
+// assembly. In --built mode, dist/models/atlas.json already contains them.
+const base = built
+  ? assembleMaleJoints(
+      assembleThorax(JSON.parse(readFileSync(new URL("../public/models/atlas.json", import.meta.url)))),
+    )
+  : full;
+const cns = assembleMaleCns(base);
 const recurrentOnly = assembleMaleThoraxNerves(cns, false);
-const combined = assembleMaleThoraxNerves(cns);
+const combined = built ? full : assembleMaleThoraxNerves(cns);
 assert.equal(assembleMaleCns(cns), cns);
+assert.equal(assembleMaleCns(combined), combined);
 assert.equal(assembleMaleThoraxNerves(combined), combined);
 assert.equal(assembleMaleCns(female), female);
 assert.equal(assembleMaleThoraxNerves(female), female);
 assert.equal(maleCnsIds.length, 19);
 assert.equal(maleThoraxNerveIds.length, 4);
-assert.equal(combined.parts.length, full.parts.length + 23);
+assert.equal(combined.parts.length, base.parts.length + 23);
 assert.equal(new Set(combined.parts.map((p) => p.id)).size, combined.parts.length);
 assert.equal(
   combined.triangles,
   combined.parts.reduce((n, p) => n + p.indexCount / 3, 0),
 );
-for (const c of combined.chunks.slice(full.chunks.length)) {
+for (const c of combined.chunks.slice(base.chunks.length)) {
   const raw = read(c.url),
     zipped = read(c.gzip);
   assert.equal(raw.length, c.bytes);
   assert.equal(zipped.length, c.gzipBytes);
   assert.ok(gunzipSync(zipped).equals(raw), c.url);
 }
-for (const p of combined.parts.slice(0, full.parts.length)) {
-  const old = full.parts.find((q) => q.id === p.id);
-  if (old === p) continue;
+for (const p of combined.parts.slice(0, base.parts.length)) {
+  const old = base.parts.find((q) => q.id === p.id);
+  if (combined.chunks[p.chunk].url === base.chunks[old.chunk].url) continue;
   assert.match(p.id, /^(FIT:lung-\d+|FIT:visceral-pleura-[lr]|ZA:pleura)$/);
-  const a = surface(p.id, full),
+  const a = surface(p.id, base),
     b = surface(p.id, combined);
   assert.deepEqual(a.indices, b.indices);
   assert.equal(a.vertices.length, b.vertices.length);
@@ -334,8 +347,32 @@ for (const id of maleCnsIds) {
   }
   assert.equal(part.system, id.includes("sinus") ? "venous" : "nervous");
   assert.equal(provenanceOf("male", id), "registered");
+  assert.ok(medicalCard(part.name)?.reading, part.name);
+}
+for (const id of maleThoraxNerveIds) {
+  const part = combined.parts.find((p) => p.id === id);
+  assert.equal(provenanceOf("male", id), "approximate", id);
+  assert.ok(medicalCard(part.name)?.reading, part.name);
 }
 const catalog = prepareAtlas(combined);
+const thoraxPericardium = thoraxLayerElements(catalog, 5);
+const thoraxHeart = thoraxLayerElements(catalog, 6);
+const thoraxPosterior = thoraxLayerElements(catalog, 7);
+for (const id of ["FIT:phrenic-l", "FIT:phrenic-r"]) {
+  assert.ok(thoraxPericardium.includes(id) && !thoraxHeart.includes(id), id + " thorax layer");
+}
+for (const id of ["FIT:recurrent-laryngeal-l", "FIT:recurrent-laryngeal-r"]) {
+  assert.ok(thoraxHeart.includes(id) && !thoraxPosterior.includes(id), id + " thorax layer");
+}
+const backDeep = backLayerElements(catalog, 3);
+for (const id of [
+  "ZA:cns-cord-white",
+  "ZA:cns-cord-anterior-horns",
+  "ZA:cns-cord-posterior-horns",
+  "ZA:cns-cauda-equina",
+]) {
+  assert.ok(backDeep.includes(id), id + " back layer 3");
+}
 for (const [query, id] of [
   ["spinal cord", "FMA7647"],
   ["cauda equina", "ZA:cns-cauda-equina"],
@@ -469,7 +506,9 @@ for (const id of maleThoraxNerveIds) {
 
 // The local pulmonary fit must also preserve clearance of the previously
 // reconstructed duct and reservoir. Never shift a native part in the fit.
-const overlays = combined.parts.filter((p, i) => i < full.parts.length && p !== full.parts[i]);
+const overlays = combined.parts.filter(
+  (p, i) => i < base.parts.length && combined.chunks[p.chunk].url !== base.chunks[base.parts[i].chunk].url,
+);
 check(
   path,
   overlays.map((p) => p.id),
@@ -480,7 +519,7 @@ check(
   overlays.map((p) => p.id),
   combined,
 );
-for (const p of [...overlays, ...combined.parts.slice(full.parts.length)]) {
+for (const p of [...overlays, ...combined.parts.slice(base.parts.length)]) {
   const { vertices } = surface(p.id, combined);
   const bounds = new Box3().setFromPoints(vertices);
   assert.ok(bounds.min.distanceTo(new Vector3(...p.bounds[0]).multiplyScalar(1000)) < 0.001, p.id);

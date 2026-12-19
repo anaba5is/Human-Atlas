@@ -37,12 +37,12 @@ export const THORAX_LAYERS: readonly ThoraxLayer[] = [
   {
     id: 'pericardium',
     title: 'Fibrous pericardium',
-    summary: 'Reconstructed fibrous pericardium and lateral pericardial lymph nodes around the heart and great vessel roots. Peel once more to expose the myocardium and coronaries.',
+    summary: 'Reconstructed fibrous pericardium, phrenic nerves, and lateral pericardial lymph nodes around the heart and great vessel roots. Peel once more to expose the myocardium and coronaries.',
   },
   {
     id: 'heart',
     title: 'Heart and great vessels',
-    summary: 'Heart chambers, valves, coronaries, aorta, venae cavae, pulmonary trunk, and vagus nerves.',
+    summary: 'Heart chambers, valves, coronaries, aorta, venae cavae, pulmonary trunk, vagus nerves, and recurrent laryngeal nerves.',
   },
   {
     id: 'posterior',
@@ -80,7 +80,8 @@ function classifyThoraxPart(part: Part, lungConceptIds: Set<string>): number {
   // Cisterna chyli sits at L1-L2 (retroperitoneal, subdiaphragmatic) and belongs in abdomen-layers.ts.
   if (part.id === 'FIT:cisterna-chyli') return -1;
   if (part.id === 'FIT:thoracic-duct') return 7;
-  if (part.id === 'FIT:ligamentum-arteriosum') return 6;
+  if (part.id === 'FIT:ligamentum-arteriosum' || part.id.startsWith('FIT:recurrent-laryngeal-')) return 6;
+  if (part.id.startsWith('FIT:phrenic-')) return 5;
   const name = part.name;
   if (part.id.startsWith('FIT:visceral-pleura-')) return 3;
 

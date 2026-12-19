@@ -1,10 +1,12 @@
 import { assembleMaleJoints } from '../app/male-joints.ts';
+import { assembleMaleCns } from '../app/male-cns.ts';
+import { assembleMaleThoraxNerves } from '../app/male-thorax-nerves.ts';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 // Each reference body ships a fixed inventory; a drift in either is a build fault.
-const EXPECTED={'atlas.json':{parts:2431,concepts:3673},'atlas-female.json':{parts:1158,concepts:1384}};
+const EXPECTED={'atlas.json':{parts:2454,concepts:3702},'atlas-female.json':{parts:1158,concepts:1384}};
 const filename=process.argv[2]??'atlas.json';
-const base=new URL('../public/models/',import.meta.url),atlas=assembleMaleJoints(JSON.parse(fs.readFileSync(new URL(filename,base))));
+const base=new URL('../public/models/',import.meta.url),atlas=assembleMaleThoraxNerves(assembleMaleCns(assembleMaleJoints(JSON.parse(fs.readFileSync(new URL(filename,base))))));
 const expected=EXPECTED[filename];assert.ok(expected,`No expected inventory recorded for ${filename}.`);
 assert.equal(atlas.parts.length,expected.parts);assert.equal(atlas.concepts.length,expected.concepts);
 const ids=new Set(atlas.parts.map(p=>p.id));assert.equal(ids.size,expected.parts);
@@ -30,6 +32,8 @@ if (atlas.sex === 'male') {
   assert.equal(zipped.length, info.gzipBytes);
   assert.ok(gunzipSync(zipped).equals(files[index]));
   assert.equal(assembleMaleJoints(atlas), atlas);
+  assert.equal(assembleMaleCns(atlas), atlas);
+  assert.equal(assembleMaleThoraxNerves(atlas), atlas);
   assert.ok(!nativeCatalog(prepared).parts.some(p => p.id.startsWith('ZA:knee-')));
   for (const [side,s] of [['left','l'],['right','r']]) {
     for (const [name, key] of [['ACL','acl'],['PCL','pcl'],['LCL','lcl'],['MCL','mcl'],

@@ -77,7 +77,7 @@ export const BACK_LAYERS: readonly BackLayer[] = [
     id: 'vertebral-ribs',
     title: 'Vertebral column and ribs',
     summary:
-      'Cervical, thoracic, and lumbar vertebrae (including atlas and axis), intervertebral disks, sacrum, and ribs.',
+      'Cervical, thoracic, and lumbar vertebrae (including atlas and axis), intervertebral disks, spinal cord, lumbar cauda equina, sacrum, and ribs.',
   },
 ] as const;
 
@@ -233,10 +233,14 @@ const BACK_INTERMEDIATE_EXTRINSIC =
 const BACK_SUPERFICIAL_EXTRINSIC = /\b(trapezius|latissimus dorsi)\b/i;
 
 function classifyBackPart(part: Part): number {
-  const { name, system } = part;
+  const { id, name, system } = part;
 
-  // Layer 3: Vertebral column & ribs
-  if (system === 'skeletal' && BACK_SKELETON.test(name)) {
+  // Layer 3: Vertebral column, spinal canal & ribs
+  if (
+    (system === 'skeletal' && BACK_SKELETON.test(name)) ||
+    id.startsWith('ZA:cns-cord-') ||
+    id === 'ZA:cns-cauda-equina'
+  ) {
     return 3;
   }
 

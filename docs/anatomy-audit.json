@@ -4,31 +4,31 @@
   "male": {
    "file": "atlas.json",
    "source": "BodyParts3D",
-   "parts": 2434,
-   "triangles": 2544163,
-   "sourceTriangles": 6786688,
+   "parts": 2457,
+   "triangles": 2643693,
+   "sourceTriangles": 6886218,
    "provenance": {
     "native": 1993,
     "mirrored": 241,
-    "registered": 194,
-    "approximate": 6
+    "registered": 213,
+    "approximate": 10
    },
    "provenanceTriangles": {
     "native": 1975620,
     "mirrored": 312648,
-    "registered": 228347,
-    "approximate": 27548
+    "registered": 283325,
+    "approximate": 72100
    },
    "systems": {
     "skeletal": 296,
     "sensory": 45,
-    "nervous": 260,
+    "nervous": 268,
     "connective": 65,
     "muscular": 410,
     "arterial": 639,
     "cardiac": 24,
     "endocrine": 5,
-    "venous": 404,
+    "venous": 419,
     "digestive": 97,
     "respiratory": 146,
     "lymphatic": 20,
@@ -749,19 +749,29 @@
      "region": "Thorax: nerves",
      "structure": "Recurrent laryngeal nerves",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left recurrent laryngeal nerve (estimated course)",
+      "Right recurrent laryngeal nerve (estimated course)"
+     ],
+     "tiers": [
+      "approximate"
+     ]
     },
     {
      "region": "Thorax: nerves",
      "structure": "Phrenic nerves",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 2,
+     "examples": [
+      "Left phrenic nerve (estimated course)",
+      "Right phrenic nerve (estimated course)"
+     ],
+     "tiers": [
+      "approximate"
+     ]
     },
     {
      "region": "Thorax: nerves",
@@ -801,12 +811,15 @@
      "structure": "Spinal cord (thoracic)",
      "priority": "high",
      "status": "mesh",
-     "meshes": 1,
+     "meshes": 4,
      "examples": [
-      "Central canal of spinal cord"
+      "Central canal of spinal cord",
+      "White matter of spinal cord",
+      "Anterior horn of spinal cord"
      ],
      "tiers": [
-      "native"
+      "native",
+      "registered"
      ]
     },
     {
@@ -1009,14 +1022,14 @@
     }
    ],
    "geometry": {
-    "parts": 2434,
-    "closed": 2164,
+    "parts": 2457,
+    "closed": 2185,
     "open": 31,
-    "nonManifold": 242,
+    "nonManifold": 244,
     "inconsistentWinding": 0,
     "inverted": 0,
     "withFragments": 242,
-    "degenerateTriangles": 3411,
+    "degenerateTriangles": 3429,
     "tinyTriangleBudget": 5
    },
    "worstParts": [
@@ -1146,7 +1159,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 169.11651240409142
+     "areaCm2": 173.31142499440412
     },
     {
      "id": "FIT:lung-13",
@@ -1162,7 +1175,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 64.53364851423088
+     "areaCm2": 63.95130887901099
     },
     {
      "id": "FIT:lung-10",
@@ -1178,7 +1191,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 121.44605995371683
+     "areaCm2": 121.60993150704299
     },
     {
      "id": "FJ1454M",
@@ -1210,7 +1223,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 53.8678413146231
+     "areaCm2": 53.91820628838431
     },
     {
      "id": "FJ1371",
@@ -1242,7 +1255,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 123.91050699418061
+     "areaCm2": 123.90172409371102
     },
     {
      "id": "FIT:lung-19",
@@ -1258,7 +1271,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 100.23136118851075
+     "areaCm2": 100.21945317012934
     },
     {
      "id": "FJ2791",
@@ -1290,7 +1303,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 160.2942095753702
+     "areaCm2": 158.2753128116491
     },
     {
      "id": "FJ2787",
@@ -1354,7 +1367,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 174.24085024623034
+     "areaCm2": 173.26438392278394
     },
     {
      "id": "FIT:lung-24",
@@ -1370,7 +1383,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 165.51870785915335
+     "areaCm2": 165.51316863828075
     },
     {
      "id": "FIT:lung-06",
@@ -1386,7 +1399,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 131.73234751648
+     "areaCm2": 131.1837308512822
     },
     {
      "id": "FIT:lung-09",
@@ -1498,7 +1511,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 187.0559890660031
+     "areaCm2": 187.0683490669842
     },
     {
      "id": "FJ2774",
@@ -1530,7 +1543,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 249.86268544371103
+     "areaCm2": 250.1763238190794
     },
     {
      "id": "FIT:lung-20",
@@ -1546,7 +1559,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 37.870109256593594
+     "areaCm2": 37.48193292694198
     },
     {
      "id": "FIT:lung-15",
@@ -1562,7 +1575,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 202.03476371070218
+     "areaCm2": 200.43756590341545
     },
     {
      "id": "FIT:lung-03",
@@ -1578,7 +1591,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 98.79026205915136
+     "areaCm2": 98.7923734032048
     },
     {
      "id": "FIT:lung-08",
@@ -1594,7 +1607,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 74.78628805924374
+     "areaCm2": 74.44722742273407
     },
     {
      "id": "FIT:lung-05",
@@ -1610,7 +1623,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 70.27535853375504
+     "areaCm2": 70.00317622644992
     },
     {
      "id": "FIT:lung-01",
@@ -1626,7 +1639,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 26.358530839168957
+     "areaCm2": 26.408895812930176
     },
     {
      "id": "FJ1383",
@@ -1658,21 +1671,21 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 35.9925641553532
+     "areaCm2": 35.98717147538525
     }
    ],
    "thoracicFit": {
     "label": "HuBMAP fitted lung, male v1.4",
     "method": "lung: 2 mm voxel flood fill of the union surface; segment: highest generalized winding number; every second vertex",
-    "lungVolumeLitres": 3.68,
+    "lungVolumeLitres": 3.64,
     "surfaces": 27,
     "trees": 20,
     "sampledVertices": 8767,
-    "insideLung": 0.995551499942968,
-    "insideOwnSegment": 0.9323599863123075,
+    "insideLung": 0.9954374358389415,
+    "insideOwnSegment": 0.9293943196076195,
     "claimedByMultipleSegments": 0.0011406410402646286,
     "outsideDistanceMm": {
-     "median": 2.9,
+     "median": 3.4,
      "p90": 6.2,
      "max": 8.5
     },
@@ -1683,7 +1696,7 @@
       "meshes": 2,
       "sampled": 200,
       "insideLung": 1,
-      "insideOwnSegment": 0.695,
+      "insideOwnSegment": 0.7,
       "mostlyIn": null
      },
      {
@@ -1741,21 +1754,21 @@
       "mostlyIn": null
      },
      {
-      "tree": "Superior lingular bronchial tree",
-      "segment": "left lingula superior",
-      "meshes": 4,
-      "sampled": 249,
-      "insideLung": 1,
-      "insideOwnSegment": 0.8995983935742972,
-      "mostlyIn": null
-     },
-     {
       "tree": "Right lateral basal segmental bronchial tree",
       "segment": "right lateral basal",
       "meshes": 4,
       "sampled": 409,
       "insideLung": 1,
       "insideOwnSegment": 0.8997555012224939,
+      "mostlyIn": null
+     },
+     {
+      "tree": "Superior lingular bronchial tree",
+      "segment": "left lingula superior",
+      "meshes": 4,
+      "sampled": 249,
+      "insideLung": 1,
+      "insideOwnSegment": 0.9036144578313253,
       "mostlyIn": null
      },
      {
@@ -1773,7 +1786,7 @@
       "meshes": 8,
       "sampled": 711,
       "insideLung": 0.9957805907172996,
-      "insideOwnSegment": 0.9170182841068917,
+      "insideOwnSegment": 0.9240506329113924,
       "mostlyIn": null
      },
      {
@@ -1781,8 +1794,8 @@
       "segment": "right lateral",
       "meshes": 4,
       "sampled": 580,
-      "insideLung": 0.9793103448275862,
-      "insideOwnSegment": 0.9413793103448276,
+      "insideLung": 0.9775862068965517,
+      "insideOwnSegment": 0.9362068965517242,
       "mostlyIn": null
      },
      {
@@ -1795,6 +1808,24 @@
       "mostlyIn": null
      },
      {
+      "tree": "Right anterior segmental bronchial tree",
+      "segment": "right anterior",
+      "meshes": 7,
+      "sampled": 856,
+      "insideLung": 0.9894859813084113,
+      "insideOwnSegment": 0.9521028037383178,
+      "mostlyIn": null
+     },
+     {
+      "tree": "Left anterior segmental bronchial tree",
+      "segment": "left anterior",
+      "meshes": 8,
+      "sampled": 555,
+      "insideLung": 1,
+      "insideOwnSegment": 0.9531531531531532,
+      "mostlyIn": null
+     },
+     {
       "tree": "Right posterior basal segmental bronchial tree",
       "segment": "right posterior basal",
       "meshes": 6,
@@ -1804,21 +1835,12 @@
       "mostlyIn": null
      },
      {
-      "tree": "Right anterior segmental bronchial tree",
-      "segment": "right anterior",
-      "meshes": 7,
-      "sampled": 856,
-      "insideLung": 0.9894859813084113,
-      "insideOwnSegment": 0.9602803738317757,
-      "mostlyIn": null
-     },
-     {
       "tree": "Right posterior segmental bronchial tree",
       "segment": "right posterior",
       "meshes": 6,
       "sampled": 669,
       "insideLung": 0.9880418535127056,
-      "insideOwnSegment": 0.9641255605381166,
+      "insideOwnSegment": 0.9596412556053812,
       "mostlyIn": null
      },
      {
@@ -1828,15 +1850,6 @@
       "sampled": 540,
       "insideLung": 1,
       "insideOwnSegment": 0.9851851851851852,
-      "mostlyIn": null
-     },
-     {
-      "tree": "Left anterior segmental bronchial tree",
-      "segment": "left anterior",
-      "meshes": 8,
-      "sampled": 555,
-      "insideLung": 1,
-      "insideOwnSegment": 0.9891891891891892,
       "mostlyIn": null
      },
      {

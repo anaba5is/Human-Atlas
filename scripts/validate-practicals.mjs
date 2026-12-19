@@ -11,6 +11,8 @@ import {
   Vector3,
 } from 'three';
 import { assembleMaleJoints } from '../app/male-joints.ts';
+import { assembleMaleCns } from '../app/male-cns.ts';
+import { assembleMaleThoraxNerves } from '../app/male-thorax-nerves.ts';
 import { PRACTICALS } from '../app/practicals.ts';
 import { Navigation } from '../app/scene-math.ts';
 
@@ -18,7 +20,7 @@ const models = new URL('../public/models/', import.meta.url);
 const parts = new Map();
 for (const manifest of ['atlas.json', 'atlas-female.json']) {
   const raw = JSON.parse(readFileSync(new URL(manifest, models)));
-  const atlas = raw.sex === 'male' ? assembleMaleJoints(raw) : raw;
+  const atlas = raw.sex === 'male' ? assembleMaleThoraxNerves(assembleMaleCns(assembleMaleJoints(raw))) : raw;
   for (const part of atlas.parts) {
     assert(!parts.has(part.id), 'Ambiguous part ID ' + part.id);
     parts.set(part.id, { ...part, sex: atlas.sex, file: atlas.chunks[part.chunk].url.split('/').pop() });

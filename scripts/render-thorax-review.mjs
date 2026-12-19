@@ -7,6 +7,8 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { guides, withGuides, isGuide } from '../app/guides.ts';
 import { assembleThorax } from '../app/thorax-fit.ts';
+import { assembleMaleCns } from '../app/male-cns.ts';
+import { assembleMaleThoraxNerves } from '../app/male-thorax-nerves.ts';
 import { getRegions, prepareAtlas } from '../app/discovery.ts';
 
 const outDir = new URL('../docs/review-plates/', import.meta.url);
@@ -494,7 +496,7 @@ renderPlate('thorax-pericardium.png', [
 ], {yaw:-24,pitch:9,roll:0,fill:0.85});
 
 if (process.argv.includes('--reconstructions')) {
-  atlas = assembleThorax(atlas);
+  atlas = assembleMaleThoraxNerves(assembleMaleCns(assembleThorax(atlas)));
   const refs = (keys,color,opacity=.45) => keys.map(id=>({id:'FJ'+id,color,opacity}));
   renderPlate('reconstructed-lymphatics.png',[
     ...refs([1931,1932],0xbc4a3d), ...refs([3416,3485,3486,3482],0x386c9e),

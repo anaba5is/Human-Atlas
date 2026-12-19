@@ -5,6 +5,8 @@ import { crc32, deflateSync } from 'node:zlib';
 import { getRegions, prepareAtlas } from '../app/discovery.ts';
 import { fitFemaleChunk } from '../app/female-fit.ts';
 import { assembleMaleJoints } from '../app/male-joints.ts';
+import { assembleMaleCns } from '../app/male-cns.ts';
+import { assembleMaleThoraxNerves } from '../app/male-thorax-nerves.ts';
 
 const folder = new URL('../public/plates/', import.meta.url);
 const models = new URL('../public/models/', import.meta.url);
@@ -443,7 +445,7 @@ const framing = {
 
 for (const sex of ['female', 'male']) {
   const raw = JSON.parse(readFileSync(new URL(sex === 'female' ? 'atlas-female.json' : 'atlas.json', models)));
-  const atlas = prepareAtlas(sex === 'male' ? assembleMaleJoints(raw) : raw);
+  const atlas = prepareAtlas(sex === 'male' ? assembleMaleThoraxNerves(assembleMaleCns(assembleMaleJoints(raw))) : raw);
   const files = [];
   const regions = getRegions(atlas);
   const render = (name, ids, pose, cover = false) => {

@@ -1,4 +1,5 @@
 import { isThoraxFit } from './thorax-fit.ts';
+import { isEstimatedThoraxNerve } from './male-thorax-nerves.ts';
 export type SystemId = 'skeletal'|'muscular'|'arterial'|'venous'|'nervous'|'digestive'|'respiratory'|'urinary'|'reproductive'|'lymphatic'|'endocrine'|'integumentary'|'connective'|'sensory'|'cardiac'|'pregnancy'|'brain'|'borrowed'|'donor-muscle';
 export type Sex = 'male'|'female';
 export const SYSTEMS: {id:SystemId;name:string;color:string;description:string}[] = [
@@ -418,7 +419,7 @@ export function provenanceOf(sex: Sex | undefined, id: string): ProvenanceTier {
  }
  if (id.startsWith('BP43:') || id.startsWith('GUIDE:bp43-')) return 'registered';
  if (id.startsWith('GUIDE:')) return 'approximate';
- if (isThoraxFit(id) || id === 'FIT:fibrous-pericardium' || id.startsWith('FIT:visceral-pleura')) return 'approximate';
+ if (isThoraxFit(id) || isEstimatedThoraxNerve(id) || id === 'FIT:fibrous-pericardium' || id.startsWith('FIT:visceral-pleura')) return 'approximate';
  if (id.startsWith('FIT:') || id.startsWith('ZA:')) return 'registered';
  if (/^FJ\d+M$/.test(id)) return 'mirrored';
  return 'native';

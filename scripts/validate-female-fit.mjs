@@ -1,4 +1,6 @@
 import { assembleMaleJoints } from '../app/male-joints.ts';
+import { assembleMaleCns } from '../app/male-cns.ts';
+import { assembleMaleThoraxNerves } from '../app/male-thorax-nerves.ts';
 // Independent geometry checks, performed on the shipped meshes after applying
 // exactly the transforms used for picking and display. No SciPy needed.
 import assert from 'node:assert/strict';
@@ -17,9 +19,9 @@ checkFit(false);
 checkFit(false, 1);
 checkFit(false, 2);
 function checkFit(female, axis = 0) {
-  const source = withGuides(assembleMaleJoints(JSON.parse(
+  const source = withGuides(assembleMaleThoraxNerves(assembleMaleCns(assembleMaleJoints(JSON.parse(
     readFileSync(new URL(female ? 'atlas-female.json' : 'atlas.json', folder), 'utf8'),
-  )));
+  )))));
   const atlas = { ...source, parts: fittedBounds(source.parts) };
   const originals = new Map(source.parts.map((p) => [p.id, p]));
   const parts = new Map(atlas.parts.map((p) => [p.id, p]));

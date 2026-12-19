@@ -5136,6 +5136,168 @@ const CARDS: Record<string, MedicalCard> = {
     clinical:
       'Long intracranial course makes CN IV vulnerable to closed head trauma; palsy causes vertical diplopia worsened by looking down and in (e.g., descending stairs or reading) with compensatory head tilt away from the affected eye.',
   },
+  'dural venous sinuses': {
+    summary:
+      'Valveless, endothelium-lined venous channels formed between the periosteal and meningeal layers of the dura mater that drain cerebral venous blood and cerebrospinal fluid into the internal jugular veins.',
+    function:
+      'Collect superficial and deep cerebral veins as well as CSF via arachnoid granulations, funneling venous outflow through the confluence of sinuses, transverse, and sigmoid sinuses to the jugular foramen.',
+    clinical:
+      'Lack of valves allows bidirectional spread of infection from the face, paranasal sinuses, or mastoid air cells. Cerebral venous sinus thrombosis (associated with hypercoagulable states, OCPs, pregnancy, or infection) causes severe headache, papilledema, focal deficits, or hemorrhagic venous infarction.',
+    reading: centralNervousSystem,
+  },
+  'superior sagittal sinus': {
+    summary:
+      'Midline dural venous sinus running posteriorly along the attached superior margin of the falx cerebri from the crista galli to the confluence of sinuses.',
+    function:
+      'Drains the superior cerebral veins and receives CSF resorption through arachnoid granulations projecting into its lateral venous lacunae.',
+    clinical:
+      'Most frequent site of dural venous sinus thrombosis. Bridging veins entering the sinus tear in acceleration–deceleration trauma (especially in elderly or infants), producing crescent-shaped subdural hematomas.',
+    reading: centralNervousSystem,
+  },
+  'inferior sagittal sinus': {
+    summary:
+      'Small midline dural venous sinus coursing posteriorly along the free inferior border of the falx cerebri above the corpus callosum.',
+    function:
+      'Drains venous blood from the medial cerebral hemispheres and falx cerebri, joining the great cerebral vein of Galen to form the straight sinus.',
+    clinical:
+      'Thrombosis is uncommon in isolation but can extend from the straight sinus or deep cerebral venous system, risking bilateral thalamic venous congestion.',
+    reading: centralNervousSystem,
+  },
+  'straight sinus': {
+    summary:
+      'Midline dural venous sinus located at the junction of the falx cerebri and tentorium cerebelli, formed by the union of the inferior sagittal sinus and great cerebral vein (of Galen).',
+    function:
+      'Drains the deep cerebral venous system (internal cerebral veins, basal veins of Rosenthal, thalami, and basal ganglia) posteriorly to the confluence of sinuses.',
+    clinical:
+      'Deep cerebral venous / straight sinus thrombosis causes bilateral thalamic and basal ganglia edema or hemorrhagic infarction, presenting with altered consciousness, gaze palsy, and rapid neurological decline.',
+    reading: centralNervousSystem,
+  },
+  'cavernous sinus': {
+    summary:
+      'Paired trabeculated dural venous sinus flanking the sella turcica and sphenoid body, traversed internally by the internal carotid artery and CN VI and bordered laterally by CN III, IV, V₁, and V₂.',
+    function:
+      'Receives venous blood from the ophthalmic veins, sphenoparietal sinus, and superficial middle cerebral vein, draining posteriorly via the superior and inferior petrosal sinuses.',
+    clinical:
+      'Cavernous sinus thrombosis (e.g., from midface "danger triangle" or sphenoid sinus infection) causes fever, chemosis, proptosis, and ophthalmoplegia—CN VI is classically affected first because it runs freely within the sinus lumen. Carotid–cavernous fistula produces pulsatile exophthalmos and an orbital bruit.',
+    reading: centralNervousSystem,
+  },
+  'intercavernous sinus': {
+    summary:
+      'Anterior and posterior dural venous channels crossing the midline across the sella turcica to connect the left and right cavernous sinuses around the pituitary stalk.',
+    function:
+      'Equalizes venous pressure and provides direct collateral venous drainage between the paired cavernous sinuses.',
+    clinical:
+      'Provides the anatomic pathway by which unilateral cavernous sinus thrombosis rapidly spreads to become bilateral within 24–48 hours; also a source of venous bleeding during transsphenoidal pituitary surgery.',
+    reading: centralNervousSystem,
+  },
+  'superior petrosal sinus': {
+    summary:
+      'Paired dural venous sinus running along the superior border of the petrous temporal bone within the attached margin of the tentorium cerebelli.',
+    function:
+      'Drains venous blood posteriorly from the cavernous sinus into the junction of the transverse and sigmoid sinuses.',
+    clinical:
+      'Lies directly above the trigeminal ganglion and petrous apex; petrous apicitis (Gradenigo syndrome) or tentorial meningiomas can compress adjacent cranial nerves V and VI.',
+    reading: centralNervousSystem,
+  },
+  'inferior petrosal sinus': {
+    summary:
+      'Paired dural venous sinus coursing posterolaterally along the petro-occipital fissure from the posterior cavernous sinus to the jugular bulb.',
+    function:
+      'Directly drains the cavernous sinus and pituitary venous outflow into the internal jugular vein at the jugular foramen.',
+    clinical:
+      'Bilateral inferior petrosal sinus sampling (IPSS) measures central-to-peripheral ACTH gradients to distinguish Cushing disease (pituitary adenoma) from ectopic ACTH secretion.',
+    reading: centralNervousSystem,
+  },
+  'transverse sinus': {
+    summary:
+      'Paired dural venous sinus coursing laterally from the confluence of sinuses along the attached margin of the tentorium cerebelli within a groove on the occipital bone.',
+    function:
+      'Conveys venous blood from the superior sagittal and straight sinuses laterally before curving inferiorly as the sigmoid sinus (the right transverse sinus is frequently dominant).',
+    clinical:
+      'Transverse sinus stenosis is strongly associated with idiopathic intracranial hypertension (pseudotumor cerebri); thrombosis can mimic migraine or cause venous infarction of the temporal lobe via the vein of Labbé.',
+    reading: centralNervousSystem,
+  },
+  'sigmoid sinus': {
+    summary:
+      'S-shaped continuation of the transverse sinus curving inferomedially along the posterior aspect of the mastoid temporal bone to exit the jugular foramen as the internal jugular vein.',
+    function:
+      'Serves as the final dural venous conduit channeling intracranial venous outflow into the internal jugular vein.',
+    clinical:
+      'Directly separated from the mastoid air cells by a thin bony plate; acute or chronic coalescent mastoiditis can erode into the sinus and cause septic sigmoid sinus thrombosis.',
+    reading: centralNervousSystem,
+  },
+  'white matter of spinal cord': {
+    summary:
+      'Peripheral myelinated ascending and descending axon tracts organized into dorsal (posterior), lateral, and ventral (anterior) funiculi surrounding the central H-shaped gray matter.',
+    bloodSupply:
+      'Single anterior spinal artery (anterior two-thirds, including corticospinal and spinothalamic tracts) and paired posterior spinal arteries (dorsal columns).',
+    function:
+      'Conducts ascending somatosensory pathways (dorsal columns–medial lemniscus for vibration/proprioception; spinothalamic tract for pain/temperature) and descending motor pathways (lateral corticospinal tract).',
+    clinical:
+      'Selective white matter tract lesions produce classic syndromes: subacute combined degeneration (vitamin B₁₂ deficiency) affects dorsal columns and lateral corticospinal tracts; tabes dorsalis damages dorsal columns; anterior spinal artery occlusion spares dorsal column sensation.',
+    reading: centralNervousSystem,
+  },
+  'anterior horn of spinal cord': {
+    summary:
+      'Ventral gray matter column of the spinal cord housing the cell bodies of alpha and gamma lower motor neurons that exit via the ventral roots to innervate skeletal muscle.',
+    bloodSupply: 'Sulcal (central) branches of the anterior spinal artery.',
+    function:
+      'Serves as the final common pathway for somatic motor output, integrating descending upper motor neuron commands and segmental spinal reflexes.',
+    clinical:
+      'Selective degeneration of anterior horn cells causes pure lower motor neuron signs (flaccid paralysis, fasciculations, atrophy, hyporeflexia) in poliovirus infection, spinal muscular atrophy (SMN1), and—combined with UMN signs—amyotrophic lateral sclerosis (ALS).',
+    reading: centralNervousSystem,
+  },
+  'posterior horn of spinal cord': {
+    summary:
+      'Dorsal gray matter column of the spinal cord (including substantia gelatinosa and nucleus proprius) receiving primary sensory afferents from dorsal root ganglia.',
+    bloodSupply: 'Paired posterior spinal arteries and pial arterial plexus.',
+    function:
+      'Processes and modulates nociceptive, thermal, and light-touch inputs; second-order spinothalamic neurons decussate in the anterior white commissure to ascend contralaterally.',
+    clinical:
+      'Central cord lesions such as syringomyelia initially disrupt crossing spinothalamic fibers from the posterior horns in the anterior white commissure, causing bilateral cape-like loss of pain and temperature with preserved vibration/proprioception.',
+    reading: centralNervousSystem,
+  },
+  'spinal cord gray matter horns': {
+    summary:
+      'Central butterfly-shaped gray matter of the spinal cord comprising sensory dorsal (posterior) horns, motor ventral (anterior) horns, and—from T1 to L2—sympathetic lateral horns.',
+    bloodSupply: 'Anterior and posterior spinal arteries via central sulcal and radial perforating branches.',
+    function:
+      'Mediates segmental sensory processing, spinal reflex arcs, autonomic preganglionic outflow (T1–L2), and lower motor neuron output.',
+    clinical:
+      'Central gray matter expansion (syringomyelia, intramedullary tumor) produces dissociated sensory loss followed by lower motor neuron weakness at the affected myotomes.',
+    reading: centralNervousSystem,
+  },
+  'cauda equina': {
+    summary:
+      'Bundle of descending lumbosacral ventral and dorsal nerve roots (L2–Co1) occupying the lumbar cistern of the subarachnoid space below the conus medullaris (L1–L2 in adults).',
+    function:
+      'Transmits lower-limb motor and sensory fibers as well as somatic and autonomic (parasympathetic S2–S4) innervation to the bladder, bowel, and perineum.',
+    clinical:
+      'Cauda equina syndrome (surgical emergency from massive central disc herniation, tumor, or epidural abscess) causes saddle anesthesia, urinary retention/overflow incontinence, asymmetric radicular leg pain, and lower motor neuron weakness with absent ankle jerks. Lumbar puncture is performed safely at L3–L4 or L4–L5 in this cistern.',
+    reading: centralNervousSystem,
+  },
+  'phrenic nerve': {
+    summary:
+      'Mixed somatic motor and sensory nerve arising from the C3–C5 ventral rami ("C3, 4, 5 keeps the diaphragm alive"), descending on the anterior scalene and anterior to the lung root along the fibrous pericardium.',
+    attachments:
+      'Courses anterior to the anterior scalene muscle, enters the thorax between the subclavian artery and vein, passes anterior to the pulmonary hilum between the fibrous pericardium and mediastinal pleura, and terminates on the diaphragm.',
+    function:
+      'Sole motor innervation to the ipsilateral hemidiaphragm and somatic sensory supply to the central diaphragmatic pleura, mediastinal pleura, fibrous pericardium, and central diaphragmatic peritoneum.',
+    clinical:
+      'Unilateral injury (e.g., mediastinal tumor, cardiothoracic surgery, or interscalene block) causes ipsilateral hemidiaphragm elevation and paradoxical upward movement on fluoroscopic sniff test. Diaphragmatic irritation refers pain to the C3–C5 shoulder tip (Kehr sign).',
+    reading: statPearls('Phrenic Nerve', 513325),
+  },
+  'recurrent laryngeal nerve': {
+    summary:
+      'Branch of the vagus nerve (CN X) with asymmetric thoracic loops: the left hooks under the aortic arch lateral to the ligamentum arteriosum, while the right loops beneath the right subclavian artery before both ascend in the tracheoesophageal grooves.',
+    attachments:
+      'Ascends in the tracheoesophageal groove closely related to the inferior thyroid artery and posterior thyroid capsule, entering the larynx posterior to the cricothyroid joint.',
+    function:
+      'Motor innervation to all intrinsic laryngeal muscles except the cricothyroid (supplied by the external branch of the superior laryngeal nerve), plus sensory innervation to laryngeal mucosa below the vocal folds.',
+    clinical:
+      'Unilateral injury (thyroidectomy, aortic arch aneurysm / Ortner syndrome, Pancoast or mediastinal tumor) causes hoarseness and a weak breathy voice; bilateral injury leaves vocal folds adducted in the midline, causing life-threatening inspiratory stridor.',
+    reading: statPearls('Recurrent Laryngeal Nerve', 557710),
+  },
 };
 
 const ALIASES: Record<string, string> = {
@@ -5399,6 +5561,14 @@ const ALIASES: Record<string, string> = {
   'gingiva of upper jaw': 'gingiva',
   'set of lower jaw teeth': 'teeth',
   'set of upper jaw teeth': 'teeth',
+  'anterior intercavernous sinus': 'intercavernous sinus',
+  'posterior intercavernous sinus': 'intercavernous sinus',
+  'cauda equina (lumbar portion)': 'cauda equina',
+  'spinal cord and lumbar cauda equina': 'cauda equina',
+  'phrenic nerve (estimated course)': 'phrenic nerve',
+  'phrenic nerves (estimated courses)': 'phrenic nerve',
+  'recurrent laryngeal nerve (estimated course)': 'recurrent laryngeal nerve',
+  'recurrent laryngeal nerves (estimated courses)': 'recurrent laryngeal nerve',
 };
 
 const ORDINAL_RIB =

@@ -1,4 +1,6 @@
 import { assembleMaleJoints } from '../app/male-joints.ts';
+import { assembleMaleCns } from '../app/male-cns.ts';
+import { assembleMaleThoraxNerves, isEstimatedThoraxNerve } from '../app/male-thorax-nerves.ts';
 // Anatomy quality audit: provenance, coverage, mesh geometry and thoracic registration.
 //
 //   npm run audit                              # writes docs/anatomy-audit.md and docs/anatomy-audit.json
@@ -18,7 +20,9 @@ const WELD = 1e5; // 0.01 mm quantization used to rebuild topology across normal
 const SMALL_FRAGMENT = 0.02; // components with < 2% of a part's triangles count as fragments
 
 function load(file) {
-  const atlas = assembleMaleJoints(assembleThorax(JSON.parse(fs.readFileSync(new URL(file, models)))));
+  const atlas = assembleMaleThoraxNerves(
+    assembleMaleCns(assembleMaleJoints(assembleThorax(JSON.parse(fs.readFileSync(new URL(file, models)))))),
+  );
   const buffers = atlas.chunks.map((c) => fs.readFileSync(new URL(c.url.split('/').pop(), models)));
   const geometry = (p) => {
     const b = buffers[p.chunk];
@@ -38,7 +42,7 @@ function load(file) {
 function provenance(sex, part, atlas) {
   const id = part.id;
   if (sex === 'male') {
-    if (isThoraxFit(id)) return { tier: 'approximate', source: 'BodyParts3D landmark reconstruction' };
+    if (isThoraxFit(id) || isEstimatedThoraxNerve(id)) return { tier: 'approximate', source: 'BodyParts3D landmark reconstruction' };
     if (id === 'FIT:fibrous-pericardium') return { tier:'approximate', source:'Derived BodyParts3D heart envelope' };
     if (id.startsWith('FIT:visceral-pleura')) return { tier: 'approximate', source: 'Derived shell from HuBMAP male lung' };
     if (id === 'FIT:interventricular-septum') return { tier: 'registered', source: 'HuBMAP heart, male v1.3' };
