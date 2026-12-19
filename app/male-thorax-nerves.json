@@ -1,0 +1,674 @@
+{
+  "parts": [
+    {
+      "id": "FIT:recurrent-laryngeal-l",
+      "name": "Left recurrent laryngeal nerve (estimated course)",
+      "system": "nervous",
+      "conceptId": "FIT:recurrent-laryngeal-l",
+      "fittedSource": "Thoracic reconstruction",
+      "positions": 0,
+      "normals": 51552,
+      "indices": 77328,
+      "vertexCount": 4296,
+      "indexCount": 25764,
+      "bounds": [
+        [
+          0.009979319758713245,
+          1.3648550510406494,
+          -0.024813586845993996
+        ],
+        [
+          0.025747738778591156,
+          1.4698082208633423,
+          -0.0019896491430699825
+        ]
+      ]
+    },
+    {
+      "id": "FIT:recurrent-laryngeal-r",
+      "name": "Right recurrent laryngeal nerve (estimated course)",
+      "system": "nervous",
+      "conceptId": "FIT:recurrent-laryngeal-r",
+      "fittedSource": "Thoracic reconstruction",
+      "positions": 180384,
+      "normals": 217968,
+      "indices": 236760,
+      "vertexCount": 3132,
+      "indexCount": 18780,
+      "bounds": [
+        [
+          -0.021659981459379196,
+          1.408552885055542,
+          -0.010525917634367943
+        ],
+        [
+          -0.01055104285478592,
+          1.4692468643188477,
+          0.009149250574409962
+        ]
+      ]
+    },
+    {
+      "id": "FIT:phrenic-l",
+      "name": "Left phrenic nerve (estimated course)",
+      "system": "nervous",
+      "conceptId": "FIT:phrenic-l",
+      "fittedSource": "Thoracic reconstruction",
+      "positions": 311880,
+      "normals": 410232,
+      "indices": 459408,
+      "vertexCount": 8196,
+      "indexCount": 49164,
+      "bounds": [
+        [
+          0.025442568585276604,
+          1.2500001192092896,
+          -0.009261111728847027
+        ],
+        [
+          0.08155714720487595,
+          1.4803177118301392,
+          0.05754261091351509
+        ]
+      ]
+    },
+    {
+      "id": "FIT:phrenic-r",
+      "name": "Right phrenic nerve (estimated course)",
+      "system": "nervous",
+      "conceptId": "FIT:phrenic-r",
+      "fittedSource": "Thoracic reconstruction",
+      "positions": 656064,
+      "normals": 735984,
+      "indices": 775944,
+      "vertexCount": 6660,
+      "indexCount": 39948,
+      "bounds": [
+        [
+          -0.038559310138225555,
+          1.2668551206588745,
+          -0.009270493872463703
+        ],
+        [
+          -0.026568857952952385,
+          1.4807536602020264,
+          0.020559312775731087
+        ]
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "id": "FIT:recurrent-laryngeal-l",
+      "name": "Left recurrent laryngeal nerve (estimated course)",
+      "elements": [
+        "FIT:recurrent-laryngeal-l"
+      ]
+    },
+    {
+      "id": "FIT:recurrent-laryngeal-r",
+      "name": "Right recurrent laryngeal nerve (estimated course)",
+      "elements": [
+        "FIT:recurrent-laryngeal-r"
+      ]
+    },
+    {
+      "id": "FIT:phrenic-l",
+      "name": "Left phrenic nerve (estimated course)",
+      "elements": [
+        "FIT:phrenic-l"
+      ]
+    },
+    {
+      "id": "FIT:phrenic-r",
+      "name": "Right phrenic nerve (estimated course)",
+      "elements": [
+        "FIT:phrenic-r"
+      ]
+    },
+    {
+      "id": "FIT:recurrent-laryngeal",
+      "name": "Recurrent laryngeal nerves (estimated courses)",
+      "elements": [
+        "FIT:recurrent-laryngeal-l",
+        "FIT:recurrent-laryngeal-r"
+      ]
+    },
+    {
+      "id": "FIT:phrenic",
+      "name": "Phrenic nerves (estimated courses)",
+      "elements": [
+        "FIT:phrenic-l",
+        "FIT:phrenic-r"
+      ]
+    }
+  ],
+  "chunk": {
+    "url": "/models/male-thorax-nerves.bin",
+    "bytes": 935736,
+    "gzip": "/models/male-thorax-nerves.bin.gz",
+    "gzipBytes": 487079
+  },
+  "layers": [
+    {
+      "parts": [
+        {
+          "id": "FIT:lung-00",
+          "positions": 0,
+          "normals": 8712,
+          "indices": 13068,
+          "bounds": [
+            [
+              0.03295348957180977,
+              1.2988241910934448,
+              -0.059421099722385406
+            ],
+            [
+              0.07812684774398804,
+              1.3621294498443604,
+              -0.005551700014621019
+            ]
+          ],
+          "vertexCount": 726,
+          "indexCount": 4086
+        },
+        {
+          "id": "FIT:lung-01",
+          "positions": 29412,
+          "normals": 33408,
+          "indices": 35408,
+          "bounds": [
+            [
+              0.03295348957180977,
+              1.3145582675933838,
+              -0.04619450122117996
+            ],
+            [
+              0.07812684774398804,
+              1.3621294498443604,
+              -0.005551700014621019
+            ]
+          ],
+          "vertexCount": 333,
+          "indexCount": 1854
+        },
+        {
+          "id": "FIT:lung-02",
+          "positions": 42824,
+          "normals": 49196,
+          "indices": 52384,
+          "bounds": [
+            [
+              0.013475185260176659,
+              1.2545926570892334,
+              -0.04812861233949661
+            ],
+            [
+              0.11803796142339706,
+              1.3607709407806396,
+              0.0802060142159462
+            ]
+          ],
+          "vertexCount": 531,
+          "indexCount": 2820
+        },
+        {
+          "id": "FIT:lung-03",
+          "positions": 63664,
+          "normals": 66664,
+          "indices": 68164,
+          "bounds": [
+            [
+              0.018686458468437195,
+              1.345637321472168,
+              -0.06490421295166016
+            ],
+            [
+              0.11458282917737961,
+              1.4160908460617065,
+              -0.013217495754361153
+            ]
+          ],
+          "vertexCount": 250,
+          "indexCount": 1344
+        },
+        {
+          "id": "FIT:lung-04",
+          "positions": 73540,
+          "normals": 77824,
+          "indices": 79968,
+          "bounds": [
+            [
+              0.010377044789493084,
+              1.3094626665115356,
+              -0.031794223934412
+            ],
+            [
+              0.11009254306554794,
+              1.3843092918395996,
+              0.0679483413696289
+            ]
+          ],
+          "vertexCount": 357,
+          "indexCount": 1893
+        },
+        {
+          "id": "FIT:lung-05",
+          "positions": 87540,
+          "normals": 90288,
+          "indices": 91664,
+          "bounds": [
+            [
+              0.0179721899330616,
+              1.3576208353042603,
+              -0.0464489683508873
+            ],
+            [
+              0.08524101972579956,
+              1.4347361326217651,
+              0.010447042062878609
+            ]
+          ],
+          "vertexCount": 229,
+          "indexCount": 1224
+        },
+        {
+          "id": "FIT:lung-06",
+          "positions": 96560,
+          "normals": 102656,
+          "indices": 105704,
+          "bounds": [
+            [
+              0.04275884851813316,
+              1.2177951335906982,
+              -0.03055764175951481
+            ],
+            [
+              0.11146493256092072,
+              1.3418864011764526,
+              0.0802060142159462
+            ]
+          ],
+          "vertexCount": 508,
+          "indexCount": 2847
+        },
+        {
+          "id": "FIT:lung-08",
+          "positions": 117092,
+          "normals": 118712,
+          "indices": 119524,
+          "bounds": [
+            [
+              0.06934947520494461,
+              1.2359367609024048,
+              -0.041518326848745346
+            ],
+            [
+              0.13311365246772766,
+              1.3217003345489502,
+              0.04295126721262932
+            ]
+          ],
+          "vertexCount": 135,
+          "indexCount": 654
+        },
+        {
+          "id": "FIT:lung-10",
+          "positions": 122140,
+          "normals": 125512,
+          "indices": 127200,
+          "bounds": [
+            [
+              0.042146604508161545,
+              1.2027631998062134,
+              -0.059633903205394745
+            ],
+            [
+              0.13311365246772766,
+              1.3561781644821167,
+              0.04198618605732918
+            ]
+          ],
+          "vertexCount": 281,
+          "indexCount": 1365
+        },
+        {
+          "id": "FIT:visceral-pleura-l",
+          "positions": 132660,
+          "normals": 168684,
+          "indices": 186696,
+          "bounds": [
+            [
+              0.010584508068859577,
+              1.1779414415359497,
+              -0.10069754719734192
+            ],
+            [
+              0.13308978080749512,
+              1.4348336458206177,
+              0.07974013686180115
+            ]
+          ],
+          "vertexCount": 3002,
+          "indexCount": 18000
+        },
+        {
+          "id": "FIT:lung-13",
+          "positions": 258696,
+          "normals": 267924,
+          "indices": 272540,
+          "bounds": [
+            [
+              -0.0687824934720993,
+              1.3033095598220825,
+              -0.057780757546424866
+            ],
+            [
+              -0.009550580754876137,
+              1.362748146057129,
+              0.010571572929620743
+            ]
+          ],
+          "vertexCount": 769,
+          "indexCount": 4269
+        },
+        {
+          "id": "FIT:lung-14",
+          "positions": 289616,
+          "normals": 295748,
+          "indices": 298816,
+          "bounds": [
+            [
+              -0.12168464809656143,
+              1.2428926229476929,
+              -0.04638795554637909
+            ],
+            [
+              -0.038542889058589935,
+              1.339874029159546,
+              0.05956501141190529
+            ]
+          ],
+          "vertexCount": 511,
+          "indexCount": 2862
+        },
+        {
+          "id": "FIT:lung-15",
+          "positions": 310264,
+          "normals": 319024,
+          "indices": 323404,
+          "bounds": [
+            [
+              -0.10626958310604095,
+              1.2271302938461304,
+              -0.007301764562726021
+            ],
+            [
+              -0.001500000013038516,
+              1.3239467144012451,
+              0.08811268210411072
+            ]
+          ],
+          "vertexCount": 730,
+          "indexCount": 4218
+        },
+        {
+          "id": "FIT:lung-16",
+          "positions": 340276,
+          "normals": 342232,
+          "indices": 343212,
+          "bounds": [
+            [
+              -0.05856304243206978,
+              1.3172595500946045,
+              -0.03211488947272301
+            ],
+            [
+              -0.038542889058589935,
+              1.337560772895813,
+              0.005843400023877621
+            ]
+          ],
+          "vertexCount": 163,
+          "indexCount": 864
+        },
+        {
+          "id": "FIT:lung-17",
+          "positions": 346668,
+          "normals": 351900,
+          "indices": 354516,
+          "bounds": [
+            [
+              -0.0687824934720993,
+              1.3033095598220825,
+              -0.057780757546424866
+            ],
+            [
+              -0.009550580754876137,
+              1.3597389459609985,
+              -0.009676334448158741
+            ]
+          ],
+          "vertexCount": 436,
+          "indexCount": 2499
+        },
+        {
+          "id": "FIT:lung-18",
+          "positions": 364512,
+          "normals": 370884,
+          "indices": 374072,
+          "bounds": [
+            [
+              -0.1253284364938736,
+              1.231269359588623,
+              -0.06380561739206314
+            ],
+            [
+              -0.028430374339222908,
+              1.3346140384674072,
+              0.045363862067461014
+            ]
+          ],
+          "vertexCount": 531,
+          "indexCount": 2958
+        },
+        {
+          "id": "FIT:lung-19",
+          "positions": 385904,
+          "normals": 389072,
+          "indices": 390656,
+          "bounds": [
+            [
+              -0.12205390632152557,
+              1.2054781913757324,
+              -0.08236614614725113
+            ],
+            [
+              -0.020474525168538094,
+              1.3042300939559937,
+              -0.0010053495643660426
+            ]
+          ],
+          "vertexCount": 264,
+          "indexCount": 1344
+        },
+        {
+          "id": "FIT:lung-20",
+          "positions": 396032,
+          "normals": 397976,
+          "indices": 398948,
+          "bounds": [
+            [
+              -0.05833611637353897,
+              1.2231950759887695,
+              -0.02101232297718525
+            ],
+            [
+              -0.001500000013038516,
+              1.3249530792236328,
+              0.027953526005148888
+            ]
+          ],
+          "vertexCount": 162,
+          "indexCount": 804
+        },
+        {
+          "id": "FIT:lung-22",
+          "positions": 402164,
+          "normals": 407900,
+          "indices": 410768,
+          "bounds": [
+            [
+              -0.11412558704614639,
+              1.2641807794570923,
+              -0.09579192101955414
+            ],
+            [
+              -0.004127924796193838,
+              1.3858206272125244,
+              -0.011746993288397789
+            ]
+          ],
+          "vertexCount": 478,
+          "indexCount": 2682
+        },
+        {
+          "id": "FIT:lung-23",
+          "positions": 421496,
+          "normals": 423272,
+          "indices": 424160,
+          "bounds": [
+            [
+              -0.07065243273973465,
+              1.3551499843597412,
+              -0.04979735612869263
+            ],
+            [
+              -0.009745944291353226,
+              1.4360491037368774,
+              0.017143489792943
+            ]
+          ],
+          "vertexCount": 148,
+          "indexCount": 786
+        },
+        {
+          "id": "FIT:lung-24",
+          "positions": 427304,
+          "normals": 432404,
+          "indices": 434956,
+          "bounds": [
+            [
+              -0.11980743706226349,
+              1.322104573249817,
+              -0.0792437344789505
+            ],
+            [
+              -0.010738247074186802,
+              1.4290837049484253,
+              -0.006420539226382971
+            ]
+          ],
+          "vertexCount": 425,
+          "indexCount": 2346
+        },
+        {
+          "id": "FIT:lung-25",
+          "positions": 444340,
+          "normals": 451864,
+          "indices": 455628,
+          "bounds": [
+            [
+              -0.1208803728222847,
+              1.3080308437347412,
+              -0.024616699665784836
+            ],
+            [
+              -0.001500000013038516,
+              1.4222184419631958,
+              0.07023371011018753
+            ]
+          ],
+          "vertexCount": 627,
+          "indexCount": 3588
+        },
+        {
+          "id": "FIT:lung-26",
+          "positions": 469980,
+          "normals": 472020,
+          "indices": 473040,
+          "bounds": [
+            [
+              -0.057230252772569656,
+              1.3240110874176025,
+              -0.03983317315578461
+            ],
+            [
+              -0.023224331438541412,
+              1.362748146057129,
+              0.010571572929620743
+            ]
+          ],
+          "vertexCount": 170,
+          "indexCount": 906
+        },
+        {
+          "id": "FIT:visceral-pleura-r",
+          "positions": 476664,
+          "normals": 512688,
+          "indices": 530700,
+          "bounds": [
+            [
+              -0.12669070065021515,
+              1.1878612041473389,
+              -0.09695756435394287
+            ],
+            [
+              -0.0018565674545243382,
+              1.436151146888733,
+              0.08623196929693222
+            ]
+          ],
+          "vertexCount": 3002,
+          "indexCount": 18000
+        }
+      ],
+      "chunk": {
+        "url": "/models/male-phrenic-hra.bin",
+        "gzip": "/models/male-phrenic-hra.bin.gz",
+        "bytes": 602700,
+        "gzipBytes": 364347
+      }
+    },
+    {
+      "parts": [
+        {
+          "id": "ZA:pleura",
+          "positions": 0,
+          "normals": 30192,
+          "indices": 45288,
+          "bounds": [
+            [
+              -0.12762819230556488,
+              1.1807233095169067,
+              -0.0837610587477684
+            ],
+            [
+              0.1257762908935547,
+              1.434731364250183,
+              0.0981658399105072
+            ]
+          ],
+          "vertexCount": 2516,
+          "indexCount": 15000
+        }
+      ],
+      "chunk": {
+        "url": "/models/male-phrenic-za.bin",
+        "gzip": "/models/male-phrenic-za.bin.gz",
+        "bytes": 105288,
+        "gzipBytes": 66636
+      }
+    }
+  ]
+}

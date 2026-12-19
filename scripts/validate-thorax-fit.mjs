@@ -1,8 +1,10 @@
+import { assembleMaleCns, maleCnsIds } from "../app/male-cns.ts";
+import { assembleMaleThoraxNerves, maleThoraxNerveIds } from "../app/male-thorax-nerves.ts";
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
-import { Box3, Triangle, Vector3 } from "three";
+import { Box3, Triangle, Vector3, Ray } from "three";
 import { assembleThorax, fittedThoraxIds } from "../app/thorax-fit.ts";
 import { studyInThorax, thoraxTopics } from "../app/thorax-topics.ts";
 import { prepareAtlas, searchAtlas, getRegions, nativeCatalog } from "../app/discovery.ts";
@@ -63,12 +65,13 @@ for (const t of thoraxTopics) {
   );
   assert.equal(studyInThorax(native, before, chest, target), before);
 }
-const buffers = new Map();
-function surface(id) {
-  const p = male.parts.find((p) => p.id === id);
+const buffers = new WeakMap();
+function surface(id, source = male) {
+  const p = source.parts.find((p) => p.id === id);
   assert.ok(p, id);
-  if (!buffers.has(p.chunk)) buffers.set(p.chunk, read(male.chunks[p.chunk].url));
-  const b = buffers.get(p.chunk);
+  const info = source.chunks[p.chunk];
+  if (!buffers.has(info)) buffers.set(info, read(info.url));
+  const b = buffers.get(info);
   const xyz = new Float32Array(b.buffer, b.byteOffset + p.positions, 3 * p.vertexCount);
   const vertices = Array.from({ length: p.vertexCount }, (_, i) =>
     new Vector3().fromArray(xyz, i * 3).multiplyScalar(1000),
@@ -130,8 +133,8 @@ assert.ok(
 const near = new Vector3(),
   tri = new Triangle(),
   box = new Box3();
-function faces(id, fn) {
-  const { vertices: v, indices: f } = surface(id);
+function faces(id, fn, source = male) {
+  const { vertices: v, indices: f } = surface(id, source);
   for (let i = 0; i < f.length; i += 3) fn(tri.set(v[f[i]], v[f[i + 1]], v[f[i + 2]]));
 }
 function contact(id, pts, limit) {
@@ -155,7 +158,7 @@ function safe(a, b, r, t, depth = 0) {
   if (gap > a.distanceTo(b) / 2) return true;
   return gap > 0 && depth < 12 && safe(a, mid, r, t, depth + 1) && safe(mid, b, r, t, depth + 1);
 }
-function check(route, ids) {
+function check(route, ids, source = male) {
   const pieces = route.slice(1).map((row, i) => {
     const a = route[i].center,
       b = row.center,
@@ -164,13 +167,22 @@ function check(route, ids) {
   });
   const extent = new Box3();
   pieces.forEach((p) => extent.union(p.bounds));
-  for (const id of ids)
-    faces(id, (t) => {
-      box.setFromPoints([t.a, t.b, t.c]);
-      if (!box.intersectsBox(extent)) return;
-      for (const { a, b, r, bounds } of pieces)
-        if (bounds.intersectsBox(box)) assert.ok(safe(a, b, r, t), id + " at " + a.toArray());
-    });
+  const catalog = new Map(source.parts.map((p) => [p.id, p]));
+  for (const id of ids) {
+    const bounds = catalog.get(id).bounds;
+    const envelope = new Box3(...bounds.map((v) => new Vector3(...v).multiplyScalar(1000)));
+    if (!extent.intersectsBox(envelope.expandByScalar(0.05))) continue;
+    faces(
+      id,
+      (t) => {
+        box.setFromPoints([t.a, t.b, t.c]);
+        if (!box.intersectsBox(extent)) return;
+        for (const { a, b, r, bounds } of pieces)
+          if (bounds.intersectsBox(box)) assert.ok(safe(a, b, r, t), id + " at " + a.toArray());
+      },
+      source,
+    );
+  }
 }
 const obstacles = male.parts
   .filter(
@@ -186,7 +198,9 @@ const obstacles = male.parts
         "muscular",
         "nervous",
         "lymphatic",
-      ].includes(p.system) && !fittedThoraxIds.includes(p.id) && !["FJ3485", "FJ3486", "FJ3482"].includes(p.id),
+      ].includes(p.system) &&
+      !fittedThoraxIds.includes(p.id) &&
+      !["FJ3485", "FJ3486", "FJ3482"].includes(p.id),
   )
   .filter(
     (p) =>
@@ -197,7 +211,10 @@ const obstacles = male.parts
   )
   .map((p) => p.id);
 for (const system of ["nervous", "lymphatic", "muscular"]) {
-  assert.ok(male.parts.some(p => p.system === system && obstacles.includes(p.id)), system);
+  assert.ok(
+    male.parts.some((p) => p.system === system && obstacles.includes(p.id)),
+    system,
+  );
 }
 check(path, obstacles);
 check(reservoir, obstacles);
@@ -207,3 +224,270 @@ console.log(
   obstacles.length,
   "adjacent meshes.",
 );
+
+// Test the opt-in supplements independently of the default viewer. Check the
+// original donor fit for both recurrent nerves as well as the combined fit.
+const cns = assembleMaleCns(full);
+const recurrentOnly = assembleMaleThoraxNerves(cns, false);
+const combined = assembleMaleThoraxNerves(cns);
+assert.equal(assembleMaleCns(cns), cns);
+assert.equal(assembleMaleThoraxNerves(combined), combined);
+assert.equal(assembleMaleCns(female), female);
+assert.equal(assembleMaleThoraxNerves(female), female);
+assert.equal(maleCnsIds.length, 19);
+assert.equal(maleThoraxNerveIds.length, 4);
+assert.equal(combined.parts.length, full.parts.length + 23);
+assert.equal(new Set(combined.parts.map((p) => p.id)).size, combined.parts.length);
+assert.equal(
+  combined.triangles,
+  combined.parts.reduce((n, p) => n + p.indexCount / 3, 0),
+);
+for (const c of combined.chunks.slice(full.chunks.length)) {
+  const raw = read(c.url),
+    zipped = read(c.gzip);
+  assert.equal(raw.length, c.bytes);
+  assert.equal(zipped.length, c.gzipBytes);
+  assert.ok(gunzipSync(zipped).equals(raw), c.url);
+}
+for (const p of combined.parts.slice(0, full.parts.length)) {
+  const old = full.parts.find((q) => q.id === p.id);
+  if (old === p) continue;
+  assert.match(p.id, /^(FIT:lung-\d+|FIT:visceral-pleura-[lr]|ZA:pleura)$/);
+  const a = surface(p.id, full),
+    b = surface(p.id, combined);
+  assert.deepEqual(a.indices, b.indices);
+  assert.equal(a.vertices.length, b.vertices.length);
+  a.vertices.forEach((v, i) => {
+    assert.equal(v.y, b.vertices[i].y);
+    assert.equal(v.z, b.vertices[i].z);
+    assert.ok(v.distanceTo(b.vertices[i]) < 18);
+  });
+}
+for (const id of [...maleCnsIds, ...maleThoraxNerveIds]) {
+  const { vertices: v, indices: f } = surface(id, combined);
+  const edges = new Set();
+  let volume = 0;
+  for (let i = 0; i < f.length; i += 3) {
+    const a = f[i],
+      b = f[i + 1],
+      c = f[i + 2];
+    assert.ok(new Triangle(v[a], v[b], v[c]).getArea() > 1e-7, id);
+    volume += v[a].dot(new Vector3().crossVectors(v[b], v[c])) / 6;
+    for (const [u, w] of [
+      [a, b],
+      [b, c],
+      [c, a],
+    ]) {
+      const e = u * v.length + w;
+      assert.ok(!edges.has(e), id);
+      edges.add(e);
+    }
+  }
+  assert.ok(volume > 0, id);
+  for (const e of edges)
+    assert.ok(edges.has((e % v.length) * v.length + Math.floor(e / v.length)), id);
+}
+function distance(id, point) {
+  let gap = Infinity;
+  faces(
+    id,
+    (t) => {
+      gap = Math.min(gap, t.closestPointToPoint(point, near).distanceTo(point));
+    },
+    combined,
+  );
+  return gap;
+}
+function rayDistance(id, point, x, y = 0, z = 0) {
+  const ray = new Ray(point, new Vector3(x, y, z));
+  let gap = Infinity;
+  faces(
+    id,
+    (t) => {
+      if (ray.intersectTriangle(t.a, t.b, t.c, false, near))
+        gap = Math.min(gap, near.distanceTo(point));
+    },
+    combined,
+  );
+  return gap;
+}
+const cordGroup = cns.concepts.find((c) => c.id === "FMA7647");
+assert.ok(cordGroup.elements.includes("FJ1737") && cordGroup.elements.length === 4);
+const spinal = surface("ZA:cns-cord-white", combined).vertices;
+const lumbar = surface("ZA:cns-cauda-equina", combined).vertices;
+assert.ok(Math.abs(Math.min(...spinal.map((p) => p.y)) - meshMidpoint("FJ3212")) < 2);
+assert.ok(
+  Math.abs(
+    Math.max(...spinal.map((p) => p.y)) - Math.min(...surface("FJ1769").vertices.map((p) => p.y)),
+  ) < 2,
+);
+assert.ok(lumbar.every((p) => p.y > 985 && p.y < 1125) && lumbar.some((p) => p.y < 995));
+function meshMidpoint(id) {
+  const [a, b] = combined.parts.find((p) => p.id === id).bounds;
+  return (a[1] + b[1]) * 500;
+}
+for (const id of maleCnsIds) {
+  const part = cns.parts.find((p) => p.id === id);
+  if (id.endsWith("-l") || id.endsWith("-r")) {
+    const sign = id.endsWith("-l") ? 1 : -1;
+    assert.ok(sign * (part.bounds[0][0] + part.bounds[1][0]) > 0, id);
+  }
+  assert.equal(part.system, id.includes("sinus") ? "venous" : "nervous");
+  assert.equal(provenanceOf("male", id), "registered");
+}
+const catalog = prepareAtlas(combined);
+for (const [query, id] of [
+  ["spinal cord", "FMA7647"],
+  ["cauda equina", "ZA:cns-cauda-equina"],
+  ["dural venous sinuses", "ZA:cns-dural-sinuses"],
+  ["left cavernous sinus", "ZA:cns-cavernous-sinus-l"],
+  ["right recurrent laryngeal nerve", "FIT:recurrent-laryngeal-r"],
+  ["left phrenic nerve", "FIT:phrenic-l"],
+])
+  assert.ok(
+    searchAtlas(catalog, query).some((c) => c.id === id),
+    query,
+  );
+assert.ok(
+  !nativeCatalog(catalog).parts.some(
+    (p) => maleThoraxNerveIds.includes(p.id) || maleCnsIds.includes(p.id),
+  ),
+);
+
+// A path wholly inside an obstacle can pass a surface-only test. Establish
+// exteriority at the first point by oriented solid angle. The continuous
+// capsule test above then rules out entry anywhere along the curve.
+function exterior(point, id, source) {
+  const p = source.parts.find((p) => p.id === id);
+  if (
+    id === "FJ2810" ||
+    point.toArray().some((x, i) => x < 1000 * p.bounds[0][i] || x > 1000 * p.bounds[1][i])
+  )
+    return;
+  let angle = 0;
+  const a = new Vector3(),
+    b = new Vector3(),
+    c = new Vector3(),
+    cross = new Vector3();
+  faces(
+    id,
+    (t) => {
+      a.subVectors(t.a, point).normalize();
+      b.subVectors(t.b, point).normalize();
+      c.subVectors(t.c, point).normalize();
+      angle += 2 * Math.atan2(a.dot(cross.crossVectors(b, c)), 1 + a.dot(b) + b.dot(c) + c.dot(a));
+    },
+    source,
+  );
+  assert.ok(Math.abs(angle) < 2 * Math.PI, id + " encloses nerve origin");
+}
+
+for (const id of maleThoraxNerveIds) {
+  const { vertices: v } = surface(id, combined);
+  assert.equal(v.length % 12, 0);
+  const course = rings(v);
+
+  const sign = id.endsWith("-l") ? 1 : -1;
+  const recurrent = id.includes("recurrent");
+  assert.ok(course.every((p) => p.center.x * sign > 0 && p.radius > 0.34 && p.radius < 0.57));
+  const all = combined.parts.map((p) => p.id).filter((k) => k !== id);
+  assert.ok(all.length > 529);
+  for (const key of all) exterior(course[0].center, key, combined);
+  check(course, all, combined);
+  const start = course[0].center,
+    end = course.at(-1).center;
+  if (recurrent) {
+    check(
+      course,
+      recurrentOnly.parts.filter((p) => p.id !== id).map((p) => p.id),
+      recurrentOnly,
+    );
+    assert.ok(distance(sign > 0 ? "ZA:vagus-l" : "ZA:vagus-r", start) < 1.5, id);
+    assert.ok(distance("FJ2769", end) < 2.5, id);
+    const turn = course.reduce((a, b) => (a.center.y < b.center.y ? a : b)).center;
+    assert.ok(turn.y < start.y - 3 && end.y > turn.y + 30);
+    if (sign > 0) {
+      assert.ok(
+        course.some(
+          ({ center: q }) => q.z < -17 && q.x > 23 && q.y < 1368 && distance("FJ3411", q) < 5,
+        ),
+      );
+      assert.ok(
+        course.some(
+          ({ center: q }) => q.z < -17 && q.x > 23 && distance("FIT:ligamentum-arteriosum", q) < 6,
+        ),
+      );
+    } else {
+      assert.ok(turn.y < 1412 && distance("FJ3579", turn) < 7);
+      const bend = course
+        .filter(({ center: q }) => Math.abs(q.y - 1420) < 1)
+        .map((p) => p.center.z);
+      assert.ok(Math.max(...bend) > 6 && Math.min(...bend) < -2);
+    }
+    const ascent = course.slice(course.findIndex((p) => p.center === turn));
+    const levels =
+      sign > 0 ? [1380, 1390, 1400, 1410, 1425, 1435, 1445, 1455, 1465] : [1435, 1445, 1455, 1465];
+    for (const y of levels) {
+      const q = ascent.find((p) => p.center.y >= y).center;
+      assert.ok(
+        distance("FJ2541", q) < 5 && distance("FJ2563", q) < 6,
+        id + " tracheoesophageal groove " + y,
+      );
+    }
+    const artery = sign > 0 ? "FJ3411" : "FJ3579";
+    assert.ok(
+      course.some(({ center: q }) => q.y < turn.y + 6 && rayDistance(artery, q, 0, 1, 0) < 8),
+      id + " arterial loop",
+    );
+    const ascending = ascent.filter((p) => p.center.y >= 1427 && p.center.y < 1450);
+    assert.ok(ascending.length > 30);
+    assert.ok(ascending.every(({ center: q }) => Math.abs(q.x) < 17 && q.z < 0));
+  } else {
+    const scalene = sign > 0 ? "FJ1570" : "FJ1592";
+    assert.ok(distance(scalene, start) < 2);
+    for (const y of [1478, 1470, 1460, 1450]) {
+      const q = course.find((p) => p.center.y <= y).center;
+      assert.ok(rayDistance(scalene, q, 0, 0, -1) < 5, id + " anterior scalene " + y);
+    }
+    assert.ok(distance("FJ3131", end) < 0.8);
+    const hilum = combined.parts.find((p) => p.name === (sign > 0 ? "Left hilum" : "Right hilum"));
+    assert.ok(hilum);
+    const root = course.filter(({ center: q }) => q.y > 1310 && q.y < 1340);
+    assert.ok(root.length > 50 && root.every(({ center: q }) => q.z > hilum.bounds[1][2] * 1000));
+    for (const y of [1280, 1300, 1320, 1340]) {
+      const q = course.find((p) => p.center.y <= y).center;
+      const medial = rayDistance("FIT:fibrous-pericardium", q, -sign);
+      const lateral = rayDistance("ZA:pleura", q, sign);
+      assert.ok(
+        medial > 0.56 && medial < 15 && lateral > 0.56 && lateral < 7,
+        id + " mediastinal interval " + y,
+      );
+    }
+  }
+  console.log(id, course.length, "rings checked against", all.length, "other atlas records.");
+}
+
+// The local pulmonary fit must also preserve clearance of the previously
+// reconstructed duct and reservoir. Never shift a native part in the fit.
+const overlays = combined.parts.filter((p, i) => i < full.parts.length && p !== full.parts[i]);
+check(
+  path,
+  overlays.map((p) => p.id),
+  combined,
+);
+check(
+  reservoir,
+  overlays.map((p) => p.id),
+  combined,
+);
+for (const p of [...overlays, ...combined.parts.slice(full.parts.length)]) {
+  const { vertices } = surface(p.id, combined);
+  const bounds = new Box3().setFromPoints(vertices);
+  assert.ok(bounds.min.distanceTo(new Vector3(...p.bounds[0]).multiplyScalar(1000)) < 0.001, p.id);
+  assert.ok(bounds.max.distanceTo(new Vector3(...p.bounds[1]).multiplyScalar(1000)) < 0.001, p.id);
+}
+if (built) {
+  const study = JSON.parse(read("study-male.json"));
+  assert.equal(assembleMaleCns(study), study);
+  assert.equal(assembleMaleThoraxNerves(study), study);
+}

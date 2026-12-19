@@ -157,3 +157,56 @@ The two pericardial branches and two phrenico-abdominal branch sets use side lab
 Mabelle Lin and colleagues, [Scaffold map – Human vagus nerve, version 7](https://doi.org/10.26275/tjzi-muqm), SPARC dataset 426, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The comparison viewer extracts connected node coordinates, trims adjacent trunk segments and displays rotatable line projections. The displayed line widths are arbitrary. These coordinates remain independent of the atlas specimen.
 
 The virtual paths come from [Human vagus nerve segmentation](https://doi.org/10.26275/k7hi-uttf). Donor segments come from stitched SPARC derivatives of [f001](https://doi.org/10.26275/rvfz-bdo3), [f006](https://doi.org/10.26275/uzk6-5ntj), [f007](https://doi.org/10.26275/dp8r-bb7w), [f010](https://doi.org/10.26275/ohiz-hpe2) and [f018](https://doi.org/10.26275/xulq-rf3s). Original node identifiers and file paths accompany the extracted coordinates.
+
+## Optional male CNS and thoracic nerve supplements
+
+These standalone assets are separate from the default viewer. Use the original catalogue for specimen review. The supplemental geometry is intended for spatial teaching and has not received independent anatomical review.
+
+### Dural venous sinuses, spinal cord and lumbar roots
+
+[Z-Anatomy, Models of Human Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy), Startup.blend, SHA-256 `9f08a17ea0115fed80b2a73ecdf0a1bc2ab2f6956f37c593ce23d513ea35afcd`. The adapted `models/zanatomy-cns-male.bin`, its gzip copy and the associated geometry manifest `app/male-cns.json` remain under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). BodyParts3D © The Database Center for Life Science, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), supplies registration landmarks.
+
+- **15 sinus meshes.** Superior and inferior sagittal, straight, anterior and posterior intercavernous, plus left and right transverse, sigmoid, cavernous, superior petrosal and inferior petrosal sinuses. Registration uses the frontal, occipital, sphenoid, paired parietal and paired temporal bones, with about 0.44 mm RMS error between corresponding bone centers. This measures landmark alignment only. Local adjustments move tissue clear of bone. The cavernous chambers omit duplicated open tubular components. The superior sagittal sweep ends before a reversed terminal ring. Sinus junctions and continuity with veins need separate review.
+- **Three spinal cord meshes.** Evaluated white matter and paired anterior and posterior horns follow the reference canal from the inferior medulla to the L1/L2 disc region. Vertebral landmarks constrain length. Cross sections shrink locally for clearance. The preparation omits an internal duplicate septal sheet, caps the superior openings and tapers the inferior ends. Gray matter coverage is incomplete.
+- **One partial cauda equina mesh.** Evaluated mirrored splines provide the central pair and lumbar branches. Their registered courses are resampled, joined at branch origins and resurfaced. The distal extent stops before the reference sacrum obstructs the donor course. Individual sacral and coccygeal root trajectories remain unresolved.
+
+### Estimated bilateral nerve paths
+
+The four curves in `models/male-thorax-nerves.bin` and its gzip copy are procedural teaching reconstructions. Their positions use BodyParts3D landmarks and collision checks against the separate registered layers. No SPARC donor segments or earlier guide curves were copied. The estimated radii (0.35–0.56 mm) and terminal clearances are modeling choices. Use the label **Approximate**. The nerve paths are distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with attribution to BodyParts3D, Z-Anatomy and the HuBMAP lung creators credited above.
+
+The [phrenic reference](https://www.ncbi.nlm.nih.gov/books/NBK513325/) informs the scalene, lung-root and mediastinal landmarks. The [laryngeal nerve reference](https://pmc.ncbi.nlm.nih.gov/articles/PMC4097206/) informs the different left and right arterial loops. These models end near the diaphragm or cricoid. Cervical root origins, intramuscular branching and laryngeal terminal branches are outside their scope.
+
+The recurrent laryngeal pair clears the original thoracic fit. The left course loops below the arch posterior to the modeled ligamentum arteriosum. The right course loops under the right subclavian artery. Both ascend near the tracheoesophageal groove. Small gaps at the vagal origins keep the surfaces independently selectable.
+
+**Phrenic fit limitation.** The original donor lungs and pleural layers overlap the cardiac reference. The optional phrenic assembly therefore requires two separately licensed replacement buffers and their gzip copies. The original files, native airways and native cardiac structures remain unchanged.
+
+| Buffer | Source and license | Adaptation |
+| --- | --- | --- |
+| `models/male-phrenic-hra.bin` | [HuBMAP male lung v1.4](https://doi.org/10.48539/HBM532.KLZD.394), Kristen Browne and Heidi Schlehlein, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Local lateral adjustment of fitted lung and derived visceral pleura vertices, up to 13.1 mm |
+| `models/male-phrenic-za.bin` | Z-Anatomy parietal pleura, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Local lateral adjustment up to 16.1 mm |
+
+Both fits retain the same face indices, counts and anatomical IDs. The airway audit on 8,767 samples changes from 99.56% to 99.54% inside the lungs and from 93.24% to 92.94% in the named segment. The fit clears the nerves but increases some pre-existing donor-surface overlaps, particularly between the nested parietal sheets and around ribs. Review these tradeoffs before enabling the phrenic assembly by default. A clear nerve path does not certify the surrounding anatomy.
+
+### Standalone integration and verification
+
+The assembly functions return new full-male catalogues without changing the input, female atlas or reduced study bundles. Apply them before catalogue preparation. Keep the original illustrated guides separate. Use `isEstimatedThoraxNerve` for both individual and group IDs when assigning approximate provenance, and exclude those targets from native-only and assessment views. The original spinal cord concept `FMA7647` retains its canal and gains the three cord meshes.
+
+```ts
+const cns = assembleMaleCns(fullMaleAtlas);
+const recurrentOnly = assembleMaleThoraxNerves(cns, false);
+const withPhrenicFit = assembleMaleThoraxNerves(cns, true);
+```
+
+Import the functions from `app/male-cns.ts` and `app/male-thorax-nerves.ts`. For independent reproduction, use Blender with automatic scripts disabled, uv, a C++17 compiler and Node from the repository root.
+
+```sh
+scene=/tmp/z-anatomy/extracted/Z-Anatomy/Startup.blend
+blender -b --factory-startup --disable-autoexec "$scene" --python-exit-code 1 --python scripts/import-zanatomy-cns-source.py -- /tmp/cns.npz
+uv run scripts/import-zanatomy-cns.py /tmp/cns.npz
+uv run scripts/build-male-thorax-nerves.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/build-male-verify.py
+node scripts/validate-thorax-fit.mjs
+npm test && npm run build
+```
+
+The Blender check tests the 23 new tissue meshes for self-intersections, bone intersections and skin containment, then independently checks the four nerve meshes against neighboring triangles. The Node check follows the complete capped courses using conservative segment radii and tests both source and production assemblies. It also checks the arterial turns, nerve endpoints, mediastinal ordering, topology, binary integrity and search results.

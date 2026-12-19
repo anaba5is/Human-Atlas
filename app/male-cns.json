@@ -1,0 +1,649 @@
+{
+  "parts": [
+    {
+      "id": "ZA:cns-superior-sagittal-sinus",
+      "name": "Superior sagittal sinus",
+      "system": "venous",
+      "conceptId": "ZA:cns-superior-sagittal-sinus",
+      "fittedSource": "Z-Anatomy",
+      "positions": 0,
+      "normals": 10464,
+      "indices": 15696,
+      "vertexCount": 872,
+      "indexCount": 5220,
+      "bounds": [
+        [
+          -0.0028113476000726223,
+          1.5895236730575562,
+          -0.10965000092983246
+        ],
+        [
+          0.0015359957469627261,
+          1.7078825235366821,
+          0.06705795973539352
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-inferior-sagittal-sinus",
+      "name": "Inferior sagittal sinus",
+      "system": "venous",
+      "conceptId": "ZA:cns-inferior-sagittal-sinus",
+      "fittedSource": "Z-Anatomy",
+      "positions": 36576,
+      "normals": 42432,
+      "indices": 45360,
+      "vertexCount": 488,
+      "indexCount": 2916,
+      "bounds": [
+        [
+          -0.0016542073572054505,
+          1.6152467727661133,
+          -0.057887010276317596
+        ],
+        [
+          0.00040244011324830353,
+          1.6606577634811401,
+          0.029134370386600494
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-straight-sinus",
+      "name": "Straight sinus",
+      "system": "venous",
+      "conceptId": "ZA:cns-straight-sinus",
+      "fittedSource": "Z-Anatomy",
+      "positions": 57024,
+      "normals": 60960,
+      "indices": 62928,
+      "vertexCount": 328,
+      "indexCount": 1956,
+      "bounds": [
+        [
+          -0.002168037695810199,
+          1.586612582206726,
+          -0.046582892537117004
+        ],
+        [
+          0.0009155335719697177,
+          1.6208934783935547,
+          0.005801794584840536
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-anterior-intercavernous-sinus",
+      "name": "Anterior intercavernous sinus",
+      "system": "venous",
+      "conceptId": "ZA:cns-anterior-intercavernous-sinus",
+      "fittedSource": "Z-Anatomy",
+      "positions": 70752,
+      "normals": 71808,
+      "indices": 72336,
+      "vertexCount": 88,
+      "indexCount": 516,
+      "bounds": [
+        [
+          -0.005827462300658226,
+          1.6119542121887207,
+          0.005232831928879023
+        ],
+        [
+          0.00445176474750042,
+          1.6140164136886597,
+          0.00768577354028821
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-posterior-intercavernous-sinus",
+      "name": "Posterior intercavernous sinus",
+      "system": "venous",
+      "conceptId": "ZA:cns-posterior-intercavernous-sinus",
+      "fittedSource": "Z-Anatomy",
+      "positions": 74400,
+      "normals": 76896,
+      "indices": 78144,
+      "vertexCount": 208,
+      "indexCount": 1236,
+      "bounds": [
+        [
+          -0.007533695083111525,
+          1.608682632446289,
+          -0.0023054161574691534
+        ],
+        [
+          0.006092690862715244,
+          1.61284339427948,
+          0.005834690295159817
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-cavernous-sinus-l",
+      "name": "Left cavernous sinus",
+      "system": "venous",
+      "conceptId": "ZA:cns-cavernous-sinus-l",
+      "fittedSource": "Z-Anatomy",
+      "positions": 83088,
+      "normals": 83880,
+      "indices": 84276,
+      "vertexCount": 66,
+      "indexCount": 384,
+      "bounds": [
+        [
+          0.01060193870216608,
+          1.5940227508544922,
+          -0.008584261871874332
+        ],
+        [
+          0.019802099093794823,
+          1.6096320152282715,
+          0.011674282141029835
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-superior-petrosal-sinus-l",
+      "name": "Left superior petrosal sinus",
+      "system": "venous",
+      "conceptId": "ZA:cns-superior-petrosal-sinus-l",
+      "fittedSource": "Z-Anatomy",
+      "positions": 85812,
+      "normals": 88788,
+      "indices": 90276,
+      "vertexCount": 248,
+      "indexCount": 1476,
+      "bounds": [
+        [
+          0.015200203284621239,
+          1.5958436727523804,
+          -0.05280796065926552
+        ],
+        [
+          0.05818067491054535,
+          1.6035146713256836,
+          -0.007418347056955099
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-inferior-petrosal-sinus-l",
+      "name": "Left inferior petrosal sinus",
+      "system": "venous",
+      "conceptId": "ZA:cns-inferior-petrosal-sinus-l",
+      "fittedSource": "Z-Anatomy",
+      "positions": 96180,
+      "normals": 99156,
+      "indices": 100644,
+      "vertexCount": 248,
+      "indexCount": 1476,
+      "bounds": [
+        [
+          0.008376368321478367,
+          1.573184847831726,
+          -0.03519442304968834
+        ],
+        [
+          0.04461352527141571,
+          1.5970624685287476,
+          -0.005035982001572847
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-sigmoid-sinus-l",
+      "name": "Left sigmoid sinus",
+      "system": "venous",
+      "conceptId": "ZA:cns-sigmoid-sinus-l",
+      "fittedSource": "Z-Anatomy",
+      "positions": 106548,
+      "normals": 108084,
+      "indices": 108852,
+      "vertexCount": 128,
+      "indexCount": 756,
+      "bounds": [
+        [
+          0.04315244033932686,
+          1.5738298892974854,
+          -0.05394250899553299
+        ],
+        [
+          0.05861098691821098,
+          1.600468635559082,
+          -0.0337509922683239
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-transverse-sinus-l",
+      "name": "Left transverse sinus",
+      "system": "venous",
+      "conceptId": "ZA:cns-transverse-sinus-l",
+      "fittedSource": "Z-Anatomy",
+      "positions": 111876,
+      "normals": 115332,
+      "indices": 117060,
+      "vertexCount": 288,
+      "indexCount": 1716,
+      "bounds": [
+        [
+          -0.0014600373106077313,
+          1.5888456106185913,
+          -0.09412608295679092
+        ],
+        [
+          0.05836033076047897,
+          1.6021023988723755,
+          -0.05238986387848854
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-cavernous-sinus-r",
+      "name": "Right cavernous sinus",
+      "system": "venous",
+      "conceptId": "ZA:cns-cavernous-sinus-r",
+      "fittedSource": "Z-Anatomy",
+      "positions": 123924,
+      "normals": 124716,
+      "indices": 125112,
+      "vertexCount": 66,
+      "indexCount": 384,
+      "bounds": [
+        [
+          -0.021105840802192688,
+          1.594088077545166,
+          -0.00871871318668127
+        ],
+        [
+          -0.011987362056970596,
+          1.6094030141830444,
+          0.01160945650190115
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-superior-petrosal-sinus-r",
+      "name": "Right superior petrosal sinus",
+      "system": "venous",
+      "conceptId": "ZA:cns-superior-petrosal-sinus-r",
+      "fittedSource": "Z-Anatomy",
+      "positions": 126648,
+      "normals": 129624,
+      "indices": 131112,
+      "vertexCount": 248,
+      "indexCount": 1476,
+      "bounds": [
+        [
+          -0.05938156694173813,
+          1.5959190130233765,
+          -0.052910059690475464
+        ],
+        [
+          -0.016533613204956055,
+          1.6035367250442505,
+          -0.007566404063254595
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-inferior-petrosal-sinus-r",
+      "name": "Right inferior petrosal sinus",
+      "system": "venous",
+      "conceptId": "ZA:cns-inferior-petrosal-sinus-r",
+      "fittedSource": "Z-Anatomy",
+      "positions": 137016,
+      "normals": 139992,
+      "indices": 141480,
+      "vertexCount": 248,
+      "indexCount": 1476,
+      "bounds": [
+        [
+          -0.0459643118083477,
+          1.5731146335601807,
+          -0.03510080650448799
+        ],
+        [
+          -0.009808788076043129,
+          1.5971394777297974,
+          -0.005121666472405195
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-sigmoid-sinus-r",
+      "name": "Right sigmoid sinus",
+      "system": "venous",
+      "conceptId": "ZA:cns-sigmoid-sinus-r",
+      "fittedSource": "Z-Anatomy",
+      "positions": 147384,
+      "normals": 148920,
+      "indices": 149688,
+      "vertexCount": 128,
+      "indexCount": 756,
+      "bounds": [
+        [
+          -0.059805188328027725,
+          1.5736700296401978,
+          -0.05403143912553787
+        ],
+        [
+          -0.044516462832689285,
+          1.6004712581634521,
+          -0.03368515521287918
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-transverse-sinus-r",
+      "name": "Right transverse sinus",
+      "system": "venous",
+      "conceptId": "ZA:cns-transverse-sinus-r",
+      "fittedSource": "Z-Anatomy",
+      "positions": 152712,
+      "normals": 156168,
+      "indices": 157896,
+      "vertexCount": 288,
+      "indexCount": 1716,
+      "bounds": [
+        [
+          -0.059589315205812454,
+          1.5888457298278809,
+          -0.09397284686565399
+        ],
+        [
+          -0.0005704896757379174,
+          1.6021522283554077,
+          -0.0525079220533371
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-cord-white",
+      "name": "White matter of spinal cord",
+      "system": "nervous",
+      "conceptId": "ZA:cns-cord-white",
+      "fittedSource": "Z-Anatomy",
+      "positions": 164760,
+      "normals": 256884,
+      "indices": 302948,
+      "vertexCount": 7677,
+      "indexCount": 46050,
+      "bounds": [
+        [
+          -0.0078109209425747395,
+          1.1186761856079102,
+          -0.07785019278526306
+        ],
+        [
+          0.006310921162366867,
+          1.5428849458694458,
+          -0.025683341547846794
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-cord-anterior-horns",
+      "name": "Anterior horn of spinal cord",
+      "system": "nervous",
+      "conceptId": "ZA:cns-cord-anterior-horns",
+      "fittedSource": "Z-Anatomy",
+      "positions": 487148,
+      "normals": 540500,
+      "indices": 567176,
+      "vertexCount": 4446,
+      "indexCount": 26652,
+      "bounds": [
+        [
+          -0.004675176460295916,
+          1.118675947189331,
+          -0.07297205179929733
+        ],
+        [
+          0.0031751759815961123,
+          1.5421391725540161,
+          -0.027874885126948357
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-cord-posterior-horns",
+      "name": "Posterior horn of spinal cord",
+      "system": "nervous",
+      "conceptId": "ZA:cns-cord-posterior-horns",
+      "fittedSource": "Z-Anatomy",
+      "positions": 673784,
+      "normals": 751376,
+      "indices": 790172,
+      "vertexCount": 6466,
+      "indexCount": 38772,
+      "bounds": [
+        [
+          -0.0048184446059167385,
+          1.118675947189331,
+          -0.07617470622062683
+        ],
+        [
+          0.0030962831806391478,
+          1.5426288843154907,
+          -0.030265096575021744
+        ]
+      ]
+    },
+    {
+      "id": "ZA:cns-cauda-equina",
+      "name": "Cauda equina (lumbar portion)",
+      "system": "nervous",
+      "conceptId": "ZA:cns-cauda-equina",
+      "fittedSource": "Z-Anatomy",
+      "positions": 945260,
+      "normals": 1005308,
+      "indices": 1035332,
+      "vertexCount": 5004,
+      "indexCount": 30000,
+      "bounds": [
+        [
+          -0.027491649612784386,
+          0.9904757738113403,
+          -0.05650125816464424
+        ],
+        [
+          0.02595873363316059,
+          1.1212170124053955,
+          -0.0232415609061718
+        ]
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "id": "ZA:cns-superior-sagittal-sinus",
+      "name": "Superior sagittal sinus",
+      "elements": [
+        "ZA:cns-superior-sagittal-sinus"
+      ]
+    },
+    {
+      "id": "ZA:cns-inferior-sagittal-sinus",
+      "name": "Inferior sagittal sinus",
+      "elements": [
+        "ZA:cns-inferior-sagittal-sinus"
+      ]
+    },
+    {
+      "id": "ZA:cns-straight-sinus",
+      "name": "Straight sinus",
+      "elements": [
+        "ZA:cns-straight-sinus"
+      ]
+    },
+    {
+      "id": "ZA:cns-anterior-intercavernous-sinus",
+      "name": "Anterior intercavernous sinus",
+      "elements": [
+        "ZA:cns-anterior-intercavernous-sinus"
+      ]
+    },
+    {
+      "id": "ZA:cns-posterior-intercavernous-sinus",
+      "name": "Posterior intercavernous sinus",
+      "elements": [
+        "ZA:cns-posterior-intercavernous-sinus"
+      ]
+    },
+    {
+      "id": "ZA:cns-cavernous-sinus-l",
+      "name": "Left cavernous sinus",
+      "elements": [
+        "ZA:cns-cavernous-sinus-l"
+      ]
+    },
+    {
+      "id": "ZA:cns-superior-petrosal-sinus-l",
+      "name": "Left superior petrosal sinus",
+      "elements": [
+        "ZA:cns-superior-petrosal-sinus-l"
+      ]
+    },
+    {
+      "id": "ZA:cns-inferior-petrosal-sinus-l",
+      "name": "Left inferior petrosal sinus",
+      "elements": [
+        "ZA:cns-inferior-petrosal-sinus-l"
+      ]
+    },
+    {
+      "id": "ZA:cns-sigmoid-sinus-l",
+      "name": "Left sigmoid sinus",
+      "elements": [
+        "ZA:cns-sigmoid-sinus-l"
+      ]
+    },
+    {
+      "id": "ZA:cns-transverse-sinus-l",
+      "name": "Left transverse sinus",
+      "elements": [
+        "ZA:cns-transverse-sinus-l"
+      ]
+    },
+    {
+      "id": "ZA:cns-cavernous-sinus-r",
+      "name": "Right cavernous sinus",
+      "elements": [
+        "ZA:cns-cavernous-sinus-r"
+      ]
+    },
+    {
+      "id": "ZA:cns-superior-petrosal-sinus-r",
+      "name": "Right superior petrosal sinus",
+      "elements": [
+        "ZA:cns-superior-petrosal-sinus-r"
+      ]
+    },
+    {
+      "id": "ZA:cns-inferior-petrosal-sinus-r",
+      "name": "Right inferior petrosal sinus",
+      "elements": [
+        "ZA:cns-inferior-petrosal-sinus-r"
+      ]
+    },
+    {
+      "id": "ZA:cns-sigmoid-sinus-r",
+      "name": "Right sigmoid sinus",
+      "elements": [
+        "ZA:cns-sigmoid-sinus-r"
+      ]
+    },
+    {
+      "id": "ZA:cns-transverse-sinus-r",
+      "name": "Right transverse sinus",
+      "elements": [
+        "ZA:cns-transverse-sinus-r"
+      ]
+    },
+    {
+      "id": "ZA:cns-cord-white",
+      "name": "White matter of spinal cord",
+      "elements": [
+        "ZA:cns-cord-white"
+      ]
+    },
+    {
+      "id": "ZA:cns-cord-anterior-horns",
+      "name": "Anterior horn of spinal cord",
+      "elements": [
+        "ZA:cns-cord-anterior-horns"
+      ]
+    },
+    {
+      "id": "ZA:cns-cord-posterior-horns",
+      "name": "Posterior horn of spinal cord",
+      "elements": [
+        "ZA:cns-cord-posterior-horns"
+      ]
+    },
+    {
+      "id": "ZA:cns-cauda-equina",
+      "name": "Cauda equina (lumbar portion)",
+      "elements": [
+        "ZA:cns-cauda-equina"
+      ]
+    },
+    {
+      "id": "ZA:cns-dural-sinuses",
+      "name": "Dural venous sinuses",
+      "elements": [
+        "ZA:cns-superior-sagittal-sinus",
+        "ZA:cns-inferior-sagittal-sinus",
+        "ZA:cns-straight-sinus",
+        "ZA:cns-anterior-intercavernous-sinus",
+        "ZA:cns-posterior-intercavernous-sinus",
+        "ZA:cns-cavernous-sinus-l",
+        "ZA:cns-superior-petrosal-sinus-l",
+        "ZA:cns-inferior-petrosal-sinus-l",
+        "ZA:cns-sigmoid-sinus-l",
+        "ZA:cns-transverse-sinus-l",
+        "ZA:cns-cavernous-sinus-r",
+        "ZA:cns-superior-petrosal-sinus-r",
+        "ZA:cns-inferior-petrosal-sinus-r",
+        "ZA:cns-sigmoid-sinus-r",
+        "ZA:cns-transverse-sinus-r"
+      ]
+    },
+    {
+      "id": "ZA:cns-spinal-cord",
+      "name": "Spinal cord",
+      "elements": [
+        "ZA:cns-cord-white",
+        "ZA:cns-cord-anterior-horns",
+        "ZA:cns-cord-posterior-horns"
+      ]
+    },
+    {
+      "id": "ZA:cns-gray-horns",
+      "name": "Spinal cord gray matter horns",
+      "elements": [
+        "ZA:cns-cord-anterior-horns",
+        "ZA:cns-cord-posterior-horns"
+      ]
+    },
+    {
+      "id": "ZA:cns-cord-and-roots",
+      "name": "Spinal cord and lumbar cauda equina",
+      "elements": [
+        "ZA:cns-cord-white",
+        "ZA:cns-cord-anterior-horns",
+        "ZA:cns-cord-posterior-horns",
+        "ZA:cns-cauda-equina"
+      ]
+    }
+  ],
+  "chunk": {
+    "url": "/models/zanatomy-cns-male.bin",
+    "bytes": 1155332,
+    "gzip": "/models/zanatomy-cns-male.bin.gz",
+    "gzipBytes": 623788
+  }
+}
