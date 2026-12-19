@@ -379,7 +379,7 @@ export function Details({
         {donor && (
           <div className="organ-origin">
             <strong>
-              {derived ? 'Reconstructed surface' : mixed ? 'Includes fitted surfaces' : 'Fitted reference'} ·{' '}
+              {mixed ? 'Includes fitted anatomy' : derived ? 'Reconstruction' : 'Fitted reference'} ·{' '}
               {donorName}
             </strong>
             <span>{fitNote ?? explanationOfFit}</span>

@@ -23,6 +23,8 @@ for (const id of ['ZA:pleura', 'FIT:visceral-pleura-l', 'FIT:visceral-pleura-r']
 }
 assert.match(thoraxFitNote('male', ['FJ2539', 'FIT:lung-13']), /segment boundaries/);
 assert.equal(thoraxFitNote('male', ['FJ2539']), undefined);
+assert.match(thoraxFitNote('male', ['FJ1931', 'FIT:thoracic-duct']), /lymphatic/);
+assert.match(thoraxFitNote('male', ['FIT:ligamentum-arteriosum']), /vascular landmarks/);
 for (const id of maleThoraxNerveIds) assert.match(thoraxFitNote('male', [id]), /estimated path/);
 
 const built = process.argv.includes("--built");

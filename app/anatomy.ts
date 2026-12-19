@@ -430,6 +430,12 @@ export function provenanceOf(sex: Sex | undefined, id: string): ProvenanceTier {
 // the viewer groups both sides or combines the fitted lung with its airway.
 export function thoraxFitNote(sex: Sex | undefined, ids: string[]) {
  if (sex !== 'male') return undefined;
+ if (ids.includes('FIT:thoracic-duct') || ids.includes('FIT:cisterna-chyli')) {
+  return 'The lymphatic reconstruction follows estimated landmarks. Its course and dimensions may differ from the specimen.';
+ }
+ if (ids.includes('FIT:ligamentum-arteriosum')) {
+  return 'The ligament was reconstructed between vascular landmarks. Its shape and dimensions are approximate.';
+ }
  if (ids.some(id => id === 'ZA:pleura' || id.startsWith('FIT:visceral-pleura'))) {
   return 'The pleural surfaces come from different donors and cross in places. Gaps in this model cannot show pleural thickness.';
  }
