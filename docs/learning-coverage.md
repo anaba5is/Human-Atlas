@@ -1,10 +1,10 @@
 # Learning coverage audit
 
-This is a mesh-ID inventory of the authored practicals, not a measure of clinical competence. It covers every lab assigned to the course blocks, separately for the male and female references. The male inventory uses the assembled thorax, joints, CNS, thoracic nerves and guides; the female inventory uses its composite manifest. Every referenced step and question ID, including focus IDs, is checked against its assembled reference. Presence in a manifest does not establish visibility, pickability, fit, or anatomical accuracy.
+This is a mesh-ID inventory of the authored practicals, not a measure of clinical competence. It covers every lab assigned to the course blocks, separately for the male and female references. The male inventory uses the assembled thorax, joints, CNS, thoracic nerves and guides; the female inventory uses its composite manifest. Every referenced step and question ID, including focus IDs, is checked against its assembled reference. The audit also validates optional-drill IDs against their exact guided step. Presence in a manifest does not establish visibility, pickability, fit, or anatomical accuracy.
 
 Run `node scripts/audit-learning-coverage.mjs --check` to verify the generated tables and curriculum fingerprint, `--write` to refresh them, or `--json` for the complete per-lab list of IDs, source and display names, provenance, question answers, and alternatives. The script derives counts from the current data; it does not hardcode curriculum totals.
 
-**Definitions.** Highlighted IDs occur in a teaching step's `highlight`. Context-only IDs occur in a step's `only` but are never highlighted within the reporting group; question-only context is excluded. Accepted IDs are in a spotter's `correctIds`. “Highlighted without spotter” means no same-ID accepted 3D answer within the group; it does **not** mean the underlying concept is never tested. “No spotter or exact choice” also excludes highlighted IDs whose source or display name exactly matches a multiple-choice answer in the same lab; the remainder is a review candidate, not a proven absence of assessment. “Spotter not highlighted” is the reverse set difference. For block rows the group is one sex within that block; the total row is the union across blocks. A mesh highlighted in one lab and tested in another therefore disappears from the union gap, while the JSON retains per-lab gaps. Block rows should not be summed to calculate totals.
+**Definitions.** Highlighted IDs occur in a teaching step's `highlight`. Context-only IDs occur in a step's `only` but are never highlighted within the reporting group; question-only context is excluded. Accepted IDs are in a spotter's `correctIds`. “Highlighted without spotter” means no same-ID accepted 3D answer within the group; it does **not** mean the underlying concept is never tested. “No spotter or exact choice” also excludes highlighted IDs whose source or display name exactly matches a multiple-choice answer in the same lab; the remainder is a review candidate, not a proven absence of assessment. “Spotter not highlighted” is the reverse set difference. The separate practice table counts optional, unscored drills and unique accepted practice IDs; these do not count as scored questions, saved scores, or evidence that a learner completed practice. “Practice IDs not scored as spotters” subtracts accepted spotter IDs within the same reporting group, and “highlighted IDs without either” subtracts both spotter and optional-practice IDs from highlighted meshes. For block rows the group is one sex within that block; the total row is the union across blocks. A mesh highlighted in one lab and tested in another therefore disappears from the union gap, while the JSON retains per-lab gaps. Block rows should not be summed to calculate totals.
 
 IDs are meshes, not anatomical concepts: a muscle can have multiple heads and one artery can comprise many separately numbered segments. Repeated occurrences count one ID per lab and do not count repeated steps within a lab. Mixed rounds draw existing questions from these same labs and are not additional authored questions; their repeated appearances do not add coverage. The separate table of accepted IDs uses **within-lab** highlights, so its rows can exceed the union gap. A multiple-ID spotter can accept anatomical alternatives; it must not be counted as one question per mesh. The JSON records the source-name alias available to single-ID free recall, which is a text alias and not an additional anatomical target. Exact source/display-name matches to multiple-choice answers are reported conservatively; synonyms, compound answers and questions testing relationships are not resolved by that string comparison.
 
@@ -31,6 +31,29 @@ IDs are meshes, not anatomical concepts: a muscle can have multiple heads and on
 | head-neck | female | 1 | 6 | 3 | 3 | 3 | 3 | 0 | 0 |
 | **All blocks (union)** | **male** | **50** | **315** | **312** | **108** | **217** | **135** | **10** | **6** |
 | **All blocks (union)** | **female** | **7** | **62** | **126** | **32** | **44** | **42** | **14** | **0** |
+
+### Optional unscored 3D practice
+
+| Block | Reference | Unscored drills | Unique practice IDs | Practice IDs not scored as spotters | Highlighted IDs without either |
+| --- | --- | ---: | ---: | ---: | ---: |
+| foundations | male | 0 | 0 | 0 | 9 |
+| foundations | female | 0 | 0 | 0 | 0 |
+| back | male | 0 | 0 | 0 | 16 |
+| back | female | 0 | 0 | 0 | 0 |
+| upper-limb | male | 3 | 3 | 3 | 29 |
+| upper-limb | female | 0 | 0 | 0 | 0 |
+| lower-limb | male | 5 | 5 | 4 | 18 |
+| lower-limb | female | 0 | 0 | 0 | 3 |
+| thorax | male | 1 | 3 | 0 | 60 |
+| thorax | female | 0 | 0 | 0 | 17 |
+| abdomen | male | 0 | 0 | 0 | 26 |
+| abdomen | female | 1 | 1 | 1 | 13 |
+| pelvis | male | 0 | 0 | 0 | 9 |
+| pelvis | female | 0 | 0 | 0 | 7 |
+| head-neck | male | 0 | 0 | 0 | 49 |
+| head-neck | female | 0 | 0 | 0 | 3 |
+| **All blocks (union)** | **male** | **9** | **11** | **7** | **210** |
+| **All blocks (union)** | **female** | **1** | **1** | **1** | **43** |
 
 - male: 380 lab–mesh highlight occurrences, 315 distinct meshes; 65 occurrences repeat a mesh highlighted in another lab.
 - female: 62 lab–mesh highlight occurrences, 62 distinct meshes; 0 occurrences repeat a mesh highlighted in another lab.
@@ -71,17 +94,17 @@ Applied labs: 23; 23 spotters and 92 multiple-choice questions.
 | male | larynx-neck | 1 | Cricoid cartilage | `FJ2769` | 1/1 |
 | male | cerebral-arteries | 1 | Anterior cerebral artery | `FJ1654`, `FJ1654M` | 2/2 |
 
-Curriculum and inventory SHA-256: `fd84b573d941080e939881e718d1f4650526dec483f79a19973cc8021ad90549`.
+Curriculum and inventory SHA-256: `de0f4ed6d1ab15cd0274bd681f028774e0a10c7824478fe2ad35127b71ab4863`.
 <!-- coverage:end -->
 
 
-## Priorities for assessment review
+## Priorities for further review
 
-These are proposed improvements, not claims that the listed concepts are entirely unassessed. Each candidate should be checked for screen-space visibility, picking and clinical review before changing a question.
+These are ID-level candidates, not claims that an underlying concept is absent from all assessment. New practice must first be checked for visibility, independent picking, source fit, and clinical precision.
 
-1. **Practice distinguishing the fourth cuff muscle in 3D.** The rotator-cuff lab highlights teres minor (`FJ1508`) alongside infraspinatus, but its three spotters ask for supraspinatus, infraspinatus and subscapularis. Teres minor is already assessed in multiple-choice relationships ([lesson and questions](../app/practicals.ts#L995)). A spatial selection exercise distinguishing the two external rotators would test the taught location as well as their nerve supply. Acceptance: both muscles are visible and separately pickable from a reasonable camera angle, and an incorrect selection is explained.
-2. **Connect meniscal shape to a spatial selection.** The male knee lab highlights the medial and lateral menisci and LCL, but spotters target ACL, PCL and MCL; its LCL and meniscal vascularity are already tested in multiple choice ([teaching steps and questions](../app/lessons/male-unlocked.ts#L350)). Consider a question selecting the requested meniscus and relating it to its collateral ligament. Acceptance: identify each registered meniscus from more than one view and preserve the existing clinical questions or replace them only with equivalent coverage.
-3. **Test the papilla-to-calyx transition in the female renal lab.** One renal papilla (`HRAF0564`) is highlighted in the lesson, but no spotter targets it; another question accepts any of ten minor calyces ([lesson and questions](../app/practicals.ts#L404)). A selection or relationship question could distinguish the papilla from the surrounding cup. Acceptance: the highlighted papilla and an adjacent calyx are independently visible and pickable, and feedback explains their relationship.
-4. **Review teaching-to-spotter transitions before adding new assessment.** The male cardiac-flow lab tests all three aortic cusp IDs without highlighting those exact IDs in its teaching steps; the female renal lab highlights one minor calyx and accepts ten. The first deserves an orientation and visibility check; the second is intentional alternate-answer coverage, not nine missing teaching items ([cardiac flow](../app/practicals.ts#L286), [renal drainage](../app/practicals.ts#L410)). Acceptance: for each question, a learner can see and select every accepted target under its question scene, and the review view presents a recognizable accepted example without implying that other accepted alternatives were taught individually.
+- **Male orbit:** the highlighted left medial rectus (`FJ1308`) is not a scored spotter or optional drill in the lab. The lesson contrasts adduction with lateral rectus abduction, while the current spotter selects lateral rectus ([lesson](../app/lessons/male-unlocked.ts#L200)). Consider a spatial comparison; avoid treating the existing clinical question as missing.
+- **Male neck:** the highlighted inferior thyroid arteries (`FJ2209`, `FJ2210`) are not spotter or practice targets. The lesson describes their relation to thyroid surgery and tests nerve injury in a vignette ([lesson](../app/lessons/male-preclinical.ts#L440)). Evaluate whether registered geometry and adjacent nerves support a reliable localization task before proposing one.
+- **Female colon:** the highlighted splenic flexure (`HRAF0526`) is not a spotter or practice target. The lesson teaches it as a watershed, while the scored spotters select other colon segments ([lesson](../app/practicals.ts#L1480)). A new spatial question could pair identification with the arterial-territory explanation, subject to picking checks.
+- **Female orbit:** the highlighted right superior rectus (`HRAF0390`) is not a spotter or practice target. It is taught alongside inferior rectus and is discussed in a multiple-choice explanation ([lesson](../app/practicals.ts#L842)). Consider a separate spatial comparison only if each muscle is distinguishable in the chosen view.
 
-The applied labs warrant a separate design review: each currently generates one spotter and four comparisons from its five stations. For example, serratus anterior and the long thoracic nerve are highlighted and then named in multiple-choice answers ([applied stations](../app/lessons/applied.ts#L142)). Counting these as wholly unassessed would be incorrect; the opportunity is to assess spatial identification independently of answer recognition. Approximate nerve routes and pleural surfaces need provenance-appropriate tasks and should not be promoted to scored spatial targets solely to improve a coverage count.
+The earlier teres-minor, meniscus, LCL, papilla and aortic-cusp candidates now have **unscored** practice records ([drill data](../app/landmark-drills.ts)). The aortic cusps were already accepted scored targets; the optional task adds practice, not scored coverage. In the female renal lab one calyx is highlighted and ten are accepted alternatives; the other nine should not be interpreted as nine absent concepts. Approximate surfaces require provenance-appropriate tasks and should not be scored solely to improve an ID count.

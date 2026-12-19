@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { PRACTICALS } from "../app/practicals.ts";
 import { applied } from "../app/lessons/applied.ts";
+import { landmarkDrills } from "../app/landmark-drills.ts";
 import { BLOCKS } from "../app/course-content.ts";
 import { assembleMaleJoints } from "../app/male-joints.ts";
 import { assembleMaleCns } from "../app/male-cns.ts";
@@ -43,6 +44,28 @@ const describe = (sex, id) => ({
   displayName: displayName(name(sex, id)),
   provenance: provenanceOf(sex, id),
 });
+const drillsByLab = new Map();
+for (const drill of landmarkDrills) {
+  const lab = PRACTICALS.find((item) => item.id === drill.labId);
+  assert.ok(lab, `Unknown drill lab ${drill.labId}`);
+  assert.ok(
+    Number.isInteger(drill.step) && drill.step >= 1 && drill.step <= lab.steps.length,
+    `${drill.labId}: invalid drill step`,
+  );
+  assert.ok(
+    drill.prompt.trim() && drill.answer.trim() && drill.explanation.trim() && drill.ids.length,
+    `${drill.labId}: incomplete drill`,
+  );
+  assert.equal(new Set(drill.ids).size, drill.ids.length, `${drill.labId}: duplicate drill ID`);
+  for (const id of drill.ids) {
+    assert.ok(parts[lab.sex].has(id), `${drill.labId}: unknown drill ID ${id}`);
+    assert.ok(
+      lab.steps[drill.step - 1].only.includes(id),
+      `${drill.labId}: drill ID ${id} absent from step ${drill.step}`,
+    );
+  }
+  drillsByLab.set(lab.id, [...(drillsByLab.get(lab.id) ?? []), drill]);
+}
 const labs = [];
 const assigned = BLOCKS.flatMap((block) => block.lessons);
 assert.equal(new Set(assigned).size, assigned.length, "A lab appears in multiple blocks");
@@ -99,6 +122,8 @@ for (const block of BLOCKS)
         ),
       }));
     const exactChoices = unique(choices.flatMap((q) => q.exactHighlightedNames));
+    const drills = drillsByLab.get(id) ?? [];
+    const practice = unique(drills.flatMap((d) => d.ids));
     labs.push({
       id,
       title: lab.title,
@@ -107,9 +132,13 @@ for (const block of BLOCKS)
       highlighted,
       contextOnly: difference(shown, highlighted),
       accepted,
+      drills,
+      practice,
+      practiceNotSpotter: difference(practice, accepted),
       highlightedNotSpotter: difference(highlighted, accepted),
       spotterNotHighlighted: difference(accepted, highlighted),
       noSpotterOrExactChoice: difference(highlighted, unique([...accepted, ...exactChoices])),
+      highlightedWithout3d: difference(highlighted, unique([...accepted, ...practice])),
       estimates: highlighted.filter((part) => provenanceOf(lab.sex, part) === "approximate"),
       spotters,
       choices,
@@ -118,7 +147,8 @@ for (const block of BLOCKS)
 function aggregate(sex, selected) {
   const combine = (key) => unique(selected.flatMap((l) => l[key]));
   const highlighted = combine("highlighted"),
-    accepted = combine("accepted");
+    accepted = combine("accepted"),
+    practice = combine("practice");
   const choiceMatches = unique(
     selected.flatMap((lab) => lab.choices.flatMap((q) => q.exactHighlightedNames)),
   );
@@ -133,6 +163,10 @@ function aggregate(sex, selected) {
     highlighted,
     context,
     accepted,
+    practice,
+    drillCount: selected.reduce((count, lab) => count + lab.drills.length, 0),
+    practiceNotSpotter: difference(practice, accepted),
+    highlightedWithout3d: difference(highlighted, unique([...accepted, ...practice])),
     highlightedNotSpotter: difference(highlighted, accepted),
     spotterNotHighlighted: difference(accepted, highlighted),
     noSpotterOrExactChoice: difference(highlighted, unique([...accepted, ...choiceMatches])),
@@ -162,6 +196,18 @@ const table = [
   ...totals.map(
     (r) =>
       `| **All blocks (union)** | **${r.sex}** | **${r.labs}** | **${r.highlighted.length}** | **${r.context.length}** | **${r.accepted.length}** | **${r.highlightedNotSpotter.length}** | **${r.noSpotterOrExactChoice.length}** | **${r.spotterNotHighlighted.length}** | **${r.estimates.length}** |`,
+  ),
+].join("\n");
+const practiceTable = [
+  "| Block | Reference | Unscored drills | Unique practice IDs | Practice IDs not scored as spotters | Highlighted IDs without either |",
+  "| --- | --- | ---: | ---: | ---: | ---: |",
+  ...rows.map(
+    (r) =>
+      `| ${r.block} | ${r.sex} | ${r.drillCount} | ${r.practice.length} | ${r.practiceNotSpotter.length} | ${r.highlightedWithout3d.length} |`,
+  ),
+  ...totals.map(
+    (r) =>
+      `| **All blocks (union)** | **${r.sex}** | **${r.drillCount}** | **${r.practice.length}** | **${r.practiceNotSpotter.length}** | **${r.highlightedWithout3d.length}** |`,
   ),
 ].join("\n");
 const repeat = totals
@@ -231,6 +277,7 @@ const fingerprint = createHash("sha256")
     JSON.stringify({
       practicals: PRACTICALS,
       blocks: BLOCKS.map(({ id, lessons }) => ({ id, lessons })),
+      landmarkDrills,
       labs,
       inventory,
     }),
@@ -238,7 +285,7 @@ const fingerprint = createHash("sha256")
   .digest("hex");
 const markerStart = "<!-- coverage:start -->",
   markerEnd = "<!-- coverage:end -->";
-const generated = `${markerStart}\n${table}\n\n${repeat}\n\n${labelStats}\n\n${spotterStats}\n\n${exactChoiceStats}\n\n${appliedStats}\n\n### Accepted IDs not highlighted within their lab\n\n${absentTable}\n\nCurriculum and inventory SHA-256: \`${fingerprint}\`.\n${markerEnd}`;
+const generated = `${markerStart}\n${table}\n\n### Optional unscored 3D practice\n\n${practiceTable}\n\n${repeat}\n\n${labelStats}\n\n${spotterStats}\n\n${exactChoiceStats}\n\n${appliedStats}\n\n### Accepted IDs not highlighted within their lab\n\n${absentTable}\n\nCurriculum and inventory SHA-256: \`${fingerprint}\`.\n${markerEnd}`;
 const path = new URL("../docs/learning-coverage.md", import.meta.url);
 const args = new Set(process.argv.slice(2));
 assert.ok(
@@ -254,6 +301,9 @@ if (args.has("--json")) {
           highlighted: l.highlighted.map((id) => describe(l.sex, id)),
           contextOnly: l.contextOnly.map((id) => describe(l.sex, id)),
           accepted: l.accepted.map((id) => describe(l.sex, id)),
+          practice: l.practice.map((id) => describe(l.sex, id)),
+          practiceNotSpotter: l.practiceNotSpotter.map((id) => describe(l.sex, id)),
+          highlightedWithout3d: l.highlightedWithout3d.map((id) => describe(l.sex, id)),
           highlightedNotSpotter: l.highlightedNotSpotter.map((id) => describe(l.sex, id)),
           noSpotterOrExactChoice: l.noSpotterOrExactChoice.map((id) => describe(l.sex, id)),
           spotterNotHighlighted: l.spotterNotHighlighted.map((id) => describe(l.sex, id)),
