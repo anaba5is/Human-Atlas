@@ -128,7 +128,7 @@ BodyParts3D, © Database Center for Life Science (DBCLS). [Source files and lice
 
 ### BodyParts3D 4.3 comparison layer
 
-BodyParts3D, © Database Center for Life Science (DBCLS). [Source collection and license notice](https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc). The nerve geometry in `bp43-comparison.bin`, its compressed copy and the corresponding nerve components in the comparison plates are distributed under [CC BY-SA 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/). Adaptations include coordinate conversion, vertex welding, removal of duplicate and degenerate faces, retention of the main connected component of FJ3923, FJ4021 and FJ4157, normal recalculation and binary packing. Surrounding landmarks retain their respective credits above.
+BodyParts3D, © Database Center for Life Science (DBCLS). [Source collection and license notice](https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc). The nerve geometry in `bp43-comparison.bin`, its compressed copy and the corresponding nerve components in the comparison plates are distributed under [CC BY-SA 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/). Adaptations include coordinate conversion, vertex welding, removal of duplicate and degenerate faces, retention of the main connected component of FJ3923, FJ4021, FJ4157, FJ4156, FJ4226, FJ4279 and FJ4291, normal recalculation and binary packing. Surrounding landmarks retain their respective credits above.
 
 The paths and markers carry the prefix `GUIDE:`. They are excluded from specimen coverage and assessments. Each topic links to the anatomy reading used for its interpretation. See [sources, construction and limitations](https://github.com/anaba5is/anatomy-studio/blob/main/docs/male-guides.md).
 
@@ -138,6 +138,8 @@ The paths and markers carry the prefix `GUIDE:`. They are excluded from specimen
 
 - Chandler et al. (2011). [Computer three-dimensional anatomical reconstruction of the human sinus node and a novel paranodal area](https://doi.org/10.1002/ar.21379).
 - Kharche et al. (2017). [Computational assessment of the functional role of sinoatrial node exit pathways in the human heart](https://doi.org/10.1371/journal.pone.0183727).
+
+The two pericardial branches and two phrenico-abdominal branch sets use side labels inferred from the source coordinates. FJ4279 is labeled as an inferred abdominal branch set following the [original object list](https://github.com/olivercase/body_parts_3d_api/blob/fd527e6f4daf732fd814314d9257df5877b844bc/metadata/obj2FMA.html) despite the conflicting trunk label in the exported file. Geometry is retained in the registered frame without moving the branches onto the diaphragm.
 
 ### SPARC vagus nerve comparisons
 

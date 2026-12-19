@@ -74,6 +74,106 @@
         ]
       ],
       "fittedSource": "BodyParts3D 4.3"
+    },
+    {
+      "id": "GUIDE:bp43-FJ4156",
+      "name": "Right pericardial branch of phrenic nerve (BodyParts3D 4.3)",
+      "conceptId": "GUIDE:bp43-FJ4156",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 170672,
+      "normals": 173348,
+      "indices": 174688,
+      "vertexCount": 223,
+      "indexCount": 1326,
+      "bounds": [
+        [
+          -0.033061400055885315,
+          1.3120299577713013,
+          0.018988000229001045
+        ],
+        [
+          -0.025269899517297745,
+          1.3406200408935547,
+          0.04474499821662903
+        ]
+      ],
+      "fittedSource": "BodyParts3D 4.3"
+    },
+    {
+      "id": "GUIDE:bp43-FJ4226",
+      "name": "Left pericardial branch of phrenic nerve (BodyParts3D 4.3)",
+      "conceptId": "GUIDE:bp43-FJ4226",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 179992,
+      "normals": 182464,
+      "indices": 183700,
+      "vertexCount": 206,
+      "indexCount": 1224,
+      "bounds": [
+        [
+          0.023959999904036522,
+          1.3120299577713013,
+          0.01895100064575672
+        ],
+        [
+          0.03178979828953743,
+          1.3406200408935547,
+          0.044755998998880386
+        ]
+      ],
+      "fittedSource": "BodyParts3D 4.3"
+    },
+    {
+      "id": "GUIDE:bp43-FJ4279",
+      "name": "Left phrenico-abdominal branches (inferred) (BodyParts3D 4.3)",
+      "conceptId": "GUIDE:bp43-FJ4279",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 188596,
+      "normals": 192916,
+      "indices": 195076,
+      "vertexCount": 360,
+      "indexCount": 2148,
+      "bounds": [
+        [
+          0.02962470054626465,
+          1.2571799755096436,
+          0.020579999312758446
+        ],
+        [
+          0.10185299813747406,
+          1.2714099884033203,
+          0.06638000160455704
+        ]
+      ],
+      "fittedSource": "BodyParts3D 4.3"
+    },
+    {
+      "id": "GUIDE:bp43-FJ4291",
+      "name": "Right phrenico-abdominal branches (BodyParts3D 4.3)",
+      "conceptId": "GUIDE:bp43-FJ4291",
+      "system": "nervous",
+      "chunk": 0,
+      "positions": 203668,
+      "normals": 207484,
+      "indices": 209392,
+      "vertexCount": 318,
+      "indexCount": 1896,
+      "bounds": [
+        [
+          -0.10316299647092819,
+          1.2571799755096436,
+          0.020579999312758446
+        ],
+        [
+          -0.03093460015952587,
+          1.2714099884033203,
+          0.06644099950790405
+        ]
+      ],
+      "fittedSource": "BodyParts3D 4.3"
     }
   ],
   "concepts": [
@@ -99,11 +199,50 @@
       ]
     },
     {
+      "id": "GUIDE:bp43-FJ4156",
+      "name": "Right pericardial branch of phrenic nerve (BodyParts3D 4.3)",
+      "elements": [
+        "GUIDE:bp43-FJ4156"
+      ]
+    },
+    {
+      "id": "GUIDE:bp43-FJ4226",
+      "name": "Left pericardial branch of phrenic nerve (BodyParts3D 4.3)",
+      "elements": [
+        "GUIDE:bp43-FJ4226"
+      ]
+    },
+    {
+      "id": "GUIDE:bp43-FJ4279",
+      "name": "Left phrenico-abdominal branches (inferred) (BodyParts3D 4.3)",
+      "elements": [
+        "GUIDE:bp43-FJ4279"
+      ]
+    },
+    {
+      "id": "GUIDE:bp43-FJ4291",
+      "name": "Right phrenico-abdominal branches (BodyParts3D 4.3)",
+      "elements": [
+        "GUIDE:bp43-FJ4291"
+      ]
+    },
+    {
       "id": "GUIDE:bp43-recurrent",
       "name": "BodyParts3D 4.3 recurrent laryngeal nerves",
       "elements": [
         "GUIDE:bp43-FJ3923",
         "GUIDE:bp43-FJ4021"
+      ]
+    },
+    {
+      "id": "GUIDE:bp43-phrenic",
+      "name": "BodyParts3D 4.3 phrenic trunk and branches",
+      "elements": [
+        "GUIDE:bp43-FJ4157",
+        "GUIDE:bp43-FJ4156",
+        "GUIDE:bp43-FJ4226",
+        "GUIDE:bp43-FJ4279",
+        "GUIDE:bp43-FJ4291"
       ]
     }
   ],
@@ -119,15 +258,35 @@
       "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
     },
     "GUIDE:bp43-FJ4157": {
-      "summary": "FJ4157 \u00b7 Left phrenic nerve. Only the left trunk is available.",
+      "summary": "FJ4157 \u00b7 Left phrenic nerve. Only the left trunk is available. The right branches are separate, and the left abdominal branches sit above the modeled diaphragm.",
+      "source": "DBCLS \u00b7 BodyParts3D 4.3 \u00b7 CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:bp43-FJ4156": {
+      "summary": "FJ4156 \u00b7 Right pericardial branch of phrenic nerve. The right trunk is absent from this source view.",
+      "source": "DBCLS \u00b7 BodyParts3D 4.3 \u00b7 CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:bp43-FJ4226": {
+      "summary": "FJ4226 \u00b7 Left pericardial branch of phrenic nerve. Compare its origin with the course of the left trunk.",
+      "source": "DBCLS \u00b7 BodyParts3D 4.3 \u00b7 CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:bp43-FJ4279": {
+      "summary": "FJ4279 \u00b7 Left phrenico-abdominal branches (inferred). The catalog calls this a trunk, but the original filename and shape indicate distal branches. They sit above this diaphragm.",
+      "source": "DBCLS \u00b7 BodyParts3D 4.3 \u00b7 CC BY-SA 2.1 JP",
+      "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
+    },
+    "GUIDE:bp43-FJ4291": {
+      "summary": "FJ4291 \u00b7 Right phrenico-abdominal branches. The right trunk is unavailable. This isolated set does not show its full route.",
       "source": "DBCLS \u00b7 BodyParts3D 4.3 \u00b7 CC BY-SA 2.1 JP",
       "url": "https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc"
     }
   },
   "chunk": {
     "url": "/models/bp43-comparison.bin",
-    "bytes": 170672,
+    "bytes": 216976,
     "gzip": "/models/bp43-comparison.bin.gz",
-    "gzipBytes": 101482
+    "gzipBytes": 128560
   }
 }

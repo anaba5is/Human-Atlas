@@ -45,6 +45,11 @@ export interface Guide extends Region {
 export const guides: Guide[] = topics.map(([key, title, context, view]) => {
   const target = data.concepts.find((c) => c.id === 'GUIDE:' + key)!;
   const landmarks = context.split(' ').map((k) => 'FJ' + k);
+  // Related illustrations stay in context without changing search ownership.
+  if (key === 'thoracic-duct') landmarks.push('GUIDE:cisterna-chyli');
+  if (key === 'cisterna-chyli') landmarks.push('GUIDE:thoracic-duct');
+  if (key === 'ligamentum-arteriosum') landmarks.push('GUIDE:recurrent-laryngeal-l');
+  if (key === 'recurrent-laryngeal') landmarks.push('GUIDE:ligamentum-arteriosum');
   if (key === 'phrenic' || key === 'recurrent-laryngeal') {
     landmarks.unshift('ZA:vagus-l', 'ZA:vagus-r');
   }
@@ -59,11 +64,13 @@ export const guides: Guide[] = topics.map(([key, title, context, view]) => {
 });
 for (const [base, key] of [['phrenic', 'bp43-FJ4157'], ['recurrent-laryngeal', 'bp43-recurrent']]) {
   const original = guides.find(g => g.id === 'guide-' + base)!;
-  const target = bp43.concepts.find(c => c.id === 'GUIDE:' + key)!;
+  const targetId = base === 'phrenic' ? 'bp43-phrenic' : key;
+  const target = bp43.concepts.find(c => c.id === 'GUIDE:' + targetId)!;
   guides.push({
     id: 'guide-' + key, title: target.name, target, view: original.view,
     description: 'Registered source comparison',
-    elements: [...target.elements, ...original.elements.filter(id => !isGuide(id))],
+    elements: [...target.elements, ...original.elements.filter(id => !isGuide(id)),
+      ...(base === 'phrenic' ? ['FIT:fibrous-pericardium'] : [])],
   });
 }
 export function comparisonFor(guide: Guide) {
@@ -98,7 +105,49 @@ export function toggleGuideContext(scene: SceneState, guide: Guide): SceneState 
   };
 }
 
+export function hiddenGuides(guide?: Guide) {
+  return guide ? guideIds.filter(id => !guide.elements.includes(id)) : guideIds;
+}
+
+export const checkSources: Record<string, string> = {
+  'guide-phrenic': 'https://www.ncbi.nlm.nih.gov/books/NBK557710/',
+  'guide-recurrent-laryngeal': 'https://www.ncbi.nlm.nih.gov/books/NBK557710/',
+  'guide-ligamentum-arteriosum': 'https://www.ncbi.nlm.nih.gov/books/NBK470179/',
+};
+
 export const clinicalChecks: Record<string, [string, string]> = {
+  'guide-splanchnic': [
+    'Which illustrated splanchnic nerve starts lowest?',
+    'The least splanchnic nerve is shown at T12. The lesser starts at T10–T11 and the greater at T5–T9. Root contributions vary.',
+  ],
+  'guide-cardiac-plexus': [
+    'Which part of the cardiac plexus lies between the arch and the tracheal bifurcation?',
+    'The deep part lies behind the aortic arch and in front of the bifurcation. Look below the arch for the superficial part.',
+  ],
+  'guide-sinuses': [
+    'Which pericardial sinus forms a blind recess behind the left atrium?',
+    'The oblique sinus opens inferiorly between the pulmonary veins. The transverse sinus forms a passage behind the ascending aorta and pulmonary trunk.',
+  ],
+  'guide-cardiac-conduction-nodes': [
+    'Which node normally starts the heartbeat, and which slows conduction?',
+    'The SA node near the superior vena cava usually initiates the impulse. The AV node delays its passage toward the ventricles.',
+  ],
+  'guide-mammary': [
+    'What can you infer about gland volume from the two markers?',
+    'The markers indicate an approximate position over pectoralis major. Their sizes do not represent measured gland volumes or duct anatomy.',
+  ],
+  'guide-thoracic-duct': [
+    'Which veins meet near the usual termination of the thoracic duct?',
+    'The left internal jugular and left subclavian veins form the left venous angle. The exact drainage site varies.',
+  ],
+  'guide-cisterna-chyli': [
+    'What carries lymph from the cisterna chyli into the chest?',
+    'The thoracic duct ascends through the aortic hiatus. A network of channels may replace a distinct cisterna.',
+  ],
+  'guide-ligamentum-arteriosum': [
+    'Which nerve loops under the aortic arch near this ligament?',
+    'The left recurrent laryngeal nerve turns beneath the arch and ascends toward the larynx.',
+  ],
   'guide-phrenic': [
     'Which muscle could lose function after injury to the nerve in front of the lung root?',
     'The phrenic nerve supplies the diaphragm. Injury on one side can paralyze that half of the diaphragm.',

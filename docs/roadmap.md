@@ -2,7 +2,7 @@
 
 The [peripheral nerve expansion](peripheral-nerves.md) adds 59 registered meshes to the main male model and four regional views. Seven right shoulder meshes and five forearm and digital selections are integrated from Z-Anatomy. The right neck diagram remains a mirrored teaching aid. Prioritize independent right cervical geometry, continuity with parent nerves and the remaining thoracic gaps.
 
-Both SPARC virtual recurrent paths are fitted for teaching. [Three BodyParts3D 4.3 comparisons](male-guides.md#nerve-registration-and-comparison) remain outside the assessment inventory pending resolution of anatomical overlaps. The right phrenic trunk and donor registration remain open.
+Both SPARC virtual recurrent paths are fitted for teaching. [Seven BodyParts3D 4.3 comparison meshes](male-guides.md#nerve-registration-and-comparison) remain outside the assessment inventory pending resolution of anatomical overlaps. The right phrenic trunk and donor registration remain open.
 
 The [SPARC comparison](male-guides.md#sparc-source-review) adds seven donor segments and bilateral virtual recurrent and cardiac branches. Full specimen registration remains open.
 

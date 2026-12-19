@@ -1,5 +1,7 @@
 # Regional gross anatomy course map
 
+For optional thoracic review, open **3D diagrams** and answer the expandable question before reading each explanation. Trace the cisterna chyli into the thoracic duct, then identify the two veins at the left venous angle. Compare the left recurrent laryngeal loop with the ligamentum arteriosum. In the phrenic source view, identify the four distal branch meshes and explain why the right trunk cannot be reconstructed from them alone.
+
 In the brachial plexus lab, locate the right anterior interosseous nerve beside the median nerve. In [the right hand view](https://anaba5is.github.io/anatomy-studio/?body=male&region=right-hand-nerves), select each digit’s median nerve branches. Compare the extent of the trace with the partial left reference. The separate mirrored cervical diagram is for orientation only.
 
 In the recurrent laryngeal guide, use **Compare BodyParts3D 4.3** and **Return to teaching diagram**. Identify which geometry was deformed around the vessels and why the donor segments alone cannot locate the entire loop.

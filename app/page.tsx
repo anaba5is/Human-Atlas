@@ -93,7 +93,7 @@ import {
   upperLimbLayerElements,
 } from './limb-layers';
 import { thoraxLayers, thoraxLayerElements } from './thorax-layers';
-import { guides, guideFor, guideIds, toggleGuideContext, withGuides } from './guides';
+import { guides, guideFor, hiddenGuides, toggleGuideContext, withGuides } from './guides';
 import { BrandMark } from './BrandMark';
 
 const Details = lazy(() => import('./Details'));
@@ -252,7 +252,7 @@ export default function Home() {
     if (run) return [];
     if (presetId === 'native' && atlas && !bones) return [...hidden,...nativeExclusions(atlas)];
     if (sex==='male' && !scene.only) {
-      const excluded = guide ? guideIds.filter(id=>!guide.target.elements.includes(id)) : guideIds;
+      const excluded = hiddenGuides(guide);
       return [...hidden,...excluded];
     }
     if (scene.regionLayout === 'lungs' && scene.only && scene.lungLayer !== 'Both') {

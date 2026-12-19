@@ -24,6 +24,10 @@ files = [
     "meshes/FJ3923_BP29761_FMA80695_Trunk of left recurrent laryngeal nerve.obj",
     "meshes/FJ4021_BP29389_FMA80694_Trunk of right recurrent laryngeal nerve.obj",
     "meshes/FJ4157_BP29423_FMA65387_Trunk of left phrenic nerve.obj",
+    "meshes/FJ4156_BP29455_FMA6201_Pericardial branch of phrenic nerve.obj",
+    "meshes/FJ4226_BP29455_FMA6201_Pericardial branch of phrenic nerve.obj",
+    "meshes/FJ4279_BP29423_FMA65387_Trunk of left phrenic nerve.obj",
+    "meshes/FJ4291_BP29635_FMA75533_Set of phrenico-abdominal branches of phrenic nerve.obj",
 ]
 cache = Path(sys.argv[1])
 cache.mkdir(exist_ok=True, parents=True)
@@ -34,11 +38,25 @@ hashes = {
     "FJ3923": "d7a4d859120d395bc487b1ceb87f46d4e5157926802371da94ec9e2edc5a8164",
     "FJ4021": "788f9eee2f853038749d9de7f7158d31666ccdc292143ba661afad7047de5fac",
     "FJ4157": "8f0b011b7675e9484f6779d05368853541cd498971e31ff0e024d8bdc8971fa7",
+    "FJ4156": "b52a9b3469141b1fae1905f8d98551baa859ff2d97ee4153821970dc39449258",
+    "FJ4226": "d3f8a433870376379548dbe56681a08da7878626188da6f51e5fe241842c67b9",
+    "FJ4279": "9d9fb727aa8a3bd4d8596f2cdda44a6bf1e8ef941f288d3ade9542203d99d846",
+    "FJ4291": "20c14106def611e9545307c64a636fdbbfa2f7f354463eca4b8f1c1b6a7c4d4a",
 }
 names = {
     "FJ3923": "Left recurrent laryngeal nerve",
     "FJ4021": "Right recurrent laryngeal nerve",
     "FJ4157": "Left phrenic nerve",
+    "FJ4156": "Right pericardial branch of phrenic nerve",
+    "FJ4226": "Left pericardial branch of phrenic nerve",
+    "FJ4279": "Left phrenico-abdominal branches (inferred)",
+    "FJ4291": "Right phrenico-abdominal branches",
+}
+branch_notes = {
+    "FJ4156": "The right trunk is absent from this source view.",
+    "FJ4226": "Compare its origin with the course of the left trunk.",
+    "FJ4279": "The catalog calls this a trunk, but the original filename and shape indicate distal branches. They sit above this diaphragm.",
+    "FJ4291": "The right trunk is unavailable. This isolated set does not show its full route.",
 }
 data = bytearray()
 parts, concepts, notes = [], [], {}
@@ -73,7 +91,9 @@ for path in files:
     )
     mesh.fix_normals()
     assert mesh.is_volume and mesh.euler_number == 2
-    assert np.all(mesh.vertices[:, 0] * (-1 if key == "FJ4021" else 1) > 0)
+    assert np.all(
+        mesh.vertices[:, 0] * (-1 if key in ("FJ4021", "FJ4156", "FJ4291") else 1) > 0
+    )
     xyz = mesh.vertices.astype("<f4")
     pid = "GUIDE:bp43-" + key
     name = names[key] + " (BodyParts3D 4.3)"
@@ -99,10 +119,11 @@ for path in files:
         + " · "
         + names[key]
         + ". "
-        + (
-            "Only the left trunk is available."
+        + branch_notes.get(
+            key,
+            "Only the left trunk is available. The right branches are separate, and the left abdominal branches sit above the modeled diaphragm."
             if key == "FJ4157"
-            else "The original vessel relationship may be distorted."
+            else "The original vessel relationship may be distorted.",
         ),
         source="DBCLS · BodyParts3D 4.3 · CC BY-SA 2.1 JP",
         url="https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc",
@@ -112,6 +133,13 @@ concepts.append(
         id="GUIDE:bp43-recurrent",
         name="BodyParts3D 4.3 recurrent laryngeal nerves",
         elements=[p["id"] for p in parts[:2]],
+    )
+)
+concepts.append(
+    dict(
+        id="GUIDE:bp43-phrenic",
+        name="BodyParts3D 4.3 phrenic trunk and branches",
+        elements=[p["id"] for p in parts[2:]],
     )
 )
 file = "bp43-comparison.bin"

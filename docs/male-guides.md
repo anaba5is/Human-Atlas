@@ -16,6 +16,14 @@ Open either nerve diagram and choose **Compare BodyParts3D 4.3**. **Show in body
 
 The validator checks every packed teaching tube ring, proximity to the ipsilateral vagus and cricoid, and clearance along each centerline against the aortic arch, right subclavian artery, trachea, esophagus, cricoid, thyroid cartilage and left pulmonary artery. It subtracts the tube radius and sampling allowance. This test covers the two fitted M000 paths in the assembled pose only. The separate 4.3 comparisons are checked for topology, side and isolation from normal study scenes.
 
+### Phrenic branches and connected views
+
+In the [phrenic comparison](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-bp43-FJ4157), open **Inspect diagram and landmarks** to select a branch. The two pericardial meshes (FJ4156 right, FJ4226 left) and two abdominal branch sets (FJ4291 right, FJ4279 left) use sides inferred from the coordinate frame. FJ4279 is a provisional identification based on the original object filename, shape and location. The exported label duplicates the trunk name. No second trunk was created.
+
+The two left branches approach the source trunk within 0.5 mm in the packed model. This is a geometry check only. The abdominal branches on the left sit above the diaphragm and the right trunk is absent. The derived fibrous pericardium is shown for orientation. The inspector warns about source mismatches. These comparisons remain outside the graded inventory.
+
+The duct and cisterna diagrams include each other as selectable landmarks, as do the left recurrent nerve and ligament diagrams. Showing the full body keeps those companions visible while hiding unrelated diagrams. The ten original topics now each include one ungraded recall prompt.
+
 ## Additional thoracic source checks
 
 The ten original gaps remain outside the graded model. The optional [mirrored neck diagram](peripheral-nerves.md#right-sided-sources) is a separate aid.

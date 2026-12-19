@@ -16,7 +16,7 @@ import {
 import { familiar, groupDescription } from './common-names';
 import { held } from './dissection';
 import { boneNote } from './bone-notes';
-import { clinicalChecks, comparisonFor, isComparison, type Guide, guideNotes, isGuide } from './guides';
+import { checkSources, clinicalChecks, comparisonFor, isComparison, type Guide, guideNotes, isGuide } from './guides';
 import { medicalCard } from './medical-notes';
 import {
   type Atlas,
@@ -243,7 +243,7 @@ export function Details({
   const actual = [...sources].join(' + ');
   const alternative = guide && comparisonFor(guide);
   const comparison = guide && isComparison(guide.target.id);
-  const check = guide && clinicalChecks[guide.id];
+  const check = guide && concept.elements.some(id => guide.target.elements.includes(id)) && clinicalChecks[guide.id];
   const illustrated = parts.filter(p=>isGuide(p.id));
   const notes = [...new Map(illustrated.map(p=>[guideNotes[p.id].summary,guideNotes[p.id]])).values()];
   const readings = [...new Map(notes.map(n=>[n.url,n])).values()];
@@ -355,20 +355,22 @@ export function Details({
               {comparison ? <span>Source geometry aligned to the male model. Overlaps with vessels and the airway limit interpretation. Do not use for measurements.</span> :
               <span>Inferred location only. Sizes and paths are illustrative and may overlap nearby structures. Do not use for measurements.</span>}
             </div>
-            {(guide?.id === "guide-recurrent-laryngeal" || guide?.id === "guide-cardiac-plexus") && (
-              <SparcView key={concept.elements.join(',')} right={illustrated.length === 1 && illustrated[0].id.endsWith('-r')} cardiac={guide.id === "guide-cardiac-plexus"} />
+            {(illustrated.some(p => p.id.startsWith("GUIDE:recurrent-laryngeal-")) || guide?.id === "guide-cardiac-plexus") && (
+              <SparcView key={concept.elements.join(',')} right={illustrated.length === 1 && illustrated[0].id.endsWith('-r')} cardiac={guide?.id === "guide-cardiac-plexus"} />
             )}
             {illustrated.some(p => p.id === "GUIDE:sinoatrial-node") && <SanView />}
-            {notes.map(n=><p key={n.summary}>{n.summary}</p>)}
             {check && (
               <details className="members" key={guide?.id}>
                 <summary>{check[0]}</summary>
                 <p>{check[1]}</p>
-                <a className="ref-link" target="_blank" rel="noreferrer" href="https://www.ncbi.nlm.nih.gov/books/NBK557710/">
-                  StatPearls · Anatomy, Thorax ↗
-                </a>
+                {guide && checkSources[guide.id] && (
+                  <a className="ref-link" target="_blank" rel="noreferrer" href={checkSources[guide.id]}>
+                    Read the anatomy reference ↗
+                  </a>
+                )}
               </details>
             )}
+            {notes.map(n=><p key={n.summary}>{n.summary}</p>)}
             {readings.map(n=><a className="ref-link" target="_blank" rel="noreferrer" key={n.url} href={n.url}>{n.source} ↗</a>)}
           </>
         ) : card ? (

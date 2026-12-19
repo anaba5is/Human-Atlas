@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { comparisonFor, isComparison, toggleGuideContext, clinicalChecks, guideFor, guideIds, guideNotes, guides, isGuide, withGuides } from '../app/guides.ts';
+import { hiddenGuides, comparisonFor, isComparison, toggleGuideContext, clinicalChecks, guideFor, guideIds, guideNotes, guides, isGuide, withGuides } from '../app/guides.ts';
 import { prepareAtlas, nativeCatalog, searchAtlas } from '../app/discovery.ts';
 import { provenanceOf } from '../app/anatomy.ts';
 import { initial, visibleIds } from '../app/studio.ts';
@@ -17,7 +17,7 @@ assert.equal(withGuides(female), female);
 const atlas = withGuides(male);
 assert.equal(withGuides(atlas), atlas);
 assert.equal(guides.length, 13);
-assert.equal(guideIds.length, 38);
+assert.equal(guideIds.length, 42);
 assert.ok(!male.parts.some((p) => isGuide(p.id)));
 assert.ok(!nativeCatalog(atlas).concepts.some((c) => isGuide(c.id)));
 assert.equal(searchAtlas(atlas, 'right C8 nerve')[0].id, 'GUIDE:neck-FJ4267');
@@ -49,6 +49,10 @@ for (const g of guides) {
   };
   const body = toggleGuideContext(state, g);
   assert.equal(body.only, undefined);
+  const inBody = visibleIds(atlas, {...body, hidden: hiddenGuides(g)}).filter(isGuide);
+  assert.deepEqual(new Set(inBody), new Set(g.elements.filter(isGuide)), g.title);
+  if (!isComparison(g.target.id) && g.id !== 'guide-right-neck')
+    assert.ok(clinicalChecks[g.id]?.every(Boolean), g.id);
   const back = toggleGuideContext(body, g);
   assert.deepEqual(back, { ...state, focus: [id], reset: state.reset + 2 });
   assert.deepEqual(visibleIds(atlas, back), g.elements);
@@ -87,7 +91,7 @@ for (const p of atlas.parts.filter((p) => isGuide(p.id))) {
   if (comparison) {
     const g = guides.find(g => g.elements.includes(p.id));
     assert.equal(comparisonFor(comparisonFor(g)), g);
-    assert.ok(p.id.endsWith('4021') ? p.bounds[1][0] < 0 : p.bounds[0][0] > 0);
+    assert.ok(p.name.startsWith('Right ') ? p.bounds[1][0] < 0 : p.bounds[0][0] > 0);
   }
   assert.equal(provenanceOf('male', p.id), comparison ? 'registered' : 'approximate');
   assert.equal(p.fittedSource, comparison ? 'BodyParts3D 4.3' : 'Illustrative');
@@ -115,7 +119,7 @@ for (const p of atlas.parts.filter((p) => isGuide(p.id))) {
   for (const [count, dir] of edges.values()) assert.ok(count === 2 && dir === 0, p.id);
 }
 console.log(
-  'Verified 11 illustrative topics, 35 closed guides, three BP43 comparison meshes, contextual landmarks, search, and source separation.',
+  'Verified 11 illustrative topics, 35 closed guides, seven BP43 comparison meshes, contextual landmarks, search, and source separation.',
 );
 
 // Keep the external histology volume independent of the atlas coordinates.
@@ -206,3 +210,19 @@ for (const side of ['l','r']) {
   assert.ok(gaps[side==='l'?0:1]<8, 'turn near corresponding vessel');
   console.log('M000',side,'minimum bounded surface gap (mm)',Math.min(...gaps).toFixed(2));
 }
+
+const phrenic = guides.find(g => g.id === 'guide-bp43-FJ4157');
+assert.equal(phrenic.target.elements.length, 5);
+for (const key of ['4226','4279']) {
+  const branch = surface('GUIDE:bp43-FJ' + key);
+  assert.ok(clearance(branch.vertices, 'GUIDE:bp43-FJ4157') < .5, key + ' separated from left trunk');
+}
+for (const [topic, companion] of [
+  ['thoracic-duct','cisterna-chyli'], ['cisterna-chyli','thoracic-duct'],
+  ['ligamentum-arteriosum','recurrent-laryngeal-l'], ['recurrent-laryngeal','ligamentum-arteriosum'],
+]) {
+  const g = guides.find(g => g.id === 'guide-' + topic);
+  assert.ok(g.elements.includes('GUIDE:' + companion));
+  assert.ok(!g.target.elements.includes('GUIDE:' + companion));
+}
+assert.ok(clearance(surface('GUIDE:thoracic-duct').vertices, 'GUIDE:cisterna-chyli') < .5);
