@@ -1,7 +1,7 @@
 import type { Practical } from "../practicals.ts";
 import { BLOCKS } from "../course-content.ts";
 
-type Station = [id: string, label: string, question: string, explanation: string];
+type Station = [id: string, label: string, question: string, explanation: string, feedback?: string];
 type Case = {
   id: string;
   block: string;
@@ -25,7 +25,8 @@ const cases: Case[] = [
         "FJ3309",
         "Occipital bone",
         "Select the bone around the opening where the medulla continues as spinal cord.",
-        "The foramen magnum in the occipital bone marks the transition. Follow the neuraxis downward from it.",
+        "The foramen magnum in the occipital bone marks the transition from the medulla to the spinal cord.",
+        "The opening is the foramen magnum, which lies in the occipital bone at the medulla–spinal cord transition.",
       ],
       [
         "ZA:cns-cord-white",
@@ -65,12 +66,13 @@ const cases: Case[] = [
         "FJ3393",
         "Sacrum",
         "Identify the fused bone immediately below the last mobile lumbar vertebra.",
-        "Start at the sacrum and count upward along the mobile lumbar column.",
+        "The sacrum lies immediately below L5, providing a starting point for counting upward along the mobile lumbar column.",
+        "The sacrum is the fused bone below L5. Use this junction to orient the mobile lumbar column.",
       ],
       [
         "FJ3168",
         "Fifth lumbar vertebra",
-        "Which lumbar vertebra immediately borders the sacrum?",
+        "Which mobile lumbar vertebra lies directly above the lumbosacral junction?",
         "L5 lies just above the lumbosacral junction. Its superior border helps locate the L4–L5 interval.",
       ],
       [
@@ -115,7 +117,7 @@ const cases: Case[] = [
       [
         "FJ3309",
         "Occipital bone",
-        "Which bone forms the superior partner of the atlanto-occipital joints?",
+        "Which bone articulates with the superior facets of C1 to permit nodding?",
         "The occipital condyles articulate with the superior facets of C1 and permit nodding.",
       ],
       [
@@ -244,7 +246,7 @@ const cases: Case[] = [
       [
         "FJ1503",
         "Right pronator quadratus",
-        "Which deep pronator is supplied by the anterior interosseous nerve?",
+        "Which deep muscle connects the distal ulna and radius and is supplied by the anterior interosseous nerve?",
         "Pronator quadratus connects the distal ulna and radius. Its contribution is easier to isolate with the elbow flexed.",
       ],
     ],
@@ -265,8 +267,9 @@ const cases: Case[] = [
       [
         "FJ2268",
         "Right axillary artery",
-        "Which artery crosses the armpit before reaching the inferior border of teres major?",
+        "Which artery becomes the brachial artery at the inferior border of teres major?",
         "The axillary artery continues as the brachial artery at the lower border of teres major.",
+        "The axillary artery is the upstream segment; it becomes the brachial artery at the lower border of teres major.",
       ],
       [
         "FJ2271",
@@ -479,7 +482,7 @@ const cases: Case[] = [
       [
         "FIT:recurrent-laryngeal-r",
         "Right recurrent laryngeal nerve (estimated course)",
-        "Which estimated branch loops beneath the right subclavian artery?",
+        "Which estimated branch turns at the root of the neck beneath the right subclavian artery?",
         "The right recurrent laryngeal nerve turns at the root of the neck. Compare its shorter course with the left thoracic loop.",
       ],
     ],
@@ -512,8 +515,9 @@ const cases: Case[] = [
       [
         "FJ1981",
         "Accessory hemiazygos vein",
-        "Which accessory vessel usually receives the middle left posterior intercostal veins?",
+        "Which left-sided vein usually receives the middle posterior intercostal veins and descends toward the azygos system?",
         "The accessory hemiazygos vein descends on the left before crossing toward the azygos system. Its connections vary.",
+        "The accessory hemiazygos vein usually receives the middle left posterior intercostal veins and descends toward the azygos system. Its connections vary.",
       ],
       [
         "FJ3583",
@@ -630,7 +634,7 @@ const cases: Case[] = [
       [
         "FJ3079",
         "Common hepatic duct",
-        "Which duct lies between the union of the hepatic ducts and the cystic duct junction?",
+        "Which duct carries bile from the union of the right and left hepatic ducts to the cystic duct junction?",
         "The common hepatic duct carries hepatic bile before the cystic duct joins it to form the common bile duct.",
       ],
       [
@@ -675,7 +679,7 @@ const cases: Case[] = [
       [
         "FJ3442",
         "Inferior mesenteric artery",
-        "Which artery gives rise to the left colic branch that contributes to the splenic flexure anastomosis?",
+        "Which artery supplies the hindgut and gives rise to the left colic branch?",
         "The inferior mesenteric artery supplies hindgut derivatives. Collateral flow at the flexure can be inadequate in systemic hypoperfusion.",
       ],
     ],
@@ -792,7 +796,7 @@ const cases: Case[] = [
       [
         "FJ2547",
         "Right coccygeus",
-        "Which muscle lies posterior to levator ani and runs from the ischial spine to the sacrum and coccyx?",
+        "Which muscle contributes to the posterior pelvic diaphragm and runs from the ischial spine to the sacrum and coccyx?",
         "Coccygeus contributes to the posterior pelvic diaphragm. Follow it medially toward the coccyx.",
       ],
     ],
@@ -814,7 +818,7 @@ const cases: Case[] = [
       [
         "ZA:cns-superior-sagittal-sinus",
         "Superior sagittal sinus",
-        "Which midline sinus receives cerebral bridging veins and cerebrospinal fluid via arachnoid granulations?",
+        "Which dural venous channel receives cerebral bridging veins and cerebrospinal fluid via arachnoid granulations?",
         "The superior sagittal sinus runs along the attached margin of the falx cerebri toward the confluence.",
       ],
       [
@@ -832,8 +836,9 @@ const cases: Case[] = [
       [
         "ZA:cns-sigmoid-sinus-r",
         "Right sigmoid sinus",
-        "Which S-shaped sinus continues as the internal jugular vein?",
+        "Which dural venous sinus exits at the jugular foramen to continue as the internal jugular vein?",
         "The sigmoid sinus exits at the jugular foramen. The full jugular connection is not modeled continuously.",
+        "The sigmoid sinus continues as the internal jugular vein at the jugular foramen; that full connection is not modeled continuously.",
       ],
     ],
   },
@@ -991,7 +996,8 @@ export const applied: Practical[] = cases.map(
         ...detail(key, only),
         cue: i ? question : "Rotate to orient the region. " + question,
       })),
-      questions: stations.map(([key, label, prompt, explanation], i) => {
+      questions: stations.map(([key, label, prompt, text, feedback], i) => {
+        const explanation = feedback ?? text;
         if (i === 0)
           return { prompt, explanation, ...detail(key, only), answer: label, correctIds: [key] };
         // Keep each comparison stable across reloads, mixed rounds and

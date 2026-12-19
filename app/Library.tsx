@@ -14,7 +14,6 @@ import {
   ArrowUpRight,
   Layers3,
   Check,
-  ChevronDown,
 } from 'lucide-react';
 import { connections } from './question-links';
 import { Close, Modal } from './controls';
@@ -64,6 +63,8 @@ export function Library({
   const [backupNote, setBackupNote] = useState('');
   const scroll = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const path = orderedLabs.filter((l) => !maleOnly || l.sex === 'male');
   const completed = path.filter((u) => records[u.id]?.score != null);
@@ -77,6 +78,7 @@ export function Library({
         .includes(needle);
       return {
         ...b,
+        blockMatch: !!needle && blockMatch,
         labs: b.labs.filter((u) => {
           if (maleOnly && u.sex !== 'male') return false;
           if (filter === 'review' && !isDueForReview(records[u.id])) return false;
@@ -93,6 +95,7 @@ export function Library({
     })
     .filter((b) => b.labs.length);
   const shown = choices.find((b) => b.id === selected || b.labs.some((l) => l.id === selected)) ?? choices[0];
+  const matchCount = choices.reduce((sum, b) => sum + b.labs.length, 0);
   const block = chapters.find((b) => b.id === shown?.id);
   const lab =
     shown?.labs.find((l) => l.id === selected) ?? (filter !== 'all' || needle ? shown?.labs[0] : undefined);
@@ -106,6 +109,9 @@ export function Library({
   const choose = (key: string) => {
     setSelected(key);
     setSmall(true);
+    if (!small && window.matchMedia('(max-width: 730px)').matches) {
+      requestAnimationFrame(() => back.current?.focus());
+    }
     const link = new URL(location.href);
     if (link.searchParams.has('course')) {
       const chapter = chapterFor(key);
@@ -187,6 +193,7 @@ export function Library({
           <label className="course-search">
             <Search />
             <input
+              ref={search}
               type="search"
               value={query}
               placeholder="Find a system or topic"
@@ -215,13 +222,15 @@ export function Library({
               </button>
             ))}
           </div>
+          <div className="course-search-status" role="status" aria-live="polite">
+            {needle && matchCount > 0 && `${matchCount} ${matchCount === 1 ? 'lab' : 'labs'} shown`}
+          </div>
           <div className="syllabus" ref={list}>
             {choices.map((b) => (
               <div key={b.id} className={'course-group ' + (b.id === block?.id ? 'current-block' : '')}>
                 <button
                   className="block-link"
                   aria-current={block?.id === b.id && !lab ? 'page' : undefined}
-                  aria-expanded={b.id === block?.id || !!needle || filter !== 'all'}
                   onClick={() => {
                     setFilter('all');
                     setQuery('');
@@ -233,13 +242,11 @@ export function Library({
                     {b.title}
                     <small>
                       {b.labs.length} {b.labs.length === 1 ? 'lab' : 'labs'} ·{' '}
-                      {b.systems.slice(0, 2).join(' / ')}
+                      {b.blockMatch ? 'Block matches search' : b.systems.slice(0, 2).join(' / ')}
                     </small>
                   </span>
                   {b.labs.every((l) => records[l.id]?.score != null) ? (
                     <Check className="good" />
-                  ) : b.id === block?.id ? (
-                    <ChevronDown />
                   ) : (
                     <ChevronRight />
                   )}
@@ -279,7 +286,7 @@ export function Library({
             ))}
             {!choices.length && (
               <div className="no-lessons">
-                <p>
+                <p role="status">
                   {query
                     ? 'No matching lessons.'
                     : filter === 'review'
@@ -293,9 +300,10 @@ export function Library({
                   onClick={() => {
                     setFilter('all');
                     setQuery('');
+                    requestAnimationFrame(() => search.current?.focus());
                   }}
                 >
-                  Return to course
+                  {query ? 'Clear search' : 'Return to course'}
                 </button>
               </div>
             )}
@@ -317,7 +325,13 @@ export function Library({
         </aside>
         {block && lead && nextLab ? (
           <section className="unit" aria-label="Lesson overview">
-            <button className="back-to-course" onClick={() => setSmall(false)}>
+            <button className="back-to-course" ref={back} onClick={() => {
+              setSmall(false);
+              requestAnimationFrame(() => {
+                const current = list.current?.querySelector<HTMLButtonElement>('[aria-current="page"]');
+                (current ?? search.current)?.focus();
+              });
+            }}>
               ‹ Course contents
             </button>
             <div ref={scroll} className="unit-scroll">

@@ -238,6 +238,9 @@ const RECALL_SYNONYMS: readonly (readonly string[])[] = [
   ['left coronary artery', 'lca', 'left main coronary artery', 'lmca'],
   ['anterior cruciate ligament', 'acl'],
   ['posterior cruciate ligament', 'pcl'],
+  ['right anterior cruciate ligament', 'right acl', 'r acl'],
+  ['right posterior cruciate ligament', 'right pcl', 'r pcl'],
+  ['right tibial collateral ligament', 'right medial collateral ligament', 'right mcl', 'r mcl'],
   ['medial collateral ligament', 'mcl', 'tibial collateral ligament'],
   ['lateral collateral ligament', 'lcl', 'fibular collateral ligament'],
   ['anterior cerebral artery', 'aca'],
@@ -281,6 +284,8 @@ const RECALL_SYNONYMS: readonly (readonly string[])[] = [
 function normalizeRecallTokens(value: string): string[] {
   return value
     .toLowerCase()
+    // Vertebral levels are commonly written with a separator, e.g. C-1.
+    .replace(/\b([ctl])\s*[-.]\s*(\d{1,2})\b/g, '$1$2')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
     .split(/\s+/)
