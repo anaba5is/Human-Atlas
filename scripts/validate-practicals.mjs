@@ -31,6 +31,11 @@ const ray = new Raycaster();
 // Disambiguate the actual pieces used for scoring, independently of their
 // numeric offsets. A future HRA release can reuse an ID for a different part.
 const targets = new Map([
+  ['Anterior interventricular artery', [/^Trunk of anterior interventricular branch of left coronary artery$/, 1]],
+  ['Right coronary artery', [/^Trunk of right coronary artery$/, 1]],
+  ['Left lateral rectus', [/^Left lateral rectus$/, 1]],
+  ['Left inferior rectus', [/^Left inferior rectus$/, 1]],
+  ['Left superior oblique', [/^Left superior oblique$/, 1]],
   ['Manubrium', [/^Manubrium$/, 1]],
   ['Diaphragm', [/^Diaphragm$/, 1]],
   ['Esophagus', [/^Esophagus$/, 1]],

@@ -7,6 +7,7 @@ import { assembleThorax, fittedThoraxIds } from "../app/thorax-fit.ts";
 import { studyInThorax, thoraxTopics } from "../app/thorax-topics.ts";
 import { prepareAtlas, searchAtlas, getRegions, nativeCatalog } from "../app/discovery.ts";
 import { withGuides, hiddenGuides, guides, isGuide } from "../app/guides.ts";
+import { abdomenLayerElements } from "../app/abdomen-layers.ts";
 import { thoraxLayerElements } from "../app/thorax-layers.ts";
 import { initial, visibleIds } from "../app/studio.ts";
 import { provenanceOf } from "../app/anatomy.ts";
@@ -79,8 +80,11 @@ for (const id of fittedThoraxIds) {
   assert.equal(provenanceOf("male", id), "approximate");
   assert.ok(chest.includes(id) && normal.includes(id) && !native.parts.some((p) => p.id === id));
   assert.ok(medicalCard(p.name)?.reading);
-  assert.ok(stages.slice(0, 7).every((stage) => stage.includes(id)));
-  assert.equal(stages[7].includes(id), id !== "FIT:ligamentum-arteriosum");
+  // The reservoir must have exactly one peel owner. Cross-region inspection
+  // above should still work after moving it into the abdominal dissection.
+  const abdominal = id === "FIT:cisterna-chyli" && abdomenLayerElements(male, 0).includes(id);
+  const depth = abdominal ? -1 : id === "FIT:ligamentum-arteriosum" ? 6 : 7;
+  stages.forEach((stage, i) => assert.equal(stage.includes(id), i <= depth, id + " stage " + i));
   const old = guides.find((g) => g.target.id === id.replace("FIT:", "GUIDE:"));
   assert.ok(hiddenGuides(old).includes(id));
   const { vertices: v, indices: f } = surface(id);
@@ -179,7 +183,10 @@ const obstacles = male.parts
         "respiratory",
         "cardiac",
         "connective",
-      ].includes(p.system) && !["FJ3485", "FJ3486", "FJ3482"].includes(p.id),
+        "muscular",
+        "nervous",
+        "lymphatic",
+      ].includes(p.system) && !fittedThoraxIds.includes(p.id) && !["FJ3485", "FJ3486", "FJ3482"].includes(p.id),
   )
   .filter(
     (p) =>
@@ -189,6 +196,9 @@ const obstacles = male.parts
       p.bounds[0][1] < 1.46,
   )
   .map((p) => p.id);
+for (const system of ["nervous", "lymphatic", "muscular"]) {
+  assert.ok(male.parts.some(p => p.system === system && obstacles.includes(p.id)), system);
+}
 check(path, obstacles);
 check(reservoir, obstacles);
 check(path.slice(0, -3), ["FJ3485", "FJ3486", "FJ3482"]);

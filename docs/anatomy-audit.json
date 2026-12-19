@@ -4,26 +4,26 @@
   "male": {
    "file": "atlas.json",
    "source": "BodyParts3D",
-   "parts": 2420,
-   "triangles": 2531827,
-   "sourceTriangles": 6774352,
+   "parts": 2434,
+   "triangles": 2544163,
+   "sourceTriangles": 6786688,
    "provenance": {
     "native": 1993,
     "mirrored": 241,
-    "registered": 180,
+    "registered": 194,
     "approximate": 6
    },
    "provenanceTriangles": {
     "native": 1975620,
     "mirrored": 312648,
-    "registered": 216011,
+    "registered": 228347,
     "approximate": 27548
    },
    "systems": {
     "skeletal": 296,
     "sensory": 45,
     "nervous": 260,
-    "connective": 51,
+    "connective": 65,
     "muscular": 410,
     "arterial": 639,
     "cardiac": 24,
@@ -982,7 +982,7 @@
      "structure": "Joint ligaments (any)",
      "priority": "high",
      "status": "mesh",
-     "meshes": 20,
+     "meshes": 30,
      "examples": [
       "Check ligament of left lateral rectus",
       "Check ligament of left medial rectus",
@@ -1009,8 +1009,8 @@
     }
    ],
    "geometry": {
-    "parts": 2420,
-    "closed": 2150,
+    "parts": 2434,
+    "closed": 2164,
     "open": 31,
     "nonManifold": 242,
     "inconsistentWinding": 0,
@@ -1133,6 +1133,22 @@
      "areaCm2": 1014.8582649930536
     },
     {
+     "id": "FIT:lung-02",
+     "name": "Left lingula superior bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 940,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 120,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 169.11651240409142
+    },
+    {
      "id": "FIT:lung-13",
      "name": "Right hilum",
      "system": "respiratory",
@@ -1149,20 +1165,20 @@
      "areaCm2": 64.53364851423088
     },
     {
-     "id": "FIT:lung-02",
-     "name": "Left lingula superior bronchopulmonary segment",
+     "id": "FIT:lung-10",
+     "name": "Left medial basal bronchopulmonary segment",
      "system": "respiratory",
      "tier": "registered",
-     "triangles": 857,
+     "triangles": 455,
      "components": 1,
      "fragments": 0,
-     "boundaryEdges": 111,
+     "boundaryEdges": 105,
      "nonManifoldEdges": 0,
      "inconsistentWinding": 0,
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 160.49535546180164
+     "areaCm2": 121.44605995371683
     },
     {
      "id": "FJ1454M",
@@ -1194,7 +1210,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 56.41241033319555
+     "areaCm2": 53.8678413146231
     },
     {
      "id": "FJ1371",
@@ -1217,16 +1233,16 @@
      "name": "Left anterior bronchopulmonary segment",
      "system": "respiratory",
      "tier": "registered",
-     "triangles": 714,
+     "triangles": 631,
      "components": 1,
      "fragments": 0,
-     "boundaryEdges": 78,
+     "boundaryEdges": 81,
      "nonManifoldEdges": 0,
      "inconsistentWinding": 0,
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 162.89308702084233
+     "areaCm2": 123.91050699418061
     },
     {
      "id": "FIT:lung-19",
@@ -1309,22 +1325,6 @@
      "areaCm2": 863.5145193291037
     },
     {
-     "id": "FIT:lung-08",
-     "name": "Left anterior basal bronchopulmonary segment",
-     "system": "respiratory",
-     "tier": "registered",
-     "triangles": 302,
-     "components": 1,
-     "fragments": 0,
-     "boundaryEdges": 68,
-     "nonManifoldEdges": 0,
-     "inconsistentWinding": 0,
-     "degenerate": 0,
-     "closed": false,
-     "inverted": false,
-     "areaCm2": 97.24820627678054
-    },
-    {
      "id": "FIT:lung-21",
      "name": "Right posterior basal bronchopulmonary segment",
      "system": "respiratory",
@@ -1386,7 +1386,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 132.42536357999958
+     "areaCm2": 131.73234751648
     },
     {
      "id": "FIT:lung-09",
@@ -1402,7 +1402,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 87.2822042864276
+     "areaCm2": 87.28220919735831
     },
     {
      "id": "FJ1455",
@@ -1450,7 +1450,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 157.16254571597557
+     "areaCm2": 149.81949822780194
     },
     {
      "id": "FJ2749",
@@ -1482,7 +1482,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 193.96302962239653
+     "areaCm2": 193.95281897164526
     },
     {
      "id": "FIT:lung-22",
@@ -1499,22 +1499,6 @@
      "closed": false,
      "inverted": false,
      "areaCm2": 187.0559890660031
-    },
-    {
-     "id": "FIT:lung-10",
-     "name": "Left medial basal bronchopulmonary segment",
-     "system": "respiratory",
-     "tier": "registered",
-     "triangles": 371,
-     "components": 1,
-     "fragments": 0,
-     "boundaryEdges": 57,
-     "nonManifoldEdges": 0,
-     "inconsistentWinding": 0,
-     "degenerate": 0,
-     "closed": false,
-     "inverted": false,
-     "areaCm2": 100.39909512808386
     },
     {
      "id": "FJ2774",
@@ -1594,7 +1578,23 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 111.96156407231167
+     "areaCm2": 98.79026205915136
+    },
+    {
+     "id": "FIT:lung-08",
+     "name": "Left anterior basal bronchopulmonary segment",
+     "system": "respiratory",
+     "tier": "registered",
+     "triangles": 218,
+     "components": 1,
+     "fragments": 0,
+     "boundaryEdges": 50,
+     "nonManifoldEdges": 0,
+     "inconsistentWinding": 0,
+     "degenerate": 0,
+     "closed": false,
+     "inverted": false,
+     "areaCm2": 74.78628805924374
     },
     {
      "id": "FIT:lung-05",
@@ -1610,7 +1610,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 93.8297172638692
+     "areaCm2": 70.27535853375504
     },
     {
      "id": "FIT:lung-01",
@@ -1626,7 +1626,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 28.325661215191165
+     "areaCm2": 26.358530839168957
     },
     {
      "id": "FJ1383",
@@ -1664,13 +1664,13 @@
    "thoracicFit": {
     "label": "HuBMAP fitted lung, male v1.4",
     "method": "lung: 2 mm voxel flood fill of the union surface; segment: highest generalized winding number; every second vertex",
-    "lungVolumeLitres": 4.07,
+    "lungVolumeLitres": 3.68,
     "surfaces": 27,
     "trees": 20,
     "sampledVertices": 8767,
     "insideLung": 0.995551499942968,
-    "insideOwnSegment": 0.9230067297821376,
-    "claimedByMultipleSegments": 0.001710961560396943,
+    "insideOwnSegment": 0.9323599863123075,
+    "claimedByMultipleSegments": 0.0011406410402646286,
     "outsideDistanceMm": {
      "median": 2.9,
      "p90": 6.2,
@@ -1678,13 +1678,13 @@
     },
     "perTree": [
      {
-      "tree": "Left medial basal segmental bronchial tree",
-      "segment": "left medial basal",
+      "tree": "Inferior lingular bronchial tree",
+      "segment": "left lingula inferior",
       "meshes": 2,
-      "sampled": 141,
-      "insideLung": 0.9787234042553191,
-      "insideOwnSegment": 0.24822695035460993,
-      "mostlyIn": "left anterior basal"
+      "sampled": 200,
+      "insideLung": 1,
+      "insideOwnSegment": 0.695,
+      "mostlyIn": null
      },
      {
       "tree": "Left anterior basal segmental bronchial tree",
@@ -1692,16 +1692,16 @@
       "meshes": 3,
       "sampled": 219,
       "insideLung": 1,
-      "insideOwnSegment": 0.5707762557077626,
+      "insideOwnSegment": 0.7123287671232876,
       "mostlyIn": "left medial basal"
      },
      {
-      "tree": "Inferior lingular bronchial tree",
-      "segment": "left lingula inferior",
+      "tree": "Left medial basal segmental bronchial tree",
+      "segment": "left medial basal",
       "meshes": 2,
-      "sampled": 200,
-      "insideLung": 1,
-      "insideOwnSegment": 0.73,
+      "sampled": 141,
+      "insideLung": 0.9787234042553191,
+      "insideOwnSegment": 0.723404255319149,
       "mostlyIn": null
      },
      {
@@ -1714,21 +1714,12 @@
       "mostlyIn": null
      },
      {
-      "tree": "Superior lingular bronchial tree",
-      "segment": "left lingula superior",
-      "meshes": 4,
-      "sampled": 249,
+      "tree": "Left posterior segmental bronchial tree",
+      "segment": "left posterior",
+      "meshes": 3,
+      "sampled": 156,
       "insideLung": 1,
-      "insideOwnSegment": 0.8795180722891566,
-      "mostlyIn": null
-     },
-     {
-      "tree": "Left apical segmental bronchial tree",
-      "segment": "left apical",
-      "meshes": 6,
-      "sampled": 363,
-      "insideLung": 1,
-      "insideOwnSegment": 0.8815426997245179,
+      "insideOwnSegment": 0.8333333333333334,
       "mostlyIn": null
      },
      {
@@ -1741,6 +1732,24 @@
       "mostlyIn": null
      },
      {
+      "tree": "Left apical segmental bronchial tree",
+      "segment": "left apical",
+      "meshes": 6,
+      "sampled": 363,
+      "insideLung": 1,
+      "insideOwnSegment": 0.8925619834710744,
+      "mostlyIn": null
+     },
+     {
+      "tree": "Superior lingular bronchial tree",
+      "segment": "left lingula superior",
+      "meshes": 4,
+      "sampled": 249,
+      "insideLung": 1,
+      "insideOwnSegment": 0.8995983935742972,
+      "mostlyIn": null
+     },
+     {
       "tree": "Right lateral basal segmental bronchial tree",
       "segment": "right lateral basal",
       "meshes": 4,
@@ -1750,12 +1759,12 @@
       "mostlyIn": null
      },
      {
-      "tree": "Left posterior segmental bronchial tree",
-      "segment": "left posterior",
-      "meshes": 3,
-      "sampled": 156,
+      "tree": "Left posterior basal segmental bronchial tree",
+      "segment": "left posterior basal",
+      "meshes": 6,
+      "sampled": 346,
       "insideLung": 1,
-      "insideOwnSegment": 0.9102564102564102,
+      "insideOwnSegment": 0.9161849710982659,
       "mostlyIn": null
      },
      {
@@ -1765,15 +1774,6 @@
       "sampled": 711,
       "insideLung": 0.9957805907172996,
       "insideOwnSegment": 0.9170182841068917,
-      "mostlyIn": null
-     },
-     {
-      "tree": "Left posterior basal segmental bronchial tree",
-      "segment": "left posterior basal",
-      "meshes": 6,
-      "sampled": 346,
-      "insideLung": 1,
-      "insideOwnSegment": 0.9190751445086706,
       "mostlyIn": null
      },
      {
@@ -1831,6 +1831,15 @@
       "mostlyIn": null
      },
      {
+      "tree": "Left anterior segmental bronchial tree",
+      "segment": "left anterior",
+      "meshes": 8,
+      "sampled": 555,
+      "insideLung": 1,
+      "insideOwnSegment": 0.9891891891891892,
+      "mostlyIn": null
+     },
+     {
       "tree": "Right superior segmental bronchial tree",
       "segment": "right superior",
       "meshes": 9,
@@ -1846,15 +1855,6 @@
       "sampled": 400,
       "insideLung": 0.9925,
       "insideOwnSegment": 0.9925,
-      "mostlyIn": null
-     },
-     {
-      "tree": "Left anterior segmental bronchial tree",
-      "segment": "left anterior",
-      "meshes": 8,
-      "sampled": 555,
-      "insideLung": 1,
-      "insideOwnSegment": 0.9981981981981982,
       "mostlyIn": null
      }
     ]

@@ -1,16 +1,18 @@
 # /// script
 # requires-python = ">=3.11,<3.14"
-# dependencies = ["numpy", "scipy"]
+# dependencies = ["numpy", "scipy", "trimesh"]
 # ///
 """Refit the male HuBMAP lung meshes (FIT:lung-00..26) to the BodyParts3D
 segmental bronchial trees using a smooth diffeomorphic deformation per lung.
 
 Run from the repository root:
-    uv run scripts/refit-male-lungs.py
+    uv run scripts/refit-male-lungs.py --refine-left  # from 86ccacb
+    uv run scripts/refit-male-lungs.py --initial  # original whole-lung fit only
 """
 
 from __future__ import annotations
 
+import sys
 import gzip
 import json
 import re
@@ -154,7 +156,7 @@ def query_voxel_grid(filled: np.ndarray, lo: np.ndarray, step: float, pts: np.nd
     return inside
 
 
-def build_skin_checker(skin_pos: np.ndarray, skin_tri: np.ndarray):
+def build_skin_checker(skin_pos: np.ndarray, skin_tri: np.ndarray, y_range=(1120., 1520.)):
     """Exact +z ray-crossing skin containment check matching validate-female-fit.mjs."""
     a = skin_pos[skin_tri[:, 0]]
     b = skin_pos[skin_tri[:, 1]]
@@ -171,7 +173,7 @@ def build_skin_checker(skin_pos: np.ndarray, skin_tri: np.ndarray):
     tmax_x = np.maximum(np.maximum(a[:, 0], b[:, 0]), c[:, 0])
     tmin_y = np.minimum(np.minimum(a[:, 1], b[:, 1]), c[:, 1])
     tmax_y = np.maximum(np.maximum(a[:, 1], b[:, 1]), c[:, 1])
-    band = (tmax_y >= 1120.0) & (tmin_y <= 1520.0)
+    band = (tmax_y >= y_range[0]) & (tmin_y <= y_range[1])
     a, b, c = a[band], b[band], c[band]
     ux, uy, vx, vy, det = ux[band], uy[band], vx[band], vy[band], det[band]
     tmin_x, tmax_x = tmin_x[band], tmax_x[band]
@@ -532,12 +534,359 @@ def refit_one_lung(
     return [V[s:e] for s, e in offsets]
 
 
+def intersections(v, t):
+    """Crossings of nonadjacent triangles, excluding coplanar contacts."""
+    tri = v[t]
+    a, b = tri.min(1), tri.max(1)
+    i, j = (
+        cKDTree((a + b) / 2)
+        .query_pairs(np.linalg.norm(a - b, axis=1).max(), output_type="ndarray")
+        .T
+    )
+    keep = ((a[i] <= b[j]) & (a[j] <= b[i])).all(1)
+    i, j = i[keep], j[keep]
+    ok = (t[i, :, None] != t[j, None, :]).all((1, 2))
+    i, j = i[ok], j[ok]
+
+    def test(x, y):
+        p = tri[x]
+        a, b, c = tri[y].transpose(1, 0, 2)
+        normal = np.cross(b - a, c - a)
+        d = np.einsum("ijk,ik->ij", p - a[:, None], normal)
+        hits = np.zeros(len(p), dtype=bool)
+        for k in range(3):
+            l = (k + 1) % 3
+            cross = d[:, k] * d[:, l] < 0
+            q = (
+                p[:, k]
+                + (p[:, l] - p[:, k])
+                * (d[:, k] / np.where(cross, d[:, k] - d[:, l], 1))[:, None]
+            )
+            for u, w in [(a, b), (b, c), (c, a)]:
+                cross &= (np.cross(w - u, q - u) * normal).sum(1) >= 0
+            hits |= cross
+        return hits
+
+    k = test(i, j) | test(j, i)
+    return set(zip(i[k].tolist(), j[k].tolist()))
+
+
+def regularize(orig, final, faces, vt):
+    # Average nearby displacement vectors in anatomical space across seams.
+    from scipy.sparse import csr_matrix
+
+    _, ix, inv = np.unique(
+        np.round(orig, 3), axis=0, return_index=True, return_inverse=True
+    )
+    faces = ix[inv.ravel()[faces]]
+    t1, t2 = faces[: -len(vt)], faces[-len(vt) :]
+    b1, b2 = intersections(orig, t1), intersections(orig, t2)
+    tree = cKDTree(orig)
+    dd, j = tree.query(orig, k=96)
+    weights = np.exp(-0.5 * (dd / 6.0) ** 2)
+    weights /= weights.sum(1)[:, None]
+    K = csr_matrix(
+        (weights.ravel(), j.ravel(), np.arange(len(orig) + 1) * j.shape[1]),
+        shape=(len(orig), len(orig)),
+    )
+    d = final - orig
+    for i in range(3):
+        x = orig + d
+        c1 = intersections(x, t1) - b1
+        c2 = intersections(x, t2) - b2
+        print("Additional lung and visceral crossings", i, len(c1), len(c2), flush=True)
+        if i == 2:
+            assert not c2 and len(c1) <= len(b1) * 0.02
+            return x
+        if not (c1 or c2):
+            return x
+        bad = np.concatenate(
+            [
+                t1[np.array(list(c1), int).ravel()].ravel(),
+                t2[np.array(list(c2), int).ravel()].ravel(),
+            ]
+        )
+        near = cKDTree(orig[bad]).query(orig)[0]
+        w = np.exp(-0.5 * (near / 10) ** 2)
+        d += w[:, None] * (K @ d - d) * 0.65
+    return x
+
+
+def anterior(v, sizes, pleura, trees, left_meshes, vt, ribs):
+    """Keep native airway centers fixed while retracting the upper lobe.
+    Apply the same smooth field to the companion visceral pleura.
+    """
+    import trimesh
+
+    shell = max(
+        (m for m in trimesh.Trimesh(*pleura).split() if m.centroid[0] > 0),
+        key=lambda m: m.volume,
+    )
+    treepts = np.vstack([q for name, q in trees.items() if name.startswith("left ")])
+    airway = cKDTree(treepts)
+    orig = v.copy()
+    top = np.arange(sizes[1], sizes[5])
+    idx = top[(v[top, 2] > -22) & (v[top, 1] > 1295)]
+    trgt = top[(v[top, 2] > 0) & (v[top, 1] > 1300)]
+
+    def w(x):
+        return generalized_winding_number(x, shell.vertices, shell.faces)
+
+    damp = np.clip((orig[:, 2] + 40) / 36, 0, 1) * np.clip(
+        (orig[:, 1] - 1290) / 40, 0, 1
+    )
+    fixed = treepts[(treepts[:, 1] > 1280) & (treepts[:, 2] > -40)]
+    ctrl, _ = cluster_anchors(fixed, fixed, 9)
+    # Stop a displacement locally before it can turn any source face over.
+    faces = np.vstack(
+        [t + off for off, (_, _, t) in zip([0, *sizes[:-1]], left_meshes)]
+        + [vt + sizes[-1]]
+    )
+
+    def normals(points):
+        p = points[faces]
+        return np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])
+
+    initial = normals(orig)
+    size = np.linalg.norm(initial, axis=1)
+
+    def guard(v, u):
+        out = v + u
+        for _ in range(20):
+            n = normals(out)
+            bad = (n * initial).sum(1) < 0.20 * size * np.maximum(
+                np.linalg.norm(n, axis=1), size * 0.5
+            )
+            if not bad.any():
+                return out
+            near = cKDTree(orig[faces[bad]].reshape(-1, 3)).query(orig)[0]
+            out = v + (out - v) * np.clip(near / 14, 0, 1)[:, None]
+        raise ValueError("Face turnover")
+
+    for it in range(15):
+        q = v[idx]
+        exterior = w(q) < 0.5
+        if not exterior.any():
+            break
+        x = q[exterior]
+        near, _, face = trimesh.proximity.closest_point_naive(shell, x)
+        shift = near - x - 2 * shell.face_normals[face]
+        gap = airway.query(x)[0]
+        shift *= np.clip(
+            (gap - 4) / np.maximum(np.linalg.norm(shift, axis=1), 1e-6), 0, 1
+        )[:, None]
+        a, d = cluster_anchors(x, shift, 9)
+        a = np.vstack([a, ctrl])
+        d = np.vstack([d, np.zeros_like(ctrl)])
+        u = rbf_gaussian_field(v, a, d, sigma=21, lam=0.6, max_step=2.7)
+        v = guard(
+            v, u * damp[:, None] * np.clip((airway.query(v)[0] - 4) / 14, 0, 1)[:, None]
+        )
+        print(it, (w(v[trgt]) < 0.5).sum(), (w(v[idx]) < 0.5).sum(), flush=True)
+    # Clear the ipsilateral upper ribs by moving toward the lung interior.
+    for it in range(9):
+        q = v[top]
+        bad = np.zeros(len(q), dtype=bool)
+        for rx, rt in ribs:
+            bad |= generalized_winding_number(q, rx, rt) > 0.5
+        print("rib", it, bad.sum(), flush=True)
+        if not np.any(bad):
+            break
+        x = q[bad]
+        direction = np.array([67, 1330, -20]) - x
+        shift = direction * 2.4 / np.linalg.norm(direction, axis=1, keepdims=True)
+        a, d = cluster_anchors(x, shift, 8)
+        u = rbf_gaussian_field(v, a, d, sigma=10, lam=0.3, max_step=2)
+        v = guard(
+            v,
+            u
+            * np.clip((v[:, 1] - 1330) / 30, 0, 1)[:, None]
+            * np.clip((airway.query(v)[0] - 2) / 5, 0, 1)[:, None],
+        )
+    return regularize(orig, v, faces, vt)
+
+
+def fit_basal_seam(meshes, tree_groups):
+    """Re-estimate the shared boundary on the donor surface, preserving every face.
+    Two independent whole-tree centroids are only about 7 mm apart. Use local
+    branch centroids instead, with the original seam as a weak spatial prior.
+    """
+    import trimesh
+    from scipy.spatial.distance import cdist
+
+    pair = (8, 10)
+    joint = trimesh.util.concatenate(
+        [trimesh.Trimesh(v, t) for _, v, t in (meshes[i] for i in pair)]
+    )
+    joint.merge_vertices()
+    v, f = joint.vertices, joint.faces
+    centroids = joint.triangles_center
+    old = np.arange(len(f)) < len(meshes[8][2])
+    prior = cKDTree(centroids[~old]).query(v)[0] - cKDTree(centroids[old]).query(v)[0]
+    prior = np.clip(prior / 12, -1, 1)[f].mean(axis=1)
+    # Relative branch weights calibrated on this specific male release.
+    scores = []
+    for i, weights in zip(pair, ((1.25, 1.29, 0.88), (1.38, 0.88))):
+        name = meshes[i][0]["name"].lower().removesuffix(" bronchopulmonary segment")
+        field = np.zeros(len(f))
+        for branch, weight in zip(tree_groups[name], weights, strict=True):
+            centers, _ = cluster_anchors(branch, branch, 6.0)
+            field += weight * np.exp(
+                -cdist(centroids, centers, "sqeuclidean") / (2 * 22**2)
+            ).sum(axis=1)
+        scores.append(np.log(field))
+    anterior = scores[0] - scores[1] + 0.18 * prior > 0
+    apply_partition(meshes, pair, joint, anterior)
+
+
+def fit_lingula_seam(meshes, trees):
+    """Restore the superior lingular boundary displaced by pleural contraction.
+    Only admit neighboring faces with strong local lingular support.
+    """
+    import trimesh
+    from scipy.spatial.distance import cdist
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    pair = (2, 4)
+    joint = trimesh.util.concatenate(
+        [trimesh.Trimesh(v, t) for _, v, t in (meshes[i] for i in pair)]
+    )
+    joint.merge_vertices()
+    centers = joint.triangles_center
+    old = np.arange(len(centers)) < len(meshes[2][2])
+
+    def support(name):
+        q = trees[name]
+        sites, _ = cluster_anchors(q, q, 6)
+        return np.log(
+            np.exp(-cdist(centers, sites, "sqeuclidean") / (2 * 21**2)).sum(1)
+        )
+
+    within = cKDTree(centers[old]).query(centers)[0] < 18
+    mask = old | (
+        within & (support("left lingula superior") > 1 + support("left anterior"))
+    )
+    edges = joint.face_adjacency
+    graph = csr_matrix((np.ones(len(edges)), edges.T), shape=(len(mask), len(mask)))
+    _, labels = connected_components(graph[mask][:, mask], directed=False)
+    mask[mask] = labels == labels[0]
+    apply_partition(meshes, pair, joint, mask)
+
+
+def apply_partition(meshes, pair, joint, anterior):
+    v, f = joint.vertices, joint.faces
+    import trimesh
+
+    # The connected patches must share a single non-branching seam.
+    adj = joint.face_adjacency
+    seam = joint.face_adjacency_edges[anterior[adj[:, 0]] != anterior[adj[:, 1]]]
+    degrees = np.bincount(seam.ravel())
+    assert degrees.max() == 2 and np.sum(degrees == 1) == 2
+    for i, mask in zip(pair, (anterior, ~anterior)):
+        indices, faces = np.unique(f[mask], return_inverse=True)
+        x = v[indices]
+        t = faces.reshape(-1, 3).astype("<u4")
+        part = trimesh.Trimesh(x, t, process=False)
+        assert part.euler_number == 1 and len(part.split(only_watertight=False)) == 1
+        meshes[i] = (meshes[i][0], x, t)
+
+
+def refine_left(atlas, chunk_bytes, read_mesh, meshes, trees, tree_groups, skin_inside):
+    parts = {p["id"]: p for p in atlas["parts"]}
+    if parts["FIT:lung-08"].get("seamFit"):
+        raise SystemExit(
+            "Left refinement already applied. Start from the original registration."
+        )
+    vis = parts["FIT:visceral-pleura-l"]
+    vp, vt = read_mesh(vis)
+    original = [v for _, v, t in meshes] + [vp]
+    sizes = np.cumsum([len(v) for v in original])
+    ribs = [
+        read_mesh(p)
+        for p in atlas["parts"]
+        if p["system"] == "skeletal"
+        and "rib" in p["name"].lower()
+        and "left" in p["name"].lower()
+    ]
+    v = anterior(
+        np.vstack(original),
+        sizes[:-1],
+        read_mesh(parts["ZA:pleura"]),
+        trees,
+        meshes,
+        vt,
+        ribs,
+    )
+    assert skin_inside(v).all()
+    updated = np.split(v, sizes[:-1])
+    for a, b, t in zip(original, updated, [t for _, v, t in meshes] + [vt]):
+
+        def normal(x):
+            return np.cross(x[t[:, 1]] - x[t[:, 0]], x[t[:, 2]] - x[t[:, 0]])
+
+        assert ((normal(a) * normal(b)).sum(1) > 0).all(), "Face reversal"
+    meshes[:] = [(p, x, t) for (p, _, t), x in zip(meshes, updated)]
+    fit_basal_seam(meshes, tree_groups)
+    fit_lingula_seam(meshes, trees)
+    for i in (2, 4, 8, 10):
+        meshes[i][0]["seamFit"] = "BodyParts3D branch-centroid RBF v1"
+    edits = {p["id"]: (x, t) for p, x, t in meshes}
+    edits[vis["id"]] = (updated[-1], vt)
+    for chunk_id in sorted({parts[k]["chunk"] for k in edits}):
+        chunk = atlas["chunks"][chunk_id]
+        out = bytearray()
+        for p in atlas["parts"]:
+            if p["chunk"] != chunk_id:
+                continue
+            if p["id"] in edits:
+                x, t = edits[p["id"]]
+                pos = (x / 1000).astype("<f4")
+                n = compute_vertex_normals(pos.astype(float), t)
+                normals = np.rint(n.clip(-1, 1) * 32767).astype("<i2")
+                p["bounds"] = [pos.min(axis=0).tolist(), pos.max(axis=0).tolist()]
+                p["vertexCount"] = len(pos)
+                assert t.size == p["indexCount"] or p["id"] in (
+                    "FIT:lung-02",
+                    "FIT:lung-04",
+                    "FIT:lung-08",
+                    "FIT:lung-10",
+                )
+                p["indexCount"] = t.size
+                arrays = [pos.tobytes(), normals.tobytes(), t.astype("<u4").tobytes()]
+            else:
+                buf = chunk_bytes[chunk_id]
+                arrays = [
+                    buf[p[k] : p[k] + size]
+                    for k, size in zip(
+                        ("positions", "normals", "indices"),
+                        (
+                            12 * p["vertexCount"],
+                            6 * p["vertexCount"],
+                            4 * p["indexCount"],
+                        ),
+                    )
+                ]
+            for k, data in zip(("positions", "normals", "indices"), arrays):
+                out.extend(bytes(-len(out) % 4))
+                p[k] = len(out)
+                out.extend(data)
+        packed = gzip.compress(bytes(out), mtime=0)
+        chunk.update(bytes=len(out), gzipBytes=len(packed))
+        (MODELS_DIR / Path(chunk["url"]).name).write_bytes(out)
+        (MODELS_DIR / Path(chunk["gzip"]).name).write_bytes(packed)
+    (MODELS_DIR / "atlas.json").write_text(
+        json.dumps(atlas, ensure_ascii=False, separators=(",", ":"))
+    )
+
+
 def main():
     atlas_path = MODELS_DIR / "atlas.json"
     atlas = json.loads(atlas_path.read_text())
 
     chunk_bytes = [
-        bytearray((MODELS_DIR / Path(c["url"]).name).read_bytes()) for c in atlas["chunks"]
+        bytearray((MODELS_DIR / Path(c["url"]).name).read_bytes())
+        for c in atlas["chunks"]
     ]
 
     def read_mesh(p: dict) -> tuple[np.ndarray, np.ndarray]:
@@ -548,7 +897,9 @@ def main():
             .astype(float)
             * 1000.0
         )
-        tri = np.frombuffer(b, "<u4", p["indexCount"], p["indices"]).reshape(-1, 3).copy()
+        tri = (
+            np.frombuffer(b, "<u4", p["indexCount"], p["indices"]).reshape(-1, 3).copy()
+        )
         return pos, tri
 
     tree_groups: dict[str, list[np.ndarray]] = {}
@@ -569,6 +920,12 @@ def main():
     left_meshes = [(p, *read_mesh(p)) for p in lung_parts[:13]]
     right_meshes = [(p, *read_mesh(p)) for p in lung_parts[13:]]
 
+    if sys.argv[1:] == ["--refine-left"]:
+        return refine_left(
+            atlas, chunk_bytes, read_mesh, left_meshes, trees, tree_groups, skin_inside
+        )
+    if sys.argv[1:] != ["--initial"] or lung_parts[8].get("seamFit"):
+        raise SystemExit("Specify --refine-left or --initial on unrefined inputs.")
     new_left = refit_one_lung("left", left_meshes, trees, skin_inside)
     new_right = refit_one_lung("right", right_meshes, trees, skin_inside)
 

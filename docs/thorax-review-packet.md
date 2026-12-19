@@ -2,7 +2,7 @@
 
 **Status:** Prepared for independent anatomical review. Submission and sign-off are unconfirmed. No claim of anatomical validation is made until written sign-off is completed by a qualified anatomist.
 **Scope:** Male Thorax only (`public/models/atlas.json`, `public/ct/thorax-axial.json`, and 8-stage dissection order in `app/thorax-layers.ts`). The female thorax is excluded from this review pending Milestone 9B/9C completion (female diaphragm and thoracic wall musculature).
-**Audit Baseline:** `docs/anatomy-audit.md` and `docs/anatomy-audit.json` (generated 2026-12-17).
+**Audit Baseline:** `docs/anatomy-audit.md` and `docs/anatomy-audit.json` (generated 2026-12-19).
 
 ---
 
@@ -10,7 +10,7 @@
 
 This packet presents the current Male Thorax assembly in Anatomy Studio for independent anatomical review under Milestone 10 of [model-quality-plan.md](model-quality-plan.md). The Male Thorax is a multi-source educational composite anchored to BodyParts3D 4.0 (native adult male MRI reference) and supplemented with registered geometry from HuBMAP Human Reference Atlas (refitted male lung parenchyma, derived visceral pleura, and interventricular septum), Z-Anatomy (parietal pleura, thoracic nerves, sympathetic trunks, and mediastinal lymph nodes), and 3D Slicer SampleData (`CTChest` paired axial CT slices from T12 to T1).
 
-Automated geometric checks pass with zero topology regressions on the male atlas (`2,346` total meshes, `2,076` closed manifold surfaces, `0` meshes with inconsistent winding, `0` closed meshes with inverted normals, `0` registered vertices outside the male skin shell `FJ2810`). However, automated geometry and containment metrics do not establish anatomical accuracy. This review evaluates whether spatial relationships, cross-source registrations, and axial CT level alignments are anatomically sound for preclinical education, and documents all known omissions and geometric caveats upfront.
+The [audit](anatomy-audit.md) covers 2,434 male records, including aliases. It found 31 open meshes and 242 meshes with non-manifold edges. Surface crossings require separate review. All fitted lung vertices passed the skin check. These metrics do not establish anatomical accuracy. Please assess spatial relationships, cross-source registration and axial CT alignment independently.
 
 ---
 
@@ -30,7 +30,7 @@ All five plates below are 800x600 RGBA orthographic software renders generated d
 
 - **File:** [thorax-airways-lungs.png](review-plates/thorax-airways-lungs.png) (`138` meshes; yaw `-10 deg`, pitch `6 deg`)
 - **Shown:** Opaque BodyParts3D trachea (`FJ2541`), main bronchi (`FJ2450`, `FJ2539`), 98 segmental bronchial tree meshes, pulmonary trunk and arteries (blue), and pulmonary veins (red), enclosed inside translucent refitted HuBMAP lung lobes (`FIT:lung-*`, colored subtly by upper, middle/lingular, and lower lobes).
-- **Reviewer focus:** Inspect hilar entry alignment, overall bronchial tree containment (`99.6%` of sampled vertices inside lung; `92.3%` inside their named segment), and peripheral clearance at the apices and basal segments.
+- **Reviewer focus:** Inspect hilar entry alignment, overall bronchial tree containment (`99.6%` of sampled vertices inside lung; `93.2%` inside their named segment), and peripheral clearance at the apices and basal segments.
 
 ### Plate 3: Mediastinal Viscera, Great Vessels, Thoracic Nerves, and Lymph Nodes
 ![Male Thorax Mediastinum and Nerves](review-plates/thorax-mediastinum-nerves.png)
@@ -60,7 +60,7 @@ The interactive dissection moves through the superficial wall, rib cage, parieta
 | --- | --- | --- | --- | --- | --- |
 | **BodyParts3D 4.0** (DBCLS, adult male TARO MRI) | CC BY 4.0 | `native` (1,993 male meshes) / `mirrored` (241 male meshes) | Sternum, 24 ribs, 14 costal cartilages, thoracic vertebrae, thoracic wall muscles, diaphragm, trachea, main and 98 segmental bronchi, pulmonary vessels, heart chambers/valves/coronaries, aorta, venae cavae, azygos system, esophagus, thymus | Reference coordinate frame (Y-up meters); `meshoptimizer` quadric (`target = 22%`, `maxRelError = 0.002`) | Reference host geometry (`81.2%` of total male triangles are native; `12.8%` mirrored) |
 | BodyParts3D heart envelope | CC BY 4.0 | Approximate | Fibrous pericardium | Offset from heart and vessel roots | 5,000 triangles, inferred surface |
-| **HuBMAP HRA `lung-male` v1.4** (Visible Human Male) | CC BY 4.0 | `registered` (`FIT:lung-00` to `FIT:lung-26`, 27 meshes) | Bilateral lung hila and 20 bronchopulmonary segment surfaces (`public/models/organs-male.bin`) | Per-lung regularized Gaussian RBF deformation (`scripts/refit-male-lungs.py`) driven by BodyParts3D airway segment centroids and generalized winding-number gradients, with midline separation and skin containment | Inside lung: `90.2% -> 99.6%` (`8,767` sampled airway vertices); inside named segment: `71.3% -> 92.3%`; outside distance median / p90 / max: `2.9 / 6.2 / 8.5 mm` (down from `7.3 / 19.1 / 23.5 mm`); voxelized volume `4.07 L`; `0` vertices outside male skin (`FJ2810`) |
+| **HuBMAP HRA `lung-male` v1.4** (Visible Human Male) | CC BY 4.0 | `registered` (`FIT:lung-00` to `FIT:lung-26`, 27 meshes) | Bilateral lung hila and 20 bronchopulmonary segment surfaces (`public/models/organs-male.bin`) | Per-lung regularized Gaussian RBF deformation (`scripts/refit-male-lungs.py`) driven by BodyParts3D airway segment centroids and generalized winding-number gradients, with midline separation and skin containment | Inside lung: `90.2% -> 99.6%` (`8,767` sampled airway vertices); inside named segment: `71.3% -> 93.2%`; outside distance median / p90 / max: `2.9 / 6.2 / 8.5 mm` (down from `7.3 / 19.1 / 23.5 mm`); voxelized volume `3.68 L`; `0` vertices outside male skin (`FJ2810`) |
 | **HuBMAP `lung-male` v1.4 (derived serosa)** | CC BY 4.0 | `approximate` (`FIT:visceral-pleura-l/r`, 2 meshes) | Bilateral visceral pleura shells (`public/models/thorax-supplement-male.bin`, `12,000` tris) | Derived `0.35 mm` outward offset from refitted male lung surfaces, clamped strictly inside `ZA:pleura` (`scripts/import-male-thorax-gaps.py`) | Closed, manifold, outward-facing, `0` topology defects, `0` vertices outside `ZA:pleura` or male skin |
 | **HuBMAP HRA `heart-male` v1.3** (Visible Human Male) | CC BY 4.0 | `registered` (`FIT:interventricular-septum`, 1 mesh) | Male interventricular septum (`public/models/thorax-supplement-male.bin`, `8,074` tris) | 8-landmark initialization + trimmed ICP registration onto BodyParts3D cardiac chambers (`scripts/import-male-thorax-gaps.py`) | ICP RMS error `4.80 mm`; `0` vertices outside heart wall or skin; closed, manifold, outward-facing, `0` topology defects |
 | **Z-Anatomy `Startup.blend`** (`Z-Anatomy/Models-of-human-anatomy`) | CC BY-SA 4.0 (strictly isolated chunk) | `registered` (`ZA:*`, 19 thoracic meshes) | Parietal pleura (`ZA:pleura`), bilateral vagus nerves, intercostal nerves, sympathetic trunks/ganglia/nerves, and 8 mediastinal/tracheobronchial lymph node groups (`public/models/zanatomy-thorax-male.bin`, `29,464` tris) | 10-landmark thoracic similarity transform (sternum body, manubrium, trachea, T1/T6/T12 vertebrae, bilateral 1st and 6th ribs; `scripts/import-zanatomy-thorax.py`) | Uniform scale `0.96074`; 10-landmark RMS error `3.83 mm` (max `7.23 mm`; rigid scale 1.0 was `5.70 mm` RMS); `0` vertices outside male skin (`FJ2810`); all 19 meshes closed, manifold, outward-facing, `0` defects. On-demand isolated HD LOD (`public/models/hd/`) uses the identical 10-landmark transform (`3.98x` overall triangle gain across 25 curated Z-Anatomy structures) |
@@ -68,14 +68,16 @@ The interactive dissection moves through the superficial wall, rib cage, parieta
 
 ### Per-Segment Bronchial Tree Containment (Lowest-Scoring Segments)
 
-Across all 20 segmental bronchial trees (`8,767` sampled vertices), overall lung containment is `99.6%` and named-segment containment is `92.3%` (`0.2%` claimed by more than one segment). Sixteen of 20 segments achieve `>= 88.0%` named-segment fit. The four lowest-scoring segments are listed below for reviewer inspection:
+Across 20 trees and 8,767 samples the audit measures 99.6% inside the lung and 93.2% in the named segment. Multiple segments claim 0.1%. The five lowest concordance scores follow. See the [full audit](anatomy-audit.md) for the other trees.
 
-| Segmental Bronchial Tree | Meshes | Inside Lung | Inside Named Segment | Primary Spillover Neighbor |
-| --- | ---: | ---: | ---: | --- |
-| Left medial basal segmental bronchial tree | 2 | 97.9% | 24.8% | Left anterior basal segment |
-| Left anterior basal segmental bronchial tree | 3 | 100.0% | 57.1% | Left medial basal segment |
-| Inferior lingular bronchial tree | 2 | 100.0% | 73.0% | Adjacent lingular/anterior segments |
-| Right medial basal segmental bronchial tree | 2 | 100.0% | 81.8% | Adjacent basal segments |
+| Segmental tree | Meshes | Inside lung | Inside named segment |
+| --- | ---: | ---: | ---: |
+| Inferior lingular | 2 | 100.0% | 69.5% |
+| Left anterior basal | 3 | 100.0% | 71.2% |
+| Left medial basal | 2 | 97.9% | 72.3% |
+| Right medial basal | 2 | 100.0% | 81.8% |
+| Left posterior | 3 | 100.0% | 83.3% |
+
 
 ---
 
@@ -85,15 +87,13 @@ The [supplemental diagrams](male-guides.md) are separate from the specimen revie
 
 ### Missing Thoracic Checklist Structures
 
-Direct inspection of both BodyParts3D 4.0 (`public/models/atlas.json`) and Z-Anatomy `Startup.blend` confirms the following thoracic structures are currently absent as 3D meshes:
+The assembled model contains approximate reconstructions of the thoracic duct, cisterna chyli and ligamentum arteriosum. Seven checklist topics still use guides only.
 
 | Structure | Checklist Region | Priority | Notes |
 | --- | --- | --- | --- |
-| Thoracic duct | Mediastinum | Critical | Absent in BodyParts3D 4.0 and Z-Anatomy (empty collection). |
 | Phrenic nerves (bilateral) | Thorax: nerves | Critical | Absent in BodyParts3D 4.0 and Z-Anatomy (empty collection). |
 | Recurrent laryngeal nerves (bilateral) | Thorax: nerves | Critical | Absent in BodyParts3D 4.0 and Z-Anatomy (empty collection). |
 | Transverse and oblique pericardial sinuses | Heart and pericardium | High | Potential serous spaces; absent in all open source mesh sets. |
-| Ligamentum arteriosum | Mediastinum | High | Absent as a cord mesh; Z-Anatomy supplies `ZA:lymph-ligamentum-arteriosum` as a positional landmark. |
 | Splanchnic nerves (greater, lesser, least) | Thorax: nerves | High | Absent in BodyParts3D 4.0 and Z-Anatomy (empty collection). |
 | Breast / mammary gland | Thorax: wall | High | Rudimentary in adult male; present as `grouped` on the female body. Candidate for sex-specific checklist classification. |
 | Conduction system (SA/AV node, bundle of His) | Heart and pericardium | Medium | Absent in BodyParts3D 4.0 and Z-Anatomy (empty collection). |
@@ -102,8 +102,8 @@ Direct inspection of both BodyParts3D 4.0 (`public/models/atlas.json`) and Z-Ana
 ### Geometric and Specimen Caveats
 
 1. **Multi-specimen composite:** Airways, pulmonary vessels, heart chambers, great vessels, esophagus, skeleton, and diaphragm come from BodyParts3D 4.0 (TARO MRI). Lung parenchyma, visceral pleura, and interventricular septum come from HuBMAP Visible Human Male. Parietal pleura, thoracic nerves, and mediastinal lymph nodes come from Z-Anatomy. Contacts and clearances across donor boundaries are registered approximations rather than single-cadaver segmentations.
-2. **Parietal pleura vs. refitted lung clearance:** As visible in Plate 1, the refitted HuBMAP left upper lung lobe locally meets or extends slightly past the anterior/superior surface of Z-Anatomy `ZA:pleura` and the upper anterior ribs. Reviewers should determine whether this discrepancy requires a Revision pass (re-clamping or refitting `ZA:pleura` outward around the refitted lungs within the ribcage) or is acceptable as a documented multi-donor caveat.
-3. **Left basal bronchial segment boundary:** Because HuBMAP separates the left medial basal and left anterior basal segments differently from the BodyParts3D bronchial tree branching pattern (which frequently forms a common anteromedial basal trunk), `Left medial basal` (`24.8%`) and `Left anterior basal` (`57.1%`) trade vertices across their shared intersegmental boundary while remaining `97.9%` and `100.0%` inside the lung parenchyma.
+2. **Pleural clearance.** The fit constrains the upper left lung against the largest closed left parietal shell, with native airway clusters held fixed. The largest anterior projection fell from about 29 mm to 8 mm. Some native bronchial vertices already lie outside the other donor’s pleura. Review residual rib and pleural crossings and the reduced voxelized lung volume (4.07 to 3.68 L). The source has intersecting triangles, and the refinement still introduces 20 additional crossing pairs in the combined left-lung triangulation before seam partition. These surfaces are unsuitable for volumetry or surgical planning.
+3. **Intersegmental boundaries.** Local branch-centroid fitting raised left medial basal concordance from 24.8% to 72.3% and anterior basal from 57.1% to 71.2%. It retained the existing faces and changed their assignment across the fitted seams. Review the inferior lingular and left posterior trees in particular, since both lost concordance during the upper lobe adjustment. The winding-number score measures agreement with the reference airways, not independent anatomical validation.
 4. **Open boundary edges in HuBMAP segment shells:** The male atlas has `31` open meshes total, primarily HuBMAP lung segment and hilar shells (`FIT:lung-*`) where shared intersegmental walls are stored once by a neighboring segment rather than duplicated. All `19` Z-Anatomy thoracic meshes and all `3` supplemental thoracic meshes (`FIT:visceral-pleura-l/r`, `FIT:interventricular-septum`) have `0` boundary edges and `0` non-manifold edges.
 5. **Separate-specimen axial CT:** The 32 paired axial CT slices (`public/ct/thorax-axial.json`) come from 3D Slicer `CTChest`, a separate clinical CT subject from BodyParts3D. Linear scaling between T1 and T12 aligns vertebral levels and general thoracic compartments for educational orientation, but soft-tissue boundaries (heart silhouette, diaphragmatic dome height, tracheal carina level) will not match BodyParts3D millimeter-for-millimeter.
 6. **Whole-body simplification:** Base Z-Anatomy thoracic meshes are decimated (`13.10x` overall across all 80 Z-Anatomy imports; e.g., `ZA:pleura` 112,288 -> 5,000 tris; `ZA:vagus-r` 45,924 -> 2,064 tris). Small BodyParts3D distal branches drop to 52-102 triangles. For 25 curated Z-Anatomy structures, isolating the structure in Explore mode automatically swaps in an on-demand HD mesh (`public/models/hd/`, `3.98x` triangle gain).
@@ -134,7 +134,7 @@ Review the inferred pericardial envelope separately and record any corrections t
 ### Domain 2: Pleura and Airway Fit (Parietal Pleura, Visceral Pleura, Refitted Lung Lobes, Bronchi)
 
 - [ ] **Pass** / [ ] **Revise** / [ ] **Block** : Refitted HuBMAP lung lobes sit coherently around the BodyParts3D bronchial tree and pulmonary hila (`99.6%` inside-lung containment).
-- [ ] **Pass** / [ ] **Revise** / [ ] **Block** : Left basal segment boundary spillover (`left medial basal` / `left anterior basal`, `24.8%` / `57.1%` named-segment concordance) is acceptable for preclinical teaching with current disclosure, or requires targeted segment refitting.
+- [ ] **Pass** / [ ] **Revise** / [ ] **Block** : Left basal segment boundary spillover (`left medial basal` / `left anterior basal`, `72.3%` / `71.2%` named-segment concordance) is acceptable for preclinical teaching with current disclosure, or requires targeted segment refitting.
 - [ ] **Pass** / [ ] **Revise** / [ ] **Block** : Z-Anatomy parietal pleura (`ZA:pleura`) and derived visceral pleura (`FIT:visceral-pleura-l/r`) accurately represent pleural reflections, domes, and costodiaphragmatic recesses (including disposition of the left upper anterior lung/pleura overlap visible in Plate 1).
 - **Notes / Specific Defects:**
 

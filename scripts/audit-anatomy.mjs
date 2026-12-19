@@ -1,3 +1,4 @@
+import { assembleMaleJoints } from '../app/male-joints.ts';
 // Anatomy quality audit: provenance, coverage, mesh geometry and thoracic registration.
 //
 //   npm run audit                              # writes docs/anatomy-audit.md and docs/anatomy-audit.json
@@ -17,7 +18,7 @@ const WELD = 1e5; // 0.01 mm quantization used to rebuild topology across normal
 const SMALL_FRAGMENT = 0.02; // components with < 2% of a part's triangles count as fragments
 
 function load(file) {
-  const atlas = assembleThorax(JSON.parse(fs.readFileSync(new URL(file, models))));
+  const atlas = assembleMaleJoints(assembleThorax(JSON.parse(fs.readFileSync(new URL(file, models)))));
   const buffers = atlas.chunks.map((c) => fs.readFileSync(new URL(c.url.split('/').pop(), models)));
   const geometry = (p) => {
     const b = buffers[p.chunk];
@@ -495,6 +496,12 @@ function check(out) {
     }
   }
   const fn = out.models.male.thoracicFit, fb = base.models.male.thoracicFit;
+  // Aggregate agreement alone can conceal major spillover in small branches.
+  for (const name of ['left medial basal', 'left anterior basal', 'left lingula superior']) {
+    const current = fn.perTree.find(t => t.segment === name)?.insideOwnSegment;
+    const previous = fb.perTree.find(t => t.segment === name)?.insideOwnSegment;
+    if (current == null || current < previous - 0.005) problems.push('male thorax: check ' + name);
+  }
   for (const k of ['insideLung', 'insideOwnSegment']) {
     if (fn[k] < fb[k] - 0.005) problems.push(`male thorax: ${k} fell from ${pct(fb[k])} to ${pct(fn[k])}`);
   }

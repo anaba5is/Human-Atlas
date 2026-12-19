@@ -627,6 +627,18 @@ for (const sex of ['female', 'male']) {
       true,
     );
     render(
+      'male-orbital-motility',
+      [1294, 1295, 1304, 1308, 1322, 1323, 1329, 1331].map(id => 'FJ' + id),
+      { yaw: 48, pitch: 18, roll: 8, fill: 0.86 },
+      true,
+    );
+    render(
+      'male-coronary-circulation',
+      atlas.parts.filter(p => /^FJ26[3-9]\d$|^FJ27[0-3]\d$/.test(p.id) && /coronary|cardiac|interventricular/i.test(p.name)).map(p => p.id),
+      { yaw: 15, pitch: 12, roll: 0, fill: 0.86 },
+      true,
+    );
+    render(
       'male-lung-lobes',
       [
         'FIT:lung-02',

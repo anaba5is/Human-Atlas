@@ -12,10 +12,10 @@ The male count includes three approximate surfaces assembled at build time from 
 | --- | --- | ---: | ---: |
 | native | Same specimen as the reference body | 1,993 | 964 |
 | mirrored | Source-published mirror of the contralateral mesh | 241 | 0 |
-| registered | Additional geometry aligned to this reference | 180 | 191 |
+| registered | Additional geometry aligned to this reference | 194 | 191 |
 | approximate | Derived from surfaces or landmarks | 6 | 3 |
 
-Native geometry carries 78.0% of male triangles and 80.0% of female triangles.
+Native geometry carries 77.7% of male triangles and 80.0% of female triangles.
 
 Male lymphatic meshes: 20. Female muscular meshes: 19. Separate female lower-limb donor meshes: 76.
 
@@ -124,7 +124,7 @@ The [optional diagrams](male-guides.md) are excluded from these counts. Their ma
 | Peritoneum / greater omentum | high | mesh (2, registered) | mesh (1) | Greater omentum |
 | Lymph nodes (any) | high | mesh (15, registered) | mesh (6) | Inferior tracheobronchial lymph nodes |
 | Cisterna chyli | medium | mesh (1, approximate) | missing | Cisterna chyli |
-| Joint ligaments (any) | high | mesh (20, native/mirrored/registered) | mesh (31) | Check ligament of left lateral rectus |
+| Joint ligaments (any) | high | mesh (30, native/mirrored/registered) | mesh (31) | Check ligament of left lateral rectus |
 | Thyroid gland | high | mesh (1, registered) | mesh (1, registered) | Thyroid gland |
 
 Of 72 checklist structures, the male model has 62 with meshes, 3 grouped and 7 missing. The female model has 36, 3 and 33.
@@ -137,8 +137,8 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 
 | Check | Male | Female |
 | --- | ---: | ---: |
-| Meshes | 2,420 | 1,158 |
-| Closed, manifold surfaces | 2,150 | 667 |
+| Meshes | 2,434 | 1,158 |
+| Closed, manifold surfaces | 2,164 | 667 |
 | Meshes with holes (boundary edges) | 31 | 465 |
 | Meshes with non-manifold edges | 242 | 46 |
 | Meshes with inconsistent face winding | 0 | 4 |
@@ -149,7 +149,7 @@ Topology is rebuilt after welding vertices within 0.01 mm, because shipped buffe
 
 Detached fragments include structures that are legitimately multi-part, such as intercostal muscles in separate spaces. Holes and non-manifold edges are the actionable defects; holes in the HuBMAP lung segments are walls stored once and shared with a neighbor.
 
-Triangle budget: male 2,531,827 of 6,774,352 source triangles (62.6% removed); female 2,883,640 of 7,786,935 (63.0% removed). The male source is already BodyParts3D's 99% reduction set.
+Triangle budget: male 2,544,163 of 6,786,688 source triangles (62.5% removed); female 2,883,640 of 7,786,935 (63.0% removed). The male source is already BodyParts3D's 99% reduction set.
 
 ### Male: largest topology defects
 
@@ -162,14 +162,14 @@ Triangle budget: male 2,531,827 of 6,774,352 source triangles (62.6% removed); f
 | External intercostal muscle | muscular | mirrored | 26,534 | 0 | 34 | 0 | 46 |
 | innermost intercostal muscle | muscular | native | 21,278 | 0 | 34 | 0 | 8 |
 | external intercostal muscle | muscular | native | 26,416 | 0 | 32 | 0 | 46 |
+| Left lingula superior bronchopulmonary segment | respiratory | registered | 940 | 120 | 0 | 0 | 0 |
 | Right hilum | respiratory | registered | 1,423 | 113 | 0 | 0 | 0 |
-| Left lingula superior bronchopulmonary segment | respiratory | registered | 857 | 111 | 0 | 0 | 0 |
+| Left medial basal bronchopulmonary segment | respiratory | registered | 455 | 105 | 0 | 0 | 0 |
 | Innermost intercostal muscle | muscular | mirrored | 21,206 | 0 | 25 | 0 | 8 |
 | Left hilum | respiratory | registered | 1,362 | 86 | 0 | 0 | 0 |
 | Suspensory ligament of right lens | sensory | native | 2,484 | 0 | 21 | 0 | 3 |
-| Left anterior bronchopulmonary segment | respiratory | registered | 714 | 78 | 0 | 0 | 0 |
+| Left anterior bronchopulmonary segment | respiratory | registered | 631 | 81 | 0 | 0 | 0 |
 | Right lateral basal bronchopulmonary segment | respiratory | registered | 448 | 78 | 0 | 0 | 0 |
-| Right aryepiglotticus | muscular | native | 2,066 | 0 | 19 | 0 | 11 |
 
 ### Female: largest topology defects
 
@@ -198,31 +198,31 @@ Segmental bronchial trees are intrapulmonary, so each should sit inside its own 
 | Measure | Value |
 | --- | ---: |
 | Sampled tree vertices | 8,767 |
-| Fitted lung volume (both lungs, voxelized, up to 2 mm generous at the surface) | 4.07 L |
+| Fitted lung volume (both lungs, voxelized, up to 2 mm generous at the surface) | 3.68 L |
 | Inside the lung | 99.6% |
-| Inside the named segment | 92.3% |
-| Claimed by more than one segment | 0.2% |
+| Inside the named segment | 93.2% |
+| Claimed by more than one segment | 0.1% |
 | Outside points, distance to lung surface (median / p90 / max) | 2.9 / 6.2 / 8.5 mm |
 
 | Segmental tree | Meshes | Inside lung | Inside named segment | Mostly lies in |
 | --- | ---: | ---: | ---: | --- |
-| Left medial basal segmental bronchial tree | 2 | 97.9% | 24.8% | left anterior basal |
-| Left anterior basal segmental bronchial tree | 3 | 100.0% | 57.1% | left medial basal |
-| Inferior lingular bronchial tree | 2 | 100.0% | 73.0% |  |
+| Inferior lingular bronchial tree | 2 | 100.0% | 69.5% |  |
+| Left anterior basal segmental bronchial tree | 3 | 100.0% | 71.2% | left medial basal |
+| Left medial basal segmental bronchial tree | 2 | 97.9% | 72.3% |  |
 | Right medial basal segmental bronchial tree | 2 | 100.0% | 81.8% |  |
-| Superior lingular bronchial tree | 4 | 100.0% | 88.0% |  |
-| Left apical segmental bronchial tree | 6 | 100.0% | 88.2% |  |
+| Left posterior segmental bronchial tree | 3 | 100.0% | 83.3% |  |
 | Left lateral basal segmental bronchial tree | 4 | 100.0% | 88.9% |  |
+| Left apical segmental bronchial tree | 6 | 100.0% | 89.3% |  |
+| Superior lingular bronchial tree | 4 | 100.0% | 90.0% |  |
 | Right lateral basal segmental bronchial tree | 4 | 100.0% | 90.0% |  |
-| Left posterior segmental bronchial tree | 3 | 100.0% | 91.0% |  |
+| Left posterior basal segmental bronchial tree | 6 | 100.0% | 91.6% |  |
 | Right apical segmental bronchial tree | 8 | 99.6% | 91.7% |  |
-| Left posterior basal segmental bronchial tree | 6 | 100.0% | 91.9% |  |
 | Lateral segmental bronchial tree | 4 | 97.9% | 94.1% |  |
 | Right anterior basal segmental bronchial tree | 3 | 100.0% | 94.2% |  |
 | Right posterior basal segmental bronchial tree | 6 | 100.0% | 95.9% |  |
 | Right anterior segmental bronchial tree | 7 | 98.9% | 96.0% |  |
 | Right posterior segmental bronchial tree | 6 | 98.8% | 96.4% |  |
 | Medial segmental bronchial tree | 4 | 100.0% | 98.5% |  |
+| Left anterior segmental bronchial tree | 8 | 100.0% | 98.9% |  |
 | Right superior segmental bronchial tree | 9 | 99.9% | 99.1% |  |
 | Left superior segmental bronchial tree | 7 | 99.3% | 99.3% |  |
-| Left anterior segmental bronchial tree | 8 | 100.0% | 99.8% |  |

@@ -18,6 +18,8 @@ export const reviewMap: Record<string, number[]> = {
   'bronchial-tree': [1, 2, 3, 3, 4],
   'male-lung-lobes': [2, 3, 5, 4, 2],
   'cardiac-flow': [1, 5, 4, 4, 5],
+  'male-coronary-circulation': [2, 4, 5, 3, 4],
+  'male-orbital-motility': [2, 4, 3, 4, 5],
   'coronary-circulation': [1, 2, 5, 4, 4],
   'lung-roots': [2, 3, 4, 5, 1],
   'posterior-mediastinum': [2, 4, 5, 3, 2],
@@ -68,6 +70,10 @@ export const connections: Record<string, string> = {
     'Compare the horizontal and oblique fissures on the right with the single oblique fissure and lingula on the left to explain why right middle lobe and lingular consolidations obscure opposite heart borders.',
   'cardiac-flow':
     'Trace pressure backward from a narrowed mitral valve to the lung capillaries to explain why a person might become short of breath during exertion.',
+  'male-coronary-circulation':
+    'Follow the posterior interventricular branch to its origin, then predict which territories share that supply.',
+  'male-orbital-motility':
+    'Use the trochlea to orient the eye and predict which vertical movement reveals a fourth nerve lesion.',
   'coronary-circulation':
     'Compare right-dominant and left-dominant coronary trees to predict which proximal occlusion puts both the inferior wall and the AV node at risk.',
   'lung-roots':

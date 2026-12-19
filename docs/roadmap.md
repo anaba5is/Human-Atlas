@@ -1,5 +1,7 @@
 # Anatomy Studio Roadmap
 
+[Male knee registration and source inventory](male-joints.md) covers 14 selectable tissues. The male track now includes coronary branches and dominance plus left orbital gaze palsies. Review remaining bronchopulmonary boundary spillover, the anterior pleural contour and the seven open thoracic targets before using the composite for assessment of fine relationships.
+
 The [peripheral nerve expansion](peripheral-nerves.md) adds 59 registered meshes to the main male model and four regional views. Seven right shoulder meshes and five forearm and digital selections are integrated from Z-Anatomy. The right neck diagram remains a mirrored teaching aid. Prioritize independent right cervical geometry, continuity with parent nerves and the remaining thoracic gaps.
 
 Both SPARC virtual recurrent paths are fitted for teaching. [Seven BodyParts3D 4.3 comparison meshes](male-guides.md#nerve-registration-and-comparison) remain outside the assessment inventory pending resolution of anatomical overlaps. The right phrenic trunk and donor registration remain open.
@@ -38,7 +40,7 @@ The [male diagram library](male-guides.md) offers spatial illustrations for all 
 
 - **3D spatial exploration (`Body / Systems / Parts`):** Replaced the flat 2D tile Inventory dock mode with a true 3D spatial `Parts` spread (`explode = 0.65`, `spreadBy = 'part'`) so learners can orbit/rotate/move around all visible structures and click any part to pop up structured medical details. (`?layout=inventory` routes to 3D `Parts` spread.)
 - **Segmentation drag & selection control (`System / Organ / Part`, default `Organ`):** Added `grabScope` (`app/dissection.ts`, `app/scene.tsx`, `app/Inventory.tsx`) so clicking or dragging an organ or multi-head muscle moves and selects it as a single atomic unit (with single-step `Cmd/Ctrl+Z` undo and one-click Return), `System` moves an entire system together, and `Part` lets learners pull apart individual sub-meshes.
-- **Male-focused preclinical curriculum (31 total labs / 155 questions, 24 male labs / 120 questions by default):**
+- **Male-focused preclinical curriculum (33 total labs / 165 questions, 26 male labs / 130 questions by default):**
   - Default track is **Male labs** while female anatomy awaits a higher-fidelity full-body dataset (`All labs` toggle still includes the 7 HRA female labs).
   - Recently added M1 / Step 1 labs: `thyroid-neck` (Male), `male-lung-lobes` (Male), `coronary-circulation` (Female HRA), `posterior-mediastinum` (Male), `cerebral-arteries` (Male), `forearm-elbow` (Male), `leg-ankle-foot` (Male), and `retroperitoneum-aorta` (Male).
 - **Structured medical inspector (`app/medical-notes.ts`):** 459 preclinical cards (**Function, Attachments/Relations, Innervation + Spinal Levels, Blood Supply, Clinical Correlate**) integrated directly into `Details`.
@@ -55,7 +57,7 @@ Every curriculum addition and UI feature must account for what is actually model
 
 | Dataset | Strengths | Verified Gaps |
 | --- | --- | --- |
-| **Male BodyParts3D 4.0** (2,420 composite) | Whole-body reference with Z-Anatomy nerves and thoracic layers | Incomplete peripheral and lymphatic coverage. Visceral pleura is derived. |
+| **Male BodyParts3D 4.0** (2,434 composite) | Whole-body reference with Z-Anatomy nerves and thoracic layers | Incomplete peripheral and lymphatic coverage. Visceral pleura is derived. |
 | **Female HRA v1.10** (964 native / 1,158 composite) | Female CT skeleton, deep back groups, lower limb muscles, brain and viscera | Upper-body wall musculature and nerves are incomplete. The diaphragm is an inferred surface. |
 | **BoneHub CT Skeleton** (143 segments) | Native female CT osteology in original scan pose | Separate pose from HRA organs; incomplete elbow coverage; grouped phalanges; 6 labeled lumbar vertebrae; no costal cartilage |
 

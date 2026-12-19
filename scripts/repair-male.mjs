@@ -1,3 +1,4 @@
+import { assembleMaleJoints } from '../app/male-joints.ts';
 import { assembleThorax } from '../app/thorax-fit.ts';
 import { fitFeet } from "./fit-male-foot-nerves.mjs";
 // Remove only exactly collinear triangles. The topology audit also flags
@@ -21,7 +22,7 @@ assert.notEqual(dir, src, "Refusing to modify source assets");
 const source = (name) => resolve(src, basename(name));
 const file = (name) => resolve(dir, basename(name));
 const original = JSON.parse(readFileSync(source("atlas.json")));
-const atlas = assembleThorax(structuredClone(original));
+const atlas = assembleMaleJoints(assembleThorax(structuredClone(original)));
 assert.equal(atlas.sex, "male");
 
 // Products can cancel under ordinary floating-point arithmetic. Every

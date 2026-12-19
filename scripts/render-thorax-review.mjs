@@ -393,7 +393,7 @@ function lungLobeColor(id) {
 // ============================================================================
 // Plate 2: thorax-airways-lungs.png
 // Semi-translucent refitted HuBMAP lung lobes over opaque bronchial tree
-// and pulmonary vessels showing the 99.6% inside-lung / 92.3% named-segment fit.
+// and pulmonary vessels showing the 99.6% inside-lung / 93.2% named-segment fit.
 // ============================================================================
 {
   const entries = [
@@ -533,3 +533,20 @@ renderPlate('female-diaphragm.png', chest.elements.map(id=>{
     part.system==='skeletal'?0xd4bf9c:part.system==='venous'?0x658fb7:0xb55548,
     opacity:dome||vein?1:part.system==='respiratory'?0.62:0.32};
 }),{yaw:10,pitch:0,fill:0.88});
+
+// Optional joint registration review uses the same orthographic renderer.
+if (process.argv.includes('--knees')) {
+  const { assembleMaleJoints } = await import('../app/male-joints.ts');
+  chunkCache.clear();
+  atlas = assembleMaleJoints(JSON.parse(readFileSync(new URL('atlas.json', modelsDir), 'utf8')));
+  for (const [side, bones] of [['r', [3365, 3387, 3366]], ['l', [3259, 3282, 3260]]]) {
+    const palette = {acl: 0x197179, pcl: 0xba5935, lcl: 0xe3ae56, 'deep-mcl': 0x80649b,
+      'superficial-mcl': 0x9d83bb, 'medial-meniscus': 0x5d849f, 'lateral-meniscus': 0x5d849f};
+    const knee = Object.entries(palette).map(([key, color]) =>
+      ({id: 'ZA:knee-' + key + '-' + side, color, opacity: 1}));
+    renderPlate('knee-' + side + '.png', [
+      ...bones.map((id, i) => ({id: 'FJ' + id, color: 0xe6d6bb, opacity: i ? 1 : .24})),
+      ...knee,
+    ], {yaw: side === 'l' ? 14 : -14, pitch: 24, lower: .387, upper: .508, fill: .87});
+  }
+}

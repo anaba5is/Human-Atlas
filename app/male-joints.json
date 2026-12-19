@@ -1,0 +1,526 @@
+{
+  "parts": [
+    {
+      "id": "ZA:knee-acl-l",
+      "name": "Left anterior cruciate ligament of knee",
+      "system": "connective",
+      "fittedSource": "Z-Anatomy",
+      "conceptId": "ZA:knee-acl-l",
+      "positions": 0,
+      "normals": 4752,
+      "indices": 7128,
+      "vertexCount": 396,
+      "indexCount": 2364,
+      "bounds": [
+        [
+          0.06586858630180359,
+          0.4495544731616974,
+          -0.03687385097146034
+        ],
+        [
+          0.08230483531951904,
+          0.4708050787448883,
+          -0.011897137388586998
+        ]
+      ]
+    },
+    {
+      "id": "ZA:knee-pcl-l",
+      "name": "Left posterior cruciate ligament of knee",
+      "system": "connective",
+      "fittedSource": "Z-Anatomy",
+      "conceptId": "ZA:knee-pcl-l",
+      "positions": 16584,
+      "normals": 21336,
+      "indices": 23712,
+      "vertexCount": 396,
+      "indexCount": 2364,
+      "bounds": [
+        [
+          0.06300423294305801,
+          0.4341241121292114,
+          -0.046990178525447845
+        ],
+        [
+          0.07996553927659988,
+          0.46760886907577515,
+          -0.0269390307366848
+        ]
+      ]
+    },
+    {
+      "id": "ZA:knee-lcl-l",
+      "name": "Left fibular collateral ligament",
+      "system": "connective",
+      "fittedSource": "Z-Anatomy",
+      "conceptId": "ZA:knee-lcl-l",
+      "positions": 33168,
+      "normals": 34728,
+      "indices": 35508,
+      "vertexCount": 130,
+      "indexCount": 768,
+      "bounds": [
+        [
+          0.10853347927331924,
+          0.42809468507766724,
+          -0.03754397854208946
+        ],
+        [
+          0.11440886557102203,
+          0.47464293241500854,
+          -0.027936846017837524
+        ]
+      ]
+    },
+    {
+      "id": "ZA:knee-deep-mcl-l",
+      "name": "Left deep part of tibial collateral ligament",
+      "system": "connective",
+      "fittedSource": "Z-Anatomy",
+      "conceptId": "ZA:knee-deep-mcl-l",
+      "positions": 38580,
+      "normals": 43620,
+      "indices": 46140,
+      "vertexCount": 420,
+      "indexCount": 2496,
+      "bounds": [
+        [
+          0.030611833557486534,
+          0.4087470769882202,
+          -0.02663332410156727
+        ],
+        [
+          0.06062616407871246,
+          0.46952158212661743,
+          0.0014132990036159754
+        ]
+      ]
+    },
+    {
+      "id": "ZA:knee-superficial-mcl-l",
+      "name": "Left superficial part of tibial collateral ligament",
+      "system": "connective",
+      "fittedSource": "Z-Anatomy",
+      "conceptId": "ZA:knee-superficial-mcl-l",
+      "positions": 56124,
+      "normals": 59124,
+      "indices": 60624,
+      "vertexCount": 250,
+      "indexCount": 1488,
+      "bounds": [
+        [
+          0.02896731160581112,
+          0.41048330068588257,
+          -0.022925812751054764
+        ],
+        [
+          0.05620461702346802,
+          0.4699811041355133,
+          0.0013589153531938791
+        ]
+      ]
+    },
+    {
+      "id": "ZA:knee-medial-meniscus-l",
+      "name": "Left medial meniscus",
+      "system": "connective",
+      "fittedSource": "Z-Anatomy",
+      "conceptId": "ZA:knee-medial-meniscus-l",
+      "positions": 66576,
+      "normals": 73416,
+      "indices": 76836,
+      "vertexCount": 570,
+      "indexCount": 3408,
+      "bounds": [
+        [
+          0.03978696092963219,
+          0.4373897314071655,
+          -0.049117058515548706
+        ],
+        [
+          0.06294091045856476,
+          0.45115163922309875,
+          -0.00686242338269949
+        ]
+      ]
+    },
+    {
+      "id": "ZA:knee-lateral-meniscus-l",
+      "name": "Left lateral meniscus",
+      "system": "connective",
+      "fittedSource": "Z-Anatomy",
+      "conceptId": "ZA:knee-lateral-meniscus-l",
+      "positions": 90468,
+      "normals": 101724,
+      "indices": 107352,
+      "vertexCount": 938,
+      "indexCount": 5616,
+      "bounds": [
+        [
+          0.07368560135364532,
+          0.4444214999675751,
+          -0.04084954783320427
+        ],
+        [
+          0.10629066824913025,
+          0.45356911420822144,
+          -0.0026143777649849653
+        ]
+      ]
+    },
+    {
+      "id": "ZA:knee-acl-r",
+      "name": "Right anterior cruciate ligament of knee",
+      "system": "connective",
+      "fittedSource": "Z-Anatomy",
+      "conceptId": "ZA:knee-acl-r",
+      "positions": 129816,
+      "normals": 134568,
+      "indices": 136944,
+      "vertexCount": 396,
+      "indexCount": 2364,
+      "bounds": [
+        [
+          -0.08171938359737396,
+          0.4495857059955597,
+          -0.03641939535737038
+        ],
+        [
+          -0.06659191846847534,
+          0.4706496596336365,
+          -0.013104255311191082
+        ]
+      ]
+    },
+    {
+      "id": "ZA:knee-pcl-r",
+      "name": "Right posterior cruciate ligament of knee",
+      "system": "connective",
+      "fittedSource": "Z-Anatomy",
+      "conceptId": "ZA:knee-pcl-r",
+      "positions": 146400,
+      "normals": 151152,
+      "indices": 153528,
+      "vertexCount": 396,
+      "indexCount": 2364,
+      "bounds": [
+        [
+          -0.0792844146490097,
+          0.43411996960639954,
+          -0.04706215485930443
+        ],
+        [
+          -0.06365644931793213,
+          0.46744006872177124,
+          -0.026533342897892
+        ]
+      ]
+    },
+    {
+      "id": "ZA:knee-lcl-r",
+      "name": "Right fibular collateral ligament",
+      "system": "connective",
+      "fittedSource": "Z-Anatomy",
+      "conceptId": "ZA:knee-lcl-r",
+      "positions": 162984,
+      "normals": 164544,
+      "indices": 165324,
+      "vertexCount": 130,
+      "indexCount": 768,
+      "bounds": [
+        [
+          -0.11415489763021469,
+          0.4287552833557129,
+          -0.037686318159103394
+        ],
+        [
+          -0.10852468758821487,
+          0.47499728202819824,
+          -0.02833174727857113
+        ]
+      ]
+    },
+    {
+      "id": "ZA:knee-deep-mcl-r",
+      "name": "Right deep part of tibial collateral ligament",
+      "system": "connective",
+      "fittedSource": "Z-Anatomy",
+      "conceptId": "ZA:knee-deep-mcl-r",
+      "positions": 168396,
+      "normals": 173436,
+      "indices": 175956,
+      "vertexCount": 420,
+      "indexCount": 2496,
+      "bounds": [
+        [
+          -0.06067057326436043,
+          0.40919312834739685,
+          -0.02635343372821808
+        ],
+        [
+          -0.029950881376862526,
+          0.46930980682373047,
+          0.0017155149253085256
+        ]
+      ]
+    },
+    {
+      "id": "ZA:knee-superficial-mcl-r",
+      "name": "Right superficial part of tibial collateral ligament",
+      "system": "connective",
+      "fittedSource": "Z-Anatomy",
+      "conceptId": "ZA:knee-superficial-mcl-r",
+      "positions": 185940,
+      "normals": 188940,
+      "indices": 190440,
+      "vertexCount": 250,
+      "indexCount": 1488,
+      "bounds": [
+        [
+          -0.05628471449017525,
+          0.4111027717590332,
+          -0.02206425368785858
+        ],
+        [
+          -0.02821560762822628,
+          0.4697718918323517,
+          0.0015920184087008238
+        ]
+      ]
+    },
+    {
+      "id": "ZA:knee-medial-meniscus-r",
+      "name": "Right medial meniscus",
+      "system": "connective",
+      "fittedSource": "Z-Anatomy",
+      "conceptId": "ZA:knee-medial-meniscus-r",
+      "positions": 196392,
+      "normals": 203232,
+      "indices": 206652,
+      "vertexCount": 570,
+      "indexCount": 3408,
+      "bounds": [
+        [
+          -0.0632244423031807,
+          0.43756112456321716,
+          -0.04849589243531227
+        ],
+        [
+          -0.03993461653590202,
+          0.45181000232696533,
+          -0.006702553480863571
+        ]
+      ]
+    },
+    {
+      "id": "ZA:knee-lateral-meniscus-r",
+      "name": "Right lateral meniscus",
+      "system": "connective",
+      "fittedSource": "Z-Anatomy",
+      "conceptId": "ZA:knee-lateral-meniscus-r",
+      "positions": 220284,
+      "normals": 231540,
+      "indices": 237168,
+      "vertexCount": 938,
+      "indexCount": 5616,
+      "bounds": [
+        [
+          -0.10727551579475403,
+          0.4443764388561249,
+          -0.04016565904021263
+        ],
+        [
+          -0.07417995482683182,
+          0.45385506749153137,
+          -0.0018359677633270621
+        ]
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "id": "ZA:knee-acl-l",
+      "name": "Left anterior cruciate ligament of knee",
+      "elements": [
+        "ZA:knee-acl-l"
+      ]
+    },
+    {
+      "id": "ZA:knee-pcl-l",
+      "name": "Left posterior cruciate ligament of knee",
+      "elements": [
+        "ZA:knee-pcl-l"
+      ]
+    },
+    {
+      "id": "ZA:knee-lcl-l",
+      "name": "Left fibular collateral ligament",
+      "elements": [
+        "ZA:knee-lcl-l"
+      ]
+    },
+    {
+      "id": "ZA:knee-deep-mcl-l",
+      "name": "Left deep part of tibial collateral ligament",
+      "elements": [
+        "ZA:knee-deep-mcl-l"
+      ]
+    },
+    {
+      "id": "ZA:knee-superficial-mcl-l",
+      "name": "Left superficial part of tibial collateral ligament",
+      "elements": [
+        "ZA:knee-superficial-mcl-l"
+      ]
+    },
+    {
+      "id": "ZA:knee-medial-meniscus-l",
+      "name": "Left medial meniscus",
+      "elements": [
+        "ZA:knee-medial-meniscus-l"
+      ]
+    },
+    {
+      "id": "ZA:knee-lateral-meniscus-l",
+      "name": "Left lateral meniscus",
+      "elements": [
+        "ZA:knee-lateral-meniscus-l"
+      ]
+    },
+    {
+      "id": "ZA:knee-mcl-l",
+      "name": "Left tibial collateral ligament",
+      "elements": [
+        "ZA:knee-deep-mcl-l",
+        "ZA:knee-superficial-mcl-l"
+      ]
+    },
+    {
+      "id": "ZA:knee-menisci-l",
+      "name": "Left knee menisci",
+      "elements": [
+        "ZA:knee-medial-meniscus-l",
+        "ZA:knee-lateral-meniscus-l"
+      ]
+    },
+    {
+      "id": "ZA:knee-ligaments-l",
+      "name": "Left knee ligaments",
+      "elements": [
+        "ZA:knee-acl-l",
+        "ZA:knee-pcl-l",
+        "ZA:knee-lcl-l",
+        "ZA:knee-deep-mcl-l",
+        "ZA:knee-superficial-mcl-l"
+      ]
+    },
+    {
+      "id": "ZA:knee-joint-l",
+      "name": "Left knee ligaments and menisci",
+      "elements": [
+        "ZA:knee-acl-l",
+        "ZA:knee-pcl-l",
+        "ZA:knee-lcl-l",
+        "ZA:knee-deep-mcl-l",
+        "ZA:knee-superficial-mcl-l",
+        "ZA:knee-medial-meniscus-l",
+        "ZA:knee-lateral-meniscus-l"
+      ]
+    },
+    {
+      "id": "ZA:knee-acl-r",
+      "name": "Right anterior cruciate ligament of knee",
+      "elements": [
+        "ZA:knee-acl-r"
+      ]
+    },
+    {
+      "id": "ZA:knee-pcl-r",
+      "name": "Right posterior cruciate ligament of knee",
+      "elements": [
+        "ZA:knee-pcl-r"
+      ]
+    },
+    {
+      "id": "ZA:knee-lcl-r",
+      "name": "Right fibular collateral ligament",
+      "elements": [
+        "ZA:knee-lcl-r"
+      ]
+    },
+    {
+      "id": "ZA:knee-deep-mcl-r",
+      "name": "Right deep part of tibial collateral ligament",
+      "elements": [
+        "ZA:knee-deep-mcl-r"
+      ]
+    },
+    {
+      "id": "ZA:knee-superficial-mcl-r",
+      "name": "Right superficial part of tibial collateral ligament",
+      "elements": [
+        "ZA:knee-superficial-mcl-r"
+      ]
+    },
+    {
+      "id": "ZA:knee-medial-meniscus-r",
+      "name": "Right medial meniscus",
+      "elements": [
+        "ZA:knee-medial-meniscus-r"
+      ]
+    },
+    {
+      "id": "ZA:knee-lateral-meniscus-r",
+      "name": "Right lateral meniscus",
+      "elements": [
+        "ZA:knee-lateral-meniscus-r"
+      ]
+    },
+    {
+      "id": "ZA:knee-mcl-r",
+      "name": "Right tibial collateral ligament",
+      "elements": [
+        "ZA:knee-deep-mcl-r",
+        "ZA:knee-superficial-mcl-r"
+      ]
+    },
+    {
+      "id": "ZA:knee-menisci-r",
+      "name": "Right knee menisci",
+      "elements": [
+        "ZA:knee-medial-meniscus-r",
+        "ZA:knee-lateral-meniscus-r"
+      ]
+    },
+    {
+      "id": "ZA:knee-ligaments-r",
+      "name": "Right knee ligaments",
+      "elements": [
+        "ZA:knee-acl-r",
+        "ZA:knee-pcl-r",
+        "ZA:knee-lcl-r",
+        "ZA:knee-deep-mcl-r",
+        "ZA:knee-superficial-mcl-r"
+      ]
+    },
+    {
+      "id": "ZA:knee-joint-r",
+      "name": "Right knee ligaments and menisci",
+      "elements": [
+        "ZA:knee-acl-r",
+        "ZA:knee-pcl-r",
+        "ZA:knee-lcl-r",
+        "ZA:knee-deep-mcl-r",
+        "ZA:knee-superficial-mcl-r",
+        "ZA:knee-medial-meniscus-r",
+        "ZA:knee-lateral-meniscus-r"
+      ]
+    }
+  ],
+  "chunk": {
+    "url": "/models/zanatomy-joints-male.bin",
+    "gzip": "/models/zanatomy-joints-male.bin.gz",
+    "bytes": 259632,
+    "gzipBytes": 162110
+  }
+}

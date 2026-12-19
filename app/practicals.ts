@@ -1,3 +1,4 @@
+import { maleCoronary, maleOrbital } from './lessons/male-unlocked.ts';
 import {
   thoracicMap,
   bronchialTree,
@@ -1572,6 +1573,7 @@ export const PRACTICALS: Practical[] = [
   bronchialTree,
   maleLungLobes,
   cardiacPractical,
+  maleCoronary,
   coronaryCirculation,
   lungPractical,
   posteriorMediastinum,
@@ -1586,6 +1588,7 @@ export const PRACTICALS: Practical[] = [
   thyroidNeck,
   csfPractical,
   cerebralArteries,
+  maleOrbital,
   orbitalPractical,
   cranialNervesBrainstem,
 ];
