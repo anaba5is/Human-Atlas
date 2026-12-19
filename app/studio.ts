@@ -360,6 +360,15 @@ export function lessonScene(run: Session, reset: number, options?: LessonSceneOp
     monochrome: is3dQuiz,
   };
 }
+
+// Keep the teaching view and camera, but show the scored target when it is
+// present in that view. Mixed sessions use the question selected by order.
+export function reviewScene(run: Session, stepIndex: number, reset: number): SceneState {
+  const scene = lessonScene(begin(sourceLesson(run), 'learn', stepIndex), reset);
+  const question = run.lesson.questions[run.order[run.index]];
+  const targets = question.correctIds?.filter((id) => scene.only?.includes(id)) ?? [];
+  return targets.length ? { ...scene, selected: targets } : scene;
+}
 export function verifiedScene(lesson: Practical, atlas: Atlas) {
   if (lesson.sex !== atlas.sex) return false;
   const ids = new Set(atlas.parts.map((p) => p.id));

@@ -344,14 +344,14 @@ export function Study({
                   <>
                     <Keyboard />
                     <span>
-                      <strong>FREE RECALL</strong> · Type the name of the highlighted structure
+                      <strong>Free recall</strong>
                     </span>
                   </>
                 ) : (
                   <>
                     <Crosshair />
                     <span>
-                      <strong>3D PIN SPOTTER</strong> · Click the structure directly on the 3D model
+                      <strong>3D spotter</strong>
                     </span>
                   </>
                 )
@@ -359,7 +359,7 @@ export function Study({
                 <>
                   <ListChecks />
                   <span>
-                    <strong>CLINICAL VIGNETTE</strong> · Select the best answer below
+                    <strong>Clinical vignette</strong>
                   </span>
                 </>
               )}
@@ -381,7 +381,7 @@ export function Study({
             <section className="lab-task-card" aria-label="Step task">
               <div className="lab-task-head">
                 <span className="lab-task-label">
-                  <Crosshair /> What to do
+                  <Crosshair /> Task
                 </span>
                 <span className={`task-status${foundIn3d ? ' is-found' : ''}`} role="status">
                   {foundIn3d ? (
@@ -390,7 +390,7 @@ export function Study({
                     </>
                   ) : (
                     <>
-                      <MousePointer2 /> Click in 3D
+                      <MousePointer2 /> Not yet found
                     </>
                   )}
                 </span>
@@ -420,12 +420,12 @@ export function Study({
             {(targets.length > 0 || landmarks.length > 0) && (
               <section className="lab-structures" aria-label="Structures in this view">
                 <div className="lab-structures-head">
-                  <span>Structures in this view</span>
-                  <small>{targets.length + landmarks.length} structures</small>
+                  <span>Structures in view</span>
+                  <small>{targets.length + landmarks.length}</small>
                 </div>
                 {targets.length > 0 && (
                   <div className="structure-group">
-                    <span className="structure-group-label">Highlighted target{targets.length > 1 ? 's' : ''}</span>
+                    <span className="structure-group-label">Target{targets.length > 1 ? 's' : ''}</span>
                     <div className="structure-chips">
                       {targets.map((group) => {
                         const pressed = activeInspectKey === group.label.toLowerCase();
@@ -447,7 +447,7 @@ export function Study({
                 )}
                 {landmarks.length > 0 && (
                   <div className="structure-group">
-                    <span className="structure-group-label">Surrounding landmarks</span>
+                    <span className="structure-group-label">Landmarks</span>
                     <div className="structure-chips">
                       {visibleLandmarks.map((group) => {
                         const pressed = activeInspectKey === group.label.toLowerCase();
@@ -483,7 +483,7 @@ export function Study({
                 <div className="quick-card-head">
                   <div>
                     <span className={`quick-badge${inspectIsTarget ? ' is-target' : ''}`}>
-                      {inspectIsTarget ? 'Target structure' : 'Landmark in view'}
+                      {inspectIsTarget ? 'Target' : 'Landmark'}
                     </span>
                     <strong>{inspect}</strong>
                   </div>
@@ -629,7 +629,7 @@ export function Study({
                       onClick={() => onRecallMode(false)}
                     >
                       <MousePointer2 />
-                      Click in 3D
+                      Select in 3D
                     </button>
                     <button
                       type="button"

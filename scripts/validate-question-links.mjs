@@ -1,40 +1,46 @@
 import assert from 'node:assert/strict';
 import { PRACTICALS } from '../app/practicals.ts';
 import { reviewMap } from '../app/question-links.ts';
+import { reviewIndex } from '../app/curriculum.ts';
+import { begin, lessonScene, mixedSet, reviewScene, sourceLesson } from '../app/studio.ts';
 
-const labs = PRACTICALS.filter((lab) => lab.sex === 'male');
-assert.equal(labs.length, 50, 'Expected 50 male labs');
-for (const lab of labs) {
+function check(run) {
+  const lesson = sourceLesson(run);
+  const question = run.lesson.questions[run.order[run.index]];
+  const questionIndex = lesson.questions.indexOf(question);
+  assert.notEqual(questionIndex, -1, `${lesson.id}: question belongs to source lesson`);
+  const stepIndex = reviewIndex(lesson, questionIndex);
+  const expected = lessonScene(begin(lesson, 'learn', stepIndex), 17);
+  const actual = reviewScene(run, stepIndex, 17);
+  const targets = question.correctIds?.filter((id) => expected.only.includes(id)) ?? [];
+  if (question.correctIds?.length) {
+    assert.ok(targets.length, `${lesson.id} question ${questionIndex + 1}: no accepted target in review scene`);
+    assert.deepEqual(actual.selected, targets, `${lesson.id} question ${questionIndex + 1}: selected targets`);
+  } else {
+    assert.deepEqual(actual.selected, expected.selected, `${lesson.id} question ${questionIndex + 1}: non-spotter selection`);
+  }
+  assert.deepEqual({ ...actual, selected: expected.selected }, expected,
+    `${lesson.id} question ${questionIndex + 1}: preserve teaching scene and camera`);
+}
+
+for (const lab of PRACTICALS) {
   const map = reviewMap[lab.id];
   assert.equal(map?.length, lab.questions.length, `${lab.id}: review count`);
   for (const [i, step] of map.entries()) {
     assert.ok(Number.isInteger(step) && step >= 1 && step <= lab.steps.length,
       `${lab.id} question ${i + 1}: invalid review step`);
+    // Reverse retry order verifies the question is selected through run.order.
+    const run = begin(lab, 'quiz', 0, lab.questions.map((_, n) => n).reverse());
+    run.index = run.order.indexOf(i);
+    check(run);
   }
 }
-
-// These spotters previously reviewed a different highlighted structure.
-for (const [id, number] of [
-  ['forearm-elbow', 2], ['forearm-elbow', 3], ['wrist-hand', 2],
-  ['cardiac-flow', 2], ['csf-pathways', 1],
-]) {
-  const lab = labs.find((item) => item.id === id);
-  const question = lab.questions[number - 1];
-  const step = lab.steps[reviewMap[id][number - 1] - 1];
-  assert.ok(question.correctIds?.some((target) => step.highlight.includes(target)),
-    `${id} question ${number}: review must highlight an accepted target`);
-}
-
-// Report remaining spotter reviews without an exact highlighted target for
-// editorial review; a related view may still be intentional.
-const unresolved = [];
-for (const lab of labs) {
-  for (const [i, question] of lab.questions.entries()) {
-    if (!question.correctIds?.length) continue;
-    const step = lab.steps[reviewMap[lab.id][i] - 1];
-    if (!question.correctIds.some((id) => step.highlight.includes(id))) {
-      unresolved.push(`${lab.id} ${i + 1}: ${question.answer}`);
-    }
+for (let round = 0; round < 5; round++) {
+  const mixed = mixedSet(PRACTICALS, round);
+  const run = begin(mixed, 'quiz', 0, mixed.questions.map((_, i) => i).reverse());
+  for (let i = 0; i < run.order.length; i++) {
+    run.index = i;
+    check(run);
   }
 }
-console.log(`Validated review maps for ${labs.length} male labs. ${unresolved.length} spotter reviews need editorial review:\n${unresolved.join('\n')}`);
+console.log(`Validated review scenes for ${PRACTICALS.length} male and female labs and five mixed rounds.`);

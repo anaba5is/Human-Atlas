@@ -70,6 +70,7 @@ import {
   begin,
   initial,
   lessonScene,
+  reviewScene,
   matchRecallAnswer,
   sourceLesson,
   mixedSet,
@@ -1636,7 +1637,7 @@ export default function Home() {
                   selected: run.lesson.questions[run.order[run.index]].correctIds ?? [],
                   monochrome: false,
                 });
-              else setScene(lessonScene(begin(sourceLesson(run), 'learn', idx), scene.reset + 1));
+              else setScene(reviewScene(run, idx, scene.reset + 1));
             }}
             inspect={inspect}
             inspectIds={inspectIds}
