@@ -98,6 +98,8 @@ function loadHdIndex(): Promise<HdIndex> {
 interface Props {
   atlas: Atlas;
   state: SceneState;
+  guidedStep?: string;
+  practicing?: boolean;
   framing?: Insets;
   onSelect: (id: string) => void;
   onMovePart?: (id: string, offset: [number, number, number]) => void;
@@ -1536,6 +1538,7 @@ export default function AnatomyScene(props: Props) {
       const { state: s, framing = emptyInsets, onDirection } = latest.current;
       const { clientWidth, clientHeight } = el;
       if (!clientWidth || !clientHeight) return;
+      const restorePractice = nav.practiceTransition(latest.current.guidedStep, !!latest.current.practicing);
       const resized = w !== clientWidth || h !== clientHeight;
       if (resized) {
         w = clientWidth;
@@ -1693,6 +1696,7 @@ export default function AnatomyScene(props: Props) {
           nav.focusMoved(visibleIndices.filter(i => focusRequest.has(parts[i].id)).map(i => translated[i]));
         }
       }
+      if (restorePractice) nav.matchComparison(restorePractice);
       scopeKey = nextKey;
       viewKey = nextView;
       if (adjust) {

@@ -1392,6 +1392,8 @@ export default function Home() {
           key={assetKey + reload}
           atlas={atlas}
           state={sceneState}
+          guidedStep={run?.phase === 'learn' ? `${run.lesson.id}/${run.index}` : undefined}
+          practicing={!!drill}
           framing={frame}
           onDirection={syncCube}
           onInventoryRange={updateRange}

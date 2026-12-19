@@ -289,6 +289,25 @@ export class Navigation {
 
   // Matched panes can have different anatomy, dimensions and origins. Share
   // only a relative view, never absolute positions or medical measurements.
+  private guidedStep?: string;
+  private practicing = false;
+  private beforePractice?: ComparisonPose;
+
+  // Capture once, before fitting the exercise. Direct course launches have no
+  // guided camera to restore. Discard it if the lab, step or reference changes.
+  practiceTransition(step: string | undefined, practicing: boolean) {
+    let restore: ComparisonPose | undefined;
+    if (!step || step !== this.guidedStep) this.beforePractice = undefined;
+    else if (practicing && !this.practicing) this.beforePractice = this.comparisonPose();
+    else if (!practicing && this.practicing) {
+      restore = this.beforePractice;
+      this.beforePractice = undefined;
+    }
+    this.guidedStep = step;
+    this.practicing = practicing;
+    return restore;
+  }
+
   comparisonPose(): ComparisonPose {
     return {
       yaw: this.goal.yaw,

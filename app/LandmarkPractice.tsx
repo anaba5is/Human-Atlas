@@ -83,6 +83,14 @@ export function LandmarkPractice({ state, items, parts, visible, ready, change, 
           >
             <select
               aria-label="Structure in this view"
+              onKeyDown={(event) => {
+                // Let the browser dismiss an open native menu first.
+                if (event.key !== 'Escape' || event.defaultPrevented) return;
+                if (CSS.supports('selector(:open)') && !event.currentTarget.matches(':open')) {
+                  event.preventDefault();
+                  change(null);
+                }
+              }}
               value={choice}
               disabled={!ready}
               onChange={(event) => setChoice(event.target.value)}
