@@ -1,6 +1,6 @@
 // Axial sections of the fitted surfaces, in patient coordinates.
 // Each contour is a plane/triangle intersection. Never interpolate between donors.
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { atlas, mesh, shellFor } from "./lung-fit-tools.mjs";
 
@@ -101,7 +101,13 @@ for (const [i, y] of levels.entries()) {
 svg.push(`<text x="38" y="932" font-size="15">The surfaces come from different donors. Separation here reflects model fit and cannot measure pleural thickness.</text>
 <text x="38" y="961" font-size="13" fill="#505b5a">Z-Anatomy and HuBMAP lung (K. Browne and H. Schlehlein) · Adapted with phrenic overlays · CC BY-SA 4.0 · See public/ATTRIBUTION.md</text>
 </g></svg>`);
-writeFileSync(
-  new URL("../docs/review-plates/pleural-sections.svg", import.meta.url),
-  svg.join("\n") + "\n",
-);
+const destination = new URL("../docs/review-plates/pleural-sections.svg", import.meta.url);
+const output = svg.join("\n") + "\n";
+if (process.argv.includes("--check")) {
+  assert.ok(
+    readFileSync(destination, "utf8") === output,
+    "Pleural sections changed. Run node scripts/render-pleural-sections.mjs and inspect the new plate.",
+  );
+} else {
+  writeFileSync(destination, output);
+}

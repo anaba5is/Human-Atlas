@@ -8,6 +8,8 @@ An interactive browser-based 3D human anatomy explorer paired with a structured 
 
 Open **Regions → Thorax → Inspect in thorax** to study the [phrenic nerves](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&structure=FIT%3Aphrenic), [recurrent laryngeal nerves](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&structure=FIT%3Arecurrent-laryngeal), [thoracic duct](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&structure=FIT%3Athoracic-duct), cisterna chyli and ligamentum arteriosum. All five reconstructions are approximate. For the five diagram-only topics, **Practice without markers** hides the illustration so you can locate the surrounding anatomy. [Geometry and limits](docs/male-guides.md#reconstructed-thoracic-surfaces)
 
+The male lung and pleural surfaces come from different donors. They cross in places, particularly near the diaphragm. See the [axial sections and fit measurements](docs/pleural-fit.md) before interpreting the spacing between surfaces.
+
 ## Study a connection
 
 Select a structure such as the **right axillary nerve** and open **Explore connections** in its inspector. Follow the stages, predict the effect of a lesion and reveal the muscle targets. Closing the activity restores the original dissection. The 50 guided views cover 20 nerve cases, 12 blood-flow routes and 18 muscle attachment views. Attachment steps highlight the whole bone and describe the site in words. Where a matching structure exists, compare the two sides in the same pose.

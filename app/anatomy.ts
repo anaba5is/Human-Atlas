@@ -426,6 +426,24 @@ export function provenanceOf(sex: Sex | undefined, id: string): ProvenanceTier {
  return 'native';
 }
 
+// Registration limits belong to the selected surfaces, including when
+// the viewer groups both sides or combines the fitted lung with its airway.
+export function thoraxFitNote(sex: Sex | undefined, ids: string[]) {
+ if (sex !== 'male') return undefined;
+ if (ids.some(id => id === 'ZA:pleura' || id.startsWith('FIT:visceral-pleura'))) {
+  return 'The pleural surfaces come from different donors and cross in places. Gaps in this model cannot show pleural thickness.';
+ }
+ if (ids.some(id => id.startsWith('FIT:lung-'))) {
+  return 'The lungs and airways come from different donors. Some branches cross the fitted segment boundaries.';
+ }
+ if (ids.some(id => id.startsWith('FIT:phrenic-'))) {
+  return 'This estimated path ends near the diaphragm. The adjacent lung and pleural surfaces were adjusted to fit the nerve.';
+ }
+ if (ids.some(id => id.startsWith('FIT:recurrent-laryngeal-'))) {
+  return 'This estimated path ends near the cricoid cartilage. The model omits the terminal branches.';
+ }
+}
+
 export function provenanceLabel(
  sex: Sex | undefined,
  ids: string[],

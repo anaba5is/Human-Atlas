@@ -29,6 +29,7 @@ import {
   described,
   explanation,
   provenanceLabel,
+  thoraxFitNote,
 } from './anatomy';
 import { displayName, getRegions } from './discovery';
 import { findNeighbors, neighborPartId } from './neighbors';
@@ -232,11 +233,9 @@ export function Details({
     scene.isolate && hd.active && parts.some((p) => hd.partIds.includes(p.id));
   const isBoneHub = atlas.version === boneSource.dataset;
   const source = isBoneHub ? boneSource : edition(atlas.sex ?? 'male');
-  const prov = provenanceLabel(
-    atlas.sex,
-    parts.map((p) => p.id),
-    isBoneHub,
-  );
+  const ids = parts.map((p) => p.id);
+  const prov = provenanceLabel(atlas.sex, ids, isBoneHub);
+  const fitNote = thoraxFitNote(atlas.sex, ids);
   const syss = new Set(parts.map((m) => m.system));
   const id = first.system;
   const sources = new Set(
@@ -269,7 +268,7 @@ export function Details({
   const illustrated = parts.filter(p=>isGuide(p.id));
   const notes = [...new Map(illustrated.map(p=>[guideNotes[p.id].summary,guideNotes[p.id]])).values()];
   const readings = [...new Map(notes.map(n=>[n.url,n])).values()];
-  const donor = !illustrated.length && !isBoneHub && parts.some((p) => p.id.startsWith('ZA:nerve-digital-') || p.fittedSource || p.id.startsWith('BH:'));
+  const donor = !illustrated.length && !isBoneHub && (fitNote || parts.some((p) => p.id.startsWith('ZA:nerve-digital-') || p.fittedSource || p.id.startsWith('BH:')));
   const mixed = sources.size > 1;
   const donorName = actual;
   const derived = parts.find(
@@ -383,7 +382,7 @@ export function Details({
               {derived ? 'Reconstructed surface' : mixed ? 'Includes fitted surfaces' : 'Fitted reference'} ·{' '}
               {donorName}
             </strong>
-            <span>{explanationOfFit}</span>
+            <span>{fitNote ?? explanationOfFit}</span>
           </div>
         )}
         {illustrated.length ? (

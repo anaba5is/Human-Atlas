@@ -14,8 +14,16 @@ import { abdomenLayerElements } from "../app/abdomen-layers.ts";
 import { backLayerElements } from "../app/region-layers.ts";
 import { thoraxLayerElements } from "../app/thorax-layers.ts";
 import { initial, visibleIds } from "../app/studio.ts";
-import { provenanceOf } from "../app/anatomy.ts";
+import { provenanceOf, thoraxFitNote } from "../app/anatomy.ts";
 import { medicalCard } from "../app/medical-notes.ts";
+
+for (const id of ['ZA:pleura', 'FIT:visceral-pleura-l', 'FIT:visceral-pleura-r']) {
+  assert.match(thoraxFitNote('male', [id]), /cross in places/);
+  assert.equal(thoraxFitNote('female', [id]), undefined);
+}
+assert.match(thoraxFitNote('male', ['FJ2539', 'FIT:lung-13']), /segment boundaries/);
+assert.equal(thoraxFitNote('male', ['FJ2539']), undefined);
+for (const id of maleThoraxNerveIds) assert.match(thoraxFitNote('male', [id]), /estimated path/);
 
 const built = process.argv.includes("--built");
 const pub = new URL("../public/models/", import.meta.url);
