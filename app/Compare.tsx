@@ -307,6 +307,10 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
           </div>
         </div>
         <p className="compare-note">{preset.note}</p>
+        <details className="compare-note-disclosure">
+          <summary><ChevronDown aria-hidden="true" /> About these references</summary>
+          <p>{preset.note}</p>
+        </details>
       </div>
 
       <div className="compare-stage">

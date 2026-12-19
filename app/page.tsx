@@ -160,6 +160,11 @@ export default function Home() {
   const [dark, setDark] = useState(() => readLocal('dark', false));
   const [room, setRoom] = useState(() => matchMedia(compactQuery).matches);
   const [closed, setClosed] = useState(room);
+  const layersShell = useRef<HTMLDivElement>(null);
+  const openLayersButton = useRef<HTMLButtonElement>(null);
+  const exploreTab = useRef<HTMLButtonElement>(null);
+  const lastFocusInLayers = useRef(false);
+  const wasMobileLayersOpen = useRef(false);
   const [dualPanels, setDualPanels] = useState(() => window.innerWidth >= 1120);
   const [earStart, setEarStart] = useState(urlParams.get('ear') ?? 'ZA:ear-l');
   const [overlay, setOverlay] = useState<Overlay>(
@@ -272,6 +277,48 @@ export default function Home() {
   // Keep the camera aperture stable while the pointer owns the drag.
   const detail = !!selection && !run;
   const showLayers = !run && !closed && !(detail && (room || !dualPanels));
+  const closeLayers = () => {
+    setClosed(true);
+    if (room) requestAnimationFrame(() => openLayersButton.current?.focus());
+  };
+  useEffect(() => {
+    if (!room || !showLayers || compareMode || overlay || !atlas) return;
+    const shell = layersShell.current;
+    const panel = shell?.querySelector<HTMLElement>('.layers:not(.collapsed)');
+    if (!panel) return;
+    const focusable = () => Array.from(panel.querySelectorAll<HTMLElement>(
+      'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], details > summary:first-of-type, [tabindex]:not([tabindex="-1"])',
+    )).filter((element) => element.getClientRects().length > 0);
+    (panel.querySelector<HTMLElement>('.collapse') ?? focusable()[0])?.focus();
+    const trapTab = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const items = focusable();
+      if (!items.length) return;
+      const index = items.indexOf(document.activeElement as HTMLElement);
+      if (event.shiftKey && index <= 0) {
+        event.preventDefault();
+        items[items.length - 1].focus();
+      } else if (!event.shiftKey && (index < 0 || index === items.length - 1)) {
+        event.preventDefault();
+        items[0].focus();
+      }
+    };
+    document.addEventListener('keydown', trapTab);
+    return () => document.removeEventListener('keydown', trapTab);
+  }, [room, showLayers, compareMode, overlay, inventory, !!atlas]);
+  useEffect(() => {
+    const trackFocus = (event: FocusEvent) => {
+      lastFocusInLayers.current = !!layersShell.current?.contains(event.target as Node);
+    };
+    document.addEventListener('focusin', trackFocus);
+    return () => document.removeEventListener('focusin', trackFocus);
+  }, []);
+  useEffect(() => {
+    if (wasMobileLayersOpen.current && room && !showLayers && !overlay && !compareMode && !run && !detail && lastFocusInLayers.current) {
+      requestAnimationFrame(() => openLayersButton.current?.focus());
+    }
+    wasMobileLayersOpen.current = room && showLayers && !compareMode;
+  }, [room, showLayers, overlay, compareMode, !!run, detail]);
   const ready = !!atlas && progress === 100 && !error;
   const parts = useMemo(() => new Map(atlas?.parts.map((p) => [p.id, p])), [atlas]);
   const native = presetId === 'native' && !bones && !run;
@@ -418,8 +465,13 @@ export default function Home() {
   useEffect(() => {
     const query = matchMedia(compactQuery);
     const adjust = () => {
+      const focusWasInLayers = layersShell.current?.contains(document.activeElement) ||
+        (lastFocusInLayers.current && document.activeElement === document.body);
       setRoom(query.matches);
       setClosed(query.matches);
+      if (query.matches && focusWasInLayers) {
+        requestAnimationFrame(() => openLayersButton.current?.focus());
+      }
     };
     const wide = matchMedia('(min-width: 1120px)');
     const onWide = () => setDualPanels(wide.matches);
@@ -1090,10 +1142,11 @@ export default function Home() {
     setCompareMode(true);
     syncCompareUrl(comparePreset);
   };
-  const exitCompare = () => {
+  const exitCompare = (restoreFocus = false) => {
     if (!compareMode) return;
     setCompareMode(false);
     syncCompareUrl(null);
+    if (restoreFocus) requestAnimationFrame(() => exploreTab.current?.focus());
   };
   const handleComparePreset = (next: ComparePresetId) => {
     setComparePreset(next);
@@ -1169,6 +1222,16 @@ export default function Home() {
   };
   const keydownRef = useRef<(e: KeyboardEvent) => void>(() => {});
   keydownRef.current = (e: KeyboardEvent) => {
+    if (!overlay && !e.defaultPrevented && e.key === 'Escape' && room && showLayers && !compareMode) {
+      e.preventDefault();
+      closeLayers();
+      return;
+    }
+    if (!overlay && !e.defaultPrevented && compareMode && e.key === 'Escape') {
+      e.preventDefault();
+      exitCompare(true);
+      return;
+    }
     if (
       overlay ||
       e.defaultPrevented ||
@@ -1178,7 +1241,6 @@ export default function Home() {
     )
       return;
     if (compareMode) {
-      if (e.key === 'Escape') exitCompare();
       if (e.key === '?') setOverlay('info');
       return;
     }
@@ -1209,8 +1271,7 @@ export default function Home() {
       return;
     }
     if (e.key === 'Escape') {
-      if (room && !closed) setClosed(true);
-      else if (labMove) toggleStudyMove();
+      if (labMove) toggleStudyMove();
       else if (run) leaveStudy();
       else if (chosen) clear();
       else if (scene.clip) setScene((s) => ({ ...s, clip: undefined }));
@@ -1326,6 +1387,7 @@ export default function Home() {
         </button>
         <nav className="mode-tabs" aria-label={'Explorer panels'}>
           <button
+            ref={exploreTab}
             aria-pressed={!run && !compareMode && overlay !== 'library'}
             onClick={() => {
               if (compareMode) exitCompare();
@@ -1395,8 +1457,10 @@ export default function Home() {
       ) : (
         <>
       {room && showLayers && atlas && (
-        <button className="mobile-shade" aria-label={'Close systems'} onClick={() => setClosed(true)} />
+        <button className="mobile-shade" aria-hidden="true" tabIndex={-1} onClick={closeLayers} />
       )}
+      <div ref={layersShell} style={{ display: 'contents' }} role={room && showLayers ? 'dialog' : undefined}
+        aria-modal={room && showLayers ? true : undefined} aria-label={room && showLayers ? 'Anatomical layers' : undefined}>
       {inventory && atlas && showLayers && (
         <Inventory
           browsePage={gridStart}
@@ -1407,7 +1471,7 @@ export default function Home() {
           active={chosen?.elements[0]}
           locate={locate}
           exit={() => changeLayout(0)}
-          close={() => setClosed(true)}
+          close={closeLayers}
           reset={() => applyFilter(emptyFilter)}
           hidden={hidden.length}
           restore={() => setHidden([])}
@@ -1448,7 +1512,7 @@ export default function Home() {
           setRegion={goRegion}
           preset={preset}
           selectedPreset={presetId}
-          onClose={() => setClosed(true)}
+          onClose={closeLayers}
           onInfo={() => setOverlay('info')}
           hidden={hidden.length}
           restore={() => setHidden([])}
@@ -1457,8 +1521,10 @@ export default function Home() {
           setTab={setRegionTab}
         />
       )}
+      </div>
       {!run && !showLayers && atlas && (
         <button
+          ref={openLayersButton}
           className="open-layers float"
           onClick={() => {
             setClosed(false);
