@@ -1,6 +1,6 @@
 import { SparcView } from "./SparcView";
 import { SanView } from "./SanView";
-import { useMemo, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useMemo, useSyncExternalStore } from 'react';
 import {
   ArrowUpRight,
   Bookmark,
@@ -11,6 +11,7 @@ import {
   EyeOff,
   Layers3,
   LocateFixed,
+  Link2,
   Undo2,
 } from 'lucide-react';
 import { familiar, groupDescription } from './common-names';
@@ -33,7 +34,10 @@ import { findNeighbors, neighborPartId } from './neighbors';
 import { Close, IconButton, SystemGlyph } from './controls';
 import { boneSource } from './osteology';
 import { getHdStatus, subscribeHdStatus } from './scene';
-import type { Region } from './studio';
+import { visibleIds, type Region } from './studio';
+
+import type { Practical } from './practicals';
+const RelatedStudy = lazy(() => import('./RelatedStudy'));
 
 const GENERIC_PARENT_CONCEPT =
   /^(body|human body|organ|organ system|organ component|organ part|anatomical|subdivision of|segment of|set of|zone of|portion of|tree organ|vascular tree|arterial tree|venous tree|systemic|blood vasculature|vasculature|cardiovascular|musculoskeletal|skeletal system|muscular system|nervous system|respiratory system|digestive system|urinary system|reproductive system|endocrine system|lymphatic system|integumentary system|connective tissue|wall of|cavity of|trunk of|branch of|tributary of)/i;
@@ -57,6 +61,8 @@ export function Details({
   scene,
   onClose,
   guide,
+  copyLink,
+  openLab,
   changeContext,
   compareSource,
   onSelect,
@@ -74,6 +80,8 @@ export function Details({
   onClose: () => void;
   guide?: Guide;
   compareSource: (guide: Guide) => void;
+  openLab: (lesson: Practical, step: number) => void;
+  copyLink?: () => void;
   changeContext?: () => void;
   onSelect: (id: string) => void;
   focus: () => void;
@@ -89,19 +97,10 @@ export function Details({
     () => concept.elements.map((id) => partLookup.get(id)!).filter(Boolean),
     [concept, partLookup],
   );
-  const visiblePartIds = useMemo(() => {
-    const enabled = new Set(scene.visible);
-    const hiddenSet = new Set(scene.hidden ?? []);
-    const onlySet = scene.only?.length ? new Set(scene.only) : undefined;
-    const set = new Set<string>();
-    for (const p of atlas.parts) {
-      if (isGuide(p.id) || !enabled.has(p.system)) continue;
-      if (hiddenSet.has(p.id)) continue;
-      if (onlySet && !onlySet.has(p.id)) continue;
-      set.add(p.id);
-    }
-    return set;
-  }, [atlas, scene.visible, scene.hidden, scene.only]);
+  const visiblePartIds = useMemo(
+    () => new Set(visibleIds(atlas, scene).filter(id => !isGuide(id))),
+    [atlas, scene.visible, scene.selected, scene.isolate, scene.hidden, scene.only],
+  );
   const neighbors = useMemo(
     () => concept.elements.some(isGuide) ? [] : findNeighbors(atlas, concept, visiblePartIds, 6),
     [atlas, concept, visiblePartIds],
@@ -310,6 +309,7 @@ export function Details({
           {scene.isolate && <strong role="status">Isolated · </strong>}
           {syss.size === 1 ? systemName(id) : 'Anatomy'}
         </span>
+        {copyLink && <IconButton title="Copy structure link" onClick={copyLink}><Link2 /></IconButton>}
         <IconButton title={pinned ? 'Remove bookmark' : 'Save structure'} onClick={pin} active={pinned}>
           {pinned ? <BookmarkCheck /> : <Bookmark />}
         </IconButton>
@@ -438,6 +438,11 @@ export function Details({
             <ArrowUpRight />
           </a>
         )}
+        {!isBoneHub && !illustrated.length && !concept.id.startsWith('SYS:') && atlas.sex && (
+          <Suspense fallback={null}>
+            <RelatedStudy sex={atlas.sex} ids={concept.elements} open={openLab} />
+          </Suspense>
+        )}
         {!illustrated.length && neighbors.length > 0 && (
           <section
             className="members"
@@ -452,8 +457,9 @@ export function Details({
                 marginBottom: 6,
               }}
             >
-              Spatial relations
+              Nearby in reference pose
             </div>
+            <small className="neighbor-note">Estimated from model bounds before moving or slicing. Overlap does not establish contact.</small>
             {neighbors.map((n) => {
               const targetId = neighborPartId(atlas, n, visiblePartIds);
               return (
@@ -564,7 +570,7 @@ export function Details({
         <div className="actions-row">
           <button className="outline" onClick={focus}>
             <LocateFixed />
-            {scene.explode ? 'In body' : 'Focus'}
+            {scene.explode === 1 && !scene.isolate ? 'In body' : 'Focus'}
           </button>
           <button className="outline" onClick={hide}>
             <EyeOff />

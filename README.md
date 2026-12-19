@@ -13,13 +13,19 @@ The male nervous system includes 59 additional BodyParts3D 4.3 meshes. Open [cra
 Open the [male phrenic nerve diagram](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-phrenic) or choose **Layers → 3D diagrams**. [Ten illustrative topics](docs/male-guides.md) cover gaps in the original anatomy. The diagrams are excluded from the specimen count and quizzes. The [recurrent laryngeal guide](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-recurrent-laryngeal) fits SPARC virtual paths to the male model. Choose **Compare BodyParts3D 4.3** to inspect the source trunks. The [phrenic comparison](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-bp43-FJ4157) includes the left trunk and four branch meshes. Each of the ten diagrams has an ungraded recall question.
 
 - **Interactive 3D exploration & dissection:** Switch between `Body`, `Systems`, and spatial `Parts` spread; drag or select by `System`, `Organ`, or `Part` with atomic `Cmd/Ctrl + Z` undo and one-click return; inspect live `Axial`, `Coronal`, and `Sagittal` WebGL cross-sections with `Slice`.
-- **High-density multi-reference anatomy:** 2,417 male meshes and 1,158 female meshes with per-tissue PBR shading (matte ivory cortical bone, blue-slate hyaline cartilage) and lazy-loaded isolated HD geometry for 45 focal structures.
+- **High-density multi-reference anatomy:** 2,412 distinct male surfaces from 2,417 records and 1,158 female meshes with per-tissue PBR shading (matte ivory cortical bone, blue-slate hyaline cartilage) and lazy-loaded isolated HD geometry for 45 focal structures.
 - **Paired trunk axial CT (`T1` to `L5`) & layered dissection:** Open `Regions` to peel anatomical layers across Thorax (8 male / 5 female stages), Abdomen (6 male stages), Upper limb (5 male stages), and Lower limb (5 male stages), paired with synchronized axial thorax and abdomen CT views (`T2` to `L5` quick-jump landmarks, `Soft / Lung / Bone` windows, and wheel scrubbing).
 - **Preclinical gross anatomy course:** 8 regional blocks, 31 guided 3D labs, and 155 clinical questions (24 Male labs / 120 questions by default, plus 7 complementary Female HRA labs). Includes monochrome 3D spotters with `Click in 3D` and `Type name` reverse free-recall modes, rotated review angles, spaced review, and JSON progress backup.
-- **Spatial relations & 449 medical reference cards:** Selecting any structure computes its immediate 3D anatomical neighbors (`Anterior`, `Posterior`, `Superior`, `Inferior`, `Medial`, `Lateral`) alongside structured function, attachments, innervation, blood supply, and clinical correlate cards.
+- **Spatial relations & 457 medical reference cards:** Selecting any structure computes its immediate 3D anatomical neighbors (`Anterior`, `Posterior`, `Superior`, `Inferior`, `Medial`, `Lateral`) alongside structured function, attachments, innervation, blood supply, and clinical correlate cards.
 - **Side-by-side compare & instant search:** Synchronized Male vs. Female dual-canvas compare mode, separate 143-segment female CT osteology view, and `/` or `Cmd/Ctrl + K` search by anatomical name, familiar group (`hamstrings`, `kneecap`, `windpipe`), abbreviation, or FMA ID.
 
 The female thorax includes five dissection stages. Its diaphragm is an inferred dome based on female organ boundaries. The female cartilage arches follow rib and sternum landmarks. These surfaces are approximate. The chest wall still lacks pectoral and intercostal muscle meshes.
+
+## Open a structure
+
+Select **Copy structure link** in the inspector to share the structure and its isolated state. A link opens the reference anatomy without sending saved progress or manual dissection offsets. Try [left abducens nerve](https://anaba5is.github.io/anatomy-studio/?body=male&structure=BP43%3AFJ3927) or [isolated cricoid cartilage](https://anaba5is.github.io/anatomy-studio/?body=male&structure=FJ2769&isolate=1). **Study in a lab** links to steps where the selected mesh appears. Opening a step from the inspector leaves the previous resume position unchanged until you advance.
+
+[Male reference quality checks](docs/male-quality-checks.md) document corrected labels, repeated source meshes, eye fragments and foot registration.
 
 ## Inspect while moving
 
@@ -38,7 +44,7 @@ npm test
 npm run build
 ```
 
-The dev server runs at `http://127.0.0.1:3016/`. `npm run build` outputs a static bundle to `dist/` with relative paths ready for GitHub Pages or any static host.
+The development command prepares a copy of the corrected models under `node_modules/.cache`. Restart it after changing source model files. The dev server runs at `http://127.0.0.1:3016/`. `npm run build` outputs a static bundle to `dist/` with relative paths ready for GitHub Pages or any static host.
 
 For a local preview without a server, run `node scripts/local-preview.mjs` after the build and open `dist/preview.html`. Keep the other dist files alongside it.
 

@@ -6,7 +6,9 @@ import { displayName, getRegions, prepareAtlas } from './discovery';
 import { medicalCard } from './medical-notes';
 import AnatomyScene from './scene';
 
-export type ComparePresetId = 'pelvis-bones' | 'skeleton' | 'pelvic-organs' | 'thorax' | 'abdomen';
+import type { ComparePresetId } from './explorer-state';
+import type { ComparisonPose } from './scene-math';
+import { comparisonFraming } from './explorer-state';
 
 interface ComparePreset {
   id: ComparePresetId;
@@ -20,7 +22,7 @@ const PRESETS: ComparePreset[] = [
     id: 'pelvis-bones',
     label: 'Pelvis',
     femaleSource: 'hra',
-    note: 'Female pelvis: wider inlet, broader subpubic angle (>80°), shorter sacrum, and wider greater sciatic notch.',
+    note: 'Compare the pelvic inlet, subpubic angle and greater sciatic notch. These are two individual references, and pelvic shape varies.',
   },
   {
     id: 'skeleton',
@@ -48,24 +50,28 @@ const PRESETS: ComparePreset[] = [
   },
 ];
 
-const VIEWS: { id: View; label: string }[] = [
+const VIEWS: { id: View | 'right'; label: string }[] = [
   { id: 'front', label: 'Anterior' },
   { id: 'back', label: 'Posterior' },
-  { id: 'side', label: 'Lateral' },
+  { id: 'side', label: 'Left lateral' },
+  { id: 'right', label: 'Right lateral' },
   { id: 'superior', label: 'Superior' },
   { id: 'inferior', label: 'Inferior' },
 ];
 
-const PANE_FRAMING = { top: 52, left: 16, right: 16, bottom: 72 };
-
-export function parseComparePreset(param: string | null): ComparePresetId | null {
-  if (param === null) return null;
-  const norm = param.trim().toLowerCase();
-  if (norm === 'skeleton' || norm === 'bones') return 'skeleton';
-  if (norm === 'pelvic-organs' || norm === 'viscera' || norm === 'pelvis-organs') return 'pelvic-organs';
-  if (norm === 'thorax' || norm === 'lungs') return 'thorax';
-  if (norm === 'abdomen') return 'abdomen';
-  return 'pelvis-bones';
+function usePaneFraming() {
+  const pane = useRef<HTMLDivElement>(null);
+  const [frame, setFrame] = useState(() => comparisonFraming(600, 600));
+  useEffect(() => {
+    const node = pane.current;
+    if (!node) return;
+    const update = () => setFrame(comparisonFraming(node.clientWidth, node.clientHeight));
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    update();
+    return () => observer.disconnect();
+  }, []);
+  return { pane, frame };
 }
 
 function resolveElements(atlas: Atlas | null, preset: ComparePresetId, sex: 'male' | 'female'): string[] | undefined {
@@ -75,7 +81,10 @@ function resolveElements(atlas: Atlas | null, preset: ComparePresetId, sex: 'mal
     return atlas.concepts.find((c) => c.id === targetId)?.elements;
   }
   const regionId = preset === 'pelvic-organs' ? 'pelvis' : preset;
-  return getRegions(atlas).find((r) => r.id === regionId)?.elements;
+  const ids = getRegions(atlas).find((r) => r.id === regionId)?.elements;
+  if (preset !== 'pelvic-organs' || !ids) return ids;
+  const bones = new Set(atlas.parts.filter(p => p.system === 'skeletal').map(p => p.id));
+  return ids.filter(id => !bones.has(id));
 }
 
 function useManifest(cache: Map<string, Atlas>, key: string, url: string, reload: number) {
@@ -91,7 +100,7 @@ function useManifest(cache: Map<string, Atlas>, key: string, url: string, reload
       return () => abort.abort();
     }
     setAtlas(null);
-    fetch(url, { signal: abort.signal })
+    fetch(url, { signal: abort.signal, cache: 'no-cache' })
       .then((res) => {
         if (!res.ok) throw new Error('The anatomy catalogue could not be loaded.');
         return res.json();
@@ -108,7 +117,7 @@ function useManifest(cache: Map<string, Atlas>, key: string, url: string, reload
     return () => abort.abort();
   }, [cache, key, url, reload]);
 
-  return { atlas, error };
+  return { atlas: atlas === cache.get(key) ? atlas : null, error };
 }
 
 interface CompareProps {
@@ -118,8 +127,9 @@ interface CompareProps {
 }
 
 export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache }: CompareProps) {
+  const { pane, frame } = usePaneFraming();
   const [presetId, setPresetId] = useState<ComparePresetId>(initialPreset);
-  const [view, setView] = useState<View>('front');
+  const [view, setView] = useState<View | 'right'>('front');
   const [resetTick, setResetTick] = useState(0);
   const [syncOrbit, setSyncOrbit] = useState(true);
 
@@ -133,8 +143,8 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
   const [maleSelectedId, setMaleSelectedId] = useState<string | null>(null);
   const [femaleSelectedId, setFemaleSelectedId] = useState<string | null>(null);
 
-  const leftOrbitBridge = useRef<((dx: number, dy: number) => void) | null>(null);
-  const rightOrbitBridge = useRef<((dx: number, dy: number) => void) | null>(null);
+  const leftOrbitBridge = useRef<((view: ComparisonPose) => void) | null>(null);
+  const rightOrbitBridge = useRef<((view: ComparisonPose) => void) | null>(null);
 
   const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0];
   const femaleAssetKey = preset.femaleSource === 'bonehub' ? 'bonehub' : 'female';
@@ -185,7 +195,8 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
       only: maleOnly,
       selected: maleSelectedId ? [maleSelectedId] : [],
       isolate: false,
-      view,
+      view: view === 'right' ? 'side' : view,
+      angle: view === 'right' ? -90 : undefined,
       rotate: false,
       reset: resetTick,
     }),
@@ -199,7 +210,8 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
       only: femaleOnly,
       selected: femaleSelectedId ? [femaleSelectedId] : [],
       isolate: false,
-      view,
+      view: view === 'right' ? 'side' : view,
+      angle: view === 'right' ? -90 : undefined,
       rotate: false,
       reset: resetTick,
     }),
@@ -215,7 +227,7 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
     onPresetChange?.(next);
   };
 
-  const applyView = (nextView: View) => {
+  const applyView = (nextView: View | 'right') => {
     setView(nextView);
     setResetTick((n) => n + 1);
   };
@@ -227,12 +239,12 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
     setResetTick((n) => n + 1);
   };
 
-  const handleLeftOrbit = useCallback((dx: number, dy: number) => {
-    rightOrbitBridge.current?.(dx, dy);
+  const handleLeftOrbit = useCallback((pose: ComparisonPose) => {
+    rightOrbitBridge.current?.(pose);
   }, []);
 
-  const handleRightOrbit = useCallback((dx: number, dy: number) => {
-    leftOrbitBridge.current?.(dx, dy);
+  const handleRightOrbit = useCallback((pose: ComparisonPose) => {
+    leftOrbitBridge.current?.(pose);
   }, []);
 
   const maleError = maleManifestError || maleSceneError;
@@ -265,7 +277,7 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
               <select
                 aria-label="Synchronized camera projection"
                 value={view}
-                onChange={(e) => applyView(e.target.value as View)}
+                onChange={(e) => applyView(e.target.value as View | 'right')}
               >
                 {VIEWS.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -283,8 +295,11 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
             <button
               className="compare-sync"
               aria-pressed={syncOrbit}
-              onClick={() => setSyncOrbit((s) => !s)}
-              title={syncOrbit ? 'Orbit synchronized between both panes' : 'Orbit panes independently'}
+              onClick={() => {
+                if (!syncOrbit) setResetTick(n => n + 1);
+                setSyncOrbit(s => !s);
+              }}
+              title={syncOrbit ? 'Orbit, pan and zoom together' : 'Align both views and synchronize movement'}
             >
               {syncOrbit ? <Link2 /> : <Unlink2 />}
               <span>Sync</span>
@@ -295,7 +310,7 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
       </div>
 
       <div className="compare-stage">
-        <div className="compare-pane" aria-label="Male reference">
+        <div className="compare-pane" ref={pane} aria-label="Male reference">
           <div className="compare-badge">
             <Mars />
             <span>Male · BodyParts3D 4.0</span>
@@ -305,10 +320,10 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
               key={'compare-male-' + maleReload}
               atlas={maleAtlas}
               state={maleScene}
-              framing={PANE_FRAMING}
+              framing={frame}
               onSelect={(id) => setMaleSelectedId((prev) => (prev === id ? null : id))}
-              onOrbitDelta={syncOrbit ? handleLeftOrbit : undefined}
-              orbitBridgeRef={leftOrbitBridge}
+              onCompareMove={syncOrbit ? handleLeftOrbit : undefined}
+              compareBridge={leftOrbitBridge}
               onProgress={setMaleProgress}
               onError={setMaleSceneError}
             />
@@ -369,10 +384,10 @@ export function Compare({ initialPreset = 'pelvis-bones', onPresetChange, cache 
               key={'compare-' + femaleAssetKey + '-' + femaleReload}
               atlas={femaleAtlas}
               state={femaleScene}
-              framing={PANE_FRAMING}
+              framing={frame}
               onSelect={(id) => setFemaleSelectedId((prev) => (prev === id ? null : id))}
-              onOrbitDelta={syncOrbit ? handleRightOrbit : undefined}
-              orbitBridgeRef={rightOrbitBridge}
+              onCompareMove={syncOrbit ? handleRightOrbit : undefined}
+              compareBridge={rightOrbitBridge}
               onProgress={setFemaleProgress}
               onError={setFemaleSceneError}
             />

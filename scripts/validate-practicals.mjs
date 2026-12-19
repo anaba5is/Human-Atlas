@@ -188,6 +188,28 @@ const frames = [
   { width: 1280, height: 720, insets: { left: 26, right: 493, top: 78, bottom: 56 } },
   { width: 1440, height: 900, insets: { left: 26, right: 542, top: 78, bottom: 56 } },
 ];
+// Named landmarks in teaching cues must survive scene edits, independently
+// of whether the quiz answer itself is still selectable.
+function station(id, number) {
+  return PRACTICALS.find(lesson => lesson.id === id).steps[number - 1];
+}
+function requirePieces(list, ...ids) {
+  for (const id of ids) assert.ok(list.includes(id), 'Missing teaching landmark ' + id);
+}
+requirePieces(station('thyroid-neck', 3).only, 'ZA:vagus-l', 'ZA:vagus-r', 'FJ3485', 'FJ3585', 'FJ3483', 'FJ3564');
+requirePieces(station('thyroid-neck', 5).only, 'FJ3290', 'FJ2772', 'FJ1574', 'FJ1596');
+requirePieces(station('cranial-nerves-brainstem', 4).highlight,
+  'ZA:nerve-glossopharyngeal-r', 'ZA:vagus-r', 'ZA:nerve-accessory-r');
+requirePieces(station('lower-limb-nerves', 4).highlight, 'ZA:nerve-common-fibular-r', 'FJ3366');
+requirePieces(station('pericardium-pleural-spaces', 2).only, 'FJ3344', 'FJ3347', 'FJ3330');
+const lumbar = PRACTICALS.find(lesson => lesson.id === 'back-muscles-spinal-cord').questions[2];
+requirePieces(lumbar.focus, 'FJ3152', 'FJ3288', 'FJ3165');
+for (const id of ['FJ3152', 'FJ3288']) {
+  const crest = bounds(id).max.y;
+  assert.ok(crest > bounds('FJ3168').max.y && crest < bounds('FJ3162').min.y);
+  assert.ok(crest >= bounds('FJ3165').min.y && crest <= bounds('FJ3165').max.y);
+}
+
 const report = process.argv.includes('--report');
 const failures = [];
 const prompts = new Set();

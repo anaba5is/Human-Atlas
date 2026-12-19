@@ -4,6 +4,8 @@ Anatomy Studio's next development cycle prioritizes anatomical geometry over int
 
 Every milestone is measured by [anatomy-audit.md](anatomy-audit.md). `npm test` runs `node scripts/audit-anatomy.mjs --check`, which fails if a covered structure disappears, broken meshes increase, or the thoracic fit worsens. After an intended model change, run `npm run audit` and commit the new baseline with the model.
 
+See [current male build corrections](male-quality-checks.md) for the additional geometry checks after the source audit.
+
 ## Baseline (audit of commit 9f90826)
 
 | Finding | Measurement |

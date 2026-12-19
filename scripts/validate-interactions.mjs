@@ -1,3 +1,6 @@
+import { gzipSync } from "node:zlib";
+import { loadModelChunk } from "../app/model-download.ts";
+import { HD_CAPACITY } from "../app/scene-math.ts";
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
@@ -148,3 +151,41 @@ tap.down(1, 10, 10, 5);
 assert.equal(tap.up(1, 10, 10), true);
 assert.equal(createExplosionLayout([]).cells.size, 0);
 console.log('Tap, drag, multitouch, cancellation, and empty-view checks passed.');
+
+// Cover an unavailable compressed variant, stale service-worker/HTTP cache,
+// and a reference switch while a response is already being decoded.
+const payload = Uint8Array.of(42, 84, 126, 168);
+const chunk = { bytes: payload.length, url: '/models/example.bin', gzip: '/models/example.bin.gz' };
+for (const [caseIndex, first] of [
+  () => new Response(gzipSync(payload)),
+  () => new Response(payload, { headers: { 'Content-Encoding': 'gzip' } }),
+  () => new Response(null, { status: 404 }),
+  () => new Response(Uint8Array.of(0x1f, 0x8b, 0)),
+  () => new Response(payload.slice(0, 2)),
+  () => { throw new TypeError('Network unavailable'); },
+].entries()) {
+  const calls = [];
+  const stop = new AbortController();
+  const result = await loadModelChunk(chunk, stop.signal, (path, init) => {
+    calls.push(path);
+    assert.equal(init.signal, stop.signal);
+    if (calls.length === 1) return first();
+    assert.equal(init.cache, 'reload');
+    return new Response(payload);
+  });
+  assert.deepEqual(new Uint8Array(result), payload);
+  assert.equal(calls[0], 'models/example.bin.gz');
+  assert.deepEqual(calls, caseIndex < 2 ? ['models/example.bin.gz'] : ['models/example.bin.gz', 'models/example.bin']);
+}
+const switchAtlas = new AbortController();
+let calls = 0;
+await assert.rejects(loadModelChunk(chunk, switchAtlas.signal, () => {
+  calls++;
+  switchAtlas.abort();
+  return new Response(payload);
+}), { name: 'AbortError' });
+assert.equal(calls, 1, 'An obsolete reference must never retry its raw chunk');
+await assert.rejects(loadModelChunk(chunk, new AbortController().signal, () => new Response(payload.slice(0, 2))), /incomplete/);
+const hd = JSON.parse(await readFile(new URL('../public/models/hd/index.json', import.meta.url)));
+assert.ok(Object.keys(hd).length <= HD_CAPACITY, 'All advertised HD upgrades must fit in one session');
+console.log('Compressed and raw model fallback, canceled handoff and HD capacity checks passed.');

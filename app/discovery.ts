@@ -1,3 +1,5 @@
+import { canonicalPart, distinctMaleSurfaces } from './male-duplicates.ts';
+import { correctMaleLaterality } from './male-laterality.ts';
 import { commonGroups, familiar, groupTerms } from './common-names.ts';
 import { nativeExclusions, type Atlas, type Concept, type Part } from './anatomy.ts';
 import { fittedBounds } from './female-fit.ts';
@@ -85,6 +87,8 @@ export function prepareAtlas(atlas: Atlas): Atlas {
   if (atlas.version.includes('BoneHub')) return atlas;
   const cached = prepared.get(atlas);
   if (cached) return cached;
+  const sourceAtlas = atlas;
+  if (atlas.sex === 'male') atlas = distinctMaleSurfaces(correctMaleLaterality(atlas));
   const pick = selection(atlas);
   let parts = atlas.parts;
   const replacements = new Map<string, string[]>();
@@ -108,6 +112,11 @@ export function prepareAtlas(atlas: Atlas): Atlas {
       // These meshes are solid liver segments, despite the venous-sounding
       // names. Keep the vascular trees in their own circulation layers.
       if (/^hepatovenous segment /i.test(p.name)) return { ...p, system: 'digestive' };
+      // Source system tags group some structures by neighboring organ instead of tissue.
+      if (p.id === 'FJ1438' || p.id === 'FJ1438M') return { ...p, system: 'muscular' };
+      if (p.id === 'FJ1471' || p.id === 'FJ1471M') return { ...p, system: 'connective' };
+      if (p.id === 'FJ3265' || p.id === 'FJ3371') return { ...p, system: 'skeletal' };
+      if (p.id === 'FJ1755' || p.id === 'FJ1803') return { ...p, system: 'nervous' };
       if (cerebral.has(p.id)) return { ...p, system: 'nervous' };
       if (/papillary muscle of (left|right) ventricle$/i.test(p.name)) return { ...p, system: 'cardiac' };
       if (/(levator scapulae|subscapularis)$/i.test(p.name)) return { ...p, system: 'muscular' };
@@ -184,7 +193,7 @@ export function prepareAtlas(atlas: Atlas): Atlas {
     return elements === c.elements || !elements.length ? c : { ...c, elements };
   });
   const result = { ...atlas, parts, concepts };
-  prepared.set(atlas, result);
+  prepared.set(sourceAtlas, result);
   prepared.set(result, result);
   return result;
 }
@@ -752,7 +761,7 @@ export function searchAtlas(raw: Atlas, query: string, language: 'en' = 'en', li
       .slice(0, max);
   }
   const tokens = q.split(' ');
-  const rawId = query.trim().toLowerCase();
+  const rawId = canonicalPart(query.trim().toUpperCase()).toLowerCase();
   const part = /^(fj|hraf|bm|vhf)\d/.test(rawId)
     ? atlas.parts.find((p) => p.id.toLowerCase() === rawId || p.id.toLowerCase() === 'bp43:' + rawId)
     : undefined;

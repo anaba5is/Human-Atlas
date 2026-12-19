@@ -14,9 +14,9 @@ import {
   type Inventory,
 } from './explosion-layout';
 import { fitFemaleChunk } from './female-fit';
-import { decodeModelResponse } from './model-download';
+import { decodeModelResponse, loadModelChunk } from './model-download';
 import { PointerTap } from './pointer-tap';
-import { Navigation, partDrag, type Insets } from './scene-math';
+import { Navigation, partDrag, dissectionFocus, setPickRay, firstVisibleHit, HD_CAPACITY, type ComparisonPose, type Insets } from './scene-math';
 import { SYSTEMS, type Atlas, type Concept, type Part, type SceneState, type SystemId } from './anatomy';
 import { displayName } from './discovery';
 import { resolveGroup } from './dissection';
@@ -45,10 +45,10 @@ interface HdEntry {
 type HdIndex = Record<string, HdEntry>;
 
 const EMPTY_HD_STATUS: HdStatus = { active: false, partIds: [], hdTris: 0, baseTris: 0 };
-const HD_CAPACITY = 32;
 let hdStatus: HdStatus = EMPTY_HD_STATUS;
 const hdListeners = new Set<() => void>();
 let hdIndexPromise: Promise<HdIndex> | null = null;
+let retryHdIndexAfter = 0;
 
 export function subscribeHdStatus(listener: () => void): () => void {
   hdListeners.add(listener);
@@ -76,10 +76,20 @@ function setHdStatus(next: HdStatus) {
 }
 
 function loadHdIndex(): Promise<HdIndex> {
+  if (performance.now() < retryHdIndexAfter) return Promise.resolve({});
   if (!hdIndexPromise) {
-    hdIndexPromise = fetch('./models/hd/index.json')
-      .then((res) => (res.ok ? (res.json() as Promise<HdIndex>) : {}))
-      .catch(() => ({}));
+    hdIndexPromise = fetch('./models/hd/index.json', { cache: 'no-cache' })
+      .then((res) => {
+        if (!res.ok) throw new Error('HD index unavailable');
+        return res.json() as Promise<HdIndex>;
+      })
+      .catch(() => {
+        // Keep rendering the base mesh. A later isolation can retry the index.
+        // Avoid repeated failed requests during the isolation animation.
+        retryHdIndexAfter = performance.now() + 3000;
+        hdIndexPromise = null;
+        return {};
+      });
   }
   return hdIndexPromise;
 }
@@ -96,9 +106,8 @@ interface Props {
   onInventoryRange?: (first: number, last: number, total: number) => void;
   onProgress: (n: number) => void;
   onError: (s: string) => void;
-  onOrbitDelta?: (dx: number, dy: number) => void;
-  externalOrbit?: { dx: number; dy: number; key: number };
-  orbitBridgeRef?: MutableRefObject<((dx: number, dy: number) => void) | null>;
+  onCompareMove?: (view: ComparisonPose) => void;
+  compareBridge?: MutableRefObject<((view: ComparisonPose) => void) | null>;
 }
 
 type MaterialId =
@@ -544,21 +553,21 @@ export default function AnatomyScene(props: Props) {
   const host = useRef<HTMLDivElement>(null);
   const latest = useRef(props);
   const redraw = useRef<(() => void) | null>(null);
-  const orbitHandler = useRef<((dx: number, dy: number) => void) | null>(null);
+  const orbitHandler = useRef<((view: ComparisonPose) => void) | null>(null);
   useLayoutEffect(() => {
     latest.current = props;
   });
   useLayoutEffect(() => {
     redraw.current?.();
-  }, [props.state, props.framing, props.externalOrbit]);
+  }, [props.state, props.framing]);
   useLayoutEffect(() => {
-    const ref = props.orbitBridgeRef;
+    const ref = props.compareBridge;
     if (!ref) return;
     ref.current = orbitHandler.current;
     return () => {
       if (ref.current === orbitHandler.current) ref.current = null;
     };
-  }, [props.orbitBridgeRef]);
+  }, [props.compareBridge]);
   const { atlas } = props;
   useEffect(() => {
     const el = host.current!;
@@ -653,7 +662,6 @@ export default function AnatomyScene(props: Props) {
       { slot: number; mesh: T.Mesh; geometry: T.BufferGeometry; meta: HdEntry }
     >();
     const hdLoading = new Set<string>();
-    let nextHdSlot = 0;
     const bounds = parts.map(
       (p) => new T.Box3(new T.Vector3().fromArray(p.bounds[0]), new T.Vector3().fromArray(p.bounds[1])),
     );
@@ -678,14 +686,19 @@ export default function AnatomyScene(props: Props) {
       if (!disposed && !frame) frame = requestAnimationFrame(draw);
     }
     redraw.current = requestDraw;
-    const applyExternalOrbit = (dx: number, dy: number) => {
+    const applyExternalOrbit = (view: ComparisonPose) => {
       if (disposed) return;
-      nav.orbit(dx, dy, true);
+      nav.matchComparison(view);
       requestDraw();
     };
     orbitHandler.current = applyExternalOrbit;
-    if (latest.current.orbitBridgeRef) latest.current.orbitBridgeRef.current = applyExternalOrbit;
+    if (latest.current.compareBridge) latest.current.compareBridge.current = applyExternalOrbit;
 
+    const wantsHd = (id: string) => {
+      const { state, atlas: currentAtlas } = latest.current;
+      return !disposed && currentAtlas === atlas && state.isolate && !state.hideHints &&
+        state.selected.length <= 8 && state.selected.includes(id);
+    };
     function ensureHdForSelection(s: SceneState) {
       if (
         atlas.sex !== 'male' ||
@@ -704,15 +717,16 @@ export default function AnatomyScene(props: Props) {
         for (const id of wanted) {
           const meta = index[id];
           const partIdx = indexById.get(id);
-          if (!meta || partIdx === undefined || hdEntries.has(id) || hdLoading.has(id)) continue;
-          if (nextHdSlot >= HD_CAPACITY) break;
-          const slot = nextHdSlot++;
+          if (!meta || partIdx === undefined || !wantsHd(id) || hdEntries.has(id) || hdLoading.has(id)) continue;
+          if (hdEntries.size >= HD_CAPACITY) break;
           hdLoading.add(id);
-          void fetch(`./models/hd/${meta.file}`, { signal })
+          void fetch(`./models/hd/${meta.file}`, { signal, cache: 'no-cache' })
             .then((response) => decodeModelResponse(response, meta.bytes, true))
             .then((buffer) => {
               hdLoading.delete(id);
-              if (disposed || latest.current.atlas !== atlas) return;
+              if (!wantsHd(id)) return;
+              const slot = hdEntries.size;
+              if (slot >= HD_CAPACITY) return;
               const hdIndex = parts.length + slot;
               const g = new T.BufferGeometry();
               g.setAttribute(
@@ -729,7 +743,7 @@ export default function AnatomyScene(props: Props) {
                   ? new Uint16Array(buffer, meta.indices, meta.tris * 3)
                   : new Uint32Array(buffer, meta.indices, meta.tris * 3);
               g.setIndex(new T.BufferAttribute(indexArr, 1));
-              g.boundingBox = bounds[partIdx].clone();
+              g.computeBoundingBox();
               g.computeBoundingSphere();
               const mesh = new T.Mesh(g, materials.get(materialKey(parts[partIdx])));
               mesh.frustumCulled = false;
@@ -749,10 +763,7 @@ export default function AnatomyScene(props: Props) {
     let lastParts: SceneState | undefined;
     async function loadChunk(ci: number) {
       const chunk = atlas.chunks[ci];
-      const compressed = !!chunk.gzip && typeof DecompressionStream !== 'undefined';
-      const url = (compressed ? chunk.gzip! : chunk.url).replace(/^\/+/, '');
-      const response = await fetch(url, { signal });
-      const buffer = await decodeModelResponse(response, chunk.bytes, compressed);
+      const buffer = await loadModelChunk(chunk, signal);
       if (disposed || latest.current.atlas !== atlas) return;
       if (atlas.sex === 'female') fitFemaleChunk(atlas, ci, buffer);
       const groups = new Map<MaterialId, number[]>();
@@ -807,13 +818,18 @@ export default function AnatomyScene(props: Props) {
         let cursor = 0;
         await Promise.all(
           Array.from({ length: 3 }, async () => {
-            while (!disposed && cursor < atlas.chunks.length) await loadChunk(cursor++);
+            while (!disposed && latest.current.atlas === atlas && cursor < atlas.chunks.length) {
+              await loadChunk(cursor++);
+            }
           }),
         );
+        if (disposed || latest.current.atlas !== atlas) return;
         ready = true;
         requestDraw();
       } catch (error) {
-        if (!disposed)
+        // Stop sibling workers before they can report progress after failure.
+        abort.abort();
+        if (!disposed && latest.current.atlas === atlas)
           latest.current.onError(error instanceof Error ? error.message : 'Could not load the anatomy.');
       }
     })();
@@ -1129,7 +1145,13 @@ export default function AnatomyScene(props: Props) {
           selectedData[hdIdx * 4 + 3] = selectedData[partIdx * 4 + 3];
           data[partIdx * 4 + 3] = 0;
           entry.mesh.visible = true;
-          if (pickers[partIdx]) pickers[partIdx]!.geometry = entry.geometry;
+          const picker = pickers[partIdx];
+          if (picker) {
+            picker.geometry = entry.geometry;
+            // The HD silhouette may extend past the reduced mesh. Keep the
+            // broad-phase ray test and the section plane on the rendered bounds.
+            translated[partIdx].copy(entry.geometry.boundingBox!).applyMatrix4(picker.matrixWorld);
+          }
           activeHdIds.push(id);
           activeHdTris += entry.meta.tris;
           activeBaseTris += entry.meta.baseTris;
@@ -1206,7 +1228,7 @@ export default function AnatomyScene(props: Props) {
         return;
       }
       pointer.set((x / w) * 2 - 1, 1 - (y / h) * 2);
-      raycaster.setFromCamera(pointer, camera);
+      setPickRay(raycaster, pointer, camera);
       const candidates: { i: number; distance: number }[] = [];
       let fallback = -1,
         best = nearby;
@@ -1236,13 +1258,11 @@ export default function AnatomyScene(props: Props) {
         if (distance > nearest) break;
         intersections.length = 0;
         raycaster.intersectObject(pickers[i]!, false, intersections);
-        for (const hit of intersections) {
-          if (hit.distance >= nearest) break;
-          if (clipActive && clipPlane.distanceToPoint(hit.point) < 0) continue;
+        const hit = firstVisibleHit(intersections, nearest, clipActive ? clipPlane : undefined);
+        if (hit) {
           index = i;
           point.copy(hit.point);
           nearest = hit.distance;
-          break;
         }
       }
       if (index >= 0) return { index, point };
@@ -1428,15 +1448,9 @@ export default function AnatomyScene(props: Props) {
         dragging = true;
         if (grab?.pointer === e.pointerId) movePart(current);
         else if (panMode || amount > 0.8) nav.pan(dx, dy);
-        else {
-          nav.rotate(dx, dy);
-          if (latest.current.onOrbitDelta) {
-            const scale =
-              Math.PI / T.MathUtils.clamp(Math.min(nav.viewport.width, nav.viewport.height), 260, 660);
-            latest.current.onOrbitDelta(-dx * scale, dy * scale);
-          }
-        }
+        else nav.rotate(dx, dy);
       }
+      latest.current.onCompareMove?.(nav.comparisonPose());
       previous.copy(current);
       requestDraw();
     }
@@ -1484,6 +1498,7 @@ export default function AnatomyScene(props: Props) {
       const pixels = e.deltaY * unit;
       const scale = Math.exp(T.MathUtils.clamp(pixels * (e.ctrlKey ? 0.009 : 0.0021), -0.5, 0.5));
       nav.zoom(scale, cursor.x, cursor.y, wheelPoint);
+      latest.current.onCompareMove?.(nav.comparisonPose());
       requestDraw();
     }
     canvas.addEventListener('pointerdown', down, { signal });
@@ -1500,6 +1515,7 @@ export default function AnatomyScene(props: Props) {
       'webglcontextlost',
       (e) => {
         e.preventDefault();
+        if (disposed || latest.current.atlas !== atlas) return;
         latest.current.onError('The 3D session was paused by your device. Reload to continue.');
       },
       { signal },
@@ -1507,9 +1523,9 @@ export default function AnatomyScene(props: Props) {
 
     let framingKey = '',
       scopeKey = '',
-      commandKey = latest.current.state.command?.key,
-      orbitKey = latest.current.externalOrbit?.key;
+      commandKey = latest.current.state.command?.key;
     let fittedBoxes = bounds;
+    let lastFramingState = latest.current.state;
     const direction = new T.Vector3();
     const lastDirection = new T.Vector3();
     function draw(time: number) {
@@ -1552,6 +1568,8 @@ export default function AnatomyScene(props: Props) {
           amount = requested;
       }
       const inventory = amount === 1;
+      const focusRequest = dissectionFocus(lastFramingState, s, command === 'fit');
+      lastFramingState = s;
       const locating = inventory && s.locate && s.locate.key !== locateKey;
       const fitAll = inventory && command === 'fit';
       const selectedChanged = lastParts?.selected !== s.selected;
@@ -1665,8 +1683,11 @@ export default function AnatomyScene(props: Props) {
           front ? 0 : s.angle,
           keepPose,
           holdOrbit,
-          isolationChanged && !s.hideHints && !front,
+          !!focusRequest || (isolationChanged && !s.hideHints && !front),
         );
+        if (focusRequest) {
+          nav.focusMoved(visibleIndices.filter(i => focusRequest.has(parts[i].id)).map(i => translated[i]));
+        }
       }
       scopeKey = nextKey;
       viewKey = nextView;
@@ -1692,11 +1713,6 @@ export default function AnatomyScene(props: Props) {
           if (amount > 0.8) nav.pan(0, sign * 96);
           else nav.orbit(0, sign * step);
         }
-      }
-      const extOrbit = latest.current.externalOrbit;
-      if (extOrbit && extOrbit.key !== orbitKey) {
-        orbitKey = extOrbit.key;
-        nav.orbit(extOrbit.dx, extOrbit.dy, true);
       }
       const spinning = s.rotate && amount <= EXPLORE_END && !touches.size;
       if (spinning) nav.orbit(dt * 0.26, 0);
@@ -1726,8 +1742,8 @@ export default function AnatomyScene(props: Props) {
       disposed = true;
       redraw.current = null;
       orbitHandler.current = null;
-      if (latest.current.orbitBridgeRef?.current === applyExternalOrbit) {
-        latest.current.orbitBridgeRef.current = null;
+      if (latest.current.compareBridge?.current === applyExternalOrbit) {
+        latest.current.compareBridge.current = null;
       }
       abort.abort();
       cancelAnimationFrame(frame);

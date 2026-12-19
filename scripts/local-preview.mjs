@@ -9,18 +9,6 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = resolve(root, 'dist');
 const { output } = await build({
-  plugins: [
-    {
-      name: 'preview-entry',
-      transform(code, id) {
-        if (id.endsWith('/app/page.tsx'))
-          return code.replace(
-            'new URLSearchParams(location.search)',
-            "new URLSearchParams(location.search || '?body=male&region=guide-phrenic')",
-          );
-      },
-    },
-  ],
   configFile: false,
   root: resolve(root, 'web'),
   base: './',

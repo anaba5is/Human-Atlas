@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Box3, Vector3, Euler } from 'three';
-import { Navigation, cubeRotation, partDrag } from '../app/scene-math.ts';
+import { Box3, Vector3, Euler, PerspectiveCamera, Vector2, Plane, Raycaster } from 'three';
+import { Navigation, dissectionFocus, cubeRotation, partDrag, firstVisibleHit, setPickRay } from '../app/scene-math.ts';
 import { CELL, createExplosionLayout, inventoryAt, SYSTEM_SPREAD, EXPLORE_END, separation } from '../app/explosion-layout.ts';
 
 const frames = [
@@ -340,5 +340,62 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
         checkBounds(camera.camera, boxes, frame);
       }
     }
+  }
+}
+
+// Near and far clipping are optical-axis distances, even at an offset lens.
+// A removed face must not intercept a tap aimed at a visible deeper face.
+{
+  const camera = new PerspectiveCamera(63, 1.6, 0.1, 10);
+  camera.position.set(2, 1, 3);
+  camera.lookAt(0, 0, 0);
+  camera.setViewOffset(1280, 800, -150, 30, 1280, 800);
+  camera.updateMatrixWorld();
+  const ray = new Raycaster();
+  const pointer = new Vector2(-0.85, 0.7);
+  setPickRay(ray, pointer, camera);
+  assert.ok(ray.near > camera.near && ray.far > camera.far);
+  for (const [distance, z] of [[ray.near, -1], [ray.far, 1]]) {
+    const projected = ray.ray.at(distance, new Vector3()).project(camera);
+    assert.ok(Math.abs(projected.z - z) < 1e-9);
+  }
+  const hits = [0.5, 1.2, 2.5].map(distance => ({distance, point: ray.ray.at(distance,new Vector3())}));
+  const clip = new Plane().setFromNormalAndCoplanarPoint(ray.ray.direction, ray.ray.at(1,new Vector3()));
+  assert.equal(firstVisibleHit(hits, Infinity, clip), hits[1]);
+  assert.equal(firstVisibleHit(hits, 0.9, clip), undefined);
+  assert.equal(firstVisibleHit(hits, Infinity, clip.negate()), hits[0]);
+  assert.equal(firstVisibleHit(hits, Infinity), hits[0]);
+  console.log('Off-axis picking and clipped surface ordering passed.');
+}
+
+
+{
+  const initial = { reset: 10, dissection: true, selected: ['a', 'b'] };
+  const focus = { ...initial, reset: 11, focus: ['b', 'a'] };
+  assert.ok(dissectionFocus(initial, focus, false)?.has('a'));
+  assert.equal(dissectionFocus(initial, focus, true), undefined);
+  assert.equal(dissectionFocus(focus, { ...focus, reset: 12, view: 'side' }, false), undefined);
+  assert.equal(dissectionFocus(focus, { ...focus, selected: ['a'] }, false), undefined);
+  assert.ok(dissectionFocus(focus, { ...focus, reset: 12, focus: [...focus.focus] }, false));
+  for (const frame of frames) {
+    const nav = new Navigation();
+    nav.resize(...frame);
+    const body = new Box3(new Vector3(-.25,0,-.1),new Vector3(.25,1.7,.15));
+    const moved = new Box3(new Vector3(.7,.63,.12),new Vector3(.85,.77,.2));
+    nav.fit([body, moved], 'separated', 'front');
+    nav.orbit(.7, .26);
+    settle(nav);
+    const look = nav.camera.getWorldDirection(new Vector3());
+    nav.fit([body, moved], 'separated', 'front', undefined, false, false, true);
+    nav.focusMoved([moved]);
+    settle(nav);
+    const [x,y] = screenPoint(nav.camera, moved.getCenter(new Vector3()), frame);
+    assert.ok(Math.hypot(x-nav.viewport.x, y-nav.viewport.y) < 1e-4);
+    assert.ok(look.distanceTo(nav.camera.getWorldDirection(new Vector3())) < 1e-6);
+    nav.fit([body, moved], 'separated', 'front');
+    settle(nav);
+    const center = body.clone().union(moved).getCenter(new Vector3());
+    const [cx,cy] = screenPoint(nav.camera, center, frame);
+    assert.ok(Math.hypot(cx-nav.viewport.x,cy-nav.viewport.y)<1e-4, 'Fit must leave the close-up');
   }
 }

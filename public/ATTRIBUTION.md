@@ -109,6 +109,10 @@ The right shoulder additions use the Z-Anatomy right superior and inferior subsc
 
 BodyParts3D, © Database Center for Life Science (DBCLS), [4.3 source](https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc). The separate `bp43-neck-mirrored.bin` and compressed copy reflect 14 left meshes across the atlas midline and reverse the X normals and triangle winding. Anatomy Studio created these illustrations. They retain [CC BY-SA 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/).
 
+### Viewer geometry corrections
+
+The distributed male BodyParts3D buffers retain the original license. The preparation step removes mathematically zero-area faces, separates detached left eye fragments from right labels and updates stale bounds. The viewer corrects four inverted side-label pairs and suppresses five exactly repeated surfaces. Source identifiers remain searchable. The distal portions of six Z-Anatomy lower-leg nerves and three matching high-detail buffers are registered with 26 foot bone centers per side under the same CC BY-SA 4.0 terms as the source. The regional nerve thumbnails are renders of the corresponding BodyParts3D and Z-Anatomy layers with their respective licenses. [Reproduction and limitations](https://github.com/anaba5is/anatomy-studio/blob/main/docs/male-quality-checks.md).
+
 ## Paired axial trunk CT reference slices (T1 through L5)
 
 - **Thorax (`T1` to `T12`):** The 32 paired axial thoracic CT slices in `public/ct/` (`soft-00.webp` to `soft-31.webp` and `lung-00.webp` to `lung-31.webp`, metadata in `public/ct/thorax-axial.json`) are derived from the 3D Slicer SampleData `CTChest` dataset (`CT-chest.nrrd`, SHA-256 `4507b664690840abb6cb9af2d919377ffc4ef75b167cb6fd0f747befdb12e38e`), distributed under the 3D Slicer BSD-style open-source license for educational, academic, and visualization use. Source archive: https://github.com/Slicer/SlicerTestingData/releases/download/SHA256/4507b664690840abb6cb9af2d919377ffc4ef75b167cb6fd0f747befdb12e38e. Generated reproducibly via `scripts/build-thorax-ct.py` (`320x256` grayscale WebP, soft tissue `WL=40, WW=400` and lung `WL=-600, WW=1500`).

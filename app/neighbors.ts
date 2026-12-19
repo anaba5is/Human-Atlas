@@ -1,26 +1,24 @@
 import { EXPLANATIONS, type Atlas, type Concept, type Part } from './anatomy.ts';
 
-export type Direction =
-  | 'Anterior'
-  | 'Posterior'
-  | 'Superior'
-  | 'Inferior'
-  | 'Medial'
-  | 'Lateral';
+export type Direction = 'Anterior' | 'Posterior' | 'Superior' | 'Inferior' | 'Medial' | 'Lateral';
 
 export interface Neighbor {
   concept: Concept;
   direction: Direction;
+  /** Lower bound between component boxes in the reference pose. Zero does
+   * not imply that the mesh surfaces touch. */
   distanceMm: number;
+  /** Visible component whose bounds gave the reported gap. */
+  partId?: string;
   system: string;
 }
 
-type Box = [[number, number, number], [number, number, number]];
+type Box = Part['bounds'];
 
 interface Candidate {
   concept: Concept;
   elSet: Set<string>;
-  system: string;
+  parts: Part[];
   box: Box;
   vol: number;
   center: [number, number, number];
@@ -69,7 +67,10 @@ function normBase(name: string): string {
 }
 
 function dedupKey(name: string): string {
-  return name.toLowerCase().replace(/\s+[a-z]$/, '').trim();
+  return name
+    .toLowerCase()
+    .replace(/\s+[a-z]$/, '')
+    .trim();
 }
 
 function unionBox(ids: readonly string[], partMap: Map<string, Part>): Box | null {
@@ -112,11 +113,7 @@ function boxDiagMm(b: Box): number {
 }
 
 function boxVolume(b: Box): number {
-  return (
-    Math.max(0, b[1][0] - b[0][0]) *
-    Math.max(0, b[1][1] - b[0][1]) *
-    Math.max(0, b[1][2] - b[0][2])
-  );
+  return Math.max(0, b[1][0] - b[0][0]) * Math.max(0, b[1][1] - b[0][1]) * Math.max(0, b[1][2] - b[0][2]);
 }
 
 function boxIntersectionVolume(a: Box, b: Box): number {
@@ -153,7 +150,7 @@ function getIndex(atlas: Atlas): AtlasIndex {
   const partMap = new Map<string, Part>();
   for (const p of atlas.parts) partMap.set(p.id, p);
 
-  const seenName = new Set<string>();
+  const singletons = new Set<string>();
   const candidates: Candidate[] = [];
 
   for (const c of atlas.concepts) {
@@ -164,7 +161,8 @@ function getIndex(atlas: Atlas): AtlasIndex {
       const p = partMap.get(id);
       if (p) validParts.push(p);
     }
-    if (!validParts.length) continue;
+    if (validParts.length !== c.elements.length || validParts.some((p) => p.id.startsWith('GUIDE:')))
+      continue;
     if (validParts.every((p) => p.system === 'integumentary')) continue;
 
     const lower = c.name.toLowerCase().trim();
@@ -178,13 +176,14 @@ function getIndex(atlas: Atlas): AtlasIndex {
     const diagMm = boxDiagMm(box);
     if (diagMm > 500) continue;
 
-    if (seenName.has(lower)) continue;
-    seenName.add(lower);
+    if (validParts.length === 1 && lower === validParts[0].name.toLowerCase().trim()) {
+      singletons.add(validParts[0].id);
+    }
 
     candidates.push({
       concept: c,
+      parts: validParts,
       elSet: new Set(validParts.map((p) => p.id)),
-      system: validParts[0].system,
       box,
       vol: boxVolume(box),
       center: boxCenter(box),
@@ -197,16 +196,16 @@ function getIndex(atlas: Atlas): AtlasIndex {
   for (const p of atlas.parts) {
     if (p.system === 'integumentary' || SKIP_CONCEPT_RE.test(p.name)) continue;
     const lower = p.name.toLowerCase().trim();
-    if (seenName.has(lower)) continue;
-    seenName.add(lower);
+    if (p.id.startsWith('GUIDE:') || singletons.has(p.id)) continue;
     const box: Box = [
       [p.bounds[0][0], p.bounds[0][1], p.bounds[0][2]],
       [p.bounds[1][0], p.bounds[1][1], p.bounds[1][2]],
     ];
+    if (boxDiagMm(box) > 500) continue;
     candidates.push({
+      parts: [p],
       concept: { id: p.conceptId, name: p.name, elements: [p.id] },
       elSet: new Set([p.id]),
-      system: p.system,
       box,
       vol: boxVolume(box),
       center: boxCenter(box),
@@ -230,37 +229,45 @@ function getIndex(atlas: Atlas): AtlasIndex {
 function classifyDirection(
   selCenter: [number, number, number],
   candCenter: [number, number, number],
-): Direction {
-  const dx = candCenter[0] - selCenter[0];
+): Direction | undefined {
+  // Distance to the sagittal plane determines medial versus lateral, even
+  // for small offsets. Equal distances on opposite sides imply neither.
+  const radial = Math.abs(candCenter[0]) - Math.abs(selCenter[0]);
   const dy = candCenter[1] - selCenter[1];
   const dz = candCenter[2] - selCenter[2];
-  const ax = Math.abs(dx);
-  const ay = Math.abs(dy);
-  const az = Math.abs(dz);
-
-  if (az >= ay && az >= ax) return dz >= 0 ? 'Anterior' : 'Posterior';
-  if (ay >= ax && ay >= az) return dy >= 0 ? 'Superior' : 'Inferior';
-
-  const offMidline = Math.abs(selCenter[0]) > 0.015;
-  if (offMidline) {
-    return Math.abs(candCenter[0]) < Math.abs(selCenter[0]) ? 'Medial' : 'Lateral';
-  }
-  if (Math.abs(candCenter[0]) - Math.abs(selCenter[0]) > 0.015) {
-    return 'Lateral';
-  }
-  if (az >= ay) return dz >= 0 ? 'Anterior' : 'Posterior';
-  return dy >= 0 ? 'Superior' : 'Inferior';
+  const largest = Math.max(Math.abs(radial), Math.abs(dy), Math.abs(dz));
+  if (!largest) return;
+  if (Math.abs(dz) === largest) return dz > 0 ? 'Anterior' : 'Posterior';
+  if (Math.abs(dy) === largest) return dy > 0 ? 'Superior' : 'Inferior';
+  return radial > 0 ? 'Lateral' : 'Medial';
 }
 
-export function findNeighbors(
-  atlas: Atlas,
-  selected: Concept,
-  visible?: Set<string>,
-  limit = 6,
-): Neighbor[] {
+const MAX_GAP_MM = 35;
+
+// The eye meshes may have stray vertices beyond the midline. Restrict
+// this check to paired ocular anatomy and named homologues; chambers and
+// other midline organs legitimately have neighbors on both sides.
+function conflictsAcrossMidline(a: string, b: string) {
+  const side = (s: string) => /\b(left|right)\b/.exec(s)?.[1];
+  const first = side(a);
+  const second = side(b);
+  if (!first || !second || first === second) return false;
+  const ocular = /\b(eye|eyeball|sclera|cornea|optic nerve|ocular|abducens nerve|retina|lens)\b/;
+  if (ocular.test(a) || ocular.test(b)) return true;
+  return a.replace(first, '') === b.replace(second, '') && /\b(nerve|hand|foot|finger|toe|kidney)\b/.test(a);
+}
+
+export function findNeighbors(atlas: Atlas, selected: Concept, visible?: Set<string>, limit = 6): Neighbor[] {
   if (!selected.elements.length || limit <= 0) return [];
   const { partMap, candidates } = getIndex(atlas);
-  const selBox = unionBox(selected.elements, partMap);
+  const selectedParts = selected.elements.flatMap((id) => {
+    const part = partMap.get(id);
+    return part && !id.startsWith('GUIDE:') && (!visible || visible.has(id)) ? [part] : [];
+  });
+  const selBox = unionBox(
+    selectedParts.map((p) => p.id),
+    partMap,
+  );
   if (!selBox) return [];
 
   const selSet = new Set(selected.elements);
@@ -269,11 +276,9 @@ export function findNeighbors(
   const selDiagMm = boxDiagMm(selBox);
   const selLower = selected.name.toLowerCase().trim();
   const selBase = normBase(selected.name);
-  const hasVisibleFilter = !!visible && visible.size > 0;
 
   interface ScoredNeighbor extends Neighbor {
     score: number;
-    isVisible: boolean;
     elSet: Set<string>;
   }
 
@@ -284,14 +289,11 @@ export function findNeighbors(
     const candLower = c.concept.name.toLowerCase().trim();
     if (candLower === selLower) continue;
 
-    // Skip concepts sharing >50% of selected elements or strict parent/child wrappers
-    let overlap = 0;
-    for (const id of c.elSet) {
-      if (selSet.has(id)) overlap++;
-    }
-    if (overlap > 0 && (overlap >= selSet.size * 0.5 || overlap >= c.elSet.size * 0.5)) {
-      continue;
-    }
+    // A hidden member can create a false near-side edge on a group box.
+    // Keep only complete groups; individual visible meshes are indexed too.
+    if (c.parts.some((p) => selSet.has(p.id) || (visible && !visible.has(p.id)))) continue;
+    if (boxGapMm(selBox, c.box) > MAX_GAP_MM) continue;
+    if (conflictsAcrossMidline(selLower, candLower)) continue;
 
     // Skip internal sub-structures enclosed inside selected or enclosing wrappers
     const interVol = boxIntersectionVolume(selBox, c.box);
@@ -300,49 +302,51 @@ export function findNeighbors(
 
     if (selBase === 'heart' && HEART_SUBPART_RE.test(c.concept.name)) continue;
 
-    const gapMm = boxGapMm(selBox, c.box);
+    // A union box fills the space between distant members. Check the
+    // individual boxes before accepting a group and use its closest member
+    // for the click target, breaking tied overlaps by center proximity.
+    let gapMm = Infinity;
+    let closest = c.parts[0];
+    let tie = Infinity;
+    for (const candidate of c.parts) {
+      const [x, y, z] = boxCenter(candidate.bounds);
+      const offset = (x - selCenter[0]) ** 2 + (y - selCenter[1]) ** 2 + (z - selCenter[2]) ** 2;
+      for (const source of selectedParts) {
+        const gap = boxGapMm(source.bounds, candidate.bounds);
+        if (gap > gapMm || gap > MAX_GAP_MM) continue;
+        if (gap < gapMm || offset < tie) {
+          gapMm = gap;
+          closest = candidate;
+          tie = offset;
+        }
+      }
+    }
+    if (!Number.isFinite(gapMm)) continue;
     const dx = c.center[0] - selCenter[0];
     const dy = c.center[1] - selCenter[1];
     const dz = c.center[2] - selCenter[2];
     const distMm = Math.sqrt(dx * dx + dy * dy + dz * dz) * 1000;
-    if (distMm < 6) continue;
+    if (distMm < 6 && interVol > 0) continue;
 
-    let isVisible = true;
-    if (hasVisibleFilter) {
-      isVisible = false;
-      for (const id of c.elSet) {
-        if (visible.has(id)) {
-          isVisible = true;
-          break;
-        }
-      }
-    }
+    // Direction points to what the button actually selects. The union
+    // center of a group may even fall on the opposite side of the body.
+    const direction = classifyDirection(selCenter, boxCenter(closest.bounds));
+    if (!direction) continue;
 
-    const wrapPenalty =
-      gapMm < 2 && c.diagMm > Math.max(240, selDiagMm * 1.8)
-        ? (c.diagMm - 180) * 0.45
-        : 0;
+    const wrapPenalty = gapMm < 2 && c.diagMm > Math.max(240, selDiagMm * 1.8) ? (c.diagMm - 180) * 0.45 : 0;
     const salienceBonus = c.isKnown ? -28 : 0;
     const twigPenalty = c.isTwig ? 32 : 0;
     const tinyPenalty = c.diagMm < 18 ? 15 : 0;
-    const hiddenPenalty = isVisible ? 0 : 120;
 
-    const score =
-      gapMm * 2.8 +
-      distMm * 0.65 +
-      wrapPenalty +
-      salienceBonus +
-      twigPenalty +
-      tinyPenalty +
-      hiddenPenalty;
+    const score = gapMm * 2.8 + distMm * 0.65 + wrapPenalty + salienceBonus + twigPenalty + tinyPenalty;
 
     scored.push({
       concept: c.concept,
-      direction: classifyDirection(selCenter, c.center),
+      direction,
+      partId: closest.id,
       distanceMm: Math.round(gapMm * 10) / 10,
-      system: c.system,
+      system: closest.system,
       score,
-      isVisible,
       elSet: c.elSet,
     });
   }
@@ -366,9 +370,8 @@ export function findNeighbors(
     return false;
   };
 
-  // Pass 1: at most 1 per direction within 35 mm adjacency window (or until 4 found)
+  // Pass 1: at most one visible candidate per direction inside the search radius.
   for (const item of scored) {
-    if (item.distanceMm > 35 && picked.length >= 4) break;
     const key = dedupKey(item.concept.name);
     if (seen.has(key) || overlapsPicked(item)) continue;
     if ((byDir.get(item.direction) ?? 0) >= 1) continue;
@@ -397,7 +400,8 @@ export function findNeighbors(
     return dirDiff !== 0 ? dirDiff : a.score - b.score;
   });
 
-  return picked.map(({ concept, direction, distanceMm, system }) => ({
+  return picked.map(({ concept, direction, distanceMm, system, partId }) => ({
+    partId,
     concept,
     direction,
     distanceMm,
@@ -405,15 +409,18 @@ export function findNeighbors(
   }));
 }
 
-export function neighborPartId(
-  atlas: Atlas,
-  neighbor: Neighbor,
-  visible?: Set<string>,
-): string | undefined {
+export function neighborPartId(atlas: Atlas, neighbor: Neighbor, visible?: Set<string>): string | undefined {
   const { partMap } = getIndex(atlas);
   const els = neighbor.concept.elements;
   if (!els.length) return undefined;
-  if (els.length === 1) return els[0];
+  if (
+    neighbor.partId &&
+    !neighbor.partId.startsWith('GUIDE:') &&
+    els.includes(neighbor.partId) &&
+    partMap.has(neighbor.partId) &&
+    (!visible || visible.has(neighbor.partId))
+  )
+    return neighbor.partId;
 
   const targetLower = neighbor.concept.name.toLowerCase().trim();
   let bestId: string | undefined;
@@ -422,17 +429,17 @@ export function neighborPartId(
   for (const id of els) {
     const p = partMap.get(id);
     if (!p) continue;
-    const isVis = !visible || visible.size === 0 || visible.has(id);
+    if (id.startsWith('GUIDE:') || (visible && !visible.has(id))) continue;
     const exactName = p.name.toLowerCase().trim() === targetLower;
     const box: Box = [
       [p.bounds[0][0], p.bounds[0][1], p.bounds[0][2]],
       [p.bounds[1][0], p.bounds[1][1], p.bounds[1][2]],
     ];
-    const score = (isVis ? 1000 : 0) + (exactName ? 500 : 0) + boxDiagMm(box);
+    const score = (exactName ? 500 : 0) + boxDiagMm(box);
     if (score > bestScore) {
       bestScore = score;
       bestId = id;
     }
   }
-  return bestId ?? els[0];
+  return bestId;
 }

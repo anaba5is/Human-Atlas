@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chapters, orderedLabs, reviewIndex, resumePoint } from '../app/curriculum.ts';
+import { chapters, orderedLabs, parseProgressBackup, reviewIndex, resumePoint } from '../app/curriculum.ts';
 import { PRACTICALS } from '../app/practicals.ts';
 import { reviewMap, connections } from '../app/question-links.ts';
 import { initial, mixedSet } from '../app/studio.ts';
@@ -10,6 +10,33 @@ assert.equal(new Set(chapters.map((b) => b.id)).size, chapters.length);
 assert.deepEqual(chapters.flatMap((b) => b.lessons).sort(), [...allIds].sort());
 assert.equal(orderedLabs.length, allIds.length);
 assert.equal(resumePoint({}), chapters[0].id);
+const firstLab = orderedLabs[0];
+const saved = { [firstLab.id]: { step: 2, score: 4, misses: [1], total: 5, streak: 0 } };
+assert.deepEqual(parseProgressBackup(saved), saved);
+assert.deepEqual(parseProgressBackup({ app: 'Anatomy-Studio', version: 1, records: saved }), saved);
+assert.deepEqual(parseProgressBackup({ ...saved, removed: { step: 1 } }), saved);
+for (const invalid of [
+  {},
+  [],
+  null,
+  { records: {} },
+  { app: 'other', records: saved },
+  { version: 2, records: saved },
+  { removed: { score: 2 } },
+  { [firstLab.id]: { step: -1 } },
+  ...[
+    { score: 8 },
+    { score: 2.5 },
+    { score: -1 },
+    { score: 1, misses: [1, 1] },
+    { score: 1, misses: [5] },
+    { score: 1, misses: [-1] },
+    { step: firstLab.steps.length },
+    { score: 1, streak: -1 },
+    { score: 1, round: 1 },
+  ].map((item) => ({ [firstLab.id]: item })),
+])
+  assert.equal(parseProgressBackup(invalid), null, JSON.stringify(invalid));
 const links = new Set();
 let sections = 0,
   reviews = 0,

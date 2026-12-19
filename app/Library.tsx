@@ -21,44 +21,21 @@ import { Close, Modal } from './controls';
 import { BrandMark } from './BrandMark';
 import {
   begin,
+  cumulativeRetry,
   isDueForReview,
   mixedSet,
   type Session,
   type RecordsByLesson,
-  type StudyRecord,
 } from './studio';
-import { chapterFor, chapters, orderedLabs, labNumber, ordinal, resumePoint } from './curriculum';
-
-function sanitizeRecords(raw: unknown): RecordsByLesson | null {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  const source =
-    'records' in raw && raw.records && typeof raw.records === 'object' && !Array.isArray(raw.records)
-      ? (raw.records as Record<string, unknown>)
-      : (raw as Record<string, unknown>);
-  const next: RecordsByLesson = {};
-  for (const [key, value] of Object.entries(source)) {
-    if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
-    if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
-    const item = value as Record<string, unknown>;
-    const clean: StudyRecord = {};
-    if (typeof item.step === 'number' && Number.isFinite(item.step)) clean.step = item.step;
-    if (typeof item.read === 'boolean') clean.read = item.read;
-    if (typeof item.score === 'number' && Number.isFinite(item.score)) clean.score = item.score;
-    if (Array.isArray(item.misses) && item.misses.every((m) => typeof m === 'number' && Number.isFinite(m)))
-      clean.misses = [...item.misses];
-    if (typeof item.attempts === 'number' && Number.isFinite(item.attempts)) clean.attempts = item.attempts;
-    if (typeof item.best === 'number' && Number.isFinite(item.best)) clean.best = item.best;
-    if (typeof item.lastStudy === 'number' && Number.isFinite(item.lastStudy)) clean.lastStudy = item.lastStudy;
-    if (typeof item.lastTest === 'number' && Number.isFinite(item.lastTest)) clean.lastTest = item.lastTest;
-    if (typeof item.round === 'number' && Number.isFinite(item.round)) clean.round = item.round;
-    if (typeof item.total === 'number' && Number.isFinite(item.total)) clean.total = item.total;
-    if (typeof item.streak === 'number' && Number.isFinite(item.streak)) clean.streak = item.streak;
-    if (typeof item.nextReview === 'number' && Number.isFinite(item.nextReview))
-      clean.nextReview = item.nextReview;
-    if (Object.keys(clean).length) next[key] = clean;
-  }
-  return next;
-}
+import {
+  chapterFor,
+  chapters,
+  orderedLabs,
+  labNumber,
+  ordinal,
+  parseProgressBackup,
+  resumePoint,
+} from './curriculum';
 
 type Filter = 'all' | 'open' | 'review';
 export function Library({
@@ -121,6 +98,8 @@ export function Library({
   const lead = lab ?? shown?.labs[0];
   const status = records[lead?.id ?? ''] ?? {};
   const results = records[maleOnly ? 'mixed-male' : 'mixed'];
+  const mixedReview = cumulativeRetry(path, results);
+  const retryMixed = filter === 'review' && !needle ? mixedReview : null;
   const startAt = status.read ? 0 : (status.step ?? 0);
   const nextLab = shown?.labs.find((l) => records[l.id]?.score == null) ?? lead;
   const choose = (key: string) => {
@@ -175,9 +154,9 @@ export function Library({
     e.target.value = '';
     if (!file || !onRestore) return;
     try {
-      const parsed = sanitizeRecords(JSON.parse(await file.text()));
+      const parsed = parseProgressBackup(JSON.parse(await file.text()));
       if (!parsed) throw new Error('Invalid');
-      onRestore(parsed);
+      onRestore({ ...records, ...parsed });
       const count = Object.keys(parsed).length;
       showBackupNote(`Restored ${count} ${count === 1 ? 'record' : 'records'}`);
     } catch {
@@ -227,7 +206,7 @@ export function Library({
               [
                 ['all', 'Course', chapters.length],
                 ['open', 'Untested', path.length - completed.length],
-                ['review', 'Review', due.length],
+                ['review', 'Review', due.length + (mixedReview ? 1 : 0)],
               ] as const
             ).map(([id, label, count]) => (
               <button key={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>
@@ -303,7 +282,9 @@ export function Library({
                   {query
                     ? 'No matching lessons.'
                     : filter === 'review'
-                      ? 'No labs due for review.'
+                      ? retryMixed
+                        ? 'Only the cumulative review remains.'
+                        : 'No labs due for review.'
                       : 'Every lab has been tested.'}
                 </p>
                 <button
@@ -318,14 +299,16 @@ export function Library({
               </div>
             )}
           </div>
-          <button className="mixed-launch" onClick={openMixed}>
-            <Shuffle />
+          <button className="mixed-launch" onClick={retryMixed ? () => start(retryMixed) : openMixed}>
+            {retryMixed ? <RotateCcw /> : <Shuffle />}
             <span>
               Cumulative practical
               <small>
-                {results?.score != null && results?.total === path.length
-                  ? `Last score ${results.score}/${path.length} · New round`
-                  : 'One question from every lab'}
+                {retryMixed
+                  ? 'Retry ' + retryMixed.order.length + ' missed'
+                  : results?.score != null && results?.total === path.length
+                    ? `Last score ${results.score}/${path.length} · New round`
+                    : 'One question from every lab'}
               </small>
             </span>
             <ArrowRight />
@@ -499,9 +482,15 @@ export function Library({
         ) : (
           <div className="course-zero">
             <GraduationCap />
-            <h2>{filter === 'review' && !query ? 'All caught up' : 'Explore the curriculum'}</h2>
-            <button className="outline" onClick={openMixed}>
-              Try a cumulative practical
+            <h2>
+              {retryMixed
+                ? 'Cumulative review'
+                : filter === 'review' && !query
+                  ? 'All caught up'
+                  : 'Explore the curriculum'}
+            </h2>
+            <button className="outline" onClick={retryMixed ? () => start(retryMixed) : openMixed}>
+              {retryMixed ? 'Retry ' + retryMixed.order.length + ' missed' : 'Try a cumulative practical'}
             </button>
           </div>
         )}
@@ -518,7 +507,11 @@ export function Library({
           · Independent U.S. anatomy study guide. Not faculty-reviewed. Progress stays in this browser.
         </span>
         <span className="course-backup">
-          {backupNote && <em className="backup-note">{backupNote}</em>}
+          {backupNote && (
+            <em role="status" className="backup-note">
+              {backupNote}
+            </em>
+          )}
           <button type="button" onClick={exportProgress} title="Download study progress as JSON">
             <Download />
             Backup
@@ -528,7 +521,7 @@ export function Library({
               <button
                 type="button"
                 onClick={() => fileInput.current?.click()}
-                title="Restore study progress from JSON"
+                title="Restore matching labs from JSON and keep other local progress"
               >
                 <Upload />
                 Restore

@@ -36,7 +36,7 @@ export function initial(sex: Sex): SceneState {
 // Selection and focus together also enable the occluded-structure hatch.
 export function searchScene(sex: Sex, result: Concept, reset: number, nativeOnly = false): SceneState {
   const state = initial(sex);
-  if (nativeOnly) state.visible = state.visible.filter(id => id !== 'donor-muscle');
+  if (nativeOnly) state.visible = state.visible.filter((id) => id !== 'donor-muscle');
   return {
     ...state,
     selected: result.elements,
@@ -103,9 +103,14 @@ export function begin(
   step = 0,
   retry?: number[],
 ): Session {
-  const order = retry?.length ? retry : lesson.questions.map((_, i) => i);
+  // Saved retry indices may refer to questions removed in a newer course.
+  const pending =
+    phase === 'quiz' && Array.isArray(retry)
+      ? [...new Set(retry.filter((i) => Number.isInteger(i) && i >= 0 && i < lesson.questions.length))]
+      : [];
+  const order = pending.length ? pending : lesson.questions.map((_, i) => i);
   const index = phase === 'learn' ? Math.max(0, Math.min(lesson.steps.length - 1, Math.trunc(step) || 0)) : 0;
-  return { lesson, phase, index, order, attempts: [], retry: !!retry?.length };
+  return { lesson, phase, index, order, attempts: [], retry: pending.length > 0 };
 }
 export function sourceLesson(run: Session) {
   return run.lesson.modules?.[run.order[run.index]] ?? run.lesson;
@@ -113,7 +118,7 @@ export function sourceLesson(run: Session) {
 
 // Rotate the question per unit across five rounds. Grouping by model limits downloads.
 export function mixedSet(units: Practical[], round = 0): LessonSet {
-  const n = Math.max(0, Math.trunc(round) || 0) % 5;
+  const n = Number.isFinite(round) ? Math.max(0, Math.trunc(round)) % 5 : 0;
   const rotated = [...units.slice(n), ...units.slice(0, n)];
   const modules = rotated.sort((a, b) => a.sex.localeCompare(b.sex));
   return {
@@ -131,21 +136,46 @@ export function mixedSet(units: Practical[], round = 0): LessonSet {
     questions: modules.map((m) => m.questions[(units.indexOf(m) + n) % m.questions.length]),
   };
 }
+// Retry the exact round that generated these misses. Indices from an older
+// or different track cannot safely be applied to a new question set.
+export function cumulativeRetry(units: Practical[], saved: StudyRecord | undefined): Session | null {
+  if (
+    !saved ||
+    saved.total !== units.length ||
+    saved.score == null ||
+    saved.round == null ||
+    !Number.isInteger(saved.round) ||
+    saved.round < 0 ||
+    saved.round >= 5 ||
+    !Array.isArray(saved.misses) ||
+    !saved.misses.length
+  )
+    return null;
+  const retry = begin(mixedSet(units, saved.round), 'quiz', 0, saved.misses);
+  return retry.order.length === saved.misses.length && retry.retry ? retry : null;
+}
+
 export function recordSession(old: StudyRecord | undefined, run: Session, now = Date.now()): StudyRecord {
   const { lesson, phase, index, order, attempts, retry } = run;
   const record = { ...old, lastStudy: now };
   if (phase === 'learn') {
     record.step = index;
-    record.read = index === lesson.steps.length - 1;
+    record.read = old?.read === true || index === lesson.steps.length - 1;
   }
   if (phase === 'results') {
     record.misses = order.filter((_, i) => !attempts[i]?.ok);
     record.lastTest = now;
     if (record.misses.length === 0) {
-      const nextStreak = (old?.streak ?? 0) + 1;
-      const days = REVIEW_DAYS[Math.min(nextStreak - 1, REVIEW_DAYS.length - 1)];
-      record.streak = nextStreak;
-      record.nextReview = now + days * DAY_MS;
+      // Same-session retakes must not turn a one-day interval into a month.
+      if (old?.streak && old.nextReview != null && old.nextReview > now) {
+        record.streak = old.streak;
+        record.nextReview = old.nextReview;
+      } else {
+        const nextStreak = (old?.streak ?? 0) + 1;
+        const days = REVIEW_DAYS[Math.min(nextStreak - 1, REVIEW_DAYS.length - 1)];
+        record.streak = nextStreak;
+        record.nextReview = now + days * DAY_MS;
+      }
     } else {
       record.streak = 0;
       record.nextReview = now + DAY_MS;
@@ -162,33 +192,6 @@ export function recordSession(old: StudyRecord | undefined, run: Session, now = 
 }
 
 const RECALL_ARTICLES = new Set(['the', 'a', 'an', 'of']);
-const RECALL_QUALIFIERS = new Set([
-  'bone',
-  'muscle',
-  'ligament',
-  'artery',
-  'vein',
-  'cartilage',
-  'gland',
-  'valve',
-  'vertebra',
-]);
-const RECALL_DIRECTIONAL = new Set([
-  'left',
-  'right',
-  'anterior',
-  'posterior',
-  'superior',
-  'inferior',
-  'medial',
-  'lateral',
-  'upper',
-  'lower',
-  'middle',
-  'main',
-  'proximal',
-  'distal',
-]);
 const RECALL_SPELLING: Record<string, string> = {
   oesophagus: 'esophagus',
   caecum: 'cecum',
@@ -203,6 +206,16 @@ const RECALL_SPELLING: Record<string, string> = {
   '12th': 'twelfth',
 };
 const RECALL_SYNONYMS: readonly (readonly string[])[] = [
+  // Only accept shortened forms when the structure is unambiguous.
+  ['fourth lumbar vertebra', 'L4', 'L4 vertebra'],
+  ['cricoid cartilage', 'cricoid'],
+  ['prostate', 'prostate gland'],
+  ['right hip bone', 'right os coxae', 'right coxal bone'],
+  ['internal jugular vein', 'IJV'],
+  ['seminal vesicles', 'seminal vesicle'],
+  ['minor calyx', 'minor calyces'],
+  ['right middle lobe segments', 'segments of the right middle lobe', 'right middle lobe segment'],
+  ['left internal abdominal oblique', 'left internal oblique'],
   ['inferior vena cava', 'ivc'],
   ['superior vena cava', 'svc'],
   ['left anterior descending', 'left anterior descending artery', 'lad', 'anterior interventricular artery'],
@@ -244,7 +257,7 @@ const RECALL_SYNONYMS: readonly (readonly string[])[] = [
   ['cervix', 'uterine cervix', 'cervix uteri'],
   ['manubrium', 'manubrium of sternum', 'manubrium sterni'],
   ['diaphragm', 'thoracic diaphragm'],
-  ['renal columns', 'columns of bertin', 'bertin columns'],
+  ['renal columns', 'renal column', 'columns of bertin', 'column of bertin', 'bertin columns'],
   ['right flexor carpi ulnaris', 'right fcu', 'fcu'],
   ['aortic valve', 'aortic semilunar valve'],
   ['gluteus maximus', 'glute max'],
@@ -261,36 +274,24 @@ function normalizeRecallTokens(value: string): string[] {
     .map((token) => RECALL_SPELLING[token] ?? token);
 }
 
-function singularizeLast(tokens: string[]): string[] {
-  if (!tokens.length) return tokens;
-  const last = tokens[tokens.length - 1];
-  if (last.length > 3 && last.endsWith('s') && !last.endsWith('us') && !last.endsWith('is')) {
-    return [...tokens.slice(0, -1), last.slice(0, -1)];
-  }
-  return tokens;
-}
-
-function splitTrailingQualifier(tokens: string[]): { stem: string[]; qualifier?: string } {
-  if (tokens.length > 1 && RECALL_QUALIFIERS.has(tokens[tokens.length - 1])) {
-    const stem = tokens.slice(0, -1);
-    if (stem.some((t) => !RECALL_DIRECTIONAL.has(t))) {
-      return { stem, qualifier: tokens[tokens.length - 1] };
-    }
-  }
-  return { stem: tokens };
-}
+// Treating any tissue word as optional accepted e.g. "left circumflex vein"
+// for "left circumflex artery". Match explicit aliases first, and allow
+// conventional muscle/bone suffixes only for known structures.
+const optionalMuscle =
+  /^(?:right )?(?:trapezius|erector spinae|supraspinatus|infraspinatus|subscapularis|biceps brachii|pronator teres|flexor carpi ulnaris|gluteus maximus|gluteus medius|rectus femoris|gastrocnemius|rectus abdominis|lateral rectus|inferior rectus|superior oblique|diaphragm|left internal (?:abdominal )?oblique)$/;
+const optionalBone =
+  /^(?:right )?(?:atlas|axis|sacrum|scaphoid|trapezium|clavicle|humerus|scapula|femur|tibia|talus|calcaneus|temporal|occipital)$/;
 
 function recallTokensMatch(a: string[], b: string[]): boolean {
-  if (!a.length || !b.length) return false;
-  if (a.join(' ') === b.join(' ')) return true;
-  if (singularizeLast(a).join(' ') === singularizeLast(b).join(' ')) return true;
-  const sa = splitTrailingQualifier(a);
-  const sb = splitTrailingQualifier(b);
-  if (sa.qualifier && sb.qualifier && sa.qualifier !== sb.qualifier) return false;
-  return (
-    sa.stem.join(' ') === sb.stem.join(' ') ||
-    singularizeLast(sa.stem).join(' ') === singularizeLast(sb.stem).join(' ')
-  );
+  const canonical = (tokens: string[]) => {
+    const phrase = tokens.join(' ');
+    const stem = tokens.slice(0, -1).join(' ');
+    const last = tokens.at(-1);
+    if (last === 'muscle' && optionalMuscle.test(stem)) return stem;
+    if (last === 'bone' && optionalBone.test(stem)) return stem;
+    return phrase;
+  };
+  return !!a.length && !!b.length && canonical(a) === canonical(b);
 }
 
 export function matchRecallAnswer(typed: string, answer: string, aliases?: string[]): boolean {

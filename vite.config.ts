@@ -2,9 +2,9 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
-export default defineConfig({
+export default defineConfig(({mode}) => ({
   root: path('./web'),
-  publicDir: path('./public'),
+  publicDir: path(mode === 'atlas-dev' ? './node_modules/.cache/anatomy-studio/public' : './public'),
   base: './',
   plugins: [react()],
   build: {
@@ -26,4 +26,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

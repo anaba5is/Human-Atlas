@@ -9,3 +9,29 @@ export async function decodeModelResponse(response:Response,expectedBytes:number
  if(buffer.byteLength!==expectedBytes)throw new Error('An anatomy file was incomplete. Please reload the viewer.');
  return buffer;
 }
+
+/** Try the smaller payload first. A missing, stale or corrupt gzip file
+ * should not strand the whole atlas when its raw counterpart is available. */
+export async function loadModelChunk(
+  chunk: { url: string; gzip?: string; bytes: number },
+  signal: AbortSignal,
+  request: typeof fetch = fetch,
+): Promise<ArrayBuffer> {
+  async function read(path: string, compressed: boolean, cache: RequestCache) {
+    signal.throwIfAborted();
+    const response = await request(path.replace(/^\/+/, ''), { signal, cache });
+    const buffer = await decodeModelResponse(response, chunk.bytes, compressed);
+    // An abort can happen during decompression, after fetch has resolved.
+    signal.throwIfAborted();
+    return buffer;
+  }
+  if (chunk.gzip && typeof DecompressionStream !== 'undefined') {
+    try {
+      return await read(chunk.gzip, true, 'no-cache');
+    } catch {
+      signal.throwIfAborted();
+      return read(chunk.url, false, 'reload');
+    }
+  }
+  return read(chunk.url, false, 'no-cache');
+}

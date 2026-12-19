@@ -224,7 +224,8 @@ export function Study({
                     Self-check before advancing <ChevronDown />
                   </summary>
                   <p className="self-check-lead">
-                    Before starting the practical, rotate the 3D model and verify you can explain and locate each item:
+                    Before starting the practical, rotate the 3D model and verify you can explain and locate
+                    each item:
                   </p>
                   <ul>
                     {lesson.objectives.map((o) => (
@@ -258,7 +259,9 @@ export function Study({
             <p className="score-note">
               {missed.length
                 ? 'Review the reasoning for the missed questions.'
-                : 'All answers were correct on the first attempt in this round.'}
+                : run.retry
+                  ? 'All missed questions were answered correctly on review.'
+                  : 'All answers were correct on the first attempt in this round.'}
             </p>
             {order.map((n, i) => (
               <details className="answer-review" key={n}>

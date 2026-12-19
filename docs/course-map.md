@@ -1,5 +1,9 @@
 # Regional gross anatomy course map
 
+Use **Study in a lab** in the structure inspector to open a matching step. A highlighted target takes priority over a background landmark. The mapping covers 518 male and 188 female meshes present in teaching steps. It excludes the optional diagrams. Links preserve the reference body and the explorer scene is restored on exit.
+
+The male neck, lower-limb nerve, cranial nerve, pleural and spine labs now include additional reference landmarks. The lumbar level exercise uses a posterior view containing both iliac crests. Missed questions can be retried from Review. Repeating a perfect test before it is due does not advance the interval again.
+
 For optional thoracic review, open **3D diagrams** and answer the expandable question before reading each explanation. Trace the cisterna chyli into the thoracic duct, then identify the two veins at the left venous angle. Compare the left recurrent laryngeal loop with the ligamentum arteriosum. In the phrenic source view, identify the four distal branch meshes and explain why the right trunk cannot be reconstructed from them alone.
 
 In the brachial plexus lab, locate the right anterior interosseous nerve beside the median nerve. In [the right hand view](https://anaba5is.github.io/anatomy-studio/?body=male&region=right-hand-nerves), select each digit’s median nerve branches. Compare the extent of the trace with the partial left reference. The separate mirrored cervical diagram is for orientation only.

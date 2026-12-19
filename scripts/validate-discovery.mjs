@@ -77,7 +77,7 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   assert.equal(original, JSON.stringify(raw), 'source input mutated');
   assert.deepEqual(
     atlas.concepts.map((c) => c.id),
-    raw.concepts.map((c) => c.id),
+    [...raw.concepts.map((c) => c.id), ...(female ? [] : ['REVIEW:FJ2190'])],
   );
   for (const c of atlas.concepts) {
     assert.ok(c.elements.length && c.elements.every((id) => parts.has(id)), c.id + ' invalid selection');
@@ -253,7 +253,15 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   }
   const native = nativeCatalog(atlas);
   if (female) assert.equal(searchAtlas(native, 'hamstrings').length, 0);
-  assert.equal(native.parts.length, female ? 964 : 1993);
+  assert.equal(nativeCatalog(raw).parts.length, female ? 964 : 1993);
+  assert.equal(native.parts.length, female ? 964 : 1988);
+  if (!female) {
+    assert.equal(atlas.parts.length, 2412);
+    for (const [system, pair] of [
+      ['muscular',['FJ1438','FJ1438M']], ['connective',['FJ1471','FJ1471M']],
+      ['skeletal',['FJ3265','FJ3371']], ['nervous',['FJ1755','FJ1803']],
+    ]) for (const id of pair) assert.equal(parts.get(id).system, system, id);
+  }
   const allowed = new Set(native.parts.map((p) => p.id));
   for (const c of native.concepts) assert.ok(c.elements.length && c.elements.every((id) => allowed.has(id)));
   assert.ok(!native.parts.some((p) => /^(BP43:|BH:|ZA:|VHF|FIT:)/.test(p.id)));
@@ -307,6 +315,8 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
     }
   }
   for (const region of regions) {
+    const image = await readFile(new URL('../public/plates/' + atlas.sex + '-' + region.id + '.png', import.meta.url));
+    assert.ok(image.length > 1024 && image.readUInt32BE(0) === 0x89504e47, 'Missing thumbnail for ' + region.id);
     const ids = new Set(region.elements);
     assert.ok(region.title && region.description && ids.size && ids.size === region.elements.length);
     assert.ok((region.focus ?? []).every((id) => ids.has(id)));

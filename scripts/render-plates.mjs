@@ -68,6 +68,7 @@ function pigment(part, cover) {
   if (part.id === 'FJ1500') return 0xb45845;
   if (part.id === 'FJ1508') return 0x9d4236;
   if (part.id === 'FJ1507') return 0xc98866;
+  if (part.id.startsWith('BP43:') || part.id.startsWith('ZA:nerve-')) return 0xc88a1a;
   // Small explorer thumbnails retain their original system palette.
   if (cover) {
     if (part.id === 'FJ1471') return 0x6f9b98;
@@ -91,7 +92,7 @@ function pigment(part, cover) {
     if (part.id === 'FIT:lung-14' || part.id === 'FIT:lung-15') return 0xdc917c;
     if (part.id === 'FIT:lung-02' || part.id === 'FIT:lung-06') return 0xdc917c;
     if (/^FIT:lung-(08|09|10|11|12|18|19|20|21|22)$/.test(part.id)) return 0xc07871;
-    if (part.id.startsWith('ZA:nerve-') || part.id.startsWith('ZA:vagus-') || part.id.startsWith('ZA:intercostal-nerves-'))
+    if (part.id.startsWith('ZA:vagus-') || part.id.startsWith('ZA:intercostal-nerves-'))
       return 0xd8a83e;
     if (part.id.startsWith('FIT:visceral-pleura-')) return 0xc88a86;
     if (part.id === 'FIT:fibrous-pericardium') return 0xdcc5a4;
@@ -413,6 +414,12 @@ function shade(items, w, h, samples) {
 }
 
 const framing = {
+  'cranial-nerve-trunks': { yaw: 14, pitch: -18, roll: 3 },
+  'facial-sensation': { yaw: -33, pitch: 8 },
+  'cervical-nerves': { yaw: 17, pitch: 1 },
+  'hand-nerves': { yaw: 12, pitch: 10, roll: -30, upper: 1.02 },
+  'right-shoulder-nerves': { yaw: -22, pitch: 9 },
+  'right-hand-nerves': { yaw: -12, pitch: 10, roll: 30, upper: 1.02 },
   back: { yaw: 180, pitch: 0 },
   thorax: { yaw: 11, pitch: 3 },
   neck: { yaw: 12, pitch: 0 },

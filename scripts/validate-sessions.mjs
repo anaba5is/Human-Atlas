@@ -4,9 +4,12 @@ import { readFileSync } from 'node:fs';
 import { PRACTICALS } from '../app/practicals.ts';
 import {
   begin,
+  cumulativeRetry,
   initial,
   lessonScene,
   mixedSet,
+  isDueForReview,
+  matchRecallAnswer,
   readLocal,
   recordSession,
   sourceLesson,
@@ -122,6 +125,10 @@ for (let round = 0; round < 5; round++) {
   assert.deepEqual(scored.misses, misses);
   const retry = begin(mixed, 'quiz', 0, scored.misses);
   assert.equal(retry.retry, true);
+  assert.deepEqual(cumulativeRetry(PRACTICALS, scored), retry);
+  assert.equal(cumulativeRetry(PRACTICALS.slice(1), scored), null);
+  assert.equal(cumulativeRetry(PRACTICALS, { ...scored, misses: [1000] }), null);
+  assert.equal(cumulativeRetry(PRACTICALS, { ...scored, misses: [] }), null);
   assert.deepEqual(retry.order, misses);
   for (const [index, original] of misses.entries()) {
     verifyView({ ...retry, index }, mixed.questions[original], mixed.modules[original]);
@@ -142,6 +149,70 @@ for (const lesson of PRACTICALS) {
   assert.deepEqual(coverage.get(lesson.id), new Set(lesson.questions.map((q) => q.prompt)));
 }
 assert.deepEqual(PRACTICALS, snapshot, 'Session activity mutated the source practicals');
+
+// Recall must reject both an incomplete identifying term and a wrong tissue.
+for (const lesson of PRACTICALS) {
+  for (const q of lesson.questions.filter((q) => q.correctIds?.length)) {
+    assert.ok(matchRecallAnswer(q.answer, q.answer), q.answer);
+    if (q.correctIds.length === 1) {
+      const sourceName = models[lesson.sex].parts.find(p => p.id === q.correctIds[0]).name;
+      assert.ok(matchRecallAnswer(sourceName, q.answer, [sourceName]), sourceName);
+      for (const other of lesson.questions.filter(item => item.correctIds && item !== q)) {
+        assert.ok(!matchRecallAnswer(other.answer, q.answer, [sourceName]), other.answer);
+      }
+    }
+    assert.ok(!matchRecallAnswer(q.answer + ' artery', q.answer), q.answer);
+  }
+}
+for (const [typed, target] of [
+  ['Left circumflex vein', 'Left circumflex artery'],
+  ['pons gland', 'Pons'],
+  ['pon', 'Pons'],
+  ['thyroid', 'Thyroid cartilage'],
+  ['thyroid', 'Thyroid gland'],
+  ['left renal', 'Left renal vein'],
+  ['adrenal artery', 'Adrenal gland'],
+  ['left main bronchus', 'Right main bronchus'],
+  ['right temporal muscle', 'Right temporal bone'],
+])
+  assert.ok(!matchRecallAnswer(typed, target), typed);
+for (const [typed, target] of [
+  ['L4', 'Fourth lumbar vertebra'],
+  ['C1 vertebra', 'Atlas'],
+  ['minor calyces', 'Minor calyx'],
+  ['left internal oblique muscle', 'Left internal abdominal oblique'],
+  ['right lateral rectus muscle', 'Right lateral rectus'],
+  ['LCX', 'Left circumflex artery'],
+  ['right temporal', 'Right temporal bone'],
+  ['renal column', 'Renal columns'],
+])
+  assert.ok(matchRecallAnswer(typed, target), typed);
+
+assert.ok(!matchRecallAnswer('left supraspinatus', 'Supraspinatus', ['Right supraspinatus']));
+const unit = PRACTICALS[0];
+const invalidIndices = [-1, 0.5, NaN, unit.questions.length];
+assert.deepEqual(begin(unit, 'quiz', 0, [...invalidIndices, 1, 1, 0]).order, [1, 0]);
+assert.deepEqual(begin(unit, 'quiz', 0, invalidIndices), begin(unit, 'quiz'));
+assert.equal(mixedSet(PRACTICALS, Infinity).round, 0);
+const finishedReading = recordSession(undefined, begin(unit, 'learn', unit.steps.length - 1));
+assert.equal(recordSession(finishedReading, begin(unit, 'learn')).read, true);
+
+const day = 86_400_000;
+const correct = finish(begin(unit, 'quiz'), []);
+let spaced = recordSession(undefined, correct, 1000);
+for (const interval of [1, 3, 7, 14, 30, 30]) {
+  assert.equal(spaced.nextReview - spaced.lastTest, interval * day);
+  const due = spaced.nextReview;
+  const early = recordSession(spaced, correct, due - 1);
+  assert.equal(early.streak, spaced.streak);
+  assert.equal(early.nextReview, due);
+  assert.equal(isDueForReview(early, due - 1), false);
+  assert.equal(isDueForReview(early, due), true);
+  spaced = recordSession(early, correct, due);
+}
+const missed = recordSession(spaced, finish(begin(unit, 'quiz'), [2]), spaced.lastTest + 1);
+assert.equal(missed.streak, 0);
+assert.equal(isDueForReview(missed, missed.lastTest), true);
 
 // Replace storage only for this Node process and restore its original descriptor.
 // This also avoids touching a real Web Storage file on recent Node releases.

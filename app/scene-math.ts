@@ -1,8 +1,14 @@
-import { Box3, MathUtils, PerspectiveCamera, Vector3 } from 'three';
-import type { View } from './anatomy';
+import { Box3, MathUtils, PerspectiveCamera, Vector3, type Raycaster, type Vector2, type Plane, type Intersection } from 'three';
+import type { SceneState, View } from './anatomy';
 
 export type Insets = { left: number; right: number; top: number; bottom: number };
 type Aperture = { x: number; y: number; width: number; height: number; focal: number };
+export interface ComparisonPose {
+  yaw: number;
+  pitch: number;
+  relativeDistance: number;
+  offset: Vector3;
+}
 type Pose = { center: Vector3; distance: number; yaw: number; pitch: number };
 const radians = MathUtils.degToRad;
 const clamp = MathUtils.clamp;
@@ -76,6 +82,19 @@ export function fitDistance(boxes: readonly Box3[], frame: Aperture, view: Pose,
     }
   }
   return required;
+}
+
+// Explicit focus increments reset and supplies a fresh focus array. Ordinary
+// selection, dragging and orientation changes must never replay that request.
+export function dissectionFocus(previous: SceneState, next: SceneState, fitAll: boolean) {
+  const ids = next.focus;
+  if (
+    fitAll || !next.dissection || next.isolate || next.hideHints ||
+    previous.reset === next.reset || previous.focus === ids ||
+    !ids?.length || ids.length !== next.selected.length
+  ) return;
+  const selected = new Set(next.selected);
+  if (ids.every(id => selected.has(id))) return selected;
 }
 
 type Scope = 'body' | 'context' | 'detail' | 'separated' | 'inventory';
@@ -181,6 +200,20 @@ export class Navigation {
     }
   }
 
+  /** A one-shot close-up retains the full dissection bounds for pan, zoom
+   * and Fit. It never uses pre-drag coordinates or changes the viewing angle. */
+  focusMoved(boxes: readonly Box3[]) {
+    if (this.kind !== 'separated' || !boxes.length) return;
+    const target = new Box3();
+    for (const box of boxes) target.union(box);
+    target.getCenter(this.goal.center);
+    const close = fitDistance(boxes, this.frame, this.goal, 0.76);
+    this.goal.distance = this.zoomLimit(close);
+    this.manualScale = true;
+    this.speed = 13;
+    this.flight = flightDuration;
+  }
+
   /** A catalog is a pan-and-zoom surface with a fixed frontal projection.
    * Fit shows the entire grid, while Browse starts on its first readable row. */
   inventory(
@@ -252,6 +285,29 @@ export class Navigation {
     const pitchLimit = Math.max(Math.abs(this.goal.pitch), limit);
     this.goal.pitch = clamp(this.goal.pitch + pitch, -pitchLimit, pitchLimit);
     this.speed = immediate ? 40 : 16;
+  }
+
+  // Matched panes can have different anatomy, dimensions and origins. Share
+  // only a relative view, never absolute positions or medical measurements.
+  comparisonPose(): ComparisonPose {
+    return {
+      yaw: this.goal.yaw,
+      pitch: this.goal.pitch,
+      relativeDistance: this.goal.distance / this.fitted,
+      offset: this.goal.center.clone().sub(this.center).divideScalar(this.fitted),
+    };
+  }
+
+  matchComparison(view: ComparisonPose) {
+    if (!this.initialized || this.kind === 'inventory') return;
+    const turn = view.yaw - this.current.yaw;
+    this.goal.yaw = this.current.yaw + Math.atan2(Math.sin(turn), Math.cos(turn));
+    this.goal.pitch = view.pitch;
+    this.goal.distance = this.zoomLimit(this.fitted * view.relativeDistance);
+    this.goal.center.copy(this.center).addScaledVector(view.offset, this.fitted);
+    this.clampCenter();
+    this.manualScale = true;
+    this.speed = 40;
   }
 
   rotate(dx: number, dy: number) {
@@ -417,5 +473,29 @@ export class Navigation {
       this.shiftX !== tx ||
       this.shiftY !== ty
     );
+  }
+}
+
+
+// Texture slots are allocated only after an HD mesh decodes. The asset check
+// verifies that the entire published index can be explored in a single session.
+export const HD_CAPACITY = 64;
+
+/** Three's ray distances run along each ray, while camera depth is measured
+ * along the optical axis. Using camera.near directly fails at the frame edges. */
+export function setPickRay(raycaster: Raycaster, pointer: Vector2, camera: PerspectiveCamera) {
+  raycaster.setFromCamera(pointer, camera);
+  const z = camera.matrixWorldInverse.elements;
+  const dir = raycaster.ray.direction;
+  const depth = -(z[2] * dir.x + z[6] * dir.y + z[10] * dir.z);
+  raycaster.near = camera.near / depth;
+  raycaster.far = camera.far / depth;
+}
+
+/** A section can remove the front surface while exposing a deeper one. */
+export function firstVisibleHit(hits: Intersection[], maxDistance: number, clip?: Plane) {
+  for (const hit of hits) {
+    if (hit.distance >= maxDistance) break;
+    if (!clip || clip.distanceToPoint(hit.point) >= 0) return hit;
   }
 }

@@ -82,7 +82,7 @@ import {
   verifiedScene,
 } from './studio';
 import AnatomyScene from './scene';
-import type { ComparePresetId } from './Compare';
+import { activeSystems, focusSelection, parseComparePreset, resolvePin, sanitizePins, lookupSelection, selectionKey, structureURL, type ComparePresetId } from './explorer-state';
 import { boneSource, boneRegions } from './osteology';
 import { cubeRotation } from './scene-math';
 import { abdomenLayers, abdomenLayerElements } from './abdomen-layers';
@@ -102,16 +102,6 @@ const Study = lazy(() => import('./Study').then((m) => ({ default: m.Study })));
 const Compare = lazy(() => import('./Compare').then((m) => ({ default: m.Compare })));
 const ThoraxCT = lazy(() => import('./ThoraxCT').then((m) => ({ default: m.ThoraxCT })));
 
-function parseComparePreset(param: string | null): ComparePresetId | null {
-  if (param === null) return null;
-  const norm = param.trim().toLowerCase();
-  if (norm === 'skeleton' || norm === 'bones') return 'skeleton';
-  if (norm === 'pelvic-organs' || norm === 'viscera' || norm === 'pelvis-organs') return 'pelvic-organs';
-  if (norm === 'thorax' || norm === 'lungs') return 'thorax';
-  if (norm === 'abdomen') return 'abdomen';
-  return 'pelvis-bones';
-}
-
 const urlParams = new URLSearchParams(location.search);
 const hasPracticalParam = urlParams.has('practical');
 const startMaleOnly =
@@ -119,6 +109,8 @@ const startMaleOnly =
   (!hasPracticalParam && urlParams.get('track') !== 'all' && readLocal('coreOnly', true));
 const startBones = urlParams.get('model') === 'bonehub' && !hasPracticalParam;
 const initialCompare = !hasPracticalParam ? parseComparePreset(urlParams.get('compare')) : null;
+const initialStructure = !hasPracticalParam && !initialCompare && !urlParams.has('course')
+  ? urlParams.get('structure') : null;
 const startingSex: Sex = startBones
   ? 'female'
   : (urlParams.get('body') ?? readLocal('body', 'male' as Sex)) === 'female'
@@ -154,6 +146,7 @@ export default function Home() {
   const [dark, setDark] = useState(() => readLocal('dark', false));
   const [room, setRoom] = useState(() => matchMedia(compactQuery).matches);
   const [closed, setClosed] = useState(room);
+  const [dualPanels, setDualPanels] = useState(() => window.innerWidth >= 1120);
   const [overlay, setOverlay] = useState<Overlay>(
     urlParams.has('course') && !hasPracticalParam && !initialCompare ? 'library' : null,
   );
@@ -168,7 +161,7 @@ export default function Home() {
   const deferExplorer =
     compareMode || bootingPractical || (!run && overlay === 'library' && urlParams.has('course'));
   const [asset, setAsset] = useState<Atlas | null>(null);
-  const baseAtlas = asset?.sex === body && asset === cache.get(assetKey) ? asset : null;
+  const baseAtlas = !compareMode && asset?.sex === body && asset === cache.get(assetKey) ? asset : null;
   const atlas = useMemo(() => baseAtlas && !run && !compareMode && body === 'male'
     ? withGuides(baseAtlas) : baseAtlas, [baseAtlas, !!run, compareMode, body]);
   const [progress, setProgress] = useState(0);
@@ -184,7 +177,7 @@ export default function Home() {
   const [regionDepth, setRegionDepth] = useState<RegionDepthState>(null);
   const [regionTab, setRegionTab] = useState(false);
   const [presetId, setPresetId] = useState('default');
-  const [pins, setPins] = useState<Record<Sex, Concept[]>>(() => readLocal('pins', { male: [], female: [] }));
+  const [pins, setPins] = useState(() => sanitizePins(readLocal('pins', null)));
   const [hidden, setHidden] = useState<string[]>([]);
   const [filter, setFilter] = useState<PartFilter>(emptyFilter);
   const rangeRef = useRef<HTMLSpanElement>(null);
@@ -207,6 +200,7 @@ export default function Home() {
   const lastPart =
     latestEntry && lastMovedIds.some((id) => !!scene.offsets?.[id]) ? latestEntry.id : undefined;
   const grid = inventory && !scene.isolate;
+  const pendingStructure = useRef(initialStructure);
   const requestedLayout = useRef(!hasPracticalParam ? urlParams.get('layout') : null);
   const updateRange = (first: number, last: number, total: number) => {
     if (first > 0) setGridStart(Math.floor((first - 1) / 60));
@@ -222,6 +216,12 @@ export default function Home() {
   const [fullscreen, setFullscreen] = useState(false);
   const draggingPart = !!dragTarget;
   const [copied, setCopied] = useState(false);
+  const [notice, setNotice] = useState('');
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(''), 3600);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
   const [frame, setFrame] = useState({ top: 72, left: 20, right: 20, bottom: 100 });
   const aperture = useRef<HTMLDivElement>(null);
   const cube = useRef<HTMLDivElement>(null);
@@ -234,13 +234,17 @@ export default function Home() {
   const source = bones ? boneSource : edition(body);
   // Keep the camera aperture stable while the pointer owns the drag.
   const detail = !!selection && !run;
-  const showLayers = !run && !closed && !(detail && (room || window.innerWidth < 1120));
+  const showLayers = !run && !closed && !(detail && (room || !dualPanels));
   const ready = !!atlas && progress === 100 && !error;
   const parts = useMemo(() => new Map(atlas?.parts.map((p) => [p.id, p])), [atlas]);
+  const native = presetId === 'native' && !bones && !run;
+  const catalog = useMemo(() => atlas && native ? nativeCatalog(atlas) : atlas, [atlas, native]);
   const regions = useMemo(
-    () => (atlas ? (bones ? boneRegions(atlas) : getRegions(atlas)) : []),
-    [atlas, bones],
+    () => catalog ? (bones ? boneRegions(catalog) : getRegions(catalog)).filter(r => r.elements.length) : [],
+    [catalog, bones],
   );
+  const linkKey = useMemo(() => catalog && chosen && !run && !dragTarget
+    ? selectionKey(catalog, chosen) : null, [catalog, chosen, run, dragTarget]);
   const guide = sex === 'male' && !run ? guides.find(g=>g.id===regionId) : undefined;
   const region = guide ?? regions.find((r) => r.id === regionId);
   const lungSurfaces = useMemo(
@@ -250,7 +254,7 @@ export default function Home() {
   );
   const suppressed = useMemo(() => {
     if (run) return [];
-    if (presetId === 'native' && atlas && !bones) return [...hidden,...nativeExclusions(atlas)];
+    if (native && atlas) return [...hidden, ...nativeExclusions(atlas)];
     if (sex==='male' && !scene.only) {
       const excluded = hiddenGuides(guide);
       return [...hidden,...excluded];
@@ -273,7 +277,7 @@ export default function Home() {
     return hidden;
   }, [
     hidden,
-    presetId, atlas, bones, guide,
+    native, atlas, guide,
     scene.visible,
     scene.selected,
     scene.only,
@@ -303,24 +307,17 @@ export default function Home() {
     return suppressed.length ? { ...scene, hidden: suppressed } : scene;
   }, [scene, suppressed, grid, gridIds, run]);
   const visible = useMemo(() => (atlas ? visibleIds(atlas, sceneState) : []), [atlas, sceneState]);
-  const active =
-    scene.isolate && !run
-      ? Array.from(
-          new Set(scene.selected.map((id) => parts.get(id)?.system).filter((s): s is SystemId => !!s)),
-        )
-      : region && scene.only && !run
-        ? Array.from(new Set(scene.only.map((id) => parts.get(id)!.system)))
-        : scene.visible;
+  const active = useMemo(() => activeSystems(scene, parts), [scene, parts]);
   const valid = useMemo(() => !unit || !atlas || verifiedScene(unit, atlas), [unit, atlas]);
   const issue =
     error || (!valid ? 'This practical does not match the loaded reference. Please return to Explore.' : '');
-  const catalog = useMemo(()=> atlas && presetId==='native' && !bones && !run ? nativeCatalog(atlas) : atlas,[atlas,presetId,bones,run]);
-  const compatiblePins = useMemo(()=>{
-    const available=new Set(catalog?.parts.map(p=>p.id));
-    return pins[sex].filter(c=>c.elements.length && c.elements.every(id=>available.has(id)));
-  },[pins,sex,catalog]);
-  const pinned =
-    !!chosen && pins[sex].some((x) => x.id === chosen.id && x.elements.join() === chosen.elements.join());
+  const pinEntries = useMemo(() => catalog ? pins[sex].map(saved => ({
+    saved, current: resolvePin(catalog, saved),
+  })) : [], [pins, sex, catalog]);
+  const compatiblePins = useMemo(() => pinEntries.flatMap(({current}) => current ? [current] : []), [pinEntries]);
+  const pinnedEntry = chosen && pinEntries.find(({ current }) =>
+    current?.id === chosen.id && current.elements.join() === chosen.elements.join());
+  const pinned = !!pinnedEntry;
 
   useEffect(() => {
     if (!hasPracticalParam) return;
@@ -344,11 +341,17 @@ export default function Home() {
           );
           setRun(next);
           setScene(lessonScene(next, 0, { randomizeAngle: true }));
+        } else {
+          setLink(null);
+          setNotice('This lab is unavailable. Open Course to choose another.');
         }
         setBootingPractical(false);
       })
       .catch(() => {
-        if (!cancelled) setBootingPractical(false);
+        if (!cancelled) {
+          setNotice('The lab could not load. Reload the page to retry.');
+          setBootingPractical(false);
+        }
       });
     return () => {
       cancelled = true;
@@ -366,11 +369,15 @@ export default function Home() {
       setRoom(query.matches);
       setClosed(query.matches);
     };
+    const wide = matchMedia('(min-width: 1120px)');
+    const onWide = () => setDualPanels(wide.matches);
+    wide.addEventListener('change', onWide);
     const full = () => setFullscreen(!!document.fullscreenElement);
     query.addEventListener('change', adjust);
     document.addEventListener('fullscreenchange', full);
     return () => {
       query.removeEventListener('change', adjust);
+      wide.removeEventListener('change', onWide);
       document.removeEventListener('fullscreenchange', full);
     };
   }, []);
@@ -399,7 +406,7 @@ export default function Home() {
       observer.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [showLayers, detail, !!run, room, grid, dissect, slicing]);
+  }, [showLayers, detail, !!run, room, grid, dissect, slicing, compareMode]);
   useEffect(() => {
     if (deferExplorer) return;
     const abort = new AbortController();
@@ -409,7 +416,7 @@ export default function Home() {
     const cached = cache.get(assetKey);
     if (cached) setAsset(cached);
     else
-      fetch(pack ? './models/study-' + body + '.json' : source.manifest, { signal: abort.signal })
+      fetch(pack ? './models/study-' + body + '.json' : source.manifest, { signal: abort.signal, cache: 'no-cache' })
         .then((res) => {
           if (!res.ok) throw new Error('The anatomy catalogue could not be loaded.');
           return res.json();
@@ -492,7 +499,7 @@ export default function Home() {
     writeLocal('body', next);
   };
   useLayoutEffect(() => {
-    if (!atlas || run || !pendingRegion.current) return;
+    if (!atlas || run || !pendingRegion.current || pendingStructure.current) return;
     const match = regions.find((r) => r.id === pendingRegion.current)
       ?? (sex==='male' ? guides.find(g=>g.id===pendingRegion.current) : undefined);
     pendingRegion.current = undefined;
@@ -502,7 +509,7 @@ export default function Home() {
     }
   }, [atlas, regions, !!run]);
   useLayoutEffect(() => {
-    if (atlas && !run && requestedLayout.current) {
+    if (atlas && !run && requestedLayout.current && !pendingStructure.current) {
       const mode = requestedLayout.current;
       requestedLayout.current = null;
       if (mode === 'inventory' || mode === 'parts') changeLayout(EXPLORE_END, false, 'part');
@@ -518,12 +525,21 @@ export default function Home() {
     else if (scene.dissection && scene.spreadBy === 'part') url.searchParams.set('layout', 'parts');
     else if (scene.dissection) url.searchParams.set('layout', 'explode');
     else url.searchParams.delete('layout');
+    // A pasted structure link is consumed once. Remove it as soon as the
+    // learner changes the selection, and never carry it into another mode.
+    if (!pendingStructure.current && url.searchParams.has('structure')) {
+      if (!linkKey || linkKey !== url.searchParams.get('structure')) {
+        url.searchParams.delete('structure');
+        url.searchParams.delete('isolate');
+      } else if (scene.isolate) url.searchParams.set('isolate','1');
+      else url.searchParams.delete('isolate');
+    }
     if (regionId || inventory || scene.dissection || url.searchParams.has('body'))
       url.searchParams.set('body', sex);
     if (regionId) url.searchParams.set('region', regionId);
     else url.searchParams.delete('region');
     if (url.href !== location.href) history.replaceState(null, '', url);
-  }, [sex, regionId, atlas, !!run, inventory, bones, scene.dissection, scene.spreadBy]);
+  }, [sex, regionId, atlas, !!run, inventory, bones, scene.dissection, scene.spreadBy, linkKey, scene.isolate]);
   function changeLayout(value: number, sliding = false, spreadBy?: 'system' | 'part') {
     if (run) return;
     if (value === 1 || inventory) setChosen(null);
@@ -556,19 +572,7 @@ export default function Home() {
   }
   function frameSelected() {
     if (!chosen || run) return;
-    setScene((s) => ({
-      ...s,
-      ...clearMoves,
-      moveParts: false,
-      dissection: false,
-      selected: chosen.elements,
-      pan: false,
-      focus: chosen.elements,
-      isolate: s.isolate,
-      explode: 0,
-      rotate: false,
-      reset: s.reset + 1,
-    }));
+    setScene((s) => focusSelection(s, chosen));
   }
   function applyFilter(value: PartFilter) {
     setChosen(null);
@@ -676,7 +680,7 @@ export default function Home() {
     choose(group.concept, scene.isolate);
   };
   useEffect(() => {
-    if (!catalog || run) return;
+    if (!catalog || run || compareMode) return;
     return registerAtlasTools(catalog, showSearchResult);
   }, [catalog, !!run, room, sex, presetId]);
 
@@ -705,16 +709,21 @@ export default function Home() {
   };
   const toggle = (id: SystemId, solo: boolean) => {
     if (solo) {
-      if (active.length === 1 && active[0] === id && !scene.only) reset();
-      else applyLayers([id], 'custom');
+      if (active.length === 1 && active[0] === id && !scene.only) {
+        if (native) preset('native');
+        else reset();
+      } else applyLayers([id], native ? 'native' : 'custom');
       if (room) setClosed(true);
     } else {
       let next = active.includes(id) ? active.filter((x) => x !== id) : [...active, id];
       if (scene.only && region) {
         const allowed = new Set(next);
-        const withinRegion = region.elements.filter((k) => allowed.has(parts.get(k)!.system));
+        const withinRegion = region.elements.filter((k) => {
+          const p = parts.get(k);
+          return p && allowed.has(p.system);
+        });
         if (!active.includes(id) && !withinRegion.some((k) => parts.get(k)?.system === id)) {
-          applyLayers(next, 'custom');
+          applyLayers(next, native ? 'native' : 'custom');
           return;
         }
         setChosen(null);
@@ -723,7 +732,7 @@ export default function Home() {
         return;
       }
       setChosen(null);
-      setPresetId('custom');
+      setPresetId(native ? 'native' : 'custom');
       setScene((s) => ({
         ...s,
         visible: next,
@@ -758,6 +767,10 @@ export default function Home() {
   const goRegion = (r?: Region, result?: Concept) => {
     if (room) setClosed(true);
     if (!r) {
+      if (native) {
+        applyLayers(initial(sex).visible.filter(k=>k!=='borrowed' && k!=='donor-muscle'), 'native');
+        return;
+      }
       reset();
       return;
     }
@@ -767,7 +780,7 @@ export default function Home() {
     setHidden([]);
     setRegionId(r.id);
     setRegionDepth(null);
-    setPresetId('region');
+    setPresetId(native && !topic ? 'native' : 'region');
     setScene((s) => ({
       ...initial(sex),
       view: topic?.view ?? (r.id === 'back' ? 'back' : 'front'),
@@ -790,14 +803,28 @@ export default function Home() {
           }
         : {}),
       regionLayout: r.id === 'lungs' || r.id === 'stomach' || r.id === 'abdomen' || r.id === 'back' ? r.id : undefined,
-      lungLayer: r.id === 'lungs' && sex === 'male' ? 'Surfaces' : 'Both',
+      lungLayer: r.id === 'lungs' && sex === 'male' && !native ? 'Surfaces' : 'Both',
       only: r.elements,
       focus: target?.elements ?? r.focus,
       reset: s.reset + 1,
     }));
   };
+  useEffect(() => {
+    const id = pendingStructure.current;
+    if (!catalog || !id || run || compareMode) return;
+    pendingStructure.current = null;
+    pendingRegion.current = undefined;
+    requestedLayout.current = null;
+    const match = lookupSelection(catalog, id);
+    if (!match) {
+      setNotice('This structure is unavailable in the selected reference.');
+      return;
+    }
+    showSearchResult(match);
+    if (urlParams.get('isolate') === '1') setScene(s => ({...s, isolate: true}));
+  }, [catalog, run, compareMode]);
   const setRegionLayer = (target: PeelRegion, depth?: number) => {
-    if (!baseAtlas || bones || regionId !== target) return;
+    if (!baseAtlas || !catalog || bones || regionId !== target) return;
     const layers =
       target === 'thorax'
         ? thoraxLayers(sex)
@@ -832,11 +859,17 @@ export default function Home() {
           : target === 'upper-limb'
             ? upperLimbLayerElements(baseAtlas, clamped, opts)
             : lowerLimbLayerElements(baseAtlas, clamped, opts);
+    const allowed = new Set(catalog.parts.map(p => p.id));
+    const available = nextElements.filter(id => allowed.has(id));
+    if (!available.length) {
+      setNotice('This layer needs the composite model. Choose default layers to see it.');
+      return;
+    }
     setRegionDepth({ region: target, depth: clamped });
     setScene((s) => ({
       ...s,
       ...clearMoves,
-      only: nextElements,
+      only: available,
       selected: [],
       isolate: false,
       focus: undefined,
@@ -850,7 +883,7 @@ export default function Home() {
   const bookmark = () => {
     if (!chosen) return;
     const list = pinned
-      ? pins[sex].filter((c) => c.id !== chosen.id || c.elements.join() !== chosen.elements.join())
+      ? pins[sex].filter((c) => c !== pinnedEntry?.saved)
       : [chosen, ...pins[sex]];
     const next = { ...pins, [sex]: list };
     setPins(next);
@@ -859,6 +892,8 @@ export default function Home() {
   const setLink = (next: Session | null) => {
     const url = new URL(location.href);
     for (const name of [
+      'structure',
+      'isolate',
       'practical',
       'step',
       'quiz',
@@ -883,7 +918,7 @@ export default function Home() {
     }
     history.replaceState(null, '', url);
   };
-  const transition = (next: Session) => {
+  const transition = (next: Session, save = true) => {
     if (!run) priorScene.current = scene;
     urlParams.delete('course');
     setCompareMode(false);
@@ -894,6 +929,9 @@ export default function Home() {
     setLink(next);
     const { lesson, phase } = next;
     if (phase !== 'results') setScene(lessonScene(next, scene.reset + 1, { recallMode, randomizeAngle: true }));
+    // An inspector jump is a preview. Merely opening a final step must not
+    // mark the entire lesson read or overwrite a prior resume position.
+    if (!save) return;
     const recordKey =
       lesson.modules && lesson.modules.every((l) => l.sex === 'male') ? 'mixed-male' : lesson.id;
     const record = recordSession(records[recordKey], next);
@@ -911,7 +949,7 @@ export default function Home() {
   const syncCompareUrl = (preset: ComparePresetId | null) => {
     const url = new URL(location.href);
     if (preset) {
-      for (const name of ['practical', 'step', 'quiz', 'region', 'body', 'layout', 'course', 'round', 'model', 'track', 'block', 'lab']) {
+      for (const name of ['structure', 'isolate', 'practical', 'step', 'quiz', 'region', 'body', 'layout', 'course', 'round', 'model', 'track', 'block', 'lab']) {
         url.searchParams.delete(name);
       }
       url.searchParams.set('compare', preset);
@@ -921,10 +959,8 @@ export default function Home() {
     history.replaceState(null, '', url);
   };
   const enterCompare = () => {
-    if (run) {
-      setRun(null);
-      setInspect('');
-    }
+    if (run) leaveStudy();
+    setDragTarget(null);
     setOverlay(null);
     setCompareMode(true);
     syncCompareUrl(comparePreset);
@@ -970,7 +1006,8 @@ export default function Home() {
     if (!trimmed) return;
     const q = run.lesson.questions[run.order[run.index]];
     if (!q.correctIds?.length) return;
-    const ok = matchRecallAnswer(trimmed, q.answer);
+    const exactName = q.correctIds.length === 1 ? parts.get(q.correctIds[0])?.name : undefined;
+    const ok = matchRecallAnswer(trimmed, q.answer, exactName ? [exactName] : undefined);
     setRun({ ...run, attempts: [...run.attempts, { ok, label: trimmed }] });
     setScene((s) => ({ ...s, selected: q.correctIds ?? [], monochrome: false, rotate: false }));
   };
@@ -1010,10 +1047,11 @@ export default function Home() {
     )
       return;
     if (compareMode) {
+      if (e.key === 'Escape') exitCompare();
       if (e.key === '?') setOverlay('info');
       return;
     }
-    if (!run && (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'))) {
+    if (catalog && !run && (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'))) {
       e.preventDefault();
       setOverlay('search');
       return;
@@ -1023,7 +1061,8 @@ export default function Home() {
       setScene(e.shiftKey ? redoMove : undoMove);
       return;
     }
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+    if (e.repeat && !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','='].includes(e.key)) return;
     if (run?.phase === 'learn' && e.key.toLowerCase() === 'm') {
       toggleStudyMove();
       return;
@@ -1140,6 +1179,7 @@ export default function Home() {
           onError={setError}
         />
       )}
+      {notice && <div className="explorer-notice float" role="status">{notice}</div>}
       <header className="app-header">
         <button
           className="brand"
@@ -1155,7 +1195,7 @@ export default function Home() {
         </button>
         <nav className="mode-tabs" aria-label={'Explorer panels'}>
           <button
-            aria-pressed={!run && !compareMode}
+            aria-pressed={!run && !compareMode && overlay !== 'library'}
             onClick={() => {
               if (compareMode) exitCompare();
               else if (run) leaveStudy();
@@ -1166,7 +1206,7 @@ export default function Home() {
             Explore
           </button>
           <button
-            aria-pressed={!!run && !compareMode}
+            aria-pressed={(!!run || overlay === 'library') && !compareMode}
             onClick={() => {
               if (compareMode) exitCompare();
               openCourse(run?.lesson.id);
@@ -1218,7 +1258,7 @@ export default function Home() {
         </div>
       </header>
       {compareMode ? (
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="loading" role="status">Preparing comparison…</div>}>
           <Compare initialPreset={comparePreset} onPresetChange={handleComparePreset} cache={cache} />
         </Suspense>
       ) : (
@@ -1242,9 +1282,9 @@ export default function Home() {
           restore={() => setHidden([])}
         />
       )}
-      {!run && !inventory && atlas && (
+      {!run && !inventory && catalog && (
         <Layers
-          atlas={atlas}
+          atlas={catalog}
           sex={sex}
 
           systems={active}
@@ -1288,7 +1328,7 @@ export default function Home() {
           className="open-layers float"
           onClick={() => {
             setClosed(false);
-            if (room || window.innerWidth < 1120) clear();
+            if (room || !dualPanels) clear();
           }}
           aria-label={'Open system layers'}
         >
@@ -1387,10 +1427,20 @@ export default function Home() {
           </>
         )}
       </nav>
-      {!run && chosen && atlas && (
-        <Suspense fallback={null}>
+      {!run && chosen && catalog && (
+        <Suspense fallback={<div className="loading" role="status">Opening structure…</div>}>
           <Details
-            atlas={atlas}
+            atlas={catalog}
+            openLab={(lesson, index) => transition(begin(lesson, 'learn', index), false)}
+            copyLink={linkKey && location.protocol !== 'file:' ? async () => {
+              const link = structureURL(location.href, linkKey, sex, bones, scene.isolate);
+              try {
+                await navigator.clipboard.writeText(link);
+                setNotice('Structure link copied');
+              } catch {
+                window.prompt('Copy structure link', link);
+              }
+            } : undefined}
             concept={chosen}
             guide={guide}
             compareSource={goRegion}
@@ -1418,7 +1468,7 @@ export default function Home() {
         </Suspense>
       )}
       {run && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="loading" role="status">Opening lab…</div>}>
           <Study
             key={run.lesson.id}
             run={run}
@@ -1670,7 +1720,7 @@ export default function Home() {
         </>
       )}
       {overlay === 'library' && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="loading" role="status">Opening course…</div>}>
           <Library
             current={courseSelection}
             records={records}
@@ -1785,6 +1835,10 @@ export default function Home() {
             </a>
             <a href="./ATTRIBUTION.md" rel="noreferrer" target="_blank">
               {'Source & credits'}
+              <ArrowUpRight />
+            </a>
+            <a href="https://github.com/anaba5is/anatomy-studio" rel="noreferrer" target="_blank">
+              Anatomy Studio on GitHub
               <ArrowUpRight />
             </a>
             <a href="https://github.com/slorksmo/Human-Atlas" rel="noreferrer" target="_blank">

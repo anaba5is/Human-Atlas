@@ -13,85 +13,128 @@ const openStax = (title: string, page: string) => ({
   title, url: 'https://openstax.org/books/anatomy-and-physiology-2e/pages/' + page,
 });
 const centralNervousSystem = openStax('The central nervous system', '13-2-the-central-nervous-system');
-const nerveSource = (title: string, id: number) => ({
+const statPearls = (title: string, id: number) => ({
   title: 'StatPearls · ' + title, url: 'https://www.ncbi.nlm.nih.gov/books/NBK' + id + '/',
 });
 const CARDS: Record<string, MedicalCard> = {
+  'abdominal aorta': {
+    summary: 'The abdominal aorta begins at the aortic hiatus of the diaphragm and ends at its division into the common iliac arteries, typically at L4.',
+    function: 'Its branches supply the abdominal organs and body wall. The common iliac arteries continue toward the pelvis and lower limbs.',
+    explore: 'Trace the abdominal aorta from the diaphragm to its bifurcation. Locate the celiac trunk and the superior and inferior mesenteric arteries along the way.',
+    reading: statPearls('Aorta', 537319),
+  },
+  'descending aorta': {
+    summary: 'The descending aorta continues from the aortic arch through the chest and abdomen. Its thoracic portion passes through the aortic hiatus of the diaphragm at T12 and continues as the abdominal aorta.',
+    function: 'Carries blood toward the trunk and lower limbs before dividing into the common iliac arteries, usually at L4.',
+    explore: 'Find the diaphragm and follow the aorta below it. Where does the name of the vessel change?',
+    reading: statPearls('Aorta', 537319),
+  },
+  'segmental bronchial tree': {
+    summary: 'A segmental bronchus branches from a lobar bronchus and divides into smaller airways within a bronchopulmonary segment. The highlighted branches represent the airway inside that region of lung tissue.',
+    explore: 'Follow the small airways back toward the hilum. Compare their branching pattern with the surrounding lung segment.',
+    reading: statPearls('Lungs', 470197),
+  },
+  'lingular bronchial tree': {
+    summary: 'The superior and inferior lingular bronchi supply the lingula of the left upper lobe. Each branching airway serves its corresponding bronchopulmonary segment.',
+    explore: 'Locate the superior and inferior lingular airways, then trace them back toward the left upper lobar bronchus.',
+    reading: statPearls('Lungs', 470197),
+  },
+  'intrahepatic biliary tree': {
+    summary: 'Small ducts inside the liver collect bile and converge into larger branches. These tributaries usually drain toward the right or left hepatic duct. Their branching patterns vary.',
+    explore: 'Follow a tributary toward the porta hepatis. Which larger duct receives it before the two hepatic ducts meet?',
+    reading: statPearls('Biliary ducts', 459246),
+  },
+  'left hepatic duct': {
+    summary: 'The left hepatic duct collects bile from the left side of the liver. It usually joins the right hepatic duct at the liver hilum to form the common hepatic duct.',
+    explore: 'Start at the junction of the hepatic ducts and trace the left duct back toward its tributaries.',
+    reading: statPearls('Biliary ducts', 459246),
+  },
+  'right hepatic duct': {
+    summary: 'The right hepatic duct usually receives bile from the right anterior and posterior sectoral ducts. Its union with the left hepatic duct forms the common hepatic duct.',
+    explore: 'Follow the right duct toward the liver hilum. Which duct continues below the junction?',
+    reading: statPearls('Biliary ducts', 459246),
+  },
+  mesoappendix: {
+    summary: 'The mesoappendix is a peritoneal fold that connects the appendix to the mesentery of the terminal ileum.',
+    bloodSupply: 'The appendicular artery travels in this fold to reach the appendix.',
+    explore: 'Find the appendix at the cecum, then trace its mesenteric attachment toward the terminal ileum.',
+    reading: statPearls('Appendectomy', 580514),
+  },
   'oculomotor nerve': {
     summary: 'CN III leaves the midbrain and enters the orbit through the superior orbital fissure. Its branches move the eye, raise the upper eyelid and carry fibers that constrict the pupil.',
     explore: 'Trace the trunk toward the orbit. Which eye movements would still be possible if only CN IV and VI were working?',
-    reading: nerveSource('Oculomotor nerve', 537126),
+    reading: statPearls('Oculomotor nerve', 537126),
   },
   'abducens nerve': {
     summary: 'CN VI emerges near the midline at the junction of the pons and medulla. It runs to the lateral rectus, which turns the eye outward.',
     clinical: 'Loss of abduction can produce horizontal double vision that worsens when looking toward the affected side.',
     explore: 'Find the lateral rectus on the same side and compare the path of CN VI with CN VIII.',
-    reading: nerveSource('Abducens nerve', 430711),
+    reading: statPearls('Abducens nerve', 430711),
   },
   'vestibulocochlear nerve': {
     summary: 'CN VIII carries sensory signals from the inner ear to the brainstem. The cochlear division conveys sound and the vestibular division conveys head motion and position.',
     explore: 'Start at the lateral border of the brainstem. Which paired nerve in this view travels toward the ear instead of the orbit?',
-    reading: nerveSource('Neuroanatomy of the ear', 551658),
+    reading: statPearls('Neuroanatomy of the ear', 551658),
   },
   'maxillary nerve': {
     summary: 'The second trigeminal division (V2) carries sensation from the midface. It passes through the foramen rotundum to the pterygopalatine fossa.',
     explore: 'Locate the superior alveolar branches along the upper jaw. Which division supplies the lower teeth?',
-    reading: nerveSource('Permanent dentition', 570590),
+    reading: statPearls('Permanent dentition', 570590),
   },
   'mandibular nerve': {
     summary: 'The third trigeminal division (V3) passes through the foramen ovale. It carries sensation from the lower face and motor fibers to the muscles of mastication.',
     explore: 'Compare the lingual and inferior alveolar nerves. Which one enters the mandible?',
-    reading: nerveSource('Mandibular nerve', 507820),
+    reading: statPearls('Mandibular nerve', 507820),
   },
   'inferior alveolar nerve': {
     summary: 'This branch of V3 enters the mandibular foramen and travels in the mandibular canal. Its dental branches supply the lower teeth.',
     explore: 'Hide the mandible and follow the course toward the mental nerve. Restore the bone to see which segment it encloses.',
-    reading: nerveSource('Inferior alveolar and lingual nerves', 589668),
+    reading: statPearls('Inferior alveolar and lingual nerves', 589668),
   },
   'lingual nerve': {
     summary: 'This V3 branch carries general sensation from the anterior two-thirds of the tongue. Taste fibers from the chorda tympani join it along its course.',
     explore: 'Compare the paths of the lingual and inferior alveolar nerves near the inner surface of the jaw.',
-    reading: nerveSource('Inferior alveolar and lingual nerves', 589668),
+    reading: statPearls('Inferior alveolar and lingual nerves', 589668),
   },
   'mental nerve': {
     summary: 'The mental nerve branches from the inferior alveolar nerve. It emerges through the mental foramen and supplies sensation to the lower lip and chin.',
     explore: 'Locate its exit on the front of the mandible and trace the parent nerve back toward the ramus.',
-    reading: nerveSource('Inferior alveolar and lingual nerves', 589668),
+    reading: statPearls('Inferior alveolar and lingual nerves', 589668),
   },
   'superior subscapular nerve': {
     summary: 'The superior (upper) subscapular nerve branches from the posterior cord of the brachial plexus and supplies subscapularis.',
     explore: 'Find the upper branch on the anterior surface of the scapula, then compare its course with the inferior branch.',
-    reading: nerveSource('Brachial plexus', 500016),
+    reading: statPearls('Brachial plexus', 500016),
   },
   'inferior subscapular nerve': {
     summary: 'The inferior (lower) subscapular nerve leaves the posterior cord to supply subscapularis and teres major.',
     explore: 'Which of the two subscapular nerves supplies a second muscle beyond subscapularis?',
-    reading: nerveSource('Brachial plexus', 500016),
+    reading: statPearls('Brachial plexus', 500016),
   },
   'dorsal scapular nerve': {
     summary: 'The dorsal scapular nerve usually arises from C5 and supplies the rhomboids. It may also supply levator scapulae.',
     explore: 'Rotate to a posterior view and trace the branch toward the medial border of the scapula.',
-    reading: nerveSource('Brachial plexus', 500016),
+    reading: statPearls('Brachial plexus', 500016),
   },
   'thoracodorsal nerve': {
     summary: 'The thoracodorsal nerve carries motor fibers from the posterior cord to latissimus dorsi.',
     explore: 'Compare its descent with the shorter subscapular branches. Which nerve would you follow toward latissimus dorsi?',
-    reading: nerveSource('Brachial plexus', 500016),
+    reading: statPearls('Brachial plexus', 500016),
   },
   'subclavian nerve': {
     summary: 'The nerve to subclavius travels from the superior trunk of the brachial plexus toward the muscle beneath the clavicle.',
     explore: 'Locate the clavicle. Hide it to inspect the nearby course of this short branch.',
-    reading: nerveSource('Shoulder and upper limb', 532942),
+    reading: statPearls('Shoulder and upper limb', 532942),
   },
   'medial pectoral nerve': {
     summary: 'The medial pectoral nerve arises from the medial cord and supplies pectoralis minor and pectoralis major.',
     explore: 'Use pectoralis minor as a landmark. Which pectoral nerve supplies both pectoral muscles?',
-    reading: nerveSource('Brachial plexus', 500016),
+    reading: statPearls('Brachial plexus', 500016),
   },
   'lateral pectoral nerve': {
     summary: 'The lateral pectoral nerve arises from the lateral cord of the brachial plexus and supplies pectoralis major.',
     explore: 'Trace this branch from the plexus and compare it with the medial pectoral nerve.',
-    reading: nerveSource('Brachial plexus', 500016),
+    reading: statPearls('Brachial plexus', 500016),
   },
   'median palmar digital branches': {
     summary: 'The median nerve supplies the palmar surfaces of the thumb, index and middle fingers and the thumb-facing half of the ring finger through digital branches.',
@@ -101,7 +144,7 @@ const CARDS: Record<string, MedicalCard> = {
   'anterior interosseous nerve': {
     summary: 'This deep branch of the median nerve supplies flexor pollicis longus, pronator quadratus and part of flexor digitorum profundus. The left model shows a proximal segment. The right model extends toward pronator quadratus.',
     explore: 'Locate the nerve between the radius and ulna. Compare how far each side extends toward pronator quadratus.',
-    reading: nerveSource('Anterior interosseous nerve', 532280),
+    reading: statPearls('Anterior interosseous nerve', 532280),
   },
   heart: {
     summary: 'The heart lies between the lungs, behind the sternum and above the diaphragm. The right ventricle forms much of the anterior surface. The left ventricle forms the apex.',
@@ -4674,7 +4717,6 @@ const CARDS: Record<string, MedicalCard> = {
 
 const ALIASES: Record<string, string> = {
   'arch of aorta': 'aortic arch',
-  'descending aorta': 'descending thoracic aorta',
   'thoracic aorta': 'descending thoracic aorta',
   'left cardiac atrium': 'left atrium',
   'right cardiac atrium': 'right atrium',
@@ -4893,9 +4935,7 @@ const ALIASES: Record<string, string> = {
   'ventral pancreatic duct': 'pancreatic duct',
   'hepatic flexure of colon': 'ascending colon',
   'splenic flexure of colon': 'descending colon',
-  'left hepatic duct': 'common hepatic duct',
-  'right hepatic duct': 'common hepatic duct',
-  'left duct of caudate lobe of liver': 'common hepatic duct',
+  'left duct of caudate lobe of liver': 'intrahepatic biliary tree',
   'sphincter of hepatopancreatic ampulla': 'sphincter of oddi',
   'caudate lobe': 'caudate lobe of liver',
   'quadrate lobe': 'quadrate lobe of liver',
@@ -4907,7 +4947,6 @@ const ALIASES: Record<string, string> = {
   'esophageal impression of liver': 'liver',
   'colic impression of liver': 'liver',
   'mesentery of small intestine': 'mesentery',
-  mesoappendix: 'mesentery',
   omentum: 'greater omentum',
   'duodenum superior': 'duodenum',
   'duodenal ampulla': 'duodenum',
@@ -5031,9 +5070,7 @@ export function medicalCard(name: string): MedicalCard | undefined {
   ) {
     return CARDS['hepatovenous segment'];
   }
-  if (norm.includes('tributary of') && norm.includes('hepatic biliary tree')) {
-    return CARDS['common hepatic duct'];
-  }
+  if (/(?:^| )hepatic biliary tree$/.test(norm)) return CARDS['intrahepatic biliary tree'];
 
   const vert = norm.match(ORDINAL_VERTEBRA);
   if (vert) {
@@ -5061,10 +5098,12 @@ export function medicalCard(name: string): MedicalCard | undefined {
     return CARDS['pulmonary vein'];
   }
   if (norm.endsWith('costal cartilage')) return CARDS['costal cartilage'];
-  if (norm.includes('lingula') && (norm.includes('bronchopulmonary segment') || norm.includes('bronchial tree'))) {
+  if (norm.endsWith('lingular bronchial tree')) return CARDS['lingular bronchial tree'];
+  if (norm.endsWith('segmental bronchial tree')) return CARDS['segmental bronchial tree'];
+  if (norm.includes('lingula') && norm.includes('bronchopulmonary segment')) {
     return CARDS.lingula;
   }
-  if (norm.endsWith('bronchopulmonary segment') || norm.endsWith('segmental bronchial tree')) {
+  if (norm.endsWith('bronchopulmonary segment')) {
     return CARDS['bronchopulmonary segment'];
   }
   if (/^hilum(?:\s+(?:upper|middle|lower))?$/.test(norm)) return CARDS['hilum of lung'];

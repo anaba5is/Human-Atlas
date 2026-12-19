@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { PRACTICALS } from '../app/practicals.ts';
 
-const source = fileURLToPath(new URL('../public/models/', import.meta.url));
+// Production packs must use the cleaned mesh offsets shipped by the Explorer.
+const source = fileURLToPath(new URL(process.argv[2] ? '../public/models/' : '../dist/models/', import.meta.url));
 const output = resolve(process.argv[2] ?? fileURLToPath(new URL('../dist/', import.meta.url)));
 mkdirSync(join(output, 'models'), { recursive: true });
 

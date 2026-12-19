@@ -430,8 +430,9 @@ const inferiorThyroids = bp(2209, 2210);
 const sternohyoids = bp(1574, 1596);
 const neckCore = [...thyroidGland, ...neckAirway];
 const neckCarotidSheath = [...neckCore, ...commonCarotids, ...internalJugulars];
+const neckSheathNerves = ['ZA:vagus-r', 'ZA:vagus-l'];
 const neckArterialBed = [...neckCore, ...commonCarotids, ...inferiorThyroids];
-const neckWithStraps = [...neckCore, ...sternohyoids];
+const neckWithStraps = [...neckCore, ...sternohyoids, ...bp(3290)];
 
 export const thyroidNeck: Practical = {
   id: 'thyroid-neck',
@@ -448,9 +449,9 @@ export const thyroidNeck: Practical = {
   ],
   steps: [
     {
-      title: 'Anchor the thyroid gland over tracheal rings 2–4',
-      text: 'The highlighted butterfly-shaped thyroid gland spans C5–T1 in the anterior neck. Its narrow midline isthmus bridges tracheal rings 2–4 immediately inferior to the cricoid cartilage, while its right and left lobes hug the anterolateral trachea and lower larynx. Because pretracheal fascia invests both the trachea and thyroid, the gland elevates during swallowing.',
-      cue: 'Trace the highlighted thyroid isthmus below the cricoid arch and compare both lateral lobes flanking the trachea.',
+      title: 'Orient the thyroid gland below the cricoid cartilage',
+      text: 'The butterfly-shaped thyroid gland typically spans C5–T1 in the anterior neck. Its narrow midline isthmus typically crosses the second to fourth tracheal rings below the cricoid cartilage, while its right and left lobes hug the anterolateral trachea and lower larynx. Because pretracheal fascia invests both the trachea and thyroid, the gland elevates during swallowing.',
+      cue: 'Find the isthmus on the highlighted gland and compare the lateral lobes. The thyroid and trachea come from different references, so use the rings for general orientation.',
       clinical:
         'A midline neck mass that elevates with swallowing or tongue protrusion suggests a thyroglossal duct cyst, a persistent tract along the thyroid’s embryonic descent from the foramen cecum of the tongue.',
       only: neckCore,
@@ -459,10 +460,10 @@ export const thyroidNeck: Practical = {
     },
     {
       title: 'Locate the cricothyroid membrane for airway access',
-      text: 'Immediately above the cricoid arch and below the inferior border of the thyroid cartilage lies the highlighted median cricothyroid ligament (cricothyroid membrane). Sitting just beneath the skin and superficial cervical fascia, it provides the fastest, most avascular entry into the subglottic airway, safely superior to the vascular thyroid isthmus.',
+      text: 'The median cricothyroid ligament is the thickened central part of the cricothyroid membrane. It spans the interval between the lower border of the thyroid cartilage and the cricoid arch. The thyroid cartilage and thyroid gland are separate structures.',
       cue: 'Find the laryngeal prominence of the thyroid cartilage, drop down to the cricoid arch and inspect the highlighted gap between them.',
       clinical:
-        'In a "can’t intubate, can’t ventilate" upper airway emergency, an emergent cricothyrotomy pierces the lower half of the median cricothyroid ligament to bypass glottic obstruction while avoiding the small cricothyroid arteries superiorly and the thyroid isthmus inferiorly.',
+        'The membrane is an emergency airway landmark. Blood vessels can cross its anterior surface, and this view does not depict every vessel or determine a safe access site.',
       only: neckCore,
       highlight: bp(2789),
       focus: bp(2808, 2769, 2789),
@@ -470,21 +471,21 @@ export const thyroidNeck: Practical = {
     },
     {
       title: 'Map the carotid sheath laterally and medially',
-      text: 'Flanking the thyroid lobes on each side, the carotid sheath bundles three structures: the highlighted internal jugular vein laterally, the common carotid artery medially and the vagus nerve (CN X) posteriorly between them. At C4 (upper border of the thyroid cartilage), each common carotid bifurcates into the internal and external carotid arteries.',
-      cue: 'Compare the lateral highlighted internal jugular veins with the medial common carotid arteries hugging the thyroid lobes.',
+      text: 'In the lower neck, the carotid sheath contains the common carotid artery, the usually more lateral internal jugular vein and the vagus nerve posteriorly between them. This view shows short vessel segments and longer fitted vagus nerves. The sheath and carotid bifurcations are not shown.',
+      cue: 'Compare each highlighted vein with the nearby artery. Rotate to inspect the two vagus nerves. The surfaces are aligned from different references, so their exact spacing is approximate.',
       clinical:
-        'For central venous cannulation, clinicians palpate the common carotid pulse medially and advance the needle just lateral to it into the internal jugular vein (preferring the right IJV for its straight path to the superior vena cava).',
-      only: neckCarotidSheath,
+        'The jugular vein can overlap the carotid artery. The degree of overlap varies with head position, so this model cannot predict the vessel relationship in a patient.',
+      only: [...neckCarotidSheath, ...neckSheathNerves],
       highlight: internalJugulars,
       focus: [...thyroidGland, ...commonCarotids, ...internalJugulars, ...bp(2808, 2769)],
       angle: 15,
     },
     {
-      title: 'Trace the inferior thyroid artery near the RLN',
+      title: 'Trace the inferior thyroid arteries and infer the nerve at risk',
       text: 'The thyroid has a rich dual arterial supply: the superior thyroid artery (from the external carotid) approaches the upper pole alongside the external branch of the superior laryngeal nerve, while the highlighted inferior thyroid artery (from the thyrocervical trunk of the subclavian) arches behind the common carotid to reach the posterior inferior pole.',
       cue: 'Rotate posteriorly to follow both highlighted inferior thyroid arteries curving medially behind the common carotid arteries toward the lower thyroid poles.',
       clinical:
-        'Near the inferior thyroid pole, the recurrent laryngeal nerve ascends in the tracheoesophageal groove in intimate contact with the inferior thyroid artery, and the four parathyroid glands rest on the posterior thyroid capsule. Ligation here risks vocal fold paralysis (hoarseness or bilateral stridor) and acute hypocalcemia.',
+        'The recurrent laryngeal nerve may pass in front of, behind or between branches of the inferior thyroid artery. Injury may affect the voice. Disruption of the parathyroid blood supply can cause hypocalcemia. The nerve and parathyroid glands are not visible in this view.',
       only: neckArterialBed,
       highlight: inferiorThyroids,
       focus: inferiorThyroids,
@@ -502,14 +503,14 @@ export const thyroidNeck: Practical = {
   questions: [
     {
       prompt:
-        'Select the bilobed endocrine gland whose midline isthmus straddles tracheal rings 2–4 immediately inferior to the cricoid cartilage.',
+        'Select the bilobed endocrine gland whose midline isthmus usually crosses the second to fourth tracheal rings below the cricoid cartilage.',
       only: neckCore,
       focus: [...thyroidGland, ...bp(2808, 2769)],
       correctIds: thyroidGland,
       answer: 'Thyroid gland',
       angle: 15,
       explanation:
-        'The thyroid gland wraps around the anterolateral trachea from C5 to T1, with its isthmus crossing tracheal rings 2–4 directly below the cricoid cartilage.',
+        'The thyroid gland wraps around the anterolateral trachea from C5 to T1, with its isthmus typically crossing tracheal rings 2–4 below the cricoid cartilage.',
     },
     {
       prompt:
@@ -531,7 +532,7 @@ export const thyroidNeck: Practical = {
       answer: 'Internal jugular vein',
       angle: -15,
       explanation:
-        'Inside the carotid sheath, the internal jugular vein sits lateral to the common carotid artery (with the vagus nerve posteriorly between them), making it accessible just lateral to the carotid pulse.',
+        'The internal jugular vein usually lies lateral or anterolateral to the common carotid artery in the lower neck. Their positions can overlap.',
     },
     choice(
       'Immediately after a total thyroidectomy for papillary thyroid carcinoma, a 45-year-old woman develops a breathy, hoarse voice with unilateral vocal fold paralysis on laryngoscopy. Injury to which nerve during ligation of the inferior thyroid artery best explains this complication?',
@@ -544,7 +545,7 @@ export const thyroidNeck: Practical = {
         'Ansa cervicalis',
       ],
       1,
-      'The recurrent laryngeal nerve ascends in the tracheoesophageal groove directly alongside the terminal branches of the inferior thyroid artery and innervates all intrinsic laryngeal muscles except cricothyroid.',
+      'The recurrent laryngeal nerve is at risk where it crosses the inferior thyroid artery or its branches. It supplies the intrinsic laryngeal muscles except cricothyroid.',
       [...thyroidGland, ...inferiorThyroids, ...bp(2541)],
     ),
     choice(
@@ -553,11 +554,14 @@ export const thyroidNeck: Practical = {
       165,
       ['Carotid bodies', 'Cervical sympathetic chain', 'Parathyroid glands', 'Submandibular glands'],
       2,
-      'The four parathyroid glands lie along the posterior surface of the thyroid lobes and depend primarily on the inferior thyroid arteries; surgical trauma or devascularization causes acute hypoparathyroidism and hypocalcemia.',
+      'The parathyroid glands, usually four, lie along the posterior surface of the thyroid lobes and depend primarily on the inferior thyroid arteries; surgical trauma or devascularization causes acute hypoparathyroidism and hypocalcemia.',
       [...thyroidGland, ...inferiorThyroids, ...bp(2541)],
     ),
   ],
   sources: [
+    reference('Recurrent laryngeal nerve variations during thyroidectomy', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10645854/'),
+    reference('Ultrasound study of jugular and carotid overlap', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7047683/'),
+    reference('Cadaver study of vessels crossing the cricothyroid membrane', 'https://pubmed.ncbi.nlm.nih.gov/3729102/'),
     reference('Texas Tech · Anterior neck, thyroid and carotid sheath', texas + 'nervous_system/deepneck_tables.html'),
     reference('OpenStax · The thyroid gland', openstax + '17-4-the-thyroid-gland'),
     reference('NCBI Bookshelf · Anatomy of the thyroid gland', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK470452/'),
@@ -894,7 +898,7 @@ export const lowerLimbNerves: Practical = {
       text: 'The highlighted sciatic nerve (L4-S3) is the largest nerve in the body, combining the tibial and common fibular divisions inside one epineurial sheath. It exits the pelvis through the greater sciatic foramen inferior to piriformis and descends deep in the posterior thigh toward the popliteal fossa.',
       cue: 'Inspect the highlighted right sciatic nerve descending behind the hip joint and posterior femoral shaft.',
       clinical:
-        'Posterior hip dislocation or an intramuscular injection placed into the inferomedial gluteal quadrant can injure the sciatic nerve, causing hamstring weakness and paralysis of all muscles below the knee. Safe gluteal injections target the superolateral quadrant.',
+        'Posterior hip dislocation or an intramuscular injection placed into the inferomedial gluteal quadrant can injure the sciatic nerve, causing hamstring weakness and weakness or paralysis below the knee. The position of the nerve relative to piriformis can vary.',
       only: [...pelvisThighBones, ...thighNerves],
       highlight: ['ZA:nerve-sciatic-r'],
       focus: ['ZA:nerve-sciatic-r'],
@@ -924,7 +928,7 @@ export const lowerLimbNerves: Practical = {
     },
     {
       title: 'Trace the common fibular fork at the fibular neck',
-      text: 'At the apex of the popliteal fossa, the sciatic nerve divides into the tibial and common fibular nerves. The common fibular nerve wraps superficially around the lateral neck of the fibula beside the highlighted tibia before splitting into the deep fibular nerve (anterior dorsiflexors, first dorsal web space) and the superficial fibular nerve (lateral evertors, dorsum of foot).',
+      text: 'The sciatic nerve typically divides into the tibial and common fibular nerves near the apex of the popliteal fossa. The common fibular nerve wraps around the neck of the highlighted fibula before splitting into the deep fibular nerve (anterior dorsiflexors, first dorsal web space) and the superficial fibular nerve (lateral evertors, dorsum of foot).',
       cue: 'Follow the common fibular nerve curving laterally below the knee into its anterior deep and lateral superficial branches.',
       clinical:
         'A fibular neck fracture, knee trauma or tight below-knee cast compresses the common fibular nerve, paralyzing dorsiflexion and eversion to produce foot drop and a high-stepping (steppage) gait.',
@@ -933,9 +937,9 @@ export const lowerLimbNerves: Practical = {
         'ZA:nerve-common-fibular-r',
         'ZA:nerve-deep-fibular-r',
         'ZA:nerve-superficial-fibular-r',
-        ...bp(3387),
+        ...bp(3366),
       ],
-      focus: ['ZA:nerve-common-fibular-r', 'ZA:nerve-deep-fibular-r', ...bp(3387)],
+      focus: ['ZA:nerve-common-fibular-r', ...bp(3366)],
       angle: -65,
     },
     {
@@ -1278,8 +1282,8 @@ export const cranialNervesBrainstem: Practical = {
     },
     {
       title: 'Map the jugular foramen nerves (CN IX, X and XI)',
-      text: 'Three cranial nerves emerge from the lateral aspect of the highlighted medulla and exit the skull together through the jugular foramen between the temporal and occipital bones: glossopharyngeal (CN IX, afferent gag reflex and posterior third tongue sensation), vagus (CN X, efferent gag reflex, soft palate elevation, laryngeal motor control and visceral parasympathetics) and spinal accessory (CN XI, sternocleidomastoid and trapezius).',
-      cue: 'Rotate posterolaterally to follow CN IX, X and XI descending from the medulla between the temporal and occipital bones.',
+      text: 'CN IX and X emerge from the lateral medulla. The spinal root of CN XI arises in the upper cervical cord and enters the skull through the foramen magnum. All three nerves leave through the jugular foramen between the temporal and occipital bones. The cervical spinal rootlets are not individually shown.',
+      cue: 'Rotate posterolaterally and find the three highlighted nerve paths near the right jugular foramen. Contrast this shared exit with the separate hypoglossal canal in the next step.',
       clinical:
         'A glomus jugulare tumor or skull base fracture causing jugular foramen syndrome impairs CN IX, X and XI simultaneously: absent gag reflex, hoarseness, deviation of the uvula away from the side of the lesion (toward the intact palate), and ipsilateral shoulder droop with weak head rotation to the contralateral side.',
       only: [
@@ -1289,7 +1293,7 @@ export const cranialNervesBrainstem: Practical = {
         'ZA:vagus-r',
         'ZA:nerve-accessory-r',
       ],
-      highlight: ['ZA:nerve-glossopharyngeal-r', 'ZA:nerve-accessory-r', ...cnMedulla],
+      highlight: ['ZA:nerve-glossopharyngeal-r', 'ZA:vagus-r', 'ZA:nerve-accessory-r', ...cnMedulla],
       focus: [...cnBrainstem, ...bp(3309, 3386)],
       angle: -125,
     },
@@ -1374,6 +1378,7 @@ export const cranialNervesBrainstem: Practical = {
       'Michigan Medicine · Cranial nerves and skull base',
       michigan + 'sequence-7-neuroanatomy/cranial-nerves/cranial-nerves-written-learning-objectives',
     ),
+    reference('NCBI Bookshelf · Foramen magnum and accessory nerve', 'https://www.ncbi.nlm.nih.gov/books/NBK526041/'),
     reference('Texas Tech · Cranial nerve summary table', texas + 'anatomytables/cranial_nerves.html'),
     reference('NCBI Bookshelf · Neuroanatomy of the cranial nerves', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK534828/'),
   ],
@@ -1392,6 +1397,7 @@ const thoraxPleuraScene = [
   ...thoraxDiaphragm,
 ];
 const thoraxVisceralScene = [
+  ...thoraxRightRibs,
   'FIT:visceral-pleura-r',
   'FIT:visceral-pleura-l',
   'FIT:fibrous-pericardium',
@@ -1425,7 +1431,7 @@ export const pericardiumPleuralSpaces: Practical = {
     'Separate parietal and visceral pleura for pneumothorax and thoracentesis mechanics, wrap the heart in its inelastic fibrous pericardium and inspect the interventricular septum.',
   objectives: [
     'Distinguish somatic pain-sensitive parietal pleura from visceral pleura and explain how air in the pleural cavity causes lung collapse.',
-    'Identify the safe thoracentesis needle path above the superior rib border into the costodiaphragmatic recess while avoiding the intercostal neurovascular bundle.',
+    'Relate the main intercostal neurovascular bundle to the costal groove and explain why rib position alone cannot establish a safe pleural access site.',
     'Relate the non-compliant fibrous pericardium to cardiac tamponade (Beck triad) and distinguish membranous from muscular ventricular septal defects.',
   ],
   steps: [
@@ -1440,21 +1446,21 @@ export const pericardiumPleuralSpaces: Practical = {
       angle: 15,
     },
     {
-      title: 'Expose the visceral pleura and costodiaphragmatic recess',
-      text: 'Removing the outer parietal sheet reveals the highlighted right and left visceral pleurae hugging each lung down to rib 6 midclavicularly, rib 8 midaxillarily and T10 posteriorly. Because the parietal pleura extends two rib levels lower (ribs 8, 10 and T12) over the diaphragm, a deep inferior gutter called the costodiaphragmatic recess remains unoccupied by lung during quiet breathing.',
-      cue: 'Compare the inferior margin of the highlighted visceral pleurae with the lower domes of the diaphragm below them.',
+      title: 'Use the visceral pleura to infer the costodiaphragmatic recess',
+      text: 'The highlighted visceral pleurae follow the lungs. During quiet breathing, the lower lung border typically lies near ribs 6, 8 and 10 at the midclavicular, midaxillary and posterior lines respectively. The parietal pleura extends farther inferiorly, creating the costodiaphragmatic recess. The model shows fitted surfaces without a separate mesh for this potential space.',
+      cue: 'Use the right ribs to orient the lower lung margin. Compare the margin with the diaphragm and predict where fluid could collect.',
       clinical:
-        'Pleural fluid collects dependently in the costodiaphragmatic recess, blunting the sharp costophrenic angle on an upright chest radiograph. Thoracentesis samples this recess along the midaxillary line (intercostal spaces 7-9) or midscapular line (spaces 8-10) without puncturing the lung or liver.',
+        'Pleural fluid can collect in the dependent recess and blunt the costophrenic angle on an upright chest radiograph. Ultrasound shows how fluid, lung and diaphragm relate in an individual patient.',
       only: thoraxVisceralScene,
       highlight: ['FIT:visceral-pleura-r', 'FIT:visceral-pleura-l'],
       angle: -20,
     },
     {
-      title: 'Avoid the intercostal neurovascular bundle during thoracentesis',
+      title: 'Locate the main intercostal bundle relative to a rib',
       text: 'Between each pair of ribs, the intercostal vein, artery and highlighted intercostal nerve (ordered VAN from superior to inferior) run sheltered inside the costal groove along the inferior border of the upper rib, between the internal and innermost intercostal muscles. Posteriorly along the vertebral bodies, the sympathetic trunk gives off rami communicantes and thoracic splanchnic nerves.',
       cue: 'Rotate laterally to trace the highlighted intercostal nerves running beneath each rib above the highlighted diaphragm.',
       clinical:
-        'To avoid lacerating the intercostal VAN bundle during thoracentesis or chest tube insertion, advance the needle immediately superior to the upper border of the lower rib. Entering too low below the 9th intercostal space risks piercing the diaphragm and injuring the liver or spleen.',
+        'The costal groove protects the main bundle, but collateral vessels may lie outside it. Ultrasound is used to identify a suitable fluid pocket and nearby structures before pleural fluid procedures.',
       only: thoraxCostalScene,
       highlight: ['ZA:intercostal-nerves-r', ...thoraxDiaphragm],
       focus: ['ZA:intercostal-nerves-r', ...thoraxRightRibs, ...thoraxDiaphragm],
@@ -1463,7 +1469,7 @@ export const pericardiumPleuralSpaces: Practical = {
     {
       title: 'Enclose the heart in the inelastic fibrous pericardium',
       text: 'Occupying the middle mediastinum between the two pleural sacs, the highlighted tough fibrous pericardium fuses inferiorly with the central tendon of the diaphragm and blends superiorly with the great vessel adventitia. Internally it is lined by the parietal layer of serous pericardium, which reflects onto the heart as epicardium (visceral serous pericardium), leaving the pericardial cavity between them. The phrenic nerves descend along its lateral flanks while the vagus nerves pass posteriorly behind the lung roots.',
-      cue: 'Inspect the highlighted fibrous pericardium nestled between the right and left visceral pleurae above the diaphragm.',
+      cue: 'Find the highlighted fibrous pericardium between the two pleural surfaces. The sac is reconstructed from the heart contour. Its serous layers and the phrenic nerves are not individually shown.',
       clinical:
         'Because the fibrous pericardium is dense and non-compliant, rapid accumulation of blood or fluid in the pericardial cavity compresses all four chambers (cardiac tamponade), impairing diastolic filling and producing Beck triad: hypotension, distended neck veins (elevated JVP) and muffled heart sounds, along with pulsus paradoxus.',
       only: thoraxPericardiumScene,
@@ -1474,7 +1480,7 @@ export const pericardiumPleuralSpaces: Practical = {
     {
       title: 'Inspect the interventricular septum between the ventricles',
       text: 'Stripping away the pericardium and outer ventricular wall exposes the highlighted interventricular septum separating the right and left ventricular cavities. Its thick inferior muscular portion forms the bulk of the partition, while its thin superior membranous portion sits just below the aortic valve and houses the penetrating atrioventricular bundle (bundle of His) before it divides into right and left bundle branches.',
-      cue: 'Rotate slightly to see the highlighted interventricular septum wedged between the right and left ventricular cavities.',
+      cue: 'Rotate to find the fitted septum between the two ventricular casts. The muscular and membranous portions are not separately selectable.',
       clinical:
         'Ventricular septal defect (VSD) is the most common congenital heart anomaly, occurring most often in the thin membranous septum and producing a harsh holosystolic murmur at the left lower sternal border. Left-to-right shunting increases pulmonary blood flow and, if uncorrected, can drive pulmonary hypertension and shunt reversal (Eisenmenger syndrome).',
       only: thoraxSeptumScene,
@@ -1518,7 +1524,7 @@ export const pericardiumPleuralSpaces: Practical = {
         'The interventricular septum divides the right and left ventricles; its thin superior membranous segment lies directly below the aortic valve and is the classic site of membranous VSDs.',
     },
     choice(
-      'A 64-year-old man with a large right pleural effusion undergoes ultrasound-guided thoracentesis at the 8th intercostal space in the midaxillary line to sample fluid from the costodiaphragmatic recess. Where should the needle be inserted to avoid injuring the intercostal neurovascular bundle?',
+      'In a patient with a right pleural effusion, ultrasound identifies fluid at the eighth intercostal space. Which landmark lies farther from the main intercostal neurovascular bundle while remaining in that space?',
       thoraxCostalScene,
       -65,
       [
@@ -1528,7 +1534,7 @@ export const pericardiumPleuralSpaces: Practical = {
         'Below the 11th rib along the midaxillary line',
       ],
       1,
-      'The intercostal vein, artery and nerve (VAN) travel sheltered inside the costal groove along the inferior border of the upper rib. Inserting the needle immediately above the superior border of the lower rib avoids the VAN bundle while safely entering the costodiaphragmatic recess.',
+      'The main intercostal bundle follows the inferior border of rib 8. The superior border of rib 9 lies across the same space, farther from that bundle. Collateral vessels and the position of the diaphragm still matter.',
       ['ZA:intercostal-nerves-r', ...thoraxRightRibs, ...thoraxDiaphragm],
     ),
     choice(
@@ -1536,7 +1542,7 @@ export const pericardiumPleuralSpaces: Practical = {
       thoraxPericardiumScene,
       15,
       [
-        'Pericardial cavity bounded by the inelastic fibrous pericardium',
+        'Pericardial cavity between the parietal and visceral layers of serous pericardium',
         'Right pleural cavity between costal and visceral pleura',
         'Posterior mediastinum behind the pericardial sac',
         'Costodiaphragmatic recess above the right hemidiaphragm',
@@ -1547,6 +1553,7 @@ export const pericardiumPleuralSpaces: Practical = {
     ),
   ],
   sources: [
+    reference('British Thoracic Society · Clinical statement on pleural procedures', 'https://thorax.bmj.com/content/78/Suppl_3/s43'),
     reference('Texas Tech · Thoracic wall, pleura and pericardium', texas + 'cardiovascular_system/thorax_wall_ans.html'),
     reference('OpenStax · Body cavities and serous membranes', openstax + '1-6-anatomical-terminology'),
     reference('NCBI Bookshelf · Anatomy of the pericardium', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK482256/'),
@@ -1604,11 +1611,11 @@ export const backMusclesSpinalCord: Practical = {
   minutes: 10,
   sex: 'male',
   summary:
-    'Separate ventral-ramus extrinsic back muscles from dorsal-ramus intrinsic extensors, trace the atlanto-axial pivot and vertebral artery, and localize safe lumbar puncture and disc herniation levels.',
+    'Separate ventral-ramus extrinsic back muscles from dorsal-ramus intrinsic extensors, trace the atlanto-axial pivot and vertebral artery, and relate lumbar landmarks to lumbar puncture and disc herniation levels.',
   objectives: [
     'Distinguish extrinsic back muscles supplied by CN XI or ventral rami from true intrinsic back muscles supplied by dorsal rami.',
     'Relate the atlas (C1), axis (C2) dens and suboccipital triangle to head rotation and the vertebral artery course.',
-    'Use the conus medullaris (L1-L2), supracristal line (L4) and traversing nerve root geometry to plan lumbar puncture and localize disc herniations.',
+    'Use vertebral landmarks to estimate the usual conus level and predict which nerve root a lumbar disc herniation may affect.',
   ],
   steps: [
     {
@@ -1645,8 +1652,8 @@ export const backMusclesSpinalCord: Practical = {
       angle: 165,
     },
     {
-      title: 'Locate the conus medullaris and lumbar puncture plane',
-      text: 'Although the spinal cord and cauda equina are omitted from this skeletal view, the adult cord terminates at the conus medullaris near the highlighted L1-L2 vertebral level while the dural and arachnoid sacs continue to S2. A horizontal line connecting the highest points of the two iliac crests (the supracristal or Tuffier line) crosses the highlighted L4 vertebra, marking the safe L3-L4 or L4-L5 interspace for lumbar puncture inside the CSF-filled lumbar cistern.',
+      title: 'Estimate the conus level using lumbar landmarks',
+      text: 'The adult spinal cord usually ends near L1–L2, while the dural sac extends to approximately S2. The line between the highest points of the iliac crests is a traditional estimate of the L4 level or L4–L5 interspace. Its level varies. The cord, cauda equina and dural sac are not shown here.',
       cue: 'Compare the highlighted L1-L2 levels with the highlighted L4 vertebra sitting directly between the tops of the two iliac crests.',
       clinical:
         'A midline lumbar puncture at L3-L4 or L4-L5 traverses skin, subcutaneous tissue, supraspinous ligament, interspinous ligament, ligamentum flavum, epidural space, dura mater and arachnoid mater to sample CSF while avoiding the conus medullaris.',
@@ -1657,7 +1664,7 @@ export const backMusclesSpinalCord: Practical = {
     },
     {
       title: 'Predict nerve root compression from lumbar disc herniation',
-      text: 'Lumbar spinal nerves exit below their same-numbered vertebra, so the upper root clears the intervertebral foramen above the disc while the next lower root descends across the posterolateral disc margin. Consequently, a typical posterolateral herniation of the highlighted L4-L5 disc compresses the traversing L5 root, whereas herniation of the highlighted L5-S1 disc compresses the traversing S1 root. Both roots feed directly into the highlighted sciatic nerve (L4-S3).',
+      text: 'Lumbar spinal nerves exit below their same-numbered vertebra, so the upper root clears the intervertebral foramen above the disc while the next lower root descends across the posterolateral disc margin. Consequently, a typical posterolateral herniation of the highlighted L4-L5 disc compresses the traversing L5 root, whereas herniation of the highlighted L5-S1 disc compresses the traversing S1 root. Fibers from these levels contribute to the sciatic nerve via the sacral plexus. The traversing roots are not individually modeled.',
       cue: 'Follow the highlighted L4-L5 and L5-S1 intervertebral discs down toward the sacrum and the emerging sciatic nerves.',
       clinical:
         'L5 radiculopathy (from an L4-L5 disc herniation) causes weak dorsiflexion and great toe extension (extensor hallucis longus) with dorsal foot numbness and intact reflexes; S1 radiculopathy (from an L5-S1 disc herniation) causes weak plantarflexion, lateral foot numbness and a diminished Achilles reflex.',
@@ -1692,21 +1699,21 @@ export const backMusclesSpinalCord: Practical = {
     },
     {
       prompt:
-        'Select the lumbar vertebra aligned with the supracristal line connecting the highest points of the iliac crests, the key landmark used to locate the L3-L4 or L4-L5 interspace for a safe lumbar puncture.',
+        'In this reference, select the lumbar vertebra intersected by a horizontal line across the highest points of the iliac crests.',
       only: backLumbarPunctureScene,
-      focus: bp(3162, 3165, 3168),
+      focus: bp(3162, 3165, 3168, 3152, 3288),
       correctIds: bp(3165),
       answer: 'Fourth lumbar vertebra',
-      angle: 165,
+      angle: 180,
       explanation:
-        'The horizontal supracristal line between the iliac crests crosses the L4 vertebral body and spinous process, guiding needle placement into the L3-L4 or L4-L5 interspace well below the L1-L2 conus medullaris.',
+        'In this model the supracristal line crosses L4. Its position varies among individuals, so it cannot establish an exact interspace on its own.',
     },
     choice(
-      'A 26-year-old woman with fever, headache and nuchal rigidity undergoes a diagnostic lumbar puncture at the L4-L5 interspace, localized along the supracristal line between the iliac crests. Why is needle insertion at this level safe from direct spinal cord trauma in an adult?',
+      'A 26-year-old woman undergoes a diagnostic lumbar puncture at the L4–L5 interspace. Which anatomical relationship normally reduces the risk of direct spinal cord injury at this level?',
       backLumbarPunctureScene,
       175,
       [
-        'The spinal cord terminates at the conus medullaris near L1-L2, leaving only mobile cauda equina roots in the lumbar cistern',
+        'The spinal cord terminates at the conus medullaris near L1-L2, leaving mobile cauda equina roots below it in the lumbar cistern',
         'The dural sac ends at L2, so the needle enters only the epidural fat space',
         'The subarachnoid space terminates above L4, preventing cerebrospinal fluid leakage',
         'The dorsal root ganglia shield the anterior spinal cord throughout the lumbar canal',
@@ -1731,6 +1738,7 @@ export const backMusclesSpinalCord: Practical = {
     ),
   ],
   sources: [
+    reference('Society of Hospital Medicine · Lumbar landmarks and ultrasound', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6817310/'),
     reference('Texas Tech · Deep back and spinal cord', texas + 'schemes/spinalcord_tables.html'),
     reference('OpenStax · Vertebral column and spinal cord', openstax + '7-3-the-vertebral-column'),
     reference('NCBI Bookshelf · Anatomy of the back and erector spinae', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK539746/'),

@@ -207,8 +207,12 @@ export function Layers({
   }, [atlas]);
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (list.current) list.current.scrollTop = 0;
-  }, [sex, regionTab]);
+    const el = list.current;
+    if (!el || collapsed) return;
+    const current = el.querySelector('.region-row[aria-pressed="true"]');
+    if (current) current.parentElement?.scrollIntoView({ block: 'nearest' });
+    else if (regionTab) el.scrollTop = 0;
+  }, [sex, regionTab, collapsed, activeRegion]);
   const fitted = selectedPreset !== 'native';
   const peelLayers: Record<PeelRegion, readonly PeelLayer[]> = {
     thorax: thoraxLayers(sex),
@@ -245,7 +249,12 @@ export function Layers({
           <select aria-label="Anatomy diagrams and source comparisons" value={activeRegion?.startsWith('guide-') ? activeRegion : ''}
             onChange={e => setRegion(guides.find(g=>g.id===e.target.value))}>
             <option value="">Choose a topic</option>
-            {guides.map(g=><option key={g.id} value={g.id}>{g.title}</option>)}
+            <optgroup label="Teaching diagrams">
+              {guides.filter(g => !isComparison(g.target.id)).map(g => <option key={g.id} value={g.id}>{g.title}</option>)}
+            </optgroup>
+            <optgroup label="BodyParts3D 4.3 comparisons">
+              {guides.filter(g => isComparison(g.target.id)).map(g => <option key={g.id} value={g.id}>{g.title}</option>)}
+            </optgroup>
           </select>
         </label>
       )}
@@ -396,7 +405,7 @@ export function Layers({
                         <span>{name}</span>
                         <small>{count}</small>
                       </button>
-                      <IconButton title={`${'Show'} ${name}`} active={on} onClick={() => toggle(id, false)}>
+                      <IconButton title={`${on ? 'Hide' : 'Show'} ${name}`} active={on} onClick={() => toggle(id, false)}>
                         {on ? <Eye /> : <EyeOff />}
                       </IconButton>
                     </div>
@@ -405,7 +414,7 @@ export function Layers({
           </div>
         </>
       )}
-      {!bones && activeRegion === 'lungs' && (
+      {!bones && fitted && activeRegion === 'lungs' && (
         <div className="organ-shortcuts" role="group" aria-label="Lung layers">
           {(['Surfaces', 'Branches', 'Both'] as const).map((layer) => (
             <button key={layer} aria-pressed={layer === lungLayer} onClick={() => setLungLayer(layer)}>
@@ -480,7 +489,7 @@ export function SearchDialog({
               if (matches.length)
                 setRow((row + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length);
             }
-            if (e.key === 'Enter' && matches[row]) {
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing && matches[row]) {
               e.preventDefault();
               onSelect(matches[row]);
             }

@@ -41,11 +41,11 @@ export const connections: Record<string, string> = {
   'thoracic-map':
     'In a right pneumothorax, trace a path from a rib to the lung surface and infer where air separates the two pleural layers.',
   'pericardium-pleural-spaces':
-    'Compare the somatic pain-sensitive parietal pleura and costodiaphragmatic recess with the inelastic fibrous pericardium to explain both safe thoracentesis entry above a rib and acute cardiac tamponade.',
+    'Where does pleural fluid collect in an upright patient? Compare this recess with the pericardial cavity and explain why a rapid pericardial effusion can impair cardiac filling.',
   'spinal-column':
     'On a scan showing loss of disc height, compare adjacent intervertebral foramina to explain how an exiting nerve can lose space.',
   'back-muscles-spinal-cord':
-    'Contrast extrinsic back muscles supplied by CN XI or ventral rami with intrinsic dorsal-ramus extensors, then use the L1-L2 conus medullaris and L4 supracristal line to explain safe lumbar puncture and L4-L5 versus L5-S1 disc herniation.',
+    'Use the iliac crests to estimate the lumbar level. Which nerve root would a typical posterolateral disc herniation affect at L4–L5, and how would that differ at L5–S1?',
   'rotator-cuff':
     'After a fracture at the surgical neck of the humerus, use the axillary nerve’s course to predict which shoulder movements could weaken together.',
   'brachial-plexus-nerves':
