@@ -183,6 +183,8 @@ export default function Home() {
   const [dragTarget, setDragTarget] = useState<Concept | null>(null);
   const chosen = dragTarget ?? selection;
   const [inspect, setInspect] = useState('');
+  const [inspectIds, setInspectIds] = useState<string[]>([]);
+  const [bodyContext, setBodyContext] = useState(false);
   const [regionId, setRegionId] = useState<string>();
   const [regionDepth, setRegionDepth] = useState<RegionDepthState>(null);
   const [regionTab, setRegionTab] = useState(false);
@@ -196,12 +198,22 @@ export default function Home() {
   const dissect = !run && !inventory && !scene.isolate && !!scene.dissection;
   const slicing = !run && !inventory && !!scene.clip;
   const labMove = run?.phase === 'learn' && !!scene.moveParts;
+  const skinId = body === 'female' ? 'HRAF0003' : 'FJ2810';
+  const hasSkin = !!atlas?.parts.some((p) => p.id === skinId);
+  const withBodyContext = (s: SceneState, show: boolean): SceneState => {
+    if (!s.only) return s;
+    const baseOnly = s.only.filter((id) => id !== 'FJ2810' && id !== 'HRAF0003');
+    return show && hasSkin
+      ? { ...s, only: [...baseOnly, skinId], skinOpacity: 0.14 }
+      : { ...s, only: baseOnly, skinOpacity: 0 };
+  };
   function toggleStudyMove() {
     if (run?.phase !== 'learn') return;
     setInspect('');
+    setInspectIds([]);
     setScene((s) =>
       s.moveParts
-        ? lessonScene(run, s.reset + 1)
+        ? withBodyContext(lessonScene(run, s.reset + 1), bodyContext)
         : { ...s, hideHints: false, moveParts: true, pan: false, rotate: false },
     );
   }
@@ -461,9 +473,10 @@ export default function Home() {
   const reset = () => {
     if (run) {
       setInspect('');
+      setInspectIds([]);
       setScene((s) =>
         run.phase === 'learn'
-          ? lessonScene(run, s.reset + 1)
+          ? withBodyContext(lessonScene(run, s.reset + 1), bodyContext)
           : { ...s, rotate: false, pan: false, reset: s.reset + 1 },
       );
       return;
@@ -572,8 +585,10 @@ export default function Home() {
     if (run && run.phase !== 'learn') return;
     if (!target.elements.length || !target.elements.every(id => parts.has(id))) return;
     setScene(s => moveAndSelect(s, target, delta));
-    if (run) setInspect(displayName(target.name));
-    else setChosen(target);
+    if (run) {
+      setInspect(displayName(target.name));
+      setInspectIds(target.elements);
+    } else setChosen(target);
   }
   function restoreSelection(ids: string[]) {
     setScene((s) => restoreGroup(s, ids));
@@ -673,7 +688,9 @@ export default function Home() {
     if (run) {
       if (run.phase === 'quiz' && !recallMode) grade(id);
       if (run.phase === 'learn') {
+        if (id === 'FJ2810' || id === 'HRAF0003') return;
         setInspect(displayName(p.name, 'en'));
+        setInspectIds([id]);
         setScene((s) => ({ ...s, selected: [id], rotate: false }));
       }
       return;
@@ -969,10 +986,16 @@ export default function Home() {
     setRun(next);
     setOverlay(null);
     setInspect('');
+    setInspectIds([]);
     setCopied(false);
     setLink(next);
     const { lesson, phase } = next;
-    if (phase !== 'results') setScene(lessonScene(next, scene.reset + 1, { recallMode, randomizeAngle: true }));
+    const nextBodyContext = phase === 'learn' ? bodyContext : false;
+    if (phase !== 'learn' && bodyContext) setBodyContext(false);
+    if (phase !== 'results') {
+      const base = lessonScene(next, scene.reset + 1, { recallMode, randomizeAngle: true });
+      setScene(phase === 'learn' ? withBodyContext(base, nextBodyContext) : base);
+    }
     // An inspector jump is a preview. Merely opening a final step must not
     // mark the entire lesson read or overwrite a prior resume position.
     if (!save) return;
@@ -988,6 +1011,8 @@ export default function Home() {
     setRun(null);
     setScene(priorScene.current);
     setInspect('');
+    setInspectIds([]);
+    setBodyContext(false);
     setOverlay(null);
   };
   const syncCompareUrl = (preset: ComparePresetId | null) => {
@@ -1538,9 +1563,33 @@ export default function Home() {
               else setScene(lessonScene(begin(sourceLesson(run), 'learn', idx), scene.reset + 1));
             }}
             inspect={inspect}
+            inspectIds={inspectIds}
+            atlas={atlas}
+            onFocusIds={(ids, label) => {
+              setInspect(label);
+              setInspectIds(ids);
+              setScene((s) => ({ ...s, selected: ids, focus: ids, rotate: false, reset: s.reset + 1 }));
+            }}
+            onResetView={reset}
+            bodyContext={bodyContext && hasSkin}
+            onToggleBodyContext={
+              hasSkin
+                ? () => {
+                    const next = !bodyContext;
+                    setBodyContext(next);
+                    setScene((s) => withBodyContext(s, next));
+                  }
+                : undefined
+            }
             unselect={() => {
               setInspect('');
-              setScene((s) => ({ ...s, selected: run.lesson.steps[run.index].highlight }));
+              setInspectIds([]);
+              const activeStep = run.lesson.steps[run.index];
+              setScene((s) => ({
+                ...s,
+                selected: activeStep.highlight,
+                focus: activeStep.focus ?? activeStep.only,
+              }));
             }}
             recallMode={recallMode}
             onRecallMode={toggleRecallMode}
@@ -1678,6 +1727,7 @@ export default function Home() {
                   disabled={!scene.moveHistory?.length}
                   onClick={() => {
                     setInspect('');
+                    setInspectIds([]);
                     setScene(undoMove);
                   }}
                 >

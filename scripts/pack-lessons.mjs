@@ -45,6 +45,9 @@ function pack(sex, filename) {
     }
   }
   assert(required.size, 'No lesson meshes found for ' + sex);
+  // Include the outer body silhouette so Guided Lab's "Body context" toggle works in production packs.
+  const skinId = sex === 'female' ? 'HRAF0003' : 'FJ2810';
+  if (originals.has(skinId)) required.add(skinId);
 
   const chunks = new Map();
   function readChunk(index) {

@@ -1,25 +1,41 @@
 import { connections } from './question-links';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Crosshair,
   Keyboard,
+  ListChecks,
   MousePointer2,
   RotateCcw,
+  Target,
+  User,
   X,
   XCircle,
 } from 'lucide-react';
+import type { Atlas, Part } from './anatomy';
+import { displayName } from './discovery';
+import { medicalCard } from './medical-notes';
 import type { Practical } from './practicals';
 import { chapterFor, labNumber, orderedLabs, ordinal, reviewIndex } from './curriculum';
 import { Close } from './controls';
 import { begin, sourceLesson, mixedSet, type Session } from './studio';
+
+type StructureGroup = {
+  label: string;
+  rawName: string;
+  ids: string[];
+  isTarget: boolean;
+};
+
+const LANDMARK_LIMIT = 8;
 
 function Sources({ lesson }: { lesson: Practical }) {
   return (
@@ -36,6 +52,13 @@ function Sources({ lesson }: { lesson: Practical }) {
   );
 }
 
+function formatTargetSummary(names: string[]) {
+  if (!names.length) return 'highlighted structure';
+  if (names.length === 1) return names[0];
+  if (names.length === 2) return `${names[0]} or ${names[1]}`;
+  return `${names[0]}, ${names[1]}, and ${names.length - 2} more`;
+}
+
 export function Study({
   run,
   transition,
@@ -45,6 +68,12 @@ export function Study({
   maleOnly,
   onReview,
   inspect,
+  inspectIds,
+  atlas,
+  onFocusIds,
+  onResetView,
+  bodyContext,
+  onToggleBodyContext,
   unselect,
   ready,
   recallMode,
@@ -59,6 +88,12 @@ export function Study({
   maleOnly: boolean;
   onReview: (index?: number) => void;
   inspect: string;
+  inspectIds: string[];
+  atlas: Atlas | null;
+  onFocusIds: (ids: string[], label: string) => void;
+  onResetView: () => void;
+  bodyContext: boolean;
+  onToggleBodyContext?: () => void;
   unselect: () => void;
   ready: boolean;
   recallMode: boolean;
@@ -73,13 +108,15 @@ export function Study({
   const nextBlock = chapterFor(nextUnit?.id);
   const newBlock = nextBlock?.id !== block?.id;
   const [reviewing, setReviewing] = useState(false);
+  const [foundIn3d, setFoundIn3d] = useState(false);
+  const [showAllLandmarks, setShowAllLandmarks] = useState(false);
   const reviewText = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (reviewing) reviewText.current?.scrollIntoView({ block: 'nearest' });
   }, [reviewing]);
   const scroll = useRef<HTMLDivElement>(null);
   const result = useRef<HTMLDivElement>(null);
-  const selection = useRef<HTMLButtonElement>(null);
+  const selection = useRef<HTMLDivElement>(null);
   const recallInputRef = useRef<HTMLInputElement>(null);
   const [confirm, setConfirm] = useState(false);
   const [recallInput, setRecallInput] = useState('');
@@ -98,30 +135,116 @@ export function Study({
     setReviewing(!reviewing);
   };
   const missed = order.filter((_, i) => !attempts[i]?.ok);
+
+  const partMap = useMemo(() => {
+    const map = new Map<string, Part>();
+    if (atlas) {
+      for (const p of atlas.parts) map.set(p.id, p);
+    }
+    return map;
+  }, [atlas]);
+
+  const highlightSet = useMemo(() => new Set(step?.highlight ?? []), [step]);
+
+  const { targets, landmarks } = useMemo(() => {
+    if (!isLearn || !step || !atlas) return { targets: [] as StructureGroup[], landmarks: [] as StructureGroup[] };
+    const groups = new Map<string, StructureGroup>();
+    const addIds = (ids: string[]) => {
+      for (const id of ids) {
+        if (id === 'FJ2810' || id === 'HRAF0003') continue;
+        const part = partMap.get(id);
+        if (!part) continue;
+        const label = displayName(part.name, 'en');
+        const key = label.toLowerCase();
+        const isTarget = highlightSet.has(id);
+        const existing = groups.get(key);
+        if (existing) {
+          if (!existing.ids.includes(id)) existing.ids.push(id);
+          if (isTarget) existing.isTarget = true;
+        } else {
+          groups.set(key, { label, rawName: part.name, ids: [id], isTarget });
+        }
+      }
+    };
+    addIds(step.highlight);
+    addIds(step.only);
+    const targetList: StructureGroup[] = [];
+    const landmarkList: StructureGroup[] = [];
+    for (const group of groups.values()) {
+      if (group.isTarget) targetList.push(group);
+      else landmarkList.push(group);
+    }
+    return { targets: targetList, landmarks: landmarkList };
+  }, [isLearn, step, atlas, partMap, highlightSet]);
+
+  const inspectIsTarget = useMemo(
+    () => isLearn && inspectIds.some((id) => highlightSet.has(id)),
+    [isLearn, inspectIds, highlightSet],
+  );
+
+  const inspectCard = useMemo(() => {
+    if (!inspect) return undefined;
+    const direct = medicalCard(inspect);
+    if (direct) return direct;
+    for (const id of inspectIds) {
+      const part = partMap.get(id);
+      if (!part) continue;
+      const card = medicalCard(part.name) ?? medicalCard(displayName(part.name, 'en'));
+      if (card) return card;
+    }
+    return undefined;
+  }, [inspect, inspectIds, partMap]);
+
   useEffect(() => {
     if (scroll.current) scroll.current.scrollTop = 0;
     setConfirm(false);
     setReviewing(false);
     setRecallInput('');
+    setFoundIn3d(false);
+    setShowAllLandmarks(false);
   }, [lesson, phase, index]);
+
+  useEffect(() => {
+    if (inspectIsTarget) setFoundIn3d(true);
+  }, [inspectIsTarget]);
+
   useEffect(() => {
     setRecallInput('');
     if (phase === 'quiz' && !response && !!q?.correctIds?.length && recallMode && ready) {
       recallInputRef.current?.focus();
     }
   }, [lesson, phase, index, recallMode, ready, response, q]);
+
   useEffect(() => {
     if (response && !isResult) result.current?.scrollIntoView({ block: 'nearest' });
   }, [response, isResult]);
+
   useEffect(() => {
     if (inspect) selection.current?.scrollIntoView({ block: 'nearest' });
   }, [inspect]);
+
   const seek = (i: number) => transition({ ...run, index: i });
   const goNext = () => {
     if (!last) seek(index + 1);
     else if (isLearn) transition(begin(lesson, 'quiz'));
     else transition({ ...run, phase: 'results' });
   };
+
+  const phases = lesson.modules
+    ? [
+        { id: 'quiz', num: 1, label: 'Cumulative' },
+        { id: 'results', num: 2, label: 'Summary' },
+      ]
+    : [
+        { id: 'learn', num: 1, label: 'Guided Lab' },
+        { id: 'quiz', num: 2, label: 'Practical' },
+        { id: 'results', num: 3, label: 'Summary' },
+      ];
+  const activePhaseIdx = phases.findIndex((p) => p.id === phase);
+  const visibleLandmarks = showAllLandmarks ? landmarks : landmarks.slice(0, LANDMARK_LIMIT);
+  const targetNames = targets.map((t) => t.label);
+  const activeInspectKey = inspect.toLowerCase();
+
   return (
     <aside className="study reader panel" dir="ltr" lang="en" aria-label="Practical">
       <header className="panel-head">
@@ -131,19 +254,35 @@ export function Study({
         <Close label="Exit practical" onClick={onClose} />
       </header>
       <div className="lesson-progress">
+        <ol className="phase-stepper" aria-label="Lab stages">
+          {phases.map((stage, i) => {
+            const done = i < activePhaseIdx;
+            const current = i === activePhaseIdx;
+            return (
+              <li
+                key={stage.id}
+                className={`phase-step${current ? ' is-active' : ''}${done ? ' is-done' : ''}`}
+                aria-current={current ? 'step' : undefined}
+              >
+                <span className="phase-badge" aria-hidden="true">
+                  {done ? <Check /> : stage.num}
+                </span>
+                <span>{stage.label}</span>
+              </li>
+            );
+          })}
+        </ol>
         <div className="study-index">
           <span>
             {isLearn
-              ? 'Dissection'
+              ? `Step ${index + 1} of ${count}`
               : isResult
-                ? 'Results'
+                ? `Summary · ${count} answered`
                 : run.retry
-                  ? 'Review'
-                  : lesson.modules
-                    ? 'Cumulative'
-                    : 'Practical'}
+                  ? `Review · Question ${index + 1} of ${count}`
+                  : `Question ${index + 1} of ${count}`}
           </span>
-          <span>{isResult ? `${count} answered` : `${index + 1} / ${count}`}</span>
+          <span>{isResult ? `${count - missed.length} / ${count} correct` : `${index + 1} / ${count}`}</span>
         </div>
         <div className="progress-line">
           {Array.from({ length: count }, (_, i) =>
@@ -166,6 +305,26 @@ export function Study({
           )}
         </div>
       </div>
+      {!isResult && (
+        <div className="lab-view-toolbar" role="toolbar" aria-label="3D lab view controls">
+          <button type="button" onClick={onResetView} disabled={!ready} title="Snap camera back to the intended angle">
+            <RotateCcw />
+            <span>Refocus view</span>
+          </button>
+          {isLearn && onToggleBodyContext && (
+            <button
+              type="button"
+              aria-pressed={bodyContext}
+              disabled={!ready}
+              onClick={onToggleBodyContext}
+              title="Show a translucent body silhouette for spatial context"
+            >
+              <User />
+              <span>Body context</span>
+            </button>
+          )}
+        </div>
+      )}
       <div className="reader-scroll" ref={scroll}>
         <div aria-live="polite" className="study-heading">
           <span className="category">
@@ -175,6 +334,38 @@ export function Study({
                 : referenced.region
               : 'Lab ' + labNumber(lesson.id) + ' · ' + lesson.title}
           </span>
+          {!isLearn && !isResult && q && (
+            <div
+              className={`quiz-type-banner ${
+                q.correctIds?.length ? (recallMode ? 'is-recall' : 'is-spotter') : 'is-vignette'
+              }`}
+            >
+              {q.correctIds?.length ? (
+                recallMode ? (
+                  <>
+                    <Keyboard />
+                    <span>
+                      <strong>FREE RECALL</strong> · Type the name of the highlighted structure
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Crosshair />
+                    <span>
+                      <strong>3D PIN SPOTTER</strong> · Click the structure directly on the 3D model
+                    </span>
+                  </>
+                )
+              ) : (
+                <>
+                  <ListChecks />
+                  <span>
+                    <strong>CLINICAL VIGNETTE</strong> · Select the best answer below
+                  </span>
+                </>
+              )}
+            </div>
+          )}
           <h2>
             {isLearn
               ? step.title
@@ -187,27 +378,144 @@ export function Study({
         </div>
         {isLearn ? (
           <div className="reading" key={index}>
-            {index === 0 && <p className="segment-intro">{lesson.summary}</p>}
+            {index === 0 && (
+              <section className="lab-goals-card" aria-label="Lab goals">
+                <div className="lab-goals-head">
+                  <Target />
+                  <span>Lab Goals</span>
+                </div>
+                <p className="lab-goals-summary">{lesson.summary}</p>
+                {lesson.objectives.length > 0 && (
+                  <ul className="lab-goals-list">
+                    {lesson.objectives.map((o) => (
+                      <li key={o}>{o}</li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
             <p>{step.text}</p>
-            {step.cue && (
-              <div className="cue try-3d">
-                <Crosshair />
-                <span>{step.cue}</span>
+            <section className="lab-task-card" aria-label="Step task">
+              <div className="lab-task-head">
+                <span className="lab-task-label">
+                  <Crosshair /> What to do
+                </span>
+                <span className={`task-status${foundIn3d ? ' is-found' : ''}`} role="status">
+                  {foundIn3d ? (
+                    <>
+                      <Check /> Found in 3D
+                    </>
+                  ) : (
+                    <>
+                      <MousePointer2 /> Click in 3D
+                    </>
+                  )}
+                </span>
               </div>
+              <p className="lab-task-primary">
+                Find &amp; click the highlighted <strong>{formatTargetSummary(targetNames)}</strong> on the 3D
+                model.
+              </p>
+              {step.cue && (
+                <p className="lab-task-cue">
+                  <strong>Then:</strong> {step.cue}
+                </p>
+              )}
+            </section>
+            {(targets.length > 0 || landmarks.length > 0) && (
+              <section className="lab-structures" aria-label="Structures in this view">
+                <div className="lab-structures-head">
+                  <span>Structures in this view</span>
+                  <small>{targets.length + landmarks.length} structures</small>
+                </div>
+                {targets.length > 0 && (
+                  <div className="structure-group">
+                    <span className="structure-group-label">Highlighted target{targets.length > 1 ? 's' : ''}</span>
+                    <div className="structure-chips">
+                      {targets.map((group) => {
+                        const pressed = activeInspectKey === group.label.toLowerCase();
+                        return (
+                          <button
+                            key={group.label}
+                            type="button"
+                            className="structure-chip is-target"
+                            aria-pressed={pressed}
+                            disabled={!ready}
+                            onClick={() => (pressed ? unselect() : onFocusIds(group.ids, group.label))}
+                          >
+                            {group.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+                {landmarks.length > 0 && (
+                  <div className="structure-group">
+                    <span className="structure-group-label">Surrounding landmarks</span>
+                    <div className="structure-chips">
+                      {visibleLandmarks.map((group) => {
+                        const pressed = activeInspectKey === group.label.toLowerCase();
+                        return (
+                          <button
+                            key={group.label}
+                            type="button"
+                            className="structure-chip"
+                            aria-pressed={pressed}
+                            disabled={!ready}
+                            onClick={() => (pressed ? unselect() : onFocusIds(group.ids, group.label))}
+                          >
+                            {group.label}
+                          </button>
+                        );
+                      })}
+                      {landmarks.length > LANDMARK_LIMIT && (
+                        <button
+                          type="button"
+                          className="structure-chip is-more"
+                          onClick={() => setShowAllLandmarks((v) => !v)}
+                        >
+                          {showAllLandmarks ? 'Show fewer' : `Show all (${landmarks.length})`}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </section>
             )}
             {inspect && (
-              <button
-                className="inspected"
-                ref={selection}
-                onClick={unselect}
-                title="Restore the lesson highlight"
-                aria-live="polite"
-              >
-                <span>
-                  Selected <strong>{inspect}</strong>
-                </span>
-                <X />
-              </button>
+              <div className="lab-quick-card" ref={selection} aria-live="polite">
+                <div className="quick-card-head">
+                  <div>
+                    <span className={`quick-badge${inspectIsTarget ? ' is-target' : ''}`}>
+                      {inspectIsTarget ? 'Target structure' : 'Landmark in view'}
+                    </span>
+                    <strong>{inspect}</strong>
+                  </div>
+                  <button
+                    type="button"
+                    className="quick-restore"
+                    onClick={unselect}
+                    title="Restore step highlight"
+                    aria-label="Restore step highlight"
+                  >
+                    <X />
+                  </button>
+                </div>
+                <p className="quick-card-body">
+                  {inspectCard?.function ??
+                    inspectCard?.summary ??
+                    "Part of this step's anatomical view. Rotate or zoom to inspect its spatial relations."}
+                </p>
+                {inspectCard?.clinical && (
+                  <p className="quick-card-clinical">
+                    <b>Clinical:</b> {inspectCard.clinical}
+                  </p>
+                )}
+                <button type="button" className="quick-restore-link" onClick={unselect}>
+                  <RotateCcw /> Restore step highlight
+                </button>
+              </div>
             )}
             {step.clinical && (
               <div className="clinical-note">
@@ -242,16 +550,18 @@ export function Study({
                 <ChevronRight />
               </button>
             )}
-            <details className="learning-detail">
-              <summary>
-                Learning objectives <ChevronDown />
-              </summary>
-              <ol>
-                {lesson.objectives.map((o) => (
-                  <li key={o}>{o}</li>
-                ))}
-              </ol>
-            </details>
+            {index > 0 && (
+              <details className="learning-detail">
+                <summary>
+                  Learning objectives <ChevronDown />
+                </summary>
+                <ol>
+                  {lesson.objectives.map((o) => (
+                    <li key={o}>{o}</li>
+                  ))}
+                </ol>
+              </details>
+            )}
             <Sources lesson={lesson} />
           </div>
         ) : isResult ? (
