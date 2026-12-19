@@ -403,6 +403,14 @@ export function reviewScene(run: Session, stepIndex: number, reset: number): Sce
   return { ...scene, selected: reviewDemonstration(lesson.steps[stepIndex], question).highlight };
 }
 
+// Only keep a mounted whole-body scene. A cached manifest alone does not
+// establish that its geometry is loaded. Mixed rounds can change reference.
+export function canReuseExplorer(
+  lesson: LessonSet, activeKey: string, atlas: Atlas | null, ready: boolean,
+): boolean {
+  return ready && !lesson.modules && activeKey === lesson.sex && !!atlas && verifiedScene(lesson, atlas);
+}
+
 export function verifiedScene(lesson: Practical, atlas: Atlas) {
   if (lesson.sex !== atlas.sex) return false;
   const ids = new Set(atlas.parts.map((p) => p.id));

@@ -20,6 +20,7 @@ import {
   recordSession,
   sourceLesson,
   verifiedScene,
+  canReuseExplorer,
   visibleIds,
   writeLocal,
 } from '../app/studio.ts';
@@ -29,6 +30,20 @@ const models = {
   female: load('atlas-female.json'),
   male: assembleMaleThoraxNerves(assembleMaleCns(assembleMaleJoints(assembleThorax(load('atlas.json'))))),
 };
+// Warming the explorer cannot substitute a partial pack, CT model, another
+// body, or an unfinished load. Each ordinary lab must fit its full reference.
+for (const lab of PRACTICALS) {
+  const atlas = models[lab.sex];
+  assert.ok(canReuseExplorer(lab, lab.sex, atlas, true), lab.id);
+  assert.ok(!canReuseExplorer(lab, lab.sex, null, false));
+  assert.ok(!canReuseExplorer(lab, lab.sex, atlas, false));
+  assert.ok(!canReuseExplorer(lab, 'bonehub', atlas, true));
+  assert.ok(!canReuseExplorer(lab, 'study-' + lab.sex + '-mixed', atlas, true));
+  assert.ok(!canReuseExplorer(lab, lab.sex, models[lab.sex === 'male' ? 'female' : 'male'], true));
+  assert.ok(!canReuseExplorer(lab, lab.sex, { ...atlas, parts: [] }, true));
+}
+assert.ok(!canReuseExplorer(mixedSet(PRACTICALS, 0), 'male', models.male, true));
+
 const ids = new Set(PRACTICALS.map((lesson) => lesson.id));
 assert.equal(ids.size, PRACTICALS.length);
 assert(!ids.has('mixed'));

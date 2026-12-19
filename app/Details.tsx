@@ -1,7 +1,7 @@
 import { landmarkCases } from './landmark-practice';
 import { SparcView } from "./SparcView";
 import { SanView } from "./SanView";
-import { lazy, Suspense, useMemo, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import {
   ArrowUpRight,
   Bookmark,
@@ -113,6 +113,29 @@ export function Details({
   pinned: boolean;
   pin: () => void;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const pendingSelection = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (pendingSelection.current
+      ? concept.elements.includes(pendingSelection.current)
+      : document.activeElement === document.body) {
+      heading.current?.focus({ preventScroll: true });
+    }
+    pendingSelection.current = null;
+  }, [concept]);
+  const selectRelated = (id: string) => {
+    if (concept.elements.length !== 1 || concept.elements[0] !== id) pendingSelection.current = id;
+    onSelect(id);
+  };
+  const closeInspector = () => {
+    onClose();
+    requestAnimationFrame(() => {
+      if (document.activeElement !== document.body) return;
+      const target = document.querySelector<HTMLButtonElement>('.open-search:not(:disabled)') ??
+        document.querySelector<HTMLButtonElement>('.open-layers, .brand');
+      target?.focus();
+    });
+  };
   const partLookup = useMemo(() => new Map(atlas.parts.map((p) => [p.id, p])), [atlas]);
   const parts = useMemo(
     () => concept.elements.map((id) => partLookup.get(id)!).filter(Boolean),
@@ -327,7 +350,14 @@ export function Details({
               ? explanation(concept.name, id, atlas.sex)
               : '');
   return (
-    <aside key={concept.id} className="details panel reader" aria-label={'Selected structure'}>
+    <aside key={concept.id} className="details panel reader" aria-label={'Selected structure'} onKeyDown={(event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented ||
+          event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement ||
+          event.target instanceof HTMLSelectElement) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeInspector();
+    }}>
       <div className="panel-head">
         <span className="detail-type">
           <SystemGlyph id={id} />
@@ -338,10 +368,10 @@ export function Details({
         <IconButton title={pinned ? 'Remove bookmark' : 'Save structure'} onClick={pin} active={pinned}>
           {pinned ? <BookmarkCheck /> : <Bookmark />}
         </IconButton>
-        <Close label={'Clear selection'} onClick={onClose} />
+        <Close label={'Clear selection'} onClick={closeInspector} />
       </div>
       <div className="reader-scroll">
-        <h2>{displayName(concept.name)}</h2>
+        <h2 ref={heading} tabIndex={-1}>{displayName(concept.name)}</h2>
         {common && <div className="common-name">{common}</div>}
         {onShowPath && !illustrated.length && !isBoneHub && (
           <Suspense fallback={null}>
@@ -358,7 +388,7 @@ export function Details({
               {guide.elements.map(id => {
                 const part = partLookup.get(id);
                 return part && (
-                  <button key={id} onClick={() => onSelect(id)} aria-pressed={concept.elements.includes(id)}>
+                  <button key={id} onClick={() => selectRelated(id)} aria-pressed={concept.elements.includes(id)}>
                     {isGuide(id) && !isComparison(id) ? 'Diagram · ' : ''}{displayName(part.name)}
                     <ChevronRight />
                   </button>
@@ -527,7 +557,7 @@ export function Details({
                 <button
                   key={`${n.direction}-${n.concept.id}-${n.concept.name}`}
                   type="button"
-                  onClick={() => targetId && onSelect(targetId)}
+                  onClick={() => targetId && selectRelated(targetId)}
                   style={{
                     minHeight: 32,
                     paddingBlock: 5,
@@ -588,7 +618,7 @@ export function Details({
               {'Included structures'} ({parts.length}) <ChevronDown />
             </summary>
             {parts.map((p) => (
-              <button key={p.id} onClick={() => onSelect(p.id)}>
+              <button key={p.id} onClick={() => selectRelated(p.id)}>
                 {displayName(p.name)}
                 <ChevronRight />
               </button>

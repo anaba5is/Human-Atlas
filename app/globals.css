@@ -1031,6 +1031,9 @@ button.model-caption:hover {
   background: var(--panel);
   z-index: 3;
 }
+.details.reader {
+  background: var(--surface);
+}
 .panel-head,
 .dialog-heading,
 .actions-row,

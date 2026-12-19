@@ -82,6 +82,7 @@ import {
   searchScene,
   visibleIds,
   verifiedScene,
+  canReuseExplorer,
 } from './studio';
 import AnatomyScene from './scene';
 import { activeSystems, focusSelection, parseComparePreset, resolvePin, sanitizePins, lookupSelection, selectionKey, structureURL, type ComparePresetId } from './explorer-state';
@@ -176,7 +177,8 @@ export default function Home() {
   const [records, setRecords] = useState<RecordsByLesson>(() => readLocal('lessons', {}));
   const unit = run ? sourceLesson(run) : null;
   const body = unit?.sex ?? sex;
-  const pack = !!run && import.meta.env.PROD;
+  const [reuseExplorer, setReuseExplorer] = useState(false);
+  const pack = !!run && !reuseExplorer && import.meta.env.PROD;
   const bones = boneMode && !run && sex === 'female';
   const studyBlock = pack && !run?.lesson.modules ? unit?.blockId : undefined;
   const assetKey = pack ? 'study-' + body + '-' + (studyBlock ?? 'mixed') : bones ? 'bonehub' : body;
@@ -184,8 +186,10 @@ export default function Home() {
     compareMode || bootingPractical || (startEar && overlay === 'ear') || (!run && overlay === 'library' && urlParams.has('course'));
   const [asset, setAsset] = useState<Atlas | null>(null);
   const baseAtlas = !compareMode && asset?.sex === body && asset === cache.get(assetKey) ? asset : null;
-  const atlas = useMemo(() => baseAtlas && !run && !compareMode && body === 'male'
-    ? withGuides(baseAtlas) : baseAtlas, [baseAtlas, !!run, compareMode, body]);
+  // Preserve the WebGL scene when a loaded explorer opens a compatible lab.
+  // The lesson's explicit list of visible IDs excludes diagram guides.
+  const atlas = useMemo(() => baseAtlas && !pack && body === 'male'
+    ? withGuides(baseAtlas) : baseAtlas, [baseAtlas, pack, body]);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
@@ -1108,6 +1112,7 @@ export default function Home() {
   const transition = (next: Session, save = true) => {
     if (!run) priorScene.current = scene;
     urlParams.delete('course');
+    setReuseExplorer(canReuseExplorer(next.lesson, assetKey, atlas, ready));
     setCompareMode(false);
     setRun(next);
     setDrill(null);
@@ -1139,6 +1144,7 @@ export default function Home() {
   const leaveStudy = () => {
     setLink(null);
     setRun(null);
+    setReuseExplorer(false);
     setDrill(null);
     if (run?.recallRound) setRecallMode(false);
     setScene(priorScene.current);
