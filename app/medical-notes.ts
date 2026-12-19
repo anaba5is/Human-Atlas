@@ -1,3 +1,5 @@
+import { labLandmarks } from './lab-landmarks.ts';
+
 export type MedicalCard = {
   summary: string;
   reading?: { title: string; url: string };
@@ -17,6 +19,7 @@ const statPearls = (title: string, id: number) => ({
   title: 'StatPearls · ' + title, url: 'https://www.ncbi.nlm.nih.gov/books/NBK' + id + '/',
 });
 const CARDS: Record<string, MedicalCard> = {
+  ...labLandmarks,
   'abdominal aorta': {
     summary: 'The abdominal aorta begins at the aortic hiatus of the diaphragm and ends at its division into the common iliac arteries, typically at L4.',
     attachments: 'Descends retroperitoneally slightly left of midline anterior to T12–L4, giving off unpaired visceral (celiac, SMA, IMA), paired visceral (renal, gonadal, suprarenal), and parietal branches.',
@@ -5643,7 +5646,8 @@ export function medicalCard(name: string): MedicalCard | undefined {
     .replace(/\s+/g, ' ')
     .trim();
 
-  const fromRawCleaned = lookupDirect(rawCleaned);
+  const orbital = rawCleaned.replace(/branch of (?:left|right) oculomotor nerve$/, 'branch of oculomotor nerve');
+  const fromRawCleaned = lookupDirect(rawCleaned) ?? lookupDirect(orbital);
   if (fromRawCleaned) return fromRawCleaned;
 
   const keepSide = stripSubpart(rawCleaned, false);

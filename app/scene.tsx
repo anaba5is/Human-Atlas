@@ -1,3 +1,4 @@
+import { registerNeighborSurface } from './neighbors';
 import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from 'react';
 import * as T from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -770,10 +771,9 @@ export default function AnatomyScene(props: Props) {
       parts.forEach((p, i) => {
         if (p.chunk !== ci) return;
         const g = new T.BufferGeometry();
-        g.setAttribute(
-          'position',
-          new T.BufferAttribute(new Float32Array(buffer, p.positions, p.vertexCount * 3), 3),
-        );
+        const positions = new Float32Array(buffer, p.positions, p.vertexCount * 3);
+        if (!latest.current.state.hideHints) registerNeighborSurface(p, positions);
+        g.setAttribute('position', new T.BufferAttribute(positions, 3));
         g.setAttribute(
           'normal',
           new T.BufferAttribute(new Int16Array(buffer, p.normals, p.vertexCount * 3), 3, true),
@@ -1645,7 +1645,7 @@ export default function AnatomyScene(props: Props) {
       const targetKey =
         separated || (s.only && !s.isolate && !s.hideHints && !focused) ? 'region' : focus?.join(',');
       const nextView = [s.view, s.angle, s.reset].join(':');
-      const nextKey = [kind, nextView, targetKey].join(':');
+      const nextKey = [kind, nextView, targetKey, s.hideHints ? s.focusBounds : undefined].join(':');
       const newScope = nextKey !== scopeKey || command === 'fit';
       const adjust = reframe || newScope || wasMoving || membersChanged || inventoryChanged;
       if (inventory && collection?.order.length) {
@@ -1665,6 +1665,10 @@ export default function AnatomyScene(props: Props) {
         const keepPose = reframe && !newScope && !wasMoving && !membersChanged;
         if (!keepPose) {
           if (kind === 'separated') fittedBoxes = visibleIndices.map((i) => translated[i]);
+          else if (s.hideHints && s.focusBounds) {
+            const [lo, hi] = s.focusBounds;
+            fittedBoxes = [new T.Box3(new T.Vector3().fromArray(lo), new T.Vector3().fromArray(hi))];
+          }
           else if (focus) fittedBoxes = focus.map((id) => byId.get(id)).filter((b): b is T.Box3 => !!b);
           else fittedBoxes = visibleIndices.map((i) => bounds[i]);
           if (!fittedBoxes.length) fittedBoxes = bounds;

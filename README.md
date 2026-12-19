@@ -6,7 +6,13 @@ An interactive browser-based 3D human anatomy explorer paired with a structured 
 
 ## Male thorax
 
-Open **Regions → Thorax → Inspect in thorax**. Choose the [thoracic duct](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&structure=FIT%3Athoracic-duct), [cisterna chyli](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&structure=FIT%3Acisterna-chyli) or [ligamentum arteriosum](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&structure=FIT%3Aligamentum-arteriosum). These three reconstructions use reference landmarks and are labeled **Approximate**. Seven other topics can be displayed as illustrative overlays. [Geometry and limits](docs/male-guides.md#reconstructed-thoracic-surfaces)
+Open **Regions → Thorax → Inspect in thorax** to study the [phrenic nerves](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&structure=FIT%3Aphrenic), [recurrent laryngeal nerves](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&structure=FIT%3Arecurrent-laryngeal), [thoracic duct](https://anaba5is.github.io/anatomy-studio/?body=male&region=thorax&structure=FIT%3Athoracic-duct), cisterna chyli and ligamentum arteriosum. All five reconstructions are approximate. For the five diagram-only topics, **Practice without markers** hides the illustration so you can locate the surrounding anatomy. [Geometry and limits](docs/male-guides.md#reconstructed-thoracic-surfaces)
+
+## Study a connection
+
+Select a structure such as the **right axillary nerve** and open **Explore connections** in its inspector. Follow the stages, predict the effect of a lesion and reveal the muscle targets. Closing the activity restores the original dissection. The 50 guided views cover 20 nerve cases, 12 blood-flow routes and 18 muscle attachment views. Attachment steps highlight the whole bone and describe the site in words. Where a matching structure exists, compare the two sides in the same pose.
+
+The [middle and inner ear](https://anaba5is.github.io/anatomy-studio/?model=ear) opens separately because the reference skull lacks the necessary cavities. Select either side and isolate any of six structures. Search for **cochlea**, **stapes** or **ear** from the fitted male viewer.
 
 ## Key Features
 
@@ -17,10 +23,10 @@ The male nervous system includes 59 additional BodyParts3D 4.3 meshes. Open [cra
 Open the [male phrenic nerve diagram](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-phrenic) or choose **Layers → 3D diagrams**. [Ten illustrative topics](docs/male-guides.md) cover gaps in the original anatomy. The diagrams are excluded from the specimen count and quizzes. The [recurrent laryngeal guide](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-recurrent-laryngeal) fits SPARC virtual paths to the male model. Choose **Compare BodyParts3D 4.3** to inspect the source trunks. The [phrenic comparison](https://anaba5is.github.io/anatomy-studio/?body=male&region=guide-bp43-FJ4157) includes the left trunk and four branch meshes. Each of the ten diagrams has an ungraded recall question.
 
 - **Interactive 3D exploration & dissection:** Switch between `Body`, `Systems`, and spatial `Parts` spread; drag or select by `System`, `Organ`, or `Part` with atomic `Cmd/Ctrl + Z` undo and one-click return; inspect live `Axial`, `Coronal`, and `Sagittal` WebGL cross-sections with `Slice`.
-- **High-density multi-reference anatomy:** 2,434 male records including aliases and 1,158 female meshes with per-tissue PBR shading (matte ivory cortical bone, blue-slate hyaline cartilage) and lazy-loaded isolated HD geometry for 45 focal structures.
+- **High-density multi-reference anatomy:** 2,457 male records including aliases and 1,158 female meshes with per-tissue PBR shading (matte ivory cortical bone, blue-slate hyaline cartilage) and lazy-loaded isolated HD geometry for 45 focal structures.
 - **Paired trunk axial CT (`T1` to `L5`) & layered dissection:** Open `Regions` to peel anatomical layers across Thorax (8 male / 5 female stages), Abdomen (6 male stages), Upper limb (5 male stages), and Lower limb (5 male stages), paired with synchronized axial thorax and abdomen CT views (`T2` to `L5` quick-jump landmarks, `Soft / Lung / Bone` windows, and wheel scrubbing).
-- **Preclinical gross anatomy course:** 8 regional blocks, 33 guided 3D labs, and 165 clinical questions (26 Male labs / 130 questions by default, plus 7 complementary Female HRA labs). Includes monochrome 3D spotters with `Click in 3D` and `Type name` reverse free-recall modes, rotated review angles, spaced review, and JSON progress backup.
-- **Spatial relations & 459 medical reference cards:** Selecting any structure computes its immediate 3D anatomical neighbors (`Anterior`, `Posterior`, `Superior`, `Inferior`, `Medial`, `Lateral`) alongside structured function, attachments, innervation, blood supply, and clinical correlate cards.
+- **Preclinical gross anatomy course** — 8 regional blocks, 57 labs and 285 questions. The default male track contains 50 labs and 250 questions. In Review, choose **Recall from new angles** for a reordered practical with rotated 3D targets and typed answers. **Refocus** returns to the teaching angle. Existing scores and review intervals are preserved.
+- **Spatial relationships** — Nearby structures are ranked using a bounded sample of loaded vertices. Box estimates are used while loading. These distances are approximate and do not prove contact. Every distinct male lab landmark has quick-card text.
 - **Side-by-side compare & instant search:** Synchronized Male vs. Female dual-canvas compare mode, separate 143-segment female CT osteology view, and `/` or `Cmd/Ctrl + K` search by anatomical name, familiar group (`hamstrings`, `kneecap`, `windpipe`), abbreviation, or FMA ID.
 
 The female thorax includes five dissection stages. Its diaphragm is an inferred dome based on female organ boundaries. The female cartilage arches follow rib and sternum landmarks. These surfaces are approximate. The chest wall still lacks pectoral and intercostal muscle meshes.
@@ -57,12 +63,12 @@ For a local preview without a server, run `node scripts/local-preview.mjs` after
 | Source | Coverage | License |
 | --- | --- | --- |
 | **BodyParts3D 4.3** (DBCLS) | 59 registered nerve meshes and seven optional comparison meshes | CC BY-SA 2.1 Japan |
-| **BodyParts3D 4.0** (DBCLS) | Male reference underlying the 2,434-mesh composite | CC BY 4.0 |
+| **BodyParts3D 4.0** (DBCLS) | Male reference underlying the 2,457-mesh composite | CC BY 4.0 |
 | **HuBMAP Human Reference Atlas** (Male Lung v1.4 & Female v1.10) | Female organ reference underlying the 1,158-mesh composite, male lungs, and heart septum | CC BY 4.0 |
 | **Andreassen et al. (2023)** | Visible Human Female lower-limb muscles | CC BY 4.0 |
 | **BoneHub Educational Atlas** | 106 registered female bones and a separate 143-segment CT skeleton | CC BY 4.0 |
 | **TotalSegmentator CT Lite** | Fitted thyroid, female viscera, brachiocephalic veins and paired deep back muscles | CC BY 4.0 |
-| **Z-Anatomy** | Male thorax, nerves, abdominal wall and knee tissues | CC BY-SA 4.0 |
+| **Z-Anatomy** | Male thorax, nerves, CNS, abdominal wall, knees and isolated ears | CC BY-SA 4.0 |
 
 Full source citations, registration methodology, and adaptation records live in [public/ATTRIBUTION.md](public/ATTRIBUTION.md) and [docs/organ-sources.md](docs/organ-sources.md).
 

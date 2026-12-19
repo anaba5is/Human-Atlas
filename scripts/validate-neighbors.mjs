@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { prepareAtlas, searchAtlas } from '../app/discovery.ts';
 import { withGuides } from '../app/guides.ts';
-import { findNeighbors, neighborPartId } from '../app/neighbors.ts';
+import { findNeighbors, neighborPartId, registerNeighborSurface } from '../app/neighbors.ts';
 
 // Synthetic millimetre boxes make the direction and lower bound unambiguous.
 function part(id, x, y, z, name = id) {
@@ -54,7 +54,9 @@ for (const side of [-1, 1]) {
     part('belowMm', 15 * side, 0, 3.5, 'BelowMm'),
   ];
   const obliqueAtlas = { parts: obliqueParts, concepts: obliqueParts.map(concept) };
-  const byId = new Map(findNeighbors(obliqueAtlas, concept(target), undefined, 6).map((n) => [n.concept.id, n]));
+  const byId = new Map(
+    findNeighbors(obliqueAtlas, concept(target), undefined, 6).map((n) => [n.concept.id, n]),
+  );
   assert.equal(byId.get('al')?.direction, 'Anterior');
   assert.equal(byId.get('al')?.relation, 'Anterolateral');
   assert.equal(byId.get('pm')?.direction, 'Posterior');
@@ -154,3 +156,52 @@ for (const [pattern, key, wrong, minimum] of [
 assert.equal(medicalCard('Left lingula inferior bronchopulmonary segment'), medicalCard('lingula'));
 assert.equal(medicalCard('Right medial bronchopulmonary segment'), medicalCard('bronchopulmonary segment'));
 console.log('Biliary, bronchial, mesoappendix and aortic inspector card checks passed.');
+
+// Two diagonal strips can be close in bounding boxes while the facing
+// vertices are far apart. Sampling should reverse the ranking.
+const strip = {
+  ...part('strip', 0, 0, 0),
+  bounds: [
+    [-0.02, -0.02, 0],
+    [0.02, 0.02, 0],
+  ],
+};
+const corner = part('corner', 20, -20, 3);
+const central = part('central', 0, 0, 11);
+const eye = { parts: [strip, corner, central], concepts: [] };
+const selection = concept(strip);
+const firstRow = () => findNeighbors(eye, selection, undefined, 1)[0];
+assert.equal(firstRow().partId, 'corner');
+const xyz = new Float32Array([-0.02, -0.02, 0, 0, 0, 0, 0.02, 0.02, 0]);
+registerNeighborSurface(strip, xyz);
+xyz.fill(2);
+registerNeighborSurface(corner, new Float32Array([0.02, -0.02, 0.003]));
+assert.ok(!firstRow().sampled);
+registerNeighborSurface(central, new Float32Array([0, 0, 0.011]));
+assert.ok(firstRow().sampled);
+assert.equal(firstRow().partId, 'central');
+assert.equal(firstRow().distanceMm, 11);
+const local = findNeighbors(eye, selection, new Set(['strip', 'corner']))[0];
+assert.equal(local.distanceMm, 28.4);
+assert.equal(local.relation, 'Inferolateral');
+registerNeighborSurface(central, new Float32Array([NaN, 0, 0]));
+assert.ok(!firstRow().sampled);
+
+// Exercise the reference-pose coordinates from the same buffers as scene.tsx.
+const chunks = new Map();
+for (const p of male.parts) {
+  if (p.id.startsWith('GUIDE:')) continue;
+  if (!chunks.has(p.chunk)) {
+    const file = male.chunks[p.chunk].url.split('/').pop();
+    chunks.set(p.chunk, readFileSync(new URL('../public/models/' + file, import.meta.url)));
+  }
+  const b = chunks.get(p.chunk);
+  registerNeighborSurface(p, new Float32Array(b.buffer, b.byteOffset + p.positions, p.vertexCount * 3));
+}
+for (const query of ['trachea', 'left eye', 'heart', 'right index finger']) {
+  const selected = searchAtlas(male, query)[0];
+  const result = findNeighbors(male, selected);
+  assert.ok(result.length && result.every((r) => r.sampled && r.distanceMm <= 35), query);
+  assert.deepEqual(findNeighbors(male, selected), result);
+}
+console.log('Sample-based neighbor ranking, oblique directions, fallback and real geometry passed.');

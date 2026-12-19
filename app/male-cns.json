@@ -367,10 +367,10 @@
       "conceptId": "ZA:cns-cord-white",
       "fittedSource": "Z-Anatomy",
       "positions": 164760,
-      "normals": 256884,
-      "indices": 302948,
-      "vertexCount": 7677,
-      "indexCount": 46050,
+      "normals": 255972,
+      "indices": 301580,
+      "vertexCount": 7601,
+      "indexCount": 45594,
       "bounds": [
         [
           -0.0078109209425747395,
@@ -390,11 +390,11 @@
       "system": "nervous",
       "conceptId": "ZA:cns-cord-anterior-horns",
       "fittedSource": "Z-Anatomy",
-      "positions": 487148,
-      "normals": 540500,
-      "indices": 567176,
-      "vertexCount": 4446,
-      "indexCount": 26652,
+      "positions": 483956,
+      "normals": 536780,
+      "indices": 563192,
+      "vertexCount": 4402,
+      "indexCount": 26388,
       "bounds": [
         [
           -0.004675176460295916,
@@ -414,11 +414,11 @@
       "system": "nervous",
       "conceptId": "ZA:cns-cord-posterior-horns",
       "fittedSource": "Z-Anatomy",
-      "positions": 673784,
-      "normals": 751376,
-      "indices": 790172,
-      "vertexCount": 6466,
-      "indexCount": 38772,
+      "positions": 668744,
+      "normals": 745568,
+      "indices": 783980,
+      "vertexCount": 6402,
+      "indexCount": 38388,
       "bounds": [
         [
           -0.0048184446059167385,
@@ -438,9 +438,9 @@
       "system": "nervous",
       "conceptId": "ZA:cns-cauda-equina",
       "fittedSource": "Z-Anatomy",
-      "positions": 945260,
-      "normals": 1005308,
-      "indices": 1035332,
+      "positions": 937532,
+      "normals": 997580,
+      "indices": 1027604,
       "vertexCount": 5004,
       "indexCount": 30000,
       "bounds": [
@@ -642,8 +642,8 @@
   ],
   "chunk": {
     "url": "/models/zanatomy-cns-male.bin",
-    "bytes": 1155332,
+    "bytes": 1147604,
     "gzip": "/models/zanatomy-cns-male.bin.gz",
-    "gzipBytes": 623788
+    "gzipBytes": 620824
   }
 }

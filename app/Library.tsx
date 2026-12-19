@@ -21,6 +21,7 @@ import { Close, Modal } from './controls';
 import { BrandMark } from './BrandMark';
 import {
   begin,
+  beginRecall,
   cumulativeRetry,
   isDueForReview,
   mixedSet,
@@ -453,8 +454,10 @@ export function Library({
                         <RotateCcw />
                       </button>
                     )}
-                    <button className="outline" onClick={() => start(begin(lab, 'quiz'))}>
-                      {status.score != null ? 'Retake practical' : 'Test yourself'}
+                    <button className="outline"
+                      title={status.score != null ? 'Review all five questions in a new order. Name highlighted structures from a different angle.' : undefined}
+                      onClick={() => start(status.score != null ? beginRecall(lab, status) : begin(lab, 'quiz'))}>
+                      {status.score != null ? 'Recall from new angles' : 'Test yourself'}
                     </button>
                   </div>
                 </>

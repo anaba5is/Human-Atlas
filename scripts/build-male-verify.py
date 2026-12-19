@@ -136,3 +136,32 @@ def verify_courses():
 
 
 verify_courses()
+
+
+def verify_isolated_ears():
+    """An isolated ear reference has no cranial bone clearance claim."""
+    ear = json.loads((root / "app/male-ear.json").read_text())
+    c = ear["chunk"]
+    assert gzip.decompress(chunk(c["gzip"])) == chunk(c["url"])
+    assert len(ear["parts"]) == 12
+    for p in ear["parts"]:
+        v, f = read(p, c["url"])
+        sign = 1 if p["id"].endswith("-l") else -1
+        assert np.min(v[:, 0] * sign) > 30
+        b = tree(v, f)
+        assert not b.overlap(skin)
+        assert all(
+            inside(q.tolist()) or (inside(q.tolist(), 0) and inside(q.tolist(), 1))
+            for q in v
+        )
+        assert not any(
+            i < j and not set(f[i]).intersection(f[j]) for i, j in b.overlap(b)
+        ), p["id"]
+        weld = np.floor(v * 100 + 0.5)
+        assert len(np.unique(weld, axis=0)) == len(v)
+    print(
+        "Verified isolated ears for orientation, skin containment, self-intersections and weld tolerance."
+    )
+
+
+verify_isolated_ears()

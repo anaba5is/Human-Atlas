@@ -1,3 +1,4 @@
+import { landmarkCases } from './landmark-practice';
 import { SparcView } from "./SparcView";
 import { SanView } from "./SanView";
 import { lazy, Suspense, useMemo, useSyncExternalStore } from 'react';
@@ -37,6 +38,7 @@ import { getHdStatus, subscribeHdStatus } from './scene';
 import { visibleIds, type Region } from './studio';
 
 import type { Practical } from './practicals';
+const Pathways = lazy(() => import('./Pathways').then(m => ({ default: m.Pathways })));
 const RelatedStudy = lazy(() => import('./RelatedStudy'));
 
 const GENERIC_PARENT_CONCEPT =
@@ -51,6 +53,10 @@ function stripSideLabel(name: string): string {
     .trim();
 }
 
+function illustratedTopicMatch(guide: Guide, concept: Concept) {
+  return concept.elements.some(id => guide.target.elements.includes(id));
+}
+
 function lookupCard(name: string) {
   return medicalCard(name) ?? medicalCard(displayName(name));
 }
@@ -60,6 +66,11 @@ export function Details({
   concept,
   scene,
   onClose,
+  geometryReady,
+  onShowPath,
+  onRestorePath,
+  practicing,
+  onPractice,
   guide,
   thoraxTopic,
   returnToThorax,
@@ -80,6 +91,11 @@ export function Details({
   concept: Concept;
   scene: SceneState;
   onClose: () => void;
+  geometryReady: boolean;
+  onShowPath?: (ids: string[], highlight: string[]) => void;
+  onRestorePath: () => void;
+  practicing: boolean;
+  onPractice: (ids: string[], answer?: string) => void;
   guide?: Guide;
   thoraxTopic?: Guide;
   returnToThorax?: () => void;
@@ -107,7 +123,7 @@ export function Details({
   );
   const neighbors = useMemo(
     () => concept.elements.some(isGuide) ? [] : findNeighbors(atlas, concept, visiblePartIds, 6),
-    [atlas, concept, visiblePartIds],
+    [atlas, concept, visiblePartIds, geometryReady],
   );
   const hd = useSyncExternalStore(subscribeHdStatus, getHdStatus, getHdStatus);
   const regions = useMemo(
@@ -248,6 +264,7 @@ export function Details({
   const alternative = guide && comparisonFor(guide);
   const comparison = guide && isComparison(guide.target.id);
   const activeTopic = thoraxTopic ?? guide;
+  const practice = activeTopic && illustratedTopicMatch(activeTopic, concept) ? landmarkCases[activeTopic.id] : undefined;
   const check = activeTopic && concept.elements.some(id => activeTopic.target.elements.includes(id)) && clinicalChecks[activeTopic.id];
   const illustrated = parts.filter(p=>isGuide(p.id));
   const notes = [...new Map(illustrated.map(p=>[guideNotes[p.id].summary,guideNotes[p.id]])).values()];
@@ -327,6 +344,11 @@ export function Details({
       <div className="reader-scroll">
         <h2>{displayName(concept.name)}</h2>
         {common && <div className="common-name">{common}</div>}
+        {onShowPath && !illustrated.length && !isBoneHub && (
+          <Suspense fallback={null}>
+            <Pathways key={concept.id} atlas={atlas} concept={concept} onShow={onShowPath} onRestore={onRestorePath} />
+          </Suspense>
+        )}
         {thoraxTopic && <button className="outline guide-context" onClick={()=>compareSource(thoraxTopic)}>
           Open focused teaching diagram
         </button>}
@@ -374,7 +396,30 @@ export function Details({
               <SparcView key={concept.elements.join(',')} right={illustrated.length === 1 && illustrated[0].id.endsWith('-r')} cardiac={activeTopic?.id === "guide-cardiac-plexus"} />
             )}
             {illustrated.some(p => p.id === "GUIDE:sinoatrial-node") && <SanView />}
-            {check && (
+            {practice?.options.every(id => partLookup.has(id)) && (
+              <section className="landmark-practice" aria-label="Landmark practice">
+                <strong>Find the landmarks</strong>
+                <p>{practice.limit}</p>
+                {practicing ? <>
+                  <p>{practice.question}</p>
+                  <small>Tap the model or choose a structure below. This practice is ungraded.</small>
+                  {practice.options.map(id => (
+                    <button type="button" key={id} aria-pressed={scene.selected.includes(id)}
+                      onClick={() => onPractice(practice.options,id)}>
+                      {displayName(partLookup.get(id)!.name)}
+                    </button>
+                  ))}
+                  <div aria-live="polite">
+                    {scene.selected.length > 0 && <p>{scene.selected.includes(practice.answer)
+                      ? 'Correct. ' + practice.explanation
+                      : 'You selected ' + displayName(partLookup.get(scene.selected[0])!.name) + '. Try another landmark.'}</p>}
+                  </div>
+                  <button type="button" onClick={onRestorePath}>Return to diagram</button>
+                  <a className="ref-link" href={practice.source} target="_blank" rel="noreferrer">Anatomy reference ↗</a>
+                </> : <button type="button" onClick={() => onPractice(practice.options)}>Practice without markers</button>}
+              </section>
+            )}
+            {check && !practicing && (
               <details className="members" key={activeTopic?.id}>
                 <summary>{check[0]}</summary>
                 <p>{check[1]}</p>
@@ -474,7 +519,9 @@ export function Details({
             >
               Nearby in reference pose
             </div>
-            <small className="neighbor-note">Estimated from model bounds before moving or slicing. Overlap does not establish contact.</small>
+            <small className="neighbor-note"> {neighbors.some(n => n.sampled)
+              ? 'Estimated from sampled surfaces and bounds before moving or slicing. Proximity does not establish contact.'
+              : 'Estimated from model bounds before moving or slicing. Overlap does not establish contact.'}</small>
             {neighbors.map((n) => {
               const targetId = neighborPartId(atlas, n, visiblePartIds);
               return (

@@ -1,8 +1,11 @@
+import { applied } from './lessons/applied.ts';
+
 // One-based review steps in the original question order. Use the source
 // question index for retries and mixed rounds, never the displayed ordinal.
 // Model reviews show a valid target. Renal step 4 isolates one collecting
 // branch and highlights an example of the ten acceptable minor calyces.
 export const reviewMap: Record<string, number[]> = {
+  ...Object.fromEntries(applied.map(lab=>[lab.id,[1,2,3,4,5]])),
   'thoracic-map': [2, 4, 3, 2, 5],
   'pericardium-pleural-spaces': [1, 4, 5, 3, 4],
   'spinal-column': [2, 2, 5, 3, 1],
@@ -41,6 +44,7 @@ export const reviewMap: Record<string, number[]> = {
 
 // Each prompt draws on the corresponding lab and its linked course reading.
 export const connections: Record<string, string> = {
+  ...Object.fromEntries(applied.map(lab=>[lab.id,lab.summary])),
   'thoracic-map':
     'In a right pneumothorax, trace a path from a rib to the lung surface and infer where air separates the two pleural layers.',
   'pericardium-pleural-spaces':

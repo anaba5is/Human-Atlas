@@ -5,8 +5,8 @@
    "file": "atlas.json",
    "source": "BodyParts3D",
    "parts": 2457,
-   "triangles": 2643693,
-   "sourceTriangles": 6886218,
+   "triangles": 2643325,
+   "sourceTriangles": 6885850,
    "provenance": {
     "native": 1993,
     "mirrored": 241,
@@ -16,7 +16,7 @@
    "provenanceTriangles": {
     "native": 1975620,
     "mirrored": 312648,
-    "registered": 283325,
+    "registered": 282957,
     "approximate": 72100
    },
    "systems": {
@@ -1023,13 +1023,13 @@
    ],
    "geometry": {
     "parts": 2457,
-    "closed": 2185,
+    "closed": 2187,
     "open": 31,
-    "nonManifold": 244,
+    "nonManifold": 242,
     "inconsistentWinding": 0,
     "inverted": 0,
     "withFragments": 242,
-    "degenerateTriangles": 3429,
+    "degenerateTriangles": 3411,
     "tinyTriangleBudget": 5
    },
    "worstParts": [
@@ -1159,7 +1159,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 173.31142499440412
+     "areaCm2": 174.27000415833052
     },
     {
      "id": "FIT:lung-13",
@@ -1175,7 +1175,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 63.95130887901099
+     "areaCm2": 64.16171025327904
     },
     {
      "id": "FIT:lung-10",
@@ -1191,7 +1191,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 121.60993150704299
+     "areaCm2": 121.44605995371683
     },
     {
      "id": "FJ1454M",
@@ -1223,7 +1223,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 53.91820628838431
+     "areaCm2": 53.87010639378023
     },
     {
      "id": "FJ1371",
@@ -1255,7 +1255,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 123.90172409371102
+     "areaCm2": 123.5408340398035
     },
     {
      "id": "FIT:lung-19",
@@ -1271,7 +1271,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 100.21945317012934
+     "areaCm2": 100.23136118851075
     },
     {
      "id": "FJ2791",
@@ -1303,7 +1303,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 158.2753128116491
+     "areaCm2": 158.60841505796495
     },
     {
      "id": "FJ2787",
@@ -1367,7 +1367,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 173.26438392278394
+     "areaCm2": 173.5195352126426
     },
     {
      "id": "FIT:lung-24",
@@ -1383,7 +1383,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 165.51316863828075
+     "areaCm2": 165.51870785915335
     },
     {
      "id": "FIT:lung-06",
@@ -1399,7 +1399,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 131.1837308512822
+     "areaCm2": 131.67719220918528
     },
     {
      "id": "FIT:lung-09",
@@ -1511,7 +1511,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 187.0683490669842
+     "areaCm2": 187.0559890660031
     },
     {
      "id": "FJ2774",
@@ -1543,7 +1543,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 250.1763238190794
+     "areaCm2": 250.45651292816402
     },
     {
      "id": "FIT:lung-20",
@@ -1559,7 +1559,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 37.48193292694198
+     "areaCm2": 37.23101694373055
     },
     {
      "id": "FIT:lung-15",
@@ -1575,7 +1575,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 200.43756590341545
+     "areaCm2": 200.6383884785408
     },
     {
      "id": "FIT:lung-03",
@@ -1591,7 +1591,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 98.7923734032048
+     "areaCm2": 98.79026205915136
     },
     {
      "id": "FIT:lung-08",
@@ -1607,7 +1607,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 74.44722742273407
+     "areaCm2": 74.73149435518981
     },
     {
      "id": "FIT:lung-05",
@@ -1623,7 +1623,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 70.00317622644992
+     "areaCm2": 69.57538506306656
     },
     {
      "id": "FIT:lung-01",
@@ -1639,7 +1639,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 26.408895812930176
+     "areaCm2": 26.36079591832608
     },
     {
      "id": "FJ1383",
@@ -1671,7 +1671,7 @@
      "degenerate": 0,
      "closed": false,
      "inverted": false,
-     "areaCm2": 35.98717147538525
+     "areaCm2": 35.9925641553532
     }
    ],
    "thoracicFit": {
@@ -1682,7 +1682,7 @@
     "trees": 20,
     "sampledVertices": 8767,
     "insideLung": 0.9954374358389415,
-    "insideOwnSegment": 0.9293943196076195,
+    "insideOwnSegment": 0.93099121706399,
     "claimedByMultipleSegments": 0.0011406410402646286,
     "outsideDistanceMm": {
      "median": 3.4,
@@ -1786,7 +1786,7 @@
       "meshes": 8,
       "sampled": 711,
       "insideLung": 0.9957805907172996,
-      "insideOwnSegment": 0.9240506329113924,
+      "insideOwnSegment": 0.9212376933895922,
       "mostlyIn": null
      },
      {
@@ -1813,16 +1813,7 @@
       "meshes": 7,
       "sampled": 856,
       "insideLung": 0.9894859813084113,
-      "insideOwnSegment": 0.9521028037383178,
-      "mostlyIn": null
-     },
-     {
-      "tree": "Left anterior segmental bronchial tree",
-      "segment": "left anterior",
-      "meshes": 8,
-      "sampled": 555,
-      "insideLung": 1,
-      "insideOwnSegment": 0.9531531531531532,
+      "insideOwnSegment": 0.9579439252336449,
       "mostlyIn": null
      },
      {
@@ -1841,6 +1832,15 @@
       "sampled": 669,
       "insideLung": 0.9880418535127056,
       "insideOwnSegment": 0.9596412556053812,
+      "mostlyIn": null
+     },
+     {
+      "tree": "Left anterior segmental bronchial tree",
+      "segment": "left anterior",
+      "meshes": 8,
+      "sampled": 555,
+      "insideLung": 1,
+      "insideOwnSegment": 0.972972972972973,
       "mostlyIn": null
      },
      {

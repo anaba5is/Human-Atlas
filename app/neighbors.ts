@@ -22,10 +22,10 @@ export interface Neighbor {
   /** Compound anatomical direction (e.g., "Anterolateral", "Superomedial") when
    * the secondary axis displacement is >= 55% of the primary axis and >= 4 mm. */
   relation?: ObliqueDirection;
-  /** Lower bound between component boxes in the reference pose. Zero does
-   * not imply that the mesh surfaces touch. */
+  /** Approximate sampled gap, or box lower bound before geometry loads. */
+  sampled?: boolean;
   distanceMm: number;
-  /** Visible component whose bounds gave the reported gap. */
+  /** Visible component corresponding to the reported gap. */
   partId?: string;
   system: string;
 }
@@ -310,6 +310,85 @@ function conflictsAcrossMidline(a: string, b: string) {
   return a.replace(first, '') === b.replace(second, '') && /\b(nerve|hand|foot|finger|toe|kidney)\b/.test(a);
 }
 
+// Copy at most 768 bytes per part. Keeping a subarray here would pin the
+// entire decoded model chunk after switching bodies or leaving a lab.
+type Point = [number, number, number];
+const vertices = new WeakMap<Part, Float32Array>();
+
+export function registerNeighborSurface(part: Part, positions: Float32Array) {
+  if (part.id.startsWith('GUIDE:') || part.system === 'integumentary') return;
+  vertices.delete(part);
+
+  if (positions.length < 3 || positions.length % 3) return;
+  const count = positions.length / 3;
+  const n = Math.min(64, count);
+  const xyz = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const src = 3 * Math.round((i * (count - 1)) / Math.max(1, n - 1));
+    for (let j = 0; j < 3; j++) {
+      const value = positions[src + j];
+      if (!Number.isFinite(value)) return;
+      xyz[i * 3 + j] = value;
+    }
+  }
+  vertices.set(part, xyz);
+}
+
+function sampledGap(sources: Part[], candidates: Part[]) {
+  // Limit the expensive pass to the component pairs with the best box bounds.
+  const shortlist: { source: Part; candidate: Part; gap: number }[] = [];
+  for (const source of sources) {
+    for (const candidate of candidates) {
+      const gap = boxGapMm(source.bounds, candidate.bounds);
+      if (gap > MAX_GAP_MM || (shortlist.length === 6 && gap >= shortlist[5].gap)) continue;
+      shortlist.push({ source, candidate, gap });
+      shortlist.sort((a, b) => a.gap - b.gap);
+      if (shortlist.length > 6) shortlist.pop();
+    }
+  }
+  let best = Infinity;
+  let closest: { source: Part; candidate: Part; a: Point; b: Point } | undefined;
+  for (const { source, candidate, gap } of shortlist) {
+    if (gap * gap > best * 1e6) break;
+    const left = vertices.get(source),
+      right = vertices.get(candidate);
+    if (!left || !right) return undefined;
+    let nearestLeft = -1,
+      nearestRight = -1;
+    for (let i = 0; i < left.length; i += 3) {
+      const x = left[i],
+        y = left[i + 1],
+        z = left[i + 2];
+      for (let j = 0; j < right.length; j += 3) {
+        const dx = x - right[j],
+          dy = y - right[j + 1],
+          dz = z - right[j + 2];
+        const distance = dx * dx + dy * dy + dz * dz;
+        if (distance < best) {
+          best = distance;
+          nearestLeft = i;
+          nearestRight = j;
+        }
+      }
+    }
+    if (nearestLeft >= 0)
+      closest = {
+        source,
+        candidate,
+        a: [left[nearestLeft], left[nearestLeft + 1], left[nearestLeft + 2]],
+        b: [right[nearestRight], right[nearestRight + 1], right[nearestRight + 2]],
+      };
+  }
+  if (!closest) return undefined;
+  const mm = Math.sqrt(best) * 1000;
+  // Near-coincident vertices have unstable direction. Fall back to the
+  // closest component centers rather than the center of a multipart group.
+  const direction =
+    (mm >= 4 ? classifyDirection(closest.a, closest.b) : undefined) ??
+    classifyDirection(boxCenter(closest.source.bounds), boxCenter(closest.candidate.bounds));
+  return { mm, part: closest.candidate, direction };
+}
+
 export function findNeighbors(atlas: Atlas, selected: Concept, visible?: Set<string>, limit = 6): Neighbor[] {
   if (!selected.elements.length || limit <= 0) return [];
   const { partMap, candidates } = getIndex(atlas);
@@ -407,6 +486,36 @@ export function findNeighbors(atlas: Atlas, selected: Concept, visible?: Set<str
 
   scored.sort((a, b) => a.score - b.score);
 
+  // Apply the same metric across the shortlist. Mixed box and surface
+  // gaps would unfairly favor components that are still loading.
+  if (selectedParts.every((p) => vertices.has(p))) {
+    const shortlist = scored.slice(0, Math.max(48, limit * 4));
+    const measurements = shortlist.map((item) =>
+      sampledGap(
+        selectedParts,
+        item.concept.elements.map((id) => partMap.get(id)!),
+      ),
+    );
+    if (measurements.every(Boolean)) {
+      scored.length = 0;
+      shortlist.forEach((item, i) => {
+        const hit = measurements[i]!;
+        if (hit.mm > MAX_GAP_MM) return;
+        item.score += 2.8 * (hit.mm - item.distanceMm);
+        item.distanceMm = Math.round(hit.mm * 10) / 10;
+        item.system = hit.part.system;
+        item.partId = hit.part.id;
+        item.sampled = true;
+        if (hit.direction) {
+          item.direction = hit.direction.direction;
+          item.relation = hit.direction.relation;
+        }
+        scored.push(item);
+      });
+      scored.sort((a, b) => a.score - b.score);
+    }
+  }
+
   const seen = new Set<string>();
   const byDir = new Map<Direction, number>();
   const picked: ScoredNeighbor[] = [];
@@ -454,7 +563,8 @@ export function findNeighbors(atlas: Atlas, selected: Concept, visible?: Set<str
     return dirDiff !== 0 ? dirDiff : a.score - b.score;
   });
 
-  return picked.map(({ concept, direction, relation, distanceMm, system, partId }) => ({
+  return picked.map(({ concept, direction, relation, distanceMm, system, partId, sampled }) => ({
+    ...(sampled ? { sampled } : {}),
     partId,
     concept,
     direction,

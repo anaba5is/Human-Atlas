@@ -8,6 +8,8 @@ import { assembleMaleThoraxNerves } from '../app/male-thorax-nerves.ts';
 import { assembleThorax } from '../app/thorax-fit.ts';
 import {
   begin,
+  beginRecall,
+  reviewAngleShift,
   cumulativeRetry,
   initial,
   lessonScene,
@@ -197,6 +199,23 @@ for (const [typed, target] of [
 
 assert.ok(!matchRecallAnswer('left supraspinatus', 'Supraspinatus', ['Right supraspinatus']));
 const unit = PRACTICALS[0];
+for (const lab of PRACTICALS) {
+  const first = beginRecall(lab, {attempts:1});
+  const second = beginRecall(lab, {attempts:2});
+  const canonical = begin(lab, 'quiz').order;
+  assert.deepEqual([...first.order].sort((a,b)=>a-b), canonical);
+  assert.notDeepEqual(first.order, canonical);
+  for (const q of canonical) {
+    const a = reviewAngleShift({...first, index:first.order.indexOf(q)});
+    const b = reviewAngleShift({...second, index:second.order.indexOf(q)});
+    if(lab.questions[q].correctIds) assert.ok(a !== 0 && a === -b);
+    else assert.equal(a,0);
+  }
+  const wrong = first.order[0];
+  const reviewed = recordSession({attempts:1}, finish(first,[wrong]),1000);
+  assert.deepEqual(reviewed.misses,[wrong]);
+  assert.equal(reviewed.attempts,2);
+}
 const invalidIndices = [-1, 0.5, NaN, unit.questions.length];
 assert.deepEqual(begin(unit, 'quiz', 0, [...invalidIndices, 1, 1, 0]).order, [1, 0]);
 assert.deepEqual(begin(unit, 'quiz', 0, invalidIndices), begin(unit, 'quiz'));

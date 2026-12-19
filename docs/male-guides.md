@@ -8,12 +8,14 @@ The ten teaching diagrams are illustrations anchored to the BodyParts3D coordina
 
 ## Reconstructed thoracic surfaces
 
-In **Regions → Thorax**, use **Inspect in thorax** to highlight a structure in place. Three entries are selectable in the main atlas, including dissection, isolation and ordinary search. The seven diagram topics can be displayed one at a time with supporting landmarks. Selecting a topic preserves manual movements. Native-only mode and graded lab packs exclude reconstructions and overlays.
+In **Regions → Thorax**, select **Inspect in thorax**. Five topics have approximate surfaces in the main model. The five others remain diagrams with an optional ungraded landmark exercise. The original teaching diagrams remain accessible under **3D diagrams** and by adding “diagram” to a search. The male practicals use estimated nerves as explicitly labeled teaching references, never as tap answers. Native-only mode hides estimates.
 
 - [Thoracic duct and cisterna chyli](review-plates/reconstructed-lymphatics.png). The outlet ring of the modeled reservoir and inlet of the duct share all twelve perimeter points. The route uses interpolated waypoints, actual vertebral and esophageal cross-sections and local adjustments near arterial and venous crossings. Its cervical segment returns to the modeled left venous angle. The sac is one possible morphology. See [Lymphatic Anatomy and Physiology](https://pmc.ncbi.nlm.nih.gov/articles/PMC7394563/) and [CT evaluation of the central lymphatics](https://pmc.ncbi.nlm.nih.gov/articles/PMC3587101/).
 - [Ligamentum arteriosum](review-plates/reconstructed-ligament.png). A tapered surface connects 32 pairs of sampled vessel-wall points. The ends follow the inferior arch and superior proximal left pulmonary artery. Footprint and thickness are estimates. See [aortic arch development](https://www.ncbi.nlm.nih.gov/books/NBK553173/).
 
 The [generator](../scripts/reconstruct-thorax.py) writes a separate BodyParts3D-derived chunk. Run `uv run scripts/reconstruct-thorax.py`, then `npm test` and `npm run build`. The build and audit share the same manifest assembly function. The [validator](../scripts/validate-thorax-fit.mjs) checks closed, oriented surfaces, attachment rings, lymphatic continuity, laterality, venous termination and clearance along the route against nearby reference surfaces. The terminal venous attachment is intentionally allowed. These are geometric checks, not confirmation of tissue boundaries, dimensions, lumen patency or absence of all possible intersections. Separate original diagrams retain their URLs and are hidden when the corresponding reconstruction is shown.
+
+The estimated phrenic and recurrent laryngeal courses are generated separately from the older SPARC illustrations. Their shape is constrained by this atlas and does not measure either donor. See [source data and registration limits](../public/ATTRIBUTION.md#estimated-bilateral-nerve-paths). The pericardial sinus guides cannot be reconstructed by simply subtracting the heart from the sac. At both 0.60 and 0.45 mm grid spacing the candidate spaces communicated in the largest residual volume. The serous reflections needed to delimit the recesses are absent.
 
 ## Nerve registration and comparison
 
@@ -35,7 +37,7 @@ The duct and cisterna diagrams include each other as selectable landmarks, as do
 
 ## Additional thoracic source checks
 
-The ten original gaps remain outside the graded model. The optional [mirrored neck diagram](peripheral-nerves.md#right-sided-sources) is a separate aid.
+Five topics still rely on diagrams alone. The [right cervical diagram](peripheral-nerves.md#right-sided-sources) is a separate mirrored comparison.
 
 | Targets | Evidence and limitation |
 | --- | --- |

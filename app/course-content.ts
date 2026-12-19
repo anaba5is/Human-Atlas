@@ -64,7 +64,13 @@ export const BLOCKS: CourseBlock[] = [
     summary:
       'Read a vertebra in three dimensions and use the route of a nerve root to predict which level a disk can affect.',
     systems: ['Axial skeleton', 'Musculoskeletal', 'Central nervous system', 'Spinal nerves'],
-    lessons: ['spinal-column', 'back-muscles-spinal-cord'],
+    lessons: [
+      'spinal-column',
+      'back-muscles-spinal-cord',
+      'cord-localization',
+      'lumbar-access',
+      'cervical-trauma',
+    ],
     sections: [
       {
         title: 'Read one vertebra before counting levels',
@@ -113,7 +119,16 @@ export const BLOCKS: CourseBlock[] = [
     summary:
       'Connect the mobility of the shoulder to the nerves and tendons that position the hand and control grip.',
     systems: ['Musculoskeletal', 'Brachial plexus', 'Arterial supply'],
-    lessons: ['rotator-cuff', 'brachial-plexus-nerves', 'forearm-elbow', 'wrist-hand'],
+    lessons: [
+      'rotator-cuff',
+      'brachial-plexus-nerves',
+      'forearm-elbow',
+      'wrist-hand',
+      'scapular-winging',
+      'axillary-injury',
+      'median-compression',
+      'arm-pulses',
+    ],
     sections: [
       {
         title: 'Trace the connection to the trunk',
@@ -158,7 +173,17 @@ export const BLOCKS: CourseBlock[] = [
     summary:
       'Follow a load from the pelvis to the ground and explain how a weak muscle, torn ligament or injured nerve changes gait.',
     systems: ['Musculoskeletal', 'Lumbosacral plexus', 'Gait'],
-    lessons: ['hip-thigh', 'lower-limb-nerves', 'male-knee-stability', 'knee-stability', 'leg-ankle-foot'],
+    lessons: [
+      'hip-thigh',
+      'lower-limb-nerves',
+      'male-knee-stability',
+      'knee-stability',
+      'leg-ankle-foot',
+      'hip-gait',
+      'thigh-compartments',
+      'foot-drop',
+      'ankle-load',
+    ],
     sections: [
       {
         title: 'Trace the path of body weight',
@@ -215,6 +240,9 @@ export const BLOCKS: CourseBlock[] = [
       'coronary-circulation',
       'lung-roots',
       'posterior-mediastinum',
+      'mediastinal-nerve-routes',
+      'azygos-collaterals',
+      'aortic-arch-branches',
     ],
     sections: [
       {
@@ -280,6 +308,10 @@ export const BLOCKS: CourseBlock[] = [
       'mesenteric-supply',
       'retroperitoneum-aorta',
       'renal-drainage',
+      'portal-return',
+      'biliary-obstruction',
+      'gut-territories',
+      'renal-hilum',
     ],
     sections: [
       {
@@ -345,7 +377,7 @@ export const BLOCKS: CourseBlock[] = [
     summary:
       'Compare the two pelvic references using shared landmarks and trace the urinary and reproductive passages through each.',
     systems: ['Pelvic floor', 'Urinary', 'Reproductive', 'Autonomic nerves'],
-    lessons: ['male-pelvic-organs', 'pelvic-relations'],
+    lessons: ['male-pelvic-organs', 'pelvic-relations', 'seminal-pathway', 'pelvic-floor'],
     sections: [
       {
         title: 'Start with the bony ring',
@@ -406,6 +438,9 @@ export const BLOCKS: CourseBlock[] = [
       'male-orbital-motility',
       'orbital-motility',
       'cranial-nerves-brainstem',
+      'dural-drainage',
+      'cavernous-sinus',
+      'visual-media',
     ],
     sections: [
       {

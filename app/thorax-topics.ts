@@ -1,15 +1,19 @@
 import type { Atlas, Concept, SceneState } from "./anatomy.ts";
 import { guides, isGuide, isComparison } from "./guides.ts";
 import { isThoraxFit } from "./thorax-fit.ts";
+import { isEstimatedThoraxNerve } from "./male-thorax-nerves.ts";
+
+const hasSurface = (id: string) => isThoraxFit(id) || isEstimatedThoraxNerve(id);
 
 export const thoraxTopics = guides
   .filter((g) => g.id !== "guide-right-neck" && !isComparison(g.target.id))
   .map((g) => {
     const fit = g.target.id.replace("GUIDE:", "FIT:");
-    const modeled = isThoraxFit(fit);
+    const modeled = hasSurface(fit);
     return {
       id: modeled ? fit : g.target.id,
       title: g.title,
+      members: g.target.elements.map(id => modeled ? id.replace("GUIDE:", "FIT:") : id),
       modeled,
       guide: g,
     };
@@ -20,9 +24,8 @@ export function thoraxTopicFor(c: Concept) {
   return thoraxTopics.find(
     (t) =>
       t.id === c.id ||
-      (!t.modeled &&
-        c.elements.length &&
-        c.elements.every((id) => t.guide.target.elements.includes(id))),
+      (c.elements.length > 0 &&
+        c.elements.every(id => t.members.includes(id))),
   );
 }
 
@@ -39,7 +42,7 @@ export function studyInThorax(
   const present = new Set(atlas.parts.map((p) => p.id));
   const context = topic.guide.elements.map((id) => {
     const fit = id.replace("GUIDE:", "FIT:");
-    return isGuide(id) && isThoraxFit(fit) ? fit : id;
+    return isGuide(id) && hasSurface(fit) ? fit : id;
   });
   if (!target.elements.every((id) => present.has(id))) return scene;
   const only = [...new Set([...base, ...context])].filter((id) => present.has(id));

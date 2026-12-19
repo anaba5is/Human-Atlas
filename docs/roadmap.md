@@ -1,6 +1,6 @@
 # Anatomy Studio Roadmap
 
-[Male knee registration and source inventory](male-joints.md) covers 14 selectable tissues. The male track now includes coronary branches and dominance plus left orbital gaze palsies. Review remaining bronchopulmonary boundary spillover, the anterior pleural contour and the seven open thoracic targets before using the composite for assessment of fine relationships.
+[Male knee registration and source inventory](male-joints.md) covers 14 selectable tissues. The full male reference includes fitted dural sinuses, cord compartments, partial lumbar cauda equina and estimated thoracic nerves. Review the five remaining [thoracic gaps](anatomy-audit.md) and donor overlaps before grading fine spatial relationships.
 
 The [peripheral nerve expansion](peripheral-nerves.md) adds 59 registered meshes to the main male model and four regional views. Seven right shoulder meshes and five forearm and digital selections are integrated from Z-Anatomy. The right neck diagram remains a mirrored teaching aid. Prioritize independent right cervical geometry, continuity with parent nerves and the remaining thoracic gaps.
 
@@ -22,7 +22,7 @@ Bring an independent science graduate to **U.S. preclinical medical school gross
 
 ## Current baseline
 
-Three of the ten original gaps have [landmark-based surfaces](male-guides.md#reconstructed-thoracic-surfaces). The remaining seven have teaching overlays in the thorax. Prioritize resolving phrenic and recurrent laryngeal nerve collisions before promoting either into the composite. Neither donor matching nor expert anatomical approval is implied.
+Five of the ten original topics have [estimated surfaces](male-guides.md#reconstructed-thoracic-surfaces). The other five use diagrams with marker-free practice on reference landmarks. Future geometry needs source-supported boundaries and clearance tests.
 
 The [male reference quality pass](male-quality-checks.md) corrects side labels, layer assignments, duplicate surfaces, eye fragments and distal nerve fit. A second anatomical review is still needed for the uncertain thigh vessel and for tissue relationships across donors. The inspector links directly to matching lab steps and dissection focus preserves existing moves.
 
@@ -40,10 +40,10 @@ The [male diagram library](male-guides.md) offers spatial illustrations for all 
 
 - **3D spatial exploration (`Body / Systems / Parts`):** Replaced the flat 2D tile Inventory dock mode with a true 3D spatial `Parts` spread (`explode = 0.65`, `spreadBy = 'part'`) so learners can orbit/rotate/move around all visible structures and click any part to pop up structured medical details. (`?layout=inventory` routes to 3D `Parts` spread.)
 - **Segmentation drag & selection control (`System / Organ / Part`, default `Organ`):** Added `grabScope` (`app/dissection.ts`, `app/scene.tsx`, `app/Inventory.tsx`) so clicking or dragging an organ or multi-head muscle moves and selects it as a single atomic unit (with single-step `Cmd/Ctrl+Z` undo and one-click Return), `System` moves an entire system together, and `Part` lets learners pull apart individual sub-meshes.
-- **Male-focused preclinical curriculum (33 total labs / 165 questions, 26 male labs / 130 questions by default):**
+- **Male-focused curriculum** — 57 labs and 285 questions overall, including 50 male labs and 250 questions by default.
   - Default track is **Male labs** while female anatomy awaits a higher-fidelity full-body dataset (`All labs` toggle still includes the 7 HRA female labs).
   - Recently added M1 / Step 1 labs: `thyroid-neck` (Male), `male-lung-lobes` (Male), `coronary-circulation` (Female HRA), `posterior-mediastinum` (Male), `cerebral-arteries` (Male), `forearm-elbow` (Male), `leg-ankle-foot` (Male), and `retroperitoneum-aorta` (Male).
-- **Structured medical inspector (`app/medical-notes.ts`):** 459 preclinical cards (**Function, Attachments/Relations, Innervation + Spinal Levels, Blood Supply, Clinical Correlate**) integrated directly into `Details`.
+- **Structured medical inspector** — 50 guided connection views, including 20 lesion exercises. Whole-bone attachment highlighting is approximate. Add insertion footprints only when source landmarks are available.
 - **Active-recall spotters, rotated review angles & spaced review:** Monochrome 3D spotters supporting both `Click in 3D` and `Type name` reverse free-recall (matched via `discovery.ts` aliases and clinical abbreviations), rotated camera angles on review repetitions, `streak` + `nextReview` (`[1, 3, 7, 14, 30]` days), `Review` filter + `Due` badges, JSON progress Backup/Restore, **"Try in 3D"** prompts, and final-step **Self-check** checklists. *(External Anki/plugin integrations remain deferred.)*
 - **Side-by-side Male vs. Female comparison view (`?compare=1`):** Split-screen dual-canvas view with synchronized camera orbit and zoom for inspecting skeletal dimorphism (pelvis, ribcage) and regional organ differences.
 - **3-axis WebGL `Slice` clipping plane & UX/data fixes:** Axial/Coronal/Sagittal slicing with clipped raycasting; `Focus` preserves `Isolate`; eye icons sync during `Isolate`; 5 misclassified male leg muscles fixed to `muscular` in `app/discovery.ts`.
@@ -57,7 +57,7 @@ Every curriculum addition and UI feature must account for what is actually model
 
 | Dataset | Strengths | Verified Gaps |
 | --- | --- | --- |
-| **Male BodyParts3D 4.0** (2,434 composite) | Whole-body reference with Z-Anatomy nerves and thoracic layers | Incomplete peripheral and lymphatic coverage. Visceral pleura is derived. |
+| **Male BodyParts3D 4.0** (2,457 composite) | Whole-body reference with Z-Anatomy nerves and thoracic layers | Incomplete peripheral and lymphatic coverage. Visceral pleura is derived. |
 | **Female HRA v1.10** (964 native / 1,158 composite) | Female CT skeleton, deep back groups, lower limb muscles, brain and viscera | Upper-body wall musculature and nerves are incomplete. The diaphragm is an inferred surface. |
 | **BoneHub CT Skeleton** (143 segments) | Native female CT osteology in original scan pose | Separate pose from HRA organs; incomplete elbow coverage; grouped phalanges; 6 labeled lumbar vertebrae; no costal cartilage |
 
@@ -69,12 +69,12 @@ Prioritized for maximum M1 / USMLE Step 1 readiness using current + near-term ge
 
 ### 1. Next Priority Regional Labs (Male-First Until Higher-Fidelity Female/Full-Body Source Lands)
 - **Coronary & Great-Vessel Variants (Male) / Pericardial Reflections:** Extend Block 05 on the male model and pair with cross-sectional thoracic CT landmarks.
-- **Abdominal Wall & Inguinal Canal:** Rectus sheath, arcuate line, Hesselbach's triangle, direct vs. indirect hernia paths *(requires parametric helper geometry or Z-Anatomy fascial/ligament assets; `atlas.json` currently has external oblique + epigastric vessels but lacks rectus abdominis, internal oblique, and transversus)*.
+- **Abdominal wall and inguinal canal** — Build on the registered rectus and oblique layers with verified fascial boundaries, the arcuate line and hernia pathways.
 - **Cranial Nerves & Neck Triangles:** Anterior/posterior triangles, carotid sheath, and cranial nerve exit foramina *(pairs with Z-Anatomy for full peripheral nerve tracing)*.
 - **Brachial & Lumbosacral Plexuses:** Roots, trunks, divisions, cords, terminal branches, and classic nerve-injury patterns *(partial coverage in the male model; prioritized under Z-Anatomy integration)*.
 
-### 2. Expand Structured Medical Inspector Cards (459 → 500 Structures)
-- `app/medical-notes.ts` now ships **459** structured preclinical cards. Expand coverage to 500 structures (remaining deep back/neck/hand/foot muscles, skull foramina, and visceral ligaments) and link directly to open references (OpenStax, BlueLink, Texas Tech).
+### 2. Improve inspector specificity
+- All 499 distinct male teaching labels now resolve to explanatory text. Prioritize clinical peer review and structure-specific relationships for labels that still rely on a shared card.
 
 ### 3. Paired 2D Cross-Sectional Radiology
 - Sync open-licensed 2D **axial CT/MRI slices** alongside the 3D `Slice` clipping plane so learners map 3D organs directly to clinical radiology orientation (patient-right on viewer-left, vertebral level landmarks).

@@ -745,8 +745,14 @@ function indexFor(atlas: Atlas): Entry[] {
     entries = [...atlas.concepts, ...commonGroups(atlas)].map((concept) => {
       const label = normalize(englishName(concept.name));
       const name = concept.name.toLowerCase().trim();
+      const plain = label.replace(/ estimated courses?$/, '');
       const terms = [
         label,
+        plain,
+        ...(plain !== label ? aliases(plain) : []),
+        ...(concept.id === 'FIT:phrenic' ? ['phrenic'] : []),
+        ...(concept.id === 'FIT:recurrent-laryngeal' ? ['recurrent', 'laryngeal recurrent nerve'] : []),
+        ...(plain.endsWith('recurrent laryngeal nerve') ? [plain.replace('recurrent laryngeal nerve','rln')] : []),
         name,
         displayName(name),
         ...aliases(label),

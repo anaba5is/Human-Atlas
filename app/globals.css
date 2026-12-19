@@ -2324,3 +2324,26 @@ h2 {
     bottom: 8px;
   }
 }
+
+.landmark-practice {
+  margin-block: 12px;
+  padding: 12px;
+  background: var(--soft);
+  border-radius: 12px;
+  font-size: 13px;
+}
+.landmark-practice p { margin-block: 8px; line-height: 1.5; }
+.landmark-practice small { color: var(--muted); }
+.landmark-practice button {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  margin-top: 6px;
+  padding: 7px 9px;
+  text-align: left;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.landmark-practice button[aria-pressed=true] { background: #11675e; color: white; }

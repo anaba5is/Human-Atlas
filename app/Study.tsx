@@ -237,7 +237,7 @@ export function Study({
       ]
     : [
         { id: 'learn', num: 1, label: 'Guided Lab' },
-        { id: 'quiz', num: 2, label: 'Practical' },
+        { id: 'quiz', num: 2, label: run.recallRound ? 'Recall' : 'Practical' },
         { id: 'results', num: 3, label: 'Summary' },
       ];
   const activePhaseIdx = phases.findIndex((p) => p.id === phase);
@@ -278,7 +278,7 @@ export function Study({
               ? `Step ${index + 1} of ${count}`
               : isResult
                 ? `Summary · ${count} answered`
-                : run.retry
+                : run.retry || run.recallRound
                   ? `Review · Question ${index + 1} of ${count}`
                   : `Question ${index + 1} of ${count}`}
           </span>

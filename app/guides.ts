@@ -88,9 +88,12 @@ export function guideFor(c: Concept) {
 export function withGuides(atlas: Atlas): Atlas {
   if (atlas.sex !== 'male' || atlas.parts.some((p) => isGuide(p.id))) return atlas;
   const parts = data.parts.map((p) => ({ ...p, chunk: p.chunk + atlas.chunks.length }) as Part);
-  const concepts = data.concepts.map(c =>
-    isThoraxFit(c.id.replace('GUIDE:', 'FIT:')) && atlas.parts.some(p=>p.id===c.id.replace('GUIDE:', 'FIT:'))
-      ? {...c, name: c.name + ' (diagram)'} : c);
+  const available = new Set(atlas.concepts.map(c => c.id));
+  const concepts = data.concepts.map(c => {
+    const twin = c.id.replace('GUIDE:', 'FIT:');
+    return (isThoraxFit(twin) || isEstimatedThoraxNerve(twin)) && available.has(twin)
+      ? { ...c, name: c.name + ' (diagram)' } : c;
+  });
   return {
     ...atlas,
     parts: [...atlas.parts, ...parts],

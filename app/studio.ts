@@ -75,6 +75,7 @@ export type Session = {
   order: number[];
   attempts: Attempt[];
   retry: boolean;
+  recallRound?: number;
 };
 export type StudyRecord = {
   step?: number;
@@ -112,6 +113,19 @@ export function begin(
   const index = phase === 'learn' ? Math.max(0, Math.min(lesson.steps.length - 1, Math.trunc(step) || 0)) : 0;
   return { lesson, phase, index, order, attempts: [], retry: pending.length > 0 };
 }
+// A full recall round is scored against the original lesson. Preserve
+// canonical question indices so missed items still open the right teaching step.
+export function beginRecall(lesson: Practical, record: StudyRecord): Session {
+  const session = begin(lesson, 'quiz');
+  const round = Math.max(1, Math.trunc(record.attempts ?? 1));
+  const offset = round % session.order.length;
+  return {
+    ...session,
+    order: [...session.order.slice(offset), ...session.order.slice(0, offset)],
+    recallRound: round,
+  };
+}
+
 export function sourceLesson(run: Session) {
   return run.lesson.modules?.[run.order[run.index]] ?? run.lesson;
 }
@@ -314,7 +328,14 @@ export type LessonSceneOptions = {
 };
 
 export function reviewAngleShift(run: Session): number {
-  if (run.phase !== 'quiz' || (!run.retry && !run.lesson.modules)) return 0;
+  if (run.phase !== 'quiz') return 0;
+  if (run.recallRound) {
+    const question = run.lesson.questions[run.order[run.index]];
+    if (!question.correctIds?.length) return 0;
+    const direction = (run.recallRound + run.order[run.index]) % 2 ? 1 : -1;
+    return direction * (Math.floor((run.recallRound - 1) / 2) % 2 ? 28 : 18);
+  }
+  if (!run.retry && !run.lesson.modules) return 0;
   const seed = (run.lesson.round ?? 1) + run.index + (run.retry ? 1 : 0);
   return seed % 2 === 0 ? 28 : -28;
 }
@@ -331,6 +352,7 @@ export function lessonScene(run: Session, reset: number, options?: LessonSceneOp
     view: 'front',
     only: target.only,
     focus: target.focus ?? target.only,
+    focusBounds: target.focusBounds,
     angle: (target.angle ?? 0) + angleShift,
     selected: step ? step.highlight : is3dQuiz && options?.recallMode ? question.correctIds! : [],
     reset,

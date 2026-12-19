@@ -443,6 +443,7 @@ const framing = {
   'lower-limb': { yaw: 62, pitch: 41, roll: 43 },
 };
 
+import { applied } from '../app/lessons/applied.ts';
 for (const sex of ['female', 'male']) {
   const raw = JSON.parse(readFileSync(new URL(sex === 'female' ? 'atlas-female.json' : 'atlas.json', models)));
   const atlas = prepareAtlas(sex === 'male' ? assembleMaleThoraxNerves(assembleMaleCns(assembleMaleJoints(raw))) : raw);
@@ -455,6 +456,9 @@ for (const sex of ['female', 'male']) {
     writePNG(name, w, h, shade(items, w * ss, h * ss, ss));
     console.log(name, items.length, 'meshes');
   };
+  if (sex === 'male') for (const lab of applied) {
+    render(lab.id, lab.steps[0].only, {yaw: 26, pitch: 12, roll: 0, fill: .85},true);
+  }
   if (sex === 'female') {
     const pick = (predicate) =>
       atlas.parts.filter((p) => p.id.startsWith('HRAF') && predicate(+p.id.slice(4))).map((p) => p.id);

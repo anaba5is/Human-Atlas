@@ -289,10 +289,14 @@ console.log(
 if (!write) {
   const pack = JSON.parse(readFileSync(file("study-male.json")));
   const lookup = new Map(built.parts.map((p) => [p.id, p]));
-  const lesson = readFileSync(file(pack.chunks[0].url));
-  assert.ok(gunzipSync(readFileSync(file(pack.chunks[0].gzip))).equals(lesson));
+  const lessons = pack.chunks.map(chunk => {
+    const buffer = readFileSync(file(chunk.url));
+    assert.ok(gunzipSync(readFileSync(file(chunk.gzip))).equals(buffer));
+    return buffer;
+  });
   const chunks = new Map();
   for (const p of pack.parts) {
+    const lesson = lessons[p.chunk];
     const base = lookup.get(p.id);
     assert.equal(p.indexCount, base.indexCount, p.id + " has stale lesson geometry");
     if (!chunks.has(base.chunk))

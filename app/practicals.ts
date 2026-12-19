@@ -1,3 +1,5 @@
+import { BLOCKS } from './course-content.ts';
+import { applied } from './lessons/applied.ts';
 import { maleCoronary, maleKnee, maleOrbital } from './lessons/male-unlocked.ts';
 import {
   thoracicMap,
@@ -30,6 +32,7 @@ export type PracticalStep = {
   highlight: string[];
   angle?: number;
   focus?: string[];
+  focusBounds?: [number[], number[]];
   cue?: string;
   clinical?: string;
 };
@@ -44,9 +47,11 @@ export type PracticalQuestion = {
   answer: string;
   angle?: number;
   focus?: string[];
+  focusBounds?: [number[], number[]];
 };
 
 export type Practical = {
+  blockId?: string;
   id: string;
   title: string;
   region: string;
@@ -1592,4 +1597,5 @@ export const PRACTICALS: Practical[] = [
   maleOrbital,
   orbitalPractical,
   cranialNervesBrainstem,
-];
+  ...applied,
+].map(lesson => ({ ...lesson, blockId: BLOCKS.find(block => block.lessons.includes(lesson.id))?.id }));

@@ -283,15 +283,21 @@ def spinal(a, grid):
                 continue  # Internal median septum
             # The distal array tapers to a sub-0.2 mm ring. Terminate it
             # at a single pole to avoid nearly collinear cap triangles.
-            tip = m.vertices[:, 1] < centers[0, 1] + 1
+            # The next ring also has features below the atlas 0.01 mm
+            # weld tolerance. Keep the original end position when merging.
             v = m.vertices.copy()
-            v[tip] = v[tip].mean(0)
+            pole = v[v[:, 1] < centers[0, 1] + 1].mean(0)
+            v[v[:, 1] < centers[1, 1] + 1] = pole
             m = trimesh.Trimesh(v, m.faces, validate=True)
             m = cap(m)
             components.append(
                 trimesh.Trimesh(warp(m.vertices, widths), m.faces, process=False)
             )
         out[name] = trimesh.util.concatenate(components)
+        # Test precisely what the JS audit will see after float32 encoding.
+        meters = (out[name].vertices / 1000).astype("<f4").astype(float)
+        welded = np.floor(meters * 1e5 + 0.5)
+        assert len(np.unique(welded, axis=0)) == len(meters), name
     return out
 
 

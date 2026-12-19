@@ -256,6 +256,13 @@ def fit(p, side, keys, r=1.05):
         options={"maxiter": 300},
     )
     dx = field @ res.x
+    if keys[0] != "ZA:pleura":
+        # Far from the nerve, preserve the original airway registration.
+        # Use one sagittal-distance field for the entire ipsilateral lung so
+        # the shared boundaries and visceral layer move together.
+        distance = cKDTree(p[:, 1:]).query(v[:, 1:])[0]
+        weight = np.clip((26 - distance) / 18, 0, 1)
+        dx *= weight**2 * (3 - 2 * weight)
     # Correct narrow triangles by projecting onto the half space of
     # positive signed area relative to each donor face.
     _, inv = np.unique(np.round(v, 4), axis=0, return_inverse=True)

@@ -485,8 +485,8 @@ export const thyroidNeck: Practical = {
       text: 'The thyroid has a rich dual arterial supply: the superior thyroid artery (from the external carotid) approaches the upper pole alongside the external branch of the superior laryngeal nerve, while the highlighted inferior thyroid artery (from the thyrocervical trunk of the subclavian) arches behind the common carotid to reach the posterior inferior pole.',
       cue: 'Rotate posteriorly to follow both highlighted inferior thyroid arteries curving medially behind the common carotid arteries toward the lower thyroid poles.',
       clinical:
-        'The recurrent laryngeal nerve may pass in front of, behind or between branches of the inferior thyroid artery. Injury may affect the voice. Disruption of the parathyroid blood supply can cause hypocalcemia. The nerve and parathyroid glands are not visible in this view.',
-      only: neckArterialBed,
+        'The recurrent laryngeal nerve may pass in front of, behind or between branches of the inferior thyroid artery. Injury may affect the voice. Disruption of the parathyroid blood supply can cause hypocalcemia. The two nerve courses are estimates. Parathyroid glands are omitted.',
+      only: [...neckArterialBed, 'FIT:recurrent-laryngeal-l', 'FIT:recurrent-laryngeal-r'],
       highlight: inferiorThyroids,
       focus: inferiorThyroids,
       angle: 155,
@@ -1469,10 +1469,10 @@ export const pericardiumPleuralSpaces: Practical = {
     {
       title: 'Enclose the heart in the inelastic fibrous pericardium',
       text: 'Occupying the middle mediastinum between the two pleural sacs, the highlighted tough fibrous pericardium fuses inferiorly with the central tendon of the diaphragm and blends superiorly with the great vessel adventitia. Internally it is lined by the parietal layer of serous pericardium, which reflects onto the heart as epicardium (visceral serous pericardium), leaving the pericardial cavity between them. The phrenic nerves descend along its lateral flanks while the vagus nerves pass posteriorly behind the lung roots.',
-      cue: 'Find the highlighted fibrous pericardium between the two pleural surfaces. The sac is reconstructed from the heart contour. Its serous layers and the phrenic nerves are not individually shown.',
+      cue: 'Find the highlighted fibrous pericardium between the two pleural surfaces. The sac is reconstructed from the heart contour. Compare the estimated phrenic courses against the sac. Individual serous layers are omitted.',
       clinical:
         'Because the fibrous pericardium is dense and non-compliant, rapid accumulation of blood or fluid in the pericardial cavity compresses all four chambers (cardiac tamponade), impairing diastolic filling and producing Beck triad: hypotension, distended neck veins (elevated JVP) and muffled heart sounds, along with pulsus paradoxus.',
-      only: thoraxPericardiumScene,
+      only: [...thoraxPericardiumScene, 'FIT:phrenic-l', 'FIT:phrenic-r'],
       highlight: ['FIT:fibrous-pericardium'],
       focus: ['FIT:fibrous-pericardium', ...thoraxSternum, ...thoraxDiaphragm],
       angle: 15,
@@ -1653,11 +1653,11 @@ export const backMusclesSpinalCord: Practical = {
     },
     {
       title: 'Estimate the conus level using lumbar landmarks',
-      text: 'The adult spinal cord usually ends near L1–L2, while the dural sac extends to approximately S2. The line between the highest points of the iliac crests is a traditional estimate of the L4 level or L4–L5 interspace. Its level varies. The cord, cauda equina and dural sac are not shown here.',
+      text: 'The adult spinal cord usually ends near L1–L2, while the dural sac extends to approximately S2. The line between the highest points of the iliac crests is a traditional estimate of the L4 level or L4–L5 interspace. Its level varies. The fitted cord tapers above the displayed lumbar roots. The dural sac and distal sacral roots are omitted.',
       cue: 'Compare the highlighted L1-L2 levels with the highlighted L4 vertebra sitting directly between the tops of the two iliac crests.',
       clinical:
         'A midline lumbar puncture at L3-L4 or L4-L5 traverses skin, subcutaneous tissue, supraspinous ligament, interspinous ligament, ligamentum flavum, epidural space, dura mater and arachnoid mater to sample CSF while avoiding the conus medullaris.',
-      only: backLumbarPunctureScene,
+      only: [...backLumbarPunctureScene, 'ZA:cns-cord-white', 'ZA:cns-cauda-equina'],
       highlight: bp(3157, 3159, 3165),
       focus: [...backLumbar, ...bp(3393, 3152, 3288)],
       angle: 175,

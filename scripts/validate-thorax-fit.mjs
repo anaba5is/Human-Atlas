@@ -31,7 +31,7 @@ if (built) {
   assert.equal(assembleThorax(study), study);
   assert.ok(!study.parts.some((p) => fittedThoraxIds.includes(p.id)));
 }
-const male = prepareAtlas(full),
+const male = prepareAtlas(assembleMaleThoraxNerves(assembleMaleCns(full))),
   atlas = withGuides(male);
 const chunk = full.chunks.find((c) => c.url.endsWith("male-thorax-fit.bin"));
 const rawChunk = read(chunk.url),
@@ -44,10 +44,10 @@ const normal = visibleIds(atlas, { ...initial("male"), hidden: hiddenGuides() })
 const chest = getRegions(atlas).find((r) => r.id === "thorax").elements;
 const stages = Array.from({ length: 8 }, (_, depth) => thoraxLayerElements(atlas, depth));
 assert.equal(thoraxTopics.length, 10);
-assert.equal(thoraxTopics.filter((t) => t.modeled).length, 3);
+assert.equal(thoraxTopics.filter((t) => t.modeled).length, 5);
 assert.deepEqual(
   new Set(thoraxTopics.filter((t) => t.modeled).map((t) => t.id)),
-  new Set(fittedThoraxIds),
+  new Set([...fittedThoraxIds, "FIT:phrenic", "FIT:recurrent-laryngeal"]),
 );
 for (const t of thoraxTopics) {
   const target = searchAtlas(atlas, t.title)[0];
@@ -227,7 +227,7 @@ check(path, obstacles);
 check(reservoir, obstacles);
 check(path.slice(0, -3), ["FJ3485", "FJ3486", "FJ3482"]);
 console.log(
-  "Verified all ten thorax targets, three reconstructed surfaces, both ligament attachments and lymphatic clearance against",
+  "Verified all ten thorax targets, five reconstructed topics, both ligament attachments and lymphatic clearance against",
   obstacles.length,
   "adjacent meshes.",
 );

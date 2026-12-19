@@ -1,0 +1,91 @@
+.modal.ear-study {
+  width: min(780px, calc(100vw - 24px));
+  max-height: calc(100dvh - 28px);
+}
+.ear-study header,
+.ear-toolbar,
+.ear-toolbar div,
+.ear-guide [role="group"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ear-study header {
+  justify-content: space-between;
+  padding: 12px 16px 6px;
+}
+.ear-study h2 {
+  font-size: clamp(16px, 4vw, 21px);
+  margin: 0;
+}
+.ear-toolbar {
+  padding: 0 16px 12px;
+}
+.ear-toolbar div {
+  margin-inline-end: auto;
+}
+.ear-toolbar button,
+.ear-guide button {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 13px;
+  min-height: 36px;
+}
+.ear-study button[aria-pressed="true"] {
+  background: #11675e;
+  color: white;
+  border-color: #11675e;
+}
+.ear-model {
+  position: relative;
+  height: clamp(190px, 43dvh, 420px);
+  background: radial-gradient(ellipse, #f8f8f4, #dde5e2);
+  overflow: hidden;
+}
+.ear-model span {
+  position: absolute;
+  inset: 45% 0 auto;
+  color: #23483e;
+  text-align: center;
+  pointer-events: none;
+}
+.ear-guide {
+  padding: 15px 18px 18px;
+}
+.ear-guide h3 {
+  font-size: 16px;
+  margin: 16px 0 4px;
+}
+.ear-guide p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ear-guide small {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.ear-guide a {
+  text-decoration: underline;
+  color: inherit;
+}
+@media (max-width: 550px) {
+  .ear-toolbar {
+    padding-inline: 10px;
+  }
+  .ear-toolbar button,
+  .ear-guide button {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  .ear-guide {
+    padding: 10px;
+  }
+  .ear-model {
+    height: clamp(180px, 34dvh, 295px);
+  }
+}

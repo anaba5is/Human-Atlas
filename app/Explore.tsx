@@ -1,6 +1,7 @@
 import { guides, isComparison, isGuide } from './guides';
 import { isThoraxFit } from './thorax-fit';
 import { isEstimatedThoraxNerve } from './male-thorax-nerves';
+import { earMatches } from './ear-views';
 import { thoraxTopics } from './thorax-topics';
 import { familiar } from './common-names';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -175,6 +176,7 @@ type LayerProps = {
   activeRegion?: string;
   thoraxTarget?: string;
   onThoraxTarget: (id: string) => void;
+  openEar: () => void;
   lungLayer: NonNullable<SceneState['lungLayer']>;
   setLungLayer: (layer: NonNullable<SceneState['lungLayer']>) => void;
   regionDepth: RegionDepthState;
@@ -206,6 +208,7 @@ export function Layers({
   activeRegion,
   thoraxTarget,
   onThoraxTarget,
+  openEar,
   lungLayer,
   setLungLayer,
   regionDepth,
@@ -276,8 +279,9 @@ export function Layers({
         <label className="guide-choice">
           <span>3D diagrams</span>
           <select aria-label="Anatomy diagrams and source comparisons" value={activeRegion?.startsWith('guide-') ? activeRegion : ''}
-            onChange={e => setRegion(guides.find(g=>g.id===e.target.value))}>
+            onChange={e => e.target.value === 'ear' ? openEar() : setRegion(guides.find(g=>g.id===e.target.value))}>
             <option value="">Choose a topic</option>
+            <optgroup label="Focused anatomy"><option value="ear">Middle and inner ear</option></optgroup>
             <optgroup label="Teaching diagrams">
               {guides.filter(g => !isComparison(g.target.id)).map(g => <option key={g.id} value={g.id}>{g.title}</option>)}
             </optgroup>
@@ -423,7 +427,7 @@ export function Layers({
                             ))}
                           </select>
                         </label>
-                        <small>Three reconstructed surfaces and seven optional diagrams. Positions are approximate.</small>
+                        <small>{thoraxTopics.filter(t => t.modeled).length} reconstructed topics and {thoraxTopics.filter(t => !t.modeled).length} diagram-only topics. Positions are approximate.</small>
                       </div>
                     )}
                     {!bones && activeRegion === r.id && r.id in peelLayers && (
@@ -491,11 +495,13 @@ export function Layers({
 export function SearchDialog({
   atlas,
   pins,
+  includeEar,
   onSelect,
   onClose,
 }: {
   atlas: Atlas;
   pins: Concept[];
+  includeEar: boolean;
   onSelect: (c: Concept) => void;
   onClose: () => void;
 }) {
@@ -505,8 +511,9 @@ export function SearchDialog({
   const list = useRef<HTMLDivElement>(null);
   const matches = useMemo(() => {
     if (bookmarked) return pins;
-    return searchAtlas(atlas, query);
-  }, [atlas, query, bookmarked, pins]);
+    const matches = searchAtlas(atlas, query);
+    return includeEar ? [...earMatches(query), ...matches] : matches;
+  }, [atlas, query, bookmarked, pins, includeEar]);
   useEffect(() => {
     list.current?.children[row]?.scrollIntoView({ block: 'nearest' });
   }, [row, query, bookmarked]);
@@ -575,7 +582,7 @@ export function SearchDialog({
             <span>
               {displayName(c.name)}
               <small>
-                {isThoraxFit(c.id) || isEstimatedThoraxNerve(c.id) ? 'Reconstructed · Approximate' : isComparison(c.id) ? 'Source comparison' : isGuide(c.id) ? 'Illustrative 3D guide' : c.id.startsWith('GROUP:')
+                {c.id.startsWith('ZA:ear-') ? 'Focused ear study · Z-Anatomy' : isThoraxFit(c.id) || isEstimatedThoraxNerve(c.id) ? 'Reconstructed · Approximate' : isComparison(c.id) ? 'Source comparison' : isGuide(c.id) ? 'Illustrative 3D guide' : c.id.startsWith('GROUP:')
                   ? 'Muscle group'
                   : [familiar(c.name).label, c.id.startsWith('MUSCLE:') ? 'Both heads' : c.id]
                       .filter(Boolean)

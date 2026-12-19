@@ -25,12 +25,12 @@ export const SYSTEMS: {id:SystemId;name:string;color:string;description:string}[
 ];
 export interface Part {fittedSource?:string;id:string;name:string;conceptId:string;system:SystemId;chunk:number;positions:number;normals:number;indices:number;vertexCount:number;indexCount:number;bounds:[number[],number[]]}
 export interface Concept {id:string;name:string;elements:string[]}
-export interface Atlas {version:string;sex?:Sex;source?:string;scope?:string;parts:Part[];concepts:Concept[];chunks:{url:string;bytes:number;gzip?:string;gzipBytes?:number}[];triangles:number}
+export interface Atlas {version:string;sex?:Sex;source?:string;scope?:string;parts:Part[];concepts:Concept[];chunks:{blocks?:string[];url:string;bytes:number;gzip?:string;gzipBytes?:number}[];triangles:number}
 /** Each reference body is a separate dataset with its own scope and credits. */
 export interface Edition {sex:Sex;label:string;caption:string;manifest:string;dataset:string;summary:string;limits:string;credit:string;licence:string;download:string;publication?:string;suggestions:string[];hidden:SystemId[]}
 export const EDITIONS:Edition[] = [
  {sex:'male',label:'Male',caption:'ADULT HUMAN · MALE',manifest:'./models/atlas.json',dataset:'BodyParts3D 4.0',
-  summary:'2,415 distinct surfaces from 2,420 mesh records, including 59 registered BodyParts3D 4.3 nerves, HuBMAP lung surfaces and a CT-derived thyroid.',
+  summary:'2,449 displayed surfaces from 2,457 mesh records, including 59 registered BodyParts3D 4.3 nerves, HuBMAP lung surfaces and a CT-derived thyroid.',
   limits:'A whole-body reference covering every modeled system, built from MRI and anatomical illustration. Its reproductive structures start hidden; switch that system on to show them.',
   credit:'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.',
   licence:'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html',
@@ -82,6 +82,7 @@ export interface SceneState {
  rotate: boolean;
  reset: number;
  focus?: string[];
+ focusBounds?: [number[], number[]];
  only?: string[];
  hidden?: string[];
  skinOpacity?:number;

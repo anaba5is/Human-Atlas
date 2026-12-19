@@ -35,6 +35,12 @@ const ray = new Raycaster();
 // Disambiguate the actual pieces used for scoring, independently of their
 // numeric offsets. A future HRA release can reuse an ID for a different part.
 const targets = new Map([
+  ['Right fibula', [/^Right fibula$/, 1]],
+  ['Ascending colon', [/^Ascending colon$/, 1]],
+  ['Right kidney', [/^Right kidney$/, 1]],
+  ['Sphenoid bone', [/^Sphenoid bone$/, 1]],
+  ['Right cornea', [/^Right cornea$/, 1]],
+
   ['Anterior interventricular artery', [/^Trunk of anterior interventricular branch of left coronary artery$/, 1]],
   ['Right coronary artery', [/^Trunk of right coronary artery$/, 1]],
   ['Left lateral rectus', [/^Left lateral rectus$/, 1]],
@@ -164,7 +170,10 @@ function getMesh(id) {
 function findHit(scene, wanted, { width, height, insets }, radius) {
   const nav = new Navigation();
   nav.resize(width, height, insets);
-  nav.fit((scene.focus ?? scene.only).map(bounds), 'detail', 'front', scene.angle);
+  const frame = scene.focusBounds
+    ? [new Box3(...scene.focusBounds.map(x => new Vector3(...x)))]
+    : (scene.focus ?? scene.only).map(bounds);
+  nav.fit(frame, 'detail', 'front', scene.angle);
   nav.step(0, true);
   const visible = scene.only.map(getMesh);
   const center = new Vector3(),
@@ -284,6 +293,11 @@ for (const lesson of PRACTICALS) {
       wanted.length && new Set(wanted).size === wanted.length && wanted.every((id) => shown.has(id)),
       label,
     );
+    if (scene.focusBounds) {
+      const detail = new Box3(...scene.focusBounds.map(x => new Vector3(...x)));
+      assert.ok(detail.getSize(new Vector3()).toArray().every(v => v >= .015),label);
+      assert.ok(wanted.some(id=>detail.intersectsBox(bounds(id))),label);
+    }
     if (quiz) assert(wanted.length < shown.size, 'No distractors for ' + label);
     for (const frame of frames) {
       const hit = findHit(scene, wanted, frame, quiz ? 12 : 2);

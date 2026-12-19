@@ -104,8 +104,10 @@ import { thoraxLayers, thoraxLayerElements } from './thorax-layers';
 import { guides, guideFor, hiddenGuides, toggleGuideContext, withGuides } from './guides';
 import { studyInThorax, thoraxTopicFor, thoraxTopics } from './thorax-topics';
 import { BrandMark } from './BrandMark';
+import { studyPackFor } from './study-pack';
 import { canPairCT } from './ct-reference';
 
+const EarStudy = lazy(() => import('./EarStudy'));
 const Details = lazy(() => import('./Details'));
 const Library = lazy(() => import('./Library').then((m) => ({ default: m.Library })));
 const Study = lazy(() => import('./Study').then((m) => ({ default: m.Study })));
@@ -127,7 +129,8 @@ const startingSex: Sex = startBones
     ? 'female'
     : 'male';
 const compactQuery = '(max-width: 850px), (max-height: 550px)';
-type Overlay = 'search' | 'library' | 'info' | null;
+const startEar = !hasPracticalParam && !initialCompare && urlParams.get('model') === 'ear';
+type Overlay = 'search' | 'library' | 'info' | 'ear' | null;
 const cache = new Map<string, Atlas>();
 
 export default function Home() {
@@ -157,8 +160,9 @@ export default function Home() {
   const [room, setRoom] = useState(() => matchMedia(compactQuery).matches);
   const [closed, setClosed] = useState(room);
   const [dualPanels, setDualPanels] = useState(() => window.innerWidth >= 1120);
+  const [earStart, setEarStart] = useState(urlParams.get('ear') ?? 'ZA:ear-l');
   const [overlay, setOverlay] = useState<Overlay>(
-    urlParams.has('course') && !hasPracticalParam && !initialCompare ? 'library' : null,
+    startEar ? 'ear' : urlParams.has('course') && !hasPracticalParam && !initialCompare ? 'library' : null,
   );
   const [bootingPractical, setBootingPractical] = useState(hasPracticalParam);
   const [run, setRun] = useState<Session | null>(null);
@@ -167,9 +171,10 @@ export default function Home() {
   const body = unit?.sex ?? sex;
   const pack = !!run && import.meta.env.PROD;
   const bones = boneMode && !run && sex === 'female';
-  const assetKey = pack ? 'study-' + body : bones ? 'bonehub' : body;
+  const studyBlock = pack && !run?.lesson.modules ? unit?.blockId : undefined;
+  const assetKey = pack ? 'study-' + body + '-' + (studyBlock ?? 'mixed') : bones ? 'bonehub' : body;
   const deferExplorer =
-    compareMode || bootingPractical || (!run && overlay === 'library' && urlParams.has('course'));
+    compareMode || bootingPractical || (startEar && overlay === 'ear') || (!run && overlay === 'library' && urlParams.has('course'));
   const [asset, setAsset] = useState<Atlas | null>(null);
   const baseAtlas = !compareMode && asset?.sex === body && asset === cache.get(assetKey) ? asset : null;
   const atlas = useMemo(() => baseAtlas && !run && !compareMode && body === 'male'
@@ -182,6 +187,15 @@ export default function Home() {
   const [selection, setChosen] = useState<Concept | null>(null);
   const [dragTarget, setDragTarget] = useState<Concept | null>(null);
   const chosen = dragTarget ?? selection;
+  // Derive temporary teaching views without resetting a dissection, offsets,
+  // hidden parts or a clip plane. Selecting a new concept ends the preview.
+  const [preview, setPreview] = useState<{
+    owner: Concept; ids: string[]; highlight: string[]; reset: number; landmark?: boolean;
+  } | null>(null);
+  const activePreview = preview && preview.owner === chosen && !run && !compareMode ? preview : null;
+  useEffect(() => {
+    setPreview(null);
+  }, [selection, !!run, compareMode, body]);
   const [inspect, setInspect] = useState('');
   const [inspectIds, setInspectIds] = useState<string[]>([]);
   const [bodyContext, setBodyContext] = useState(false);
@@ -325,10 +339,24 @@ export default function Home() {
   );
   const gridIds = useMemo(() => filtered.map((p) => p.id), [filtered]);
   const sceneState = useMemo(() => {
+    if (activePreview) return {
+      ...initial(sex),
+      only: activePreview.ids,
+      selected: activePreview.highlight,
+      focus: activePreview.ids,
+      hideHints: !!activePreview.landmark,
+      monochrome: !!activePreview.landmark && !activePreview.highlight.length,
+      reset: activePreview.reset + scene.reset,
+      view: scene.view,
+      angle: scene.angle,
+      command: scene.command,
+      pan: scene.pan,
+      rotate: scene.rotate,
+    };
     if (run || scene.isolate) return scene;
     if (grid) return { ...scene, only: gridIds, focus: undefined, hidden: undefined };
     return suppressed.length ? { ...scene, hidden: suppressed } : scene;
-  }, [scene, suppressed, grid, gridIds, run]);
+  }, [scene, suppressed, grid, gridIds, run, activePreview, sex]);
   const visible = useMemo(() => (atlas ? visibleIds(atlas, sceneState) : []), [atlas, sceneState]);
   const active = useMemo(() => activeSystems(scene, parts), [scene, parts]);
   const valid = useMemo(() => !unit || !atlas || verifiedScene(unit, atlas), [unit, atlas]);
@@ -446,7 +474,7 @@ export default function Home() {
         })
         .then((data) => {
           if (abort.signal.aborted) return;
-          const catalog = prepareAtlas(data as Atlas);
+          const catalog = prepareAtlas(studyPackFor(data as Atlas, studyBlock));
           cache.set(assetKey, catalog);
           setAsset(catalog);
         })
@@ -454,7 +482,7 @@ export default function Home() {
           if (!abort.signal.aborted) setError(e.message);
         });
     return () => abort.abort();
-  }, [body, assetKey, pack, reload, deferExplorer]);
+  }, [body, assetKey, pack, studyBlock, reload, deferExplorer]);
 
   const command = (type: CameraCommand) => {
     const key = counter.current++;
@@ -477,7 +505,9 @@ export default function Home() {
       setScene((s) =>
         run.phase === 'learn'
           ? withBodyContext(lessonScene(run, s.reset + 1), bodyContext)
-          : { ...s, rotate: false, pan: false, reset: s.reset + 1 },
+          : { ...s, rotate: false, pan: false, reset: s.reset + 1,
+              ...(run.recallRound && !run.attempts[run.index]
+                ? { angle: run.lesson.questions[run.order[run.index]].angle ?? 0 } : {}) },
       );
       return;
     }
@@ -618,7 +648,12 @@ export default function Home() {
     const key = counter.current++;
     setScene((s) => ({ ...s, selected: [p.id], locate: { key, id: p.id }, isolate: false }));
   }
+  function openEar(id = 'ZA:ear-l') {
+    setEarStart(id);
+    setOverlay('ear');
+  }
   const showSearchResult = (c: Concept) => {
+    if (c.id.startsWith('ZA:ear-')) { openEar(c.id); return; }
     if (run) return;
     const illustration=guideFor(c);
     if(illustration && sex==='male'){
@@ -667,6 +702,14 @@ export default function Home() {
   const selectExactPart = (id: string) => {
     const p = parts.get(id);
     if (!p) return;
+    if (activePreview?.landmark) {
+      if (activePreview.ids.includes(id)) setPreview({...activePreview, highlight:[id]});
+      return;
+    }
+    if (activePreview) {
+      showSearchResult({ id: p.conceptId, name: p.name, elements: [id] });
+      return;
+    }
     if (guide?.elements.includes(id)) {
       setHidden(old => old.filter(key => key !== id));
       setChosen({ id: p.conceptId, name: p.name, elements: [id] });
@@ -693,6 +736,14 @@ export default function Home() {
         setInspectIds([id]);
         setScene((s) => ({ ...s, selected: [id], rotate: false }));
       }
+      return;
+    }
+    if (activePreview?.landmark) {
+      if (activePreview.ids.includes(id)) setPreview({...activePreview, highlight:[id]});
+      return;
+    }
+    if (activePreview) {
+      showSearchResult({ id: p.conceptId, name: p.name, elements: [id] });
       return;
     }
     if (scene.isolate || !atlas) {
@@ -990,10 +1041,13 @@ export default function Home() {
     setCopied(false);
     setLink(next);
     const { lesson, phase } = next;
+    const enteringRecall = next.recallRound != null && run?.recallRound !== next.recallRound;
+    const useRecall = enteringRecall || (recallMode && !(run?.recallRound && !next.recallRound));
+    if (useRecall !== recallMode) setRecallMode(useRecall);
     const nextBodyContext = phase === 'learn' ? bodyContext : false;
     if (phase !== 'learn' && bodyContext) setBodyContext(false);
     if (phase !== 'results') {
-      const base = lessonScene(next, scene.reset + 1, { recallMode, randomizeAngle: true });
+      const base = lessonScene(next, scene.reset + 1, { recallMode: useRecall, randomizeAngle: true });
       setScene(phase === 'learn' ? withBodyContext(base, nextBodyContext) : base);
     }
     // An inspector jump is a preview. Merely opening a final step must not
@@ -1009,6 +1063,7 @@ export default function Home() {
   const leaveStudy = () => {
     setLink(null);
     setRun(null);
+    if (run?.recallRound) setRecallMode(false);
     setScene(priorScene.current);
     setInspect('');
     setInspectIds([]);
@@ -1094,6 +1149,12 @@ export default function Home() {
     else document.documentElement.requestFullscreen?.().catch(() => {});
   };
   const closeOverlay = () => {
+    if (overlay === 'ear' && startEar) {
+      const url = new URL(location.href);
+      url.searchParams.delete('model');
+      url.searchParams.delete('ear');
+      history.replaceState(null, '', url);
+    }
     if (overlay === 'library' && urlParams.has('course')) {
       urlParams.delete('course');
       const url = new URL(location.href);
@@ -1360,6 +1421,7 @@ export default function Home() {
           regions={regions}
           activeRegion={regionId}
           thoraxTarget={chosen ? thoraxTopicFor(chosen)?.id : undefined}
+          openEar={() => openEar()}
           onThoraxTarget={inspectThorax}
           lungLayer={scene.lungLayer ?? 'Both'}
           setLungLayer={(lungLayer) => {
@@ -1522,6 +1584,20 @@ export default function Home() {
             changeContext={guide ? () => setScene(s => toggleGuideContext(s, guide)) : undefined}
             scene={sceneState}
             onClose={clear}
+            geometryReady={ready}
+            onShowPath={grid || guide || dragTarget ? undefined : (ids, highlight) => {
+              const unique = [...new Set(ids)];
+              if (!unique.length || !unique.every(id => parts.has(id)) ||
+                  !highlight.every(id => unique.includes(id))) return;
+              setPreview({owner: chosen, ids: unique, highlight, reset: counter.current++});
+            }}
+            onRestorePath={() => setPreview(null)}
+            practicing={!!activePreview?.landmark}
+            onPractice={(ids, id) => {
+              if (!ids.every(key => parts.has(key))) return;
+              setPreview({owner: chosen, ids, highlight: id ? [id] : [], landmark:true,
+                reset: activePreview?.reset ?? counter.current++});
+            }}
             onSelect={selectExactPart}
             pinned={pinned}
             pin={bookmark}
@@ -1568,7 +1644,7 @@ export default function Home() {
             onFocusIds={(ids, label) => {
               setInspect(label);
               setInspectIds(ids);
-              setScene((s) => ({ ...s, selected: ids, focus: ids, rotate: false, reset: s.reset + 1 }));
+              setScene((s) => ({ ...s, selected: ids, focus: ids, focusBounds: undefined, rotate: false, reset: s.reset + 1 }));
             }}
             onResetView={reset}
             bodyContext={bodyContext && hasSkin}
@@ -1589,6 +1665,7 @@ export default function Home() {
                 ...s,
                 selected: activeStep.highlight,
                 focus: activeStep.focus ?? activeStep.only,
+                focusBounds: activeStep.focusBounds,
               }));
             }}
             recallMode={recallMode}
@@ -1843,10 +1920,14 @@ export default function Home() {
           atlas={catalog}
 
           pins={compatiblePins}
+          includeEar={sex === 'male' && !native && !bones}
           onSelect={showSearchResult}
           onClose={closeOverlay}
         />
       )}
+      {overlay === 'ear' && <Suspense fallback={<div className="loading" role="status">Opening ear study…</div>}>
+        <EarStudy start={earStart} onClose={closeOverlay} />
+      </Suspense>}
       {overlay === 'info' && (
         <Modal label={'About this atlas'} kind="info-modal" onClose={closeOverlay}>
           <div className="dialog-heading">
