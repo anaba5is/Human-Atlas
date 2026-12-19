@@ -15,6 +15,7 @@ import {
   Layers3,
   Check,
 } from 'lucide-react';
+import { landmarkDrills, type LandmarkDrill } from './landmark-drills';
 import { connections } from './question-links';
 import { Close, Modal } from './controls';
 import { BrandMark } from './BrandMark';
@@ -42,6 +43,7 @@ export function Library({
   current,
   records,
   start,
+  practice,
   onClose,
   maleOnly,
   onTrack,
@@ -52,6 +54,7 @@ export function Library({
   current?: string;
   records: RecordsByLesson;
   start: (s: Session) => void;
+  practice: (s: Session, item: LandmarkDrill) => void;
   onClose: () => void;
   onRestore?: (records: RecordsByLesson) => void;
 }) {
@@ -366,15 +369,24 @@ export function Library({
                     </div>
                     <h3 className="lab-route">Dissection sequence</h3>
                     <ol className="step-links">
-                      {lab.steps.map((s, i) => (
-                        <li key={s.title}>
-                          <button onClick={() => start(begin(lab, 'learn', i))}>
-                            <span>{ordinal(i)}</span>
-                            {s.title}
-                            <ArrowRight />
-                          </button>
-                        </li>
-                      ))}
+                      {lab.steps.map((s, i) => {
+                        const drill = landmarkDrills.find(d => d.labId === lab.id && d.step === i + 1);
+                        return (
+                          <li key={s.title}>
+                            <button onClick={() => start(begin(lab, 'learn', i))}>
+                              <span>{ordinal(i)}</span>
+                              {s.title}
+                              {!drill && <ArrowRight />}
+                            </button>
+                            {drill && (
+                              <button className="step-practice" aria-label={`Practice in 3D, step ${i + 1}: ${s.title}`}
+                                onClick={() => practice(begin(lab, 'learn', i), drill)}>
+                                Practice
+                              </button>
+                            )}
+                          </li>
+                        );
+                      })}
                     </ol>
                     <div className="unit-meta">
                       <Clock3 />

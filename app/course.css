@@ -770,6 +770,16 @@
   padding: 0;
   list-style: none;
 }
+.step-links li { display: flex; align-items: stretch; }
+.step-links button:first-child { min-width: 0; }
+.step-links .step-practice {
+  width: auto;
+  flex-shrink: 0;
+  color: var(--teal);
+  font-size: 12px;
+  font-weight: 560;
+  min-height: 44px;
+}
 .step-links li + li {
   border-top: 1px solid var(--line);
 }
@@ -1649,4 +1659,65 @@
     min-height: 28px;
     font-size: 11px;
   }
+}
+
+/* Optional landmark practice shares the lab panel and its camera. */
+.study-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.study .study-caption .category { margin: 0; }
+.study .drill-launch {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 0;
+  color: var(--teal);
+  font-size: 12px;
+  font-weight: 560;
+}
+.drill-launch svg { width: 15px; height: 15px; }
+.drill-launch:hover { text-decoration: underline; }
+.study.drill .reader-scroll { padding-top: 18px; }
+.study.drill .reader-scroll h2 {
+  font-size: clamp(19px, 1.7vw, 24px);
+  line-height: 1.23;
+}
+.drill-feedback { margin: 16px 0; }
+.drill-feedback strong { color: var(--teal); }
+.drill-picker { display: flex; gap: 8px; }
+.drill-picker select {
+  min-width: 0;
+  flex: 1;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  padding: 6px;
+}
+.drill .study-actions .outline { justify-content: center; }
+@media (pointer: coarse) {
+  .study .drill-launch, .drill-picker > *, .drill .study-actions button { min-height: 44px; }
+}
+
+@media (max-width: 730px), (max-height: 565px) and (orientation: landscape) {
+  .study.reader .lesson-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 14px;
+    height: auto;
+  }
+  .study .phase-stepper { margin: 0; }
+  .study .phase-step:not(.is-active), .study .phase-step::before,
+  .study .phase-badge { display: none; }
+  .study.reader .study-index { display: flex; white-space: nowrap; font-size: 11px; }
+  .study.reader .progress-line { flex: 1; }
+  .study.reader .study-caption { margin-bottom: 5px; }
 }

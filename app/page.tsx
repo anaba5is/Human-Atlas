@@ -1,3 +1,4 @@
+import { drillView, pickLandmark, type DrillState } from './drill-state';
 import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
@@ -202,6 +203,11 @@ export default function Home() {
   useEffect(() => {
     setPreview(null);
   }, [selection, !!run, compareMode, body]);
+  const [drill, setDrill] = useState<DrillState | null>(null);
+  function changeDrill(next: DrillState | null) {
+    setDrill(next);
+    setScene(s => ({ ...s, reset: s.reset + 1 }));
+  }
   const [inspect, setInspect] = useState('');
   const [inspectIds, setInspectIds] = useState<string[]>([]);
   const [bodyContext, setBodyContext] = useState(false);
@@ -217,7 +223,7 @@ export default function Home() {
   const inventory = !run && scene.explode === 1;
   const dissect = !run && !inventory && !scene.isolate && !!scene.dissection;
   const slicing = !run && !inventory && !!scene.clip;
-  const labMove = run?.phase === 'learn' && !!scene.moveParts;
+  const labMove = !drill && run?.phase === 'learn' && !!scene.moveParts;
   const skinId = body === 'female' ? 'HRAF0003' : 'FJ2810';
   const hasSkin = !!atlas?.parts.some((p) => p.id === skinId);
   const withBodyContext = (s: SceneState, show: boolean): SceneState => {
@@ -228,7 +234,7 @@ export default function Home() {
       : { ...s, only: baseOnly, skinOpacity: 0 };
   };
   function toggleStudyMove() {
-    if (run?.phase !== 'learn') return;
+    if (run?.phase !== 'learn' || drill) return;
     setInspect('');
     setInspectIds([]);
     setScene((s) =>
@@ -401,10 +407,11 @@ export default function Home() {
       pan: scene.pan,
       rotate: scene.rotate,
     };
+    if (run?.phase === 'learn' && drill) return drillView(run, scene, drill);
     if (run || scene.isolate) return scene;
     if (grid) return { ...scene, only: gridIds, focus: undefined, hidden: undefined };
     return suppressed.length ? { ...scene, hidden: suppressed } : scene;
-  }, [scene, suppressed, grid, gridIds, run, activePreview, sex]);
+  }, [scene, suppressed, grid, gridIds, run, activePreview, sex, drill]);
   const visible = useMemo(() => (atlas ? visibleIds(atlas, sceneState) : []), [atlas, sceneState]);
   const active = useMemo(() => activeSystems(scene, parts), [scene, parts]);
   const valid = useMemo(() => !unit || !atlas || verifiedScene(unit, atlas), [unit, atlas]);
@@ -541,8 +548,14 @@ export default function Home() {
     const key = counter.current++;
     setScene((s) => ({ ...s, rotate: false, command: { key, type } }));
   };
-  const setView = (view: View, angle?: number) =>
-    setScene((s) => ({ ...s, view, angle, rotate: false, reset: s.reset + 1 }));
+  const setView = (view: View, angle?: number) => {
+    if (drill) {
+      setDrill({ ...drill, orientation: { view, angle } });
+      setScene(s => ({ ...s, rotate: false, reset: s.reset + 1 }));
+    } else {
+      setScene(s => ({ ...s, view, angle, rotate: false, reset: s.reset + 1 }));
+    }
+  };
   const spinning = () => setScene((s) => ({ ...s, rotate: !s.rotate, pan: false }));
   const panning = () => setScene((s) => ({ ...s, rotate: false, pan: !s.pan }));
   const toggleSlice = () =>
@@ -552,6 +565,11 @@ export default function Home() {
       clip: s.clip ? undefined : { axis: 'y', position: 0.55, flip: false },
     }));
   const reset = () => {
+    if (drill) {
+      setDrill({ ...drill, orientation: undefined });
+      setScene(s => ({ ...s, pan: false, rotate: false, reset: s.reset + 1 }));
+      return;
+    }
     if (run) {
       setInspect('');
       setInspectIds([]);
@@ -785,6 +803,10 @@ export default function Home() {
       if (run.phase === 'quiz' && !recallMode) grade(id);
       if (run.phase === 'learn') {
         if (id === 'FJ2810' || id === 'HRAF0003') return;
+        if (drill) {
+          setDrill(pickLandmark(drill, id));
+          return;
+        }
         setInspect(displayName(p.name, 'en'));
         setInspectIds([id]);
         setScene((s) => ({ ...s, selected: [id], rotate: false }));
@@ -1088,6 +1110,7 @@ export default function Home() {
     urlParams.delete('course');
     setCompareMode(false);
     setRun(next);
+    setDrill(null);
     setOverlay(null);
     setInspect('');
     setInspectIds([]);
@@ -1116,6 +1139,7 @@ export default function Home() {
   const leaveStudy = () => {
     setLink(null);
     setRun(null);
+    setDrill(null);
     if (run?.recallRound) setRecallMode(false);
     setScene(priorScene.current);
     setInspect('');
@@ -1271,7 +1295,8 @@ export default function Home() {
       return;
     }
     if (e.key === 'Escape') {
-      if (labMove) toggleStudyMove();
+      if (drill) changeDrill(null);
+      else if (labMove) toggleStudyMove();
       else if (run) leaveStudy();
       else if (chosen) clear();
       else if (scene.clip) setScene((s) => ({ ...s, clip: undefined }));
@@ -1291,7 +1316,7 @@ export default function Home() {
       else changeLayout(EXPLORE_END, false, 'part');
       return;
     }
-    if (run && ready && !e.repeat && !e.shiftKey && !(e.target instanceof HTMLButtonElement)) {
+    if (run && !drill && ready && !e.repeat && !e.shiftKey && !(e.target instanceof HTMLButtonElement)) {
       if (e.key === 'Enter' || e.key === ' ') {
         if (run.phase === 'learn' || (run.phase === 'quiz' && run.attempts[run.index])) {
           e.preventDefault();
@@ -1690,6 +1715,9 @@ export default function Home() {
           <Study
             key={run.lesson.id}
             run={run}
+            drill={drill}
+            changeDrill={changeDrill}
+            pickDrill={selectPart}
             transition={transition}
             answer={grade}
             ready={ready && valid}
@@ -1857,7 +1885,7 @@ export default function Home() {
             {'Restore hidden'} ({hidden.length})
           </button>
         )}
-        {run?.phase === 'learn' && (
+        {run?.phase === 'learn' && !drill && (
           <div className="lab-tools float">
             <button aria-pressed={labMove} title="Move parts in this step (M)" onClick={toggleStudyMove}>
               <Move />
@@ -1972,6 +2000,10 @@ export default function Home() {
             current={courseSelection}
             records={records}
             start={transition}
+            practice={(session, item) => {
+              transition(session, false);
+              setDrill({ item });
+            }}
             onClose={closeOverlay}
             maleOnly={maleOnly}
             onTrack={setTrack}

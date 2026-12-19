@@ -1,3 +1,6 @@
+import { LandmarkPractice } from './LandmarkPractice';
+import { landmarkDrills } from './landmark-drills';
+import type { DrillState } from './drill-state';
 import { connections } from './question-links';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -60,6 +63,9 @@ function formatTargetSummary(names: string[]) {
 
 export function Study({
   run,
+  drill,
+  changeDrill,
+  pickDrill,
   transition,
   answer,
   onClose,
@@ -80,6 +86,9 @@ export function Study({
   answerRecall,
 }: {
   run: Session;
+  drill: DrillState | null;
+  changeDrill: (state: DrillState | null) => void;
+  pickDrill: (id: string) => void;
   transition: (s: Session) => void;
   answer: (index: number) => void;
   onClose: () => void;
@@ -246,6 +255,18 @@ export function Study({
   const visibleLandmarks = showAllLandmarks ? landmarks : landmarks.slice(0, LANDMARK_LIMIT);
   const targetNames = targets.map((t) => t.label);
   const activeInspectKey = inspect.toLowerCase();
+  const drills = isLearn ? landmarkDrills.filter(d => d.labId === lesson.id && d.step === index + 1) : [];
+  const practiceButton = useRef<HTMLButtonElement>(null);
+  const previousDrill = useRef<DrillState | null>(null);
+  useEffect(() => {
+    if (!drill && previousDrill.current) practiceButton.current?.focus();
+    previousDrill.current = drill;
+  }, [drill]);
+
+  if (isLearn && drill) {
+    return <LandmarkPractice state={drill} items={drills} parts={partMap} visible={step.only}
+      ready={ready} change={changeDrill} pick={pickDrill} reset={onResetView} />;
+  }
 
   return (
     <aside className="study reader panel" dir="ltr" lang="en" aria-label="Practical">
@@ -329,13 +350,21 @@ export function Study({
       )}
       <div className="reader-scroll" ref={scroll}>
         <div aria-live="polite" className="study-heading">
-          <span className="category">
-            {lesson.modules
-              ? isResult
-                ? lesson.title
-                : referenced.region
-              : 'Lab ' + labNumber(lesson.id) + ' · ' + lesson.title}
-          </span>
+          <div className="study-caption">
+            <span className="category">
+              {lesson.modules
+                ? isResult
+                  ? lesson.title
+                  : referenced.region
+                : 'Lab ' + labNumber(lesson.id) + ' · ' + lesson.title}
+            </span>
+            {drills.length > 0 && (
+              <button ref={practiceButton} className="drill-launch" disabled={!ready}
+                onClick={() => changeDrill({ item: drills[0] })}>
+                <Crosshair /> Practice in 3D
+              </button>
+            )}
+          </div>
           {!isLearn && !isResult && q && (
             <div
               className={`quiz-type-banner ${

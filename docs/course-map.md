@@ -4,6 +4,8 @@ Study downloads are grouped by block. Shared meshes are stored once. The cumulat
 
 For 3D questions, **Select in 3D** accepts the specified parts on the model. **Type name** asks for the structure they form. Include the side when the field asks for it. After grading, **Review in 3D** opens the teaching view with the accepted answer highlighted. **Return to answer** restores the question view without grading it again.
 
+Choose **Practice** beside a step in the dissection sequence, or **Practice in 3D** inside the step. Identify a landmark on the model or choose its name from the list. A miss identifies what you selected and lets you try again. These exercises do not change practical scores or review intervals. Try [lateral knee stability](https://anaba5is.github.io/anatomy-studio/?practical=male-knee-stability&step=5) or [renal drainage](https://anaba5is.github.io/anatomy-studio/?practical=renal-drainage&step=3).
+
 The [learning coverage audit](learning-coverage.md) separates teaching highlights from accepted 3D answers for each block and reference. After editing practicals, run `node scripts/audit-learning-coverage.mjs --write` and review the changes before running `npm test`.
 
 The 23 applied labs combine a 3D localization task and four structure–function comparisons. Trace the five landmarks before testing yourself. The mediastinal nerve lab uses estimated courses for teaching. Its 3D spotter assesses the diaphragm. The spinal labs show the fitted cord and lumbar roots, with the distal sacral roots and dural sac omitted.
