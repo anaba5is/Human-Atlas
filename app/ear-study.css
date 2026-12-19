@@ -36,20 +36,21 @@
   min-height: 36px;
 }
 .ear-study button[aria-pressed="true"] {
-  background: #11675e;
-  color: white;
-  border-color: #11675e;
+  background: var(--soft);
+  color: var(--ink);
+  border-color: var(--accent);
+  font-weight: 600;
 }
 .ear-model {
   position: relative;
   height: clamp(190px, 43dvh, 420px);
-  background: radial-gradient(ellipse, #f8f8f4, #dde5e2);
+  background: var(--paper);
   overflow: hidden;
 }
 .ear-model span {
   position: absolute;
   inset: 45% 0 auto;
-  color: #23483e;
+  color: var(--muted);
   text-align: center;
   pointer-events: none;
 }
@@ -74,8 +75,11 @@
   color: inherit;
 }
 @media (max-width: 550px) {
+  .ear-study header {
+    padding: 10px 12px 6px;
+  }
   .ear-toolbar {
-    padding-inline: 10px;
+    padding: 0 12px 8px;
   }
   .ear-toolbar button,
   .ear-guide button {
@@ -83,9 +87,27 @@
     font-size: 12px;
   }
   .ear-guide {
-    padding: 10px;
+    padding: 10px 12px 12px;
+  }
+  .ear-guide [role="group"] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scroll-padding-inline: 4px;
+  }
+  .ear-guide [role="group"] button {
+    flex: 0 0 auto;
+  }
+  .ear-guide h3 {
+    margin-top: 8px;
   }
   .ear-model {
     height: clamp(180px, 34dvh, 295px);
+  }
+}
+@media (pointer: coarse) {
+  .ear-toolbar button,
+  .ear-guide button {
+    min-height: 44px;
   }
 }

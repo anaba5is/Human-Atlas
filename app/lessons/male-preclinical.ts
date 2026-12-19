@@ -74,12 +74,12 @@ export const forearmElbow: Practical = {
     },
     {
       title: 'Organize the anterior flexor-pronator compartment',
-      text: 'Anterior forearm muscles arise largely from the medial epicondyle (common flexor origin) to flex the wrist and digits or pronate the radius across the ulna. Most (including the highlighted pronator teres and distal pronator quadratus plus flexor carpi radialis) are innervated by the median nerve; flexor carpi ulnaris and the ulnar half of flexor digitorum profundus are the key exceptions innervated by the ulnar nerve.',
+      text: 'Anterior forearm muscles arise largely from the medial epicondyle (common flexor origin) to flex the wrist and digits or pronate the radius across the ulna. Most (including the highlighted pronator teres and distal pronator quadratus plus flexor carpi radialis) are innervated by the median nerve; the highlighted flexor carpi ulnaris and the ulnar half of flexor digitorum profundus are the key exceptions innervated by the ulnar nerve.',
       cue: 'Compare the proximal oblique pronator teres with the distal square pronator quadratus bridging radius and ulna.',
       clinical:
         'Repetitive wrist flexion and pronation inflames the common flexor origin at the medial epicondyle ("golfer’s elbow"), while median nerve entrapment between the two heads of pronator teres causes proximal forearm pain and palmar sensory loss.',
       only: [...elbowBones, ...anteriorFlexors],
-      highlight: bp(1474, 1516, 1503),
+      highlight: bp(1474, 1516, 1503, 1473, 1518),
       angle: 15,
     },
     {
