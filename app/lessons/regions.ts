@@ -510,6 +510,7 @@ export const malePelvis: Practical = {
         'Select either paired gland that contributes a duct to the ejaculatory pathway behind the bladder.',
       only: pelvicCore,
       correctIds: seminal,
+      recallPrompt: 'Name the paired glands behind the bladder that contribute ducts to the ejaculatory pathway.',
       answer: 'Seminal vesicles',
       angle: 178,
       explanation:

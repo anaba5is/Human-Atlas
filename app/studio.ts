@@ -228,7 +228,7 @@ const RECALL_SYNONYMS: readonly (readonly string[])[] = [
   ['internal jugular vein', 'IJV'],
   ['seminal vesicles', 'seminal vesicle'],
   ['minor calyx', 'minor calyces'],
-  ['right middle lobe segments', 'segments of the right middle lobe', 'right middle lobe segment'],
+  ['right middle lobe segments', 'segments of the right middle lobe', 'right middle lobe segment', 'right middle lobe', 'rml'],
   ['left internal abdominal oblique', 'left internal oblique'],
   ['inferior vena cava', 'ivc'],
   ['superior vena cava', 'svc'],
@@ -256,7 +256,6 @@ const RECALL_SYNONYMS: readonly (readonly string[])[] = [
   ['atlas', 'c1', 'c1 vertebra', 'first cervical vertebra'],
   ['axis', 'c2', 'c2 vertebra', 'second cervical vertebra'],
   ['twelfth thoracic vertebra', 't12', 't12 vertebra'],
-  ['right middle lobe', 'rml'],
   ['lingula of the left upper lobe', 'lingula', 'left lingula', 'lingula of left lung'],
   ['right pulmonary artery', 'rpa'],
   ['left pulmonary artery', 'lpa'],
@@ -267,7 +266,7 @@ const RECALL_SYNONYMS: readonly (readonly string[])[] = [
   ['right atrium', 'ra'],
   ['left atrium', 'la'],
   ['flexor retinaculum', 'transverse carpal ligament'],
-  ['adrenal gland', 'suprarenal gland', 'adrenal', 'suprarenal'],
+  ['adrenal gland', 'adrenal glands', 'suprarenal gland', 'suprarenal glands', 'adrenal', 'suprarenal'],
   ['celiac trunk', 'celiac artery', 'celiac axis'],
   ['left renal vein', 'lrv'],
   ['urinary bladder', 'bladder'],
@@ -311,6 +310,14 @@ function recallTokensMatch(a: string[], b: string[]): boolean {
     return phrase;
   };
   return !!a.length && !!b.length && canonical(a) === canonical(b);
+}
+
+// A picking question can accept several meshes for one named structure.
+export function recallPrompt(question: PracticalQuestion) {
+  const prompt = question.recallPrompt ?? question.prompt.replace(/\b(Select|Locate|Identify|select|locate|identify)\b/, verb =>
+    verb[0] === verb[0].toUpperCase() ? 'Name' : 'name',
+  );
+  return /^(right|left) /i.test(question.answer) ? prompt + ' Include the side.' : prompt;
 }
 
 export function matchRecallAnswer(typed: string, answer: string, aliases?: string[]): boolean {

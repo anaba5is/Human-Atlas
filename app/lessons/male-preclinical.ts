@@ -100,6 +100,7 @@ export const forearmElbow: Practical = {
       only: [...elbowBones, ...armFlexors, ...triceps],
       focus: bp(1478, 1512),
       correctIds: bp(1478, 1512),
+      recallPrompt: 'Name the muscle whose two heads share an insertion on the radial tuberosity.',
       answer: 'Right biceps brachii',
       angle: -15,
       explanation:
@@ -111,6 +112,7 @@ export const forearmElbow: Practical = {
       only: [...elbowBones, ...pronatorTeres, ...bp(1487), ...elbowArteries],
       focus: pronatorTeres,
       correctIds: pronatorTeres,
+      recallPrompt: 'Name the muscle that forms the medial border of the cubital fossa. The median nerve passes between its two heads.',
       answer: 'Right pronator teres',
       angle: 0,
       explanation:
@@ -122,6 +124,7 @@ export const forearmElbow: Practical = {
       only: [...elbowBones, ...anteriorFlexors],
       focus: bp(1473, 1518),
       correctIds: bp(1473, 1518),
+      recallPrompt: 'Name the highlighted wrist flexor supplied by the ulnar nerve.',
       answer: 'Right flexor carpi ulnaris',
       angle: 135,
       explanation:
@@ -246,6 +249,7 @@ export const legAnkleFoot: Practical = {
       only: [...legBones, ...posteriorComp],
       focus: bp(1394, 1397),
       correctIds: bp(1394, 1397),
+      recallPrompt: 'Name the highlighted muscle that crosses the knee and plantarflexes the ankle through the Achilles tendon.',
       answer: 'Right gastrocnemius',
       angle: 150,
       explanation:
@@ -387,6 +391,7 @@ export const retroperitoneumAorta: Practical = {
       only: retroAll,
       focus: bp(3129, 3130),
       correctIds: bp(3129, 3130),
+      recallPrompt: 'Name the endocrine gland at the superomedial pole of each kidney.',
       answer: 'Adrenal gland',
       angle: 0,
       explanation:
@@ -529,6 +534,7 @@ export const thyroidNeck: Practical = {
       only: neckCarotidSheath,
       focus: internalJugulars,
       correctIds: internalJugulars,
+      recallPrompt: 'Name the vein that runs lateral to the common carotid artery in each carotid sheath.',
       answer: 'Internal jugular vein',
       angle: -15,
       explanation:
@@ -649,9 +655,10 @@ export const maleLungLobes: Practical = {
   questions: [
     {
       prompt:
-        'Select either bronchopulmonary segment of the right middle lobe, wedged anteriorly between the horizontal and oblique fissures.',
+        'Select either bronchopulmonary segment of the lobe bounded by the horizontal and oblique fissures.',
       only: [...maleRightLung, ...maleSternum],
       correctIds: maleRightMiddle,
+      recallPrompt: 'Which lobe contains both highlighted segments between the horizontal and oblique fissures?',
       answer: 'Right middle lobe segments',
       angle: -50,
       explanation:
@@ -662,6 +669,7 @@ export const maleLungLobes: Practical = {
         'Select either segment of the tongue-like projection of the left upper lobe that borders the cardiac notch and blurs the left heart border when consolidated.',
       only: [...maleLeftLung, ...maleSternum],
       correctIds: maleLeftLingula,
+      recallPrompt: 'Name the tongue-like projection along the cardiac notch formed by the highlighted segments.',
       answer: 'Left lingula',
       angle: 50,
       explanation:
@@ -1169,6 +1177,7 @@ export const inguinalAbdominalWall: Practical = {
       only: rectusSheathScene,
       focus: ['ZA:abd-rectus-abdominis-r', 'ZA:abd-rectus-abdominis-l'],
       correctIds: ['ZA:abd-rectus-abdominis-r', 'ZA:abd-rectus-abdominis-l'],
+      recallPrompt: 'Name the paired vertical muscle on either side of the linea alba.',
       answer: 'Rectus abdominis',
       angle: 0,
       explanation:
@@ -1316,6 +1325,7 @@ export const cranialNervesBrainstem: Practical = {
       only: [...cnBrainstem, ...cnOpticOculomotor, 'ZA:nerve-trigeminal-r'],
       focus: cnBrainstem,
       correctIds: cnPons,
+      recallPrompt: 'Name the brainstem region from whose lateral surface the trigeminal nerve emerges.',
       answer: 'Pons',
       angle: -25,
       explanation:
@@ -1681,6 +1691,7 @@ export const backMusclesSpinalCord: Practical = {
       only: backExtrinsicScene,
       focus: [...backRightTrapezius, 'ZA:nerve-accessory-r', ...bp(3384)],
       correctIds: backRightTrapezius,
+      recallPrompt: 'Name the highlighted superficial back muscle that elevates and retracts the scapula and receives motor supply from CN XI.',
       answer: 'Right trapezius',
       angle: 165,
       explanation:
@@ -1688,10 +1699,11 @@ export const backMusclesSpinalCord: Practical = {
     },
     {
       prompt:
-        'With the superficial extrinsic muscles removed, select any thoracic or lumbar column of the right erector spinae, the deep intrinsic back extensor group innervated by dorsal rami of spinal nerves.',
+        'With the superficial extrinsic muscles removed, select any thoracic or lumbar column of the deep intrinsic back extensor group supplied by dorsal rami.',
       only: backIntrinsicScene,
       focus: [...backRightErectorSpinae, ...backThoracic, ...backLumbar],
       correctIds: backRightErectorSpinae,
+      recallPrompt: 'Name the highlighted intrinsic back extensor group arranged in longitudinal columns alongside the spine.',
       answer: 'Right erector spinae',
       angle: 165,
       explanation:

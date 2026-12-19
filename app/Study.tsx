@@ -25,7 +25,7 @@ import { medicalCard } from './medical-notes';
 import type { Practical } from './practicals';
 import { chapterFor, labNumber, orderedLabs, ordinal, reviewIndex } from './curriculum';
 import { Close } from './controls';
-import { begin, sourceLesson, mixedSet, reviewDemonstration, type Session } from './studio';
+import { begin, sourceLesson, mixedSet, recallPrompt, reviewDemonstration, type Session } from './studio';
 
 type StructureGroup = {
   label: string;
@@ -374,7 +374,7 @@ export function Study({
               : isResult
                 ? `${count - missed.length} of ${count} correct`
                 : recallMode && q.correctIds?.length
-                  ? q.prompt.replace(/^Select /, 'Name ')
+                  ? recallPrompt(q)
                   : q.prompt}
           </h2>
         </div>
@@ -659,8 +659,8 @@ export function Study({
                           type="text"
                           value={recallInput}
                           onChange={(e) => setRecallInput(e.target.value)}
-                          placeholder="Type the highlighted structure"
-                          aria-label="Structure name"
+                          placeholder="Structure name"
+                          aria-label={/^(Right|Left) /i.test(q.answer) ? 'Structure name and side' : 'Structure name'}
                           autoComplete="off"
                           autoCorrect="off"
                           spellCheck={false}

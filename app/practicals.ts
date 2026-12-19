@@ -38,6 +38,7 @@ export type PracticalStep = {
 };
 
 export type PracticalQuestion = {
+  recallPrompt?: string;
   prompt: string;
   only: string[];
   correctIds?: string[];
@@ -163,6 +164,7 @@ const lungPractical: Practical = {
       prompt: 'Select either segment of the lobe bounded by both a horizontal and an oblique fissure.',
       only: rightLung,
       correctIds: rightMiddle,
+      recallPrompt: 'Name the lobe between the horizontal and oblique fissures.',
       answer: 'Right middle lobe',
       explanation:
         'The upper lobe sits above the horizontal fissure. The lower lobe lies across the oblique fissure. The wedge between the two is the middle lobe.',
@@ -172,6 +174,7 @@ const lungPractical: Practical = {
       prompt: 'Select either segment that forms the lower lip of the left cardiac notch.',
       only: [...leftLung, ...heart],
       correctIds: lingula,
+      recallPrompt: 'Name the projection that forms the lower lip of the left cardiac notch.',
       answer: 'Lingula of the left upper lobe',
       explanation:
         'The lingula projects from the left upper lobe. Its two segments sit beside the heart, anterior to the oblique fissure.',
@@ -307,6 +310,7 @@ const cardiacPractical: Practical = {
         'Select the valve that prevents blood from returning from the systemic arterial tree during diastole.',
       only: [...valves, ...bp(3413, 2966)],
       correctIds: aortic,
+      recallPrompt: 'Name the valve whose cusps prevent blood from flowing back into the left ventricle during diastole.',
       answer: 'Aortic valve',
       explanation:
         'The ascending aorta begins at the aortic valve. When left ventricular pressure falls below aortic pressure, this semilunar valve closes.',
@@ -454,6 +458,7 @@ const kidneyPractical: Practical = {
       prompt: 'Working backward from the pelvis, select any cup that receives urine directly from a papilla.',
       only: collectingTree,
       correctIds: minorCalyces,
+      recallPrompt: 'Name the type of cup that receives urine directly from a renal papilla.',
       answer: 'Minor calyx',
       explanation:
         'The minor calyces are the terminal cups at the outer ends of this tree. Several of them join to form each larger branch, a major calyx.',

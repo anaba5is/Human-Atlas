@@ -404,6 +404,7 @@ export const maleKnee: Practical = {
       focus: [...rightKneeMcl, "ZA:knee-medial-meniscus-r"],
       correctIds: rightKneeMcl,
       angle: 80,
+      recallPrompt: "A lateral blow opens the medial joint line of the right knee. Name the highlighted ligament that resists this force.",
       answer: "Right tibial collateral ligament",
       explanation:
         "The superficial MCL is the primary static restraint to valgus stress, while the deep MCL blends directly into the medial meniscus—explaining combined MCL–meniscal tears and the unhappy triad.",

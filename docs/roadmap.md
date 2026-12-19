@@ -20,6 +20,14 @@ Bring an independent science graduate to **U.S. preclinical medical school gross
 
 ---
 
+## Next review
+
+**Thorax.** Inspect the [four axial sections](pleural-fit.md) alongside the [rib and diaphragm contacts](thoracic-contacts.md). Prioritize the left posterior base and the right superior region. The [seven local adjustments](pleural-experiments.md) each worsened at least one check. Preserve the existing geometry while evaluating the donor alignment. Any replacement needs a comparison against the same airway samples, both pleural surfaces and adjacent structures, followed by independent anatomical review.
+
+**Course.** The [learning coverage audit](learning-coverage.md) identifies teaching targets that learners can see but do not have to select on a practical. Check visibility and picking for teres minor, the menisci and the renal papilla before adding assessment. A single structure may span multiple meshes.
+
+**Interface.** Verify touch targets on a physical phone, especially Compare in landscape. Check that small-screen layouts keep the model caveats accessible. Follow the [viewer conventions](brand-identity.md#before-adding-a-viewer-or-study-control).
+
 ## Current baseline
 
 Five of the ten original topics have [estimated surfaces](male-guides.md#reconstructed-thoracic-surfaces). The other five use diagrams with marker-free practice on reference landmarks. Future geometry needs source-supported boundaries and clearance tests.

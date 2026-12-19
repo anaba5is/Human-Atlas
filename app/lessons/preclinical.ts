@@ -386,6 +386,7 @@ export const cerebralArteries: Practical = {
       only: circleOfWillis,
       focus: ['FJ1654', 'FJ1654M', 'FJ1655'],
       correctIds: ['FJ1654', 'FJ1654M'],
+      recallPrompt: 'Name the paired artery that supplies the medial cortex representing the leg and foot.',
       answer: 'Anterior cerebral artery',
       angle: 30,
       explanation:
@@ -397,6 +398,7 @@ export const cerebralArteries: Practical = {
       only: circleOfWillis,
       focus: ['FJ1692M', 'FJ1660M'],
       correctIds: ['FJ1692M', 'FJ1660M'],
+      recallPrompt: 'Name the highlighted artery whose occlusion can cause aphasia and right face and arm weakness in a left-dominant hemisphere.',
       answer: 'Left middle cerebral artery',
       angle: 30,
       explanation:
@@ -408,6 +410,7 @@ export const cerebralArteries: Practical = {
       only: circleOfWillis,
       focus: ['FJ1713', 'FJ1713M'],
       correctIds: ['FJ1713', 'FJ1713M'],
+      recallPrompt: 'Name the vessel linking the internal carotid and posterior cerebral arteries on each side.',
       answer: 'Posterior communicating artery',
       angle: 90,
       explanation:

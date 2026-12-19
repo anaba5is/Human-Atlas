@@ -2,6 +2,10 @@
 
 Study downloads are grouped by block. Shared meshes are stored once. The cumulative practical uses the complete study subset for each body. Previously scored labs offer **Recall from new angles**. This changes the question order and 3D viewpoint while keeping each answer linked to its original teaching step.
 
+For 3D questions, **Select in 3D** accepts the specified parts on the model. **Type name** asks for the structure they form. Include the side when the field asks for it. After grading, **Review in 3D** opens the teaching view with the accepted answer highlighted. **Return to answer** restores the question view without grading it again.
+
+The [learning coverage audit](learning-coverage.md) separates teaching highlights from accepted 3D answers for each block and reference. After editing practicals, run `node scripts/audit-learning-coverage.mjs --write` and review the changes before running `npm test`.
+
 The 23 applied labs combine a 3D localization task and four structure–function comparisons. Trace the five landmarks before testing yourself. The mediastinal nerve lab uses estimated courses for teaching. Its 3D spotter assesses the diaphragm. The spinal labs show the fitted cord and lumbar roots, with the distal sacral roots and dural sac omitted.
 
 Use **Study in a lab** in the structure inspector to open a matching step. A highlighted target takes priority over a background landmark. The mapping covers 518 male and 188 female meshes present in teaching steps. It excludes the optional diagrams. Links preserve the reference body and the explorer scene is restored on exit.
