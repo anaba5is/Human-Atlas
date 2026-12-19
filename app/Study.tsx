@@ -15,7 +15,6 @@ import {
   ListChecks,
   MousePointer2,
   RotateCcw,
-  Target,
   User,
   X,
   XCircle,
@@ -282,7 +281,7 @@ export function Study({
                   ? `Review · Question ${index + 1} of ${count}`
                   : `Question ${index + 1} of ${count}`}
           </span>
-          <span>{isResult ? `${count - missed.length} / ${count} correct` : `${index + 1} / ${count}`}</span>
+          {isResult && <span>{count - missed.length} / {count} correct</span>}
         </div>
         <div className="progress-line">
           {Array.from({ length: count }, (_, i) =>
@@ -378,22 +377,6 @@ export function Study({
         </div>
         {isLearn ? (
           <div className="reading" key={index}>
-            {index === 0 && (
-              <section className="lab-goals-card" aria-label="Lab goals">
-                <div className="lab-goals-head">
-                  <Target />
-                  <span>Lab Goals</span>
-                </div>
-                <p className="lab-goals-summary">{lesson.summary}</p>
-                {lesson.objectives.length > 0 && (
-                  <ul className="lab-goals-list">
-                    {lesson.objectives.map((o) => (
-                      <li key={o}>{o}</li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            )}
             <p>{step.text}</p>
             <section className="lab-task-card" aria-label="Step task">
               <div className="lab-task-head">
@@ -413,8 +396,7 @@ export function Study({
                 </span>
               </div>
               <p className="lab-task-primary">
-                Find &amp; click the highlighted <strong>{formatTargetSummary(targetNames)}</strong> on the 3D
-                model.
+                Select <strong>{formatTargetSummary(targetNames)}</strong> on the model.
               </p>
               {step.cue && (
                 <p className="lab-task-cue">
@@ -422,6 +404,19 @@ export function Study({
                 </p>
               )}
             </section>
+            {index === 0 && (
+              <details className="lab-goals-card">
+                <summary className="lab-goals-head">Lab goals</summary>
+                <p className="lab-goals-summary">{lesson.summary}</p>
+                {lesson.objectives.length > 0 && (
+                  <ul className="lab-goals-list">
+                    {lesson.objectives.map((o) => (
+                      <li key={o}>{o}</li>
+                    ))}
+                  </ul>
+                )}
+              </details>
+            )}
             {(targets.length > 0 || landmarks.length > 0) && (
               <section className="lab-structures" aria-label="Structures in this view">
                 <div className="lab-structures-head">

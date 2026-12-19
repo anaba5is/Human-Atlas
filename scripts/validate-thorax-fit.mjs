@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { gunzipSync } from "node:zlib";
 import assert from "node:assert/strict";
-import { Box3, Triangle, Vector3, Ray } from "three";
+import { Box3, BoxGeometry, Triangle, Vector3, Ray } from "three";
 import { assembleThorax, fittedThoraxIds } from "../app/thorax-fit.ts";
 import { studyInThorax, thoraxTopics } from "../app/thorax-topics.ts";
 import { prepareAtlas, searchAtlas, getRegions, nativeCatalog } from "../app/discovery.ts";
@@ -394,6 +394,20 @@ assert.ok(
 // A path wholly inside an obstacle can pass a surface-only test. Establish
 // exteriority at the first point by oriented solid angle. The continuous
 // capsule test above then rules out entry anywhere along the curve.
+function isExterior(point, visitFaces) {
+  let angle = 0;
+  const a = new Vector3(),
+    b = new Vector3(),
+    c = new Vector3(),
+    cross = new Vector3();
+  visitFaces((t) => {
+    a.subVectors(t.a, point).normalize();
+    b.subVectors(t.b, point).normalize();
+    c.subVectors(t.c, point).normalize();
+    angle += 2 * Math.atan2(a.dot(cross.crossVectors(b, c)), 1 + a.dot(b) + b.dot(c) + c.dot(a));
+  });
+  return Math.abs(angle) < 2 * Math.PI;
+}
 function exterior(point, id, source) {
   const p = source.parts.find((p) => p.id === id);
   if (
@@ -401,23 +415,27 @@ function exterior(point, id, source) {
     point.toArray().some((x, i) => x < 1000 * p.bounds[0][i] || x > 1000 * p.bounds[1][i])
   )
     return;
-  let angle = 0;
-  const a = new Vector3(),
-    b = new Vector3(),
-    c = new Vector3(),
-    cross = new Vector3();
-  faces(
-    id,
-    (t) => {
-      a.subVectors(t.a, point).normalize();
-      b.subVectors(t.b, point).normalize();
-      c.subVectors(t.c, point).normalize();
-      angle += 2 * Math.atan2(a.dot(cross.crossVectors(b, c)), 1 + a.dot(b) + b.dot(c) + c.dot(a));
-    },
-    source,
-  );
-  assert.ok(Math.abs(angle) < 2 * Math.PI, id + " encloses nerve origin");
+  assert.ok(isExterior(point, (visit) => faces(id, visit, source)), id + " encloses route origin");
 }
+
+// Exercise the containment guard with a closed surface: a route shifted
+// wholly inside an obstacle does not intersect its surface, but must fail.
+const testBox = new BoxGeometry(2, 2, 2);
+const pos = testBox.getAttribute("position"), idx = testBox.index;
+const visitBox = (visit) => {
+  for (let i = 0; i < idx.count; i += 3) {
+    const point = (j) => new Vector3().fromBufferAttribute(pos, idx.getX(i + j));
+    visit(new Triangle(point(0), point(1), point(2)));
+  }
+};
+assert.ok(isExterior(new Vector3(2, 0, 0), visitBox));
+assert.ok(!isExterior(new Vector3(0, 0, 0), visitBox), "enclosed regression must fail");
+testBox.dispose();
+
+// The clearance checks above only detect crossings; also reject a duct or
+// reservoir that starts inside an adjacent mesh. Venous attachment is exempt.
+for (const route of [path, reservoir])
+  for (const id of obstacles) exterior(route[0].center, id, male);
 
 for (const id of maleThoraxNerveIds) {
   const { vertices: v } = surface(id, combined);

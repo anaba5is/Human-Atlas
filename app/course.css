@@ -1303,27 +1303,15 @@
 
 /* Pre-Lab Goals Card (Step 1 upfront) */
 .lab-goals-card {
-  margin: 4px 0 15px;
-  padding: 12px 13px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--soft);
+  margin: 12px 0;
+  border-block: 1px solid var(--line);
 }
 .lab-goals-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 620;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--teal);
-  margin-bottom: 6px;
-}
-.lab-goals-head svg {
-  width: 13px;
-  height: 13px;
-  flex-shrink: 0;
+  cursor: pointer;
+  padding: 10px 0;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--ink);
 }
 .study .reader-scroll .lab-goals-summary {
   margin: 0;
