@@ -25,7 +25,7 @@ import { medicalCard } from './medical-notes';
 import type { Practical } from './practicals';
 import { chapterFor, labNumber, orderedLabs, ordinal, reviewIndex } from './curriculum';
 import { Close } from './controls';
-import { begin, sourceLesson, mixedSet, type Session } from './studio';
+import { begin, sourceLesson, mixedSet, reviewDemonstration, type Session } from './studio';
 
 type StructureGroup = {
   label: string;
@@ -128,7 +128,7 @@ export function Study({
   const response = attempts[index];
   const questionIndex = lesson.modules ? referenced.questions.indexOf(q) : order[index];
   const stepIndex = isLearn || isResult ? 0 : reviewIndex(referenced, questionIndex);
-  const reviewStep = referenced.steps[stepIndex];
+  const reviewStep = response && !isResult ? reviewDemonstration(referenced.steps[stepIndex], q) : undefined;
   const review = () => {
     onReview(reviewing ? undefined : stepIndex);
     setReviewing(!reviewing);
@@ -215,7 +215,10 @@ export function Study({
   }, [lesson, phase, index, recallMode, ready, response, q]);
 
   useEffect(() => {
-    if (response && !isResult) result.current?.scrollIntoView({ block: 'nearest' });
+    if (response && !isResult) {
+      result.current?.focus({ preventScroll: true });
+      result.current?.scrollIntoView({ block: 'nearest' });
+    }
   }, [response, isResult]);
 
   useEffect(() => {
@@ -700,12 +703,12 @@ export function Study({
               </div>
             )}
             {response && (
-              <div ref={result} role="status" className={`feedback ${response.ok ? 'correct' : 'incorrect'}`}>
+              <div ref={result} tabIndex={-1} role="status" className={`feedback ${response.ok ? 'correct' : 'incorrect'}`}>
                 <strong>
                   {response.ok ? <CheckCircle2 /> : <XCircle />}
-                  {response.ok ? 'Correct' : 'Review this one'}
+                  {response.ok ? 'Correct' : response.option === -1 ? 'Marked as missed' : 'Incorrect'}
                 </strong>
-                {!response.ok && <p className="your-answer">Your answer · {response.label}</p>}
+                {!response.ok && response.option !== -1 && <p className="your-answer">Your answer · {response.label}</p>}
                 <b>{q.answer}</b>
                 <p>{q.explanation}</p>
                 {reviewStep && (
@@ -717,7 +720,7 @@ export function Study({
                 {reviewing && reviewStep && (
                   <div ref={reviewText} className="lesson-review">
                     <b>
-                      Step {stepIndex + 1} · {reviewStep.title}
+                      {q.correctIds?.length ? q.answer : `Step ${stepIndex + 1}`} · {reviewStep.title}
                     </b>
                     <p>{reviewStep.text}</p>
                     {reviewStep.cue && <p>{reviewStep.cue}</p>}

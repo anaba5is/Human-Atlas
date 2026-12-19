@@ -1,7 +1,7 @@
 import { searchView } from './common-names.ts';
 import type { Concept } from './anatomy';
 import { defaultVisible, type Atlas, type SceneState, type Sex, type SystemId } from './anatomy.ts';
-import type { Practical } from './practicals';
+import type { Practical, PracticalStep, PracticalQuestion } from './practicals';
 
 export function readLocal<T>(key: string, fallback: T): T {
   try {
@@ -366,14 +366,31 @@ export function lessonScene(run: Session, reset: number, options?: LessonSceneOp
   };
 }
 
-// Keep the teaching view and camera, but show the scored target when it is
-// present in that view. Mixed sessions use the question selected by order.
-export function reviewScene(run: Session, stepIndex: number, reset: number): SceneState {
-  const scene = lessonScene(begin(sourceLesson(run), 'learn', stepIndex), reset);
-  const question = run.lesson.questions[run.order[run.index]];
-  const targets = question.correctIds?.filter((id) => scene.only?.includes(id)) ?? [];
-  return targets.length ? { ...scene, selected: targets } : scene;
+// A spotter may score one landmark within a broader teaching step. Use the
+// same selection for the scene and its text, leaving the guided lesson intact.
+export function reviewDemonstration(step: PracticalStep, question: PracticalQuestion): PracticalStep {
+  const highlight = question.correctIds?.filter((id) => step.only.includes(id));
+  if (!highlight?.length) return step;
+  if (step.highlight.length === highlight.length && step.highlight.every((id) => highlight.includes(id)))
+    return step;
+
+  const neutral = (text: string) => text.replace(/\bhighlighted /gi, '');
+  return {
+    ...step,
+    highlight,
+    text: neutral(step.text),
+    cue: step.cue && neutral(step.cue),
+    clinical: step.clinical && neutral(step.clinical),
+  };
 }
+
+export function reviewScene(run: Session, stepIndex: number, reset: number): SceneState {
+  const lesson = sourceLesson(run);
+  const scene = lessonScene(begin(lesson, 'learn', stepIndex), reset);
+  const question = run.lesson.questions[run.order[run.index]];
+  return { ...scene, selected: reviewDemonstration(lesson.steps[stepIndex], question).highlight };
+}
+
 export function verifiedScene(lesson: Practical, atlas: Atlas) {
   if (lesson.sex !== atlas.sex) return false;
   const ids = new Set(atlas.parts.map((p) => p.id));

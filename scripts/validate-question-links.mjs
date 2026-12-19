@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { PRACTICALS } from '../app/practicals.ts';
 import { reviewMap } from '../app/question-links.ts';
 import { reviewIndex } from '../app/curriculum.ts';
-import { begin, lessonScene, mixedSet, reviewScene, sourceLesson } from '../app/studio.ts';
+import { begin, lessonScene, mixedSet, reviewDemonstration, reviewScene, sourceLesson } from '../app/studio.ts';
 
 function check(run) {
   const lesson = sourceLesson(run);
@@ -12,10 +12,18 @@ function check(run) {
   const stepIndex = reviewIndex(lesson, questionIndex);
   const expected = lessonScene(begin(lesson, 'learn', stepIndex), 17);
   const actual = reviewScene(run, stepIndex, 17);
+  const original = lesson.steps[stepIndex];
+  const saved = structuredClone(original);
+  const shown = reviewDemonstration(original, question);
+  assert.deepEqual(original, saved, 'Review must not mutate the guided lesson');
+  assert.deepEqual([...shown.highlight].sort(), [...actual.selected].sort());
+  if (original.highlight.some(id => !shown.highlight.includes(id))) {
+    assert.doesNotMatch([shown.text, shown.cue, shown.clinical].join(' '), /\bhighlighted\b/i);
+  }
   const targets = question.correctIds?.filter((id) => expected.only.includes(id)) ?? [];
   if (question.correctIds?.length) {
     assert.ok(targets.length, `${lesson.id} question ${questionIndex + 1}: no accepted target in review scene`);
-    assert.deepEqual(actual.selected, targets, `${lesson.id} question ${questionIndex + 1}: selected targets`);
+    assert.deepEqual([...actual.selected].sort(), [...targets].sort(), `${lesson.id} question ${questionIndex + 1}: selected targets`);
   } else {
     assert.deepEqual(actual.selected, expected.selected, `${lesson.id} question ${questionIndex + 1}: non-spotter selection`);
   }
