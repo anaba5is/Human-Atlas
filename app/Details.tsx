@@ -7,6 +7,7 @@ import {
   Bookmark,
   BookmarkCheck,
   Box,
+  ChevronLeft,
   ChevronDown,
   ChevronRight,
   EyeOff,
@@ -80,6 +81,7 @@ export function Details({
   changeContext,
   compareSource,
   onSelect,
+  onReturnGroup,
   focus,
   anchor,
   restorePart,
@@ -105,6 +107,7 @@ export function Details({
   copyLink?: () => void;
   changeContext?: () => void;
   onSelect: (id: string) => void;
+  onReturnGroup?: (group: Concept) => void;
   focus: () => void;
   anchor: () => void;
   restorePart: () => void;
@@ -115,7 +118,15 @@ export function Details({
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const pendingSelection = useRef<string | null>(null);
+  const memberParent = useRef<{ group: Concept; memberId: string } | null>(null);
   useLayoutEffect(() => {
+    if (!onReturnGroup) memberParent.current = null;
+  }, [onReturnGroup]);
+  useLayoutEffect(() => {
+    if (memberParent.current &&
+      (concept.elements.length !== 1 || concept.elements[0] !== memberParent.current.memberId)) {
+      memberParent.current = null;
+    }
     if (pendingSelection.current
       ? concept.elements.includes(pendingSelection.current)
       : document.activeElement === document.body) {
@@ -123,7 +134,11 @@ export function Details({
     }
     pendingSelection.current = null;
   }, [concept]);
-  const selectRelated = (id: string) => {
+  const selectRelated = (id: string, fromGroup = false) => {
+    memberParent.current = fromGroup && onReturnGroup && concept.elements.length > 1 &&
+      concept.elements.every((partId) => visiblePartIds.has(partId))
+      ? { group: concept, memberId: id }
+      : null;
     if (concept.elements.length !== 1 || concept.elements[0] !== id) pendingSelection.current = id;
     onSelect(id);
   };
@@ -320,6 +335,8 @@ export function Details({
   const groupText = groupDescription(concept.id);
   const common = familiar(concept.name).label;
   const { card, cardParent, descParent, parentGroup, region } = inspectorLookup;
+  const returnGroup = onReturnGroup && memberParent.current && concept.elements.length === 1 &&
+    concept.elements[0] === memberParent.current.memberId ? memberParent.current.group : null;
   const ownDescribed =
     described(concept.name) || (concept.elements.length === 1 && described(first.name));
   const ownDescription = described(concept.name)
@@ -372,7 +389,17 @@ export function Details({
       </div>
       <div className="reader-scroll">
         <h2 ref={heading} tabIndex={-1}>{displayName(concept.name)}</h2>
-        {common && <div className="common-name">{common}</div>}
+        {returnGroup ? (
+          <button type="button" className="common-name parent-return"
+            aria-label={`Return to ${displayName(returnGroup.name)}`}
+            onClick={() => {
+              pendingSelection.current = returnGroup.elements[0];
+              memberParent.current = null;
+              onReturnGroup?.(returnGroup);
+            }}>
+            <ChevronLeft aria-hidden="true" /> {displayName(returnGroup.name)}
+          </button>
+        ) : common && <div className="common-name">{common}</div>}
         {onShowPath && !illustrated.length && !isBoneHub && (
           <Suspense fallback={null}>
             <Pathways key={concept.id} atlas={atlas} concept={concept} onShow={onShowPath} onRestore={onRestorePath} />
@@ -618,7 +645,7 @@ export function Details({
               {'Included structures'} ({parts.length}) <ChevronDown />
             </summary>
             {parts.map((p) => (
-              <button key={p.id} onClick={() => selectRelated(p.id)}>
+              <button key={p.id} onClick={() => selectRelated(p.id, true)}>
                 {displayName(p.name)}
                 <ChevronRight />
               </button>

@@ -1034,6 +1034,15 @@ button.model-caption:hover {
 .details.reader {
   background: var(--surface);
 }
+.details .parent-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  text-align: left;
+}
+.details .parent-return:hover { text-decoration: underline; }
+.details .parent-return svg { width: 14px; height: 14px; }
 .panel-head,
 .dialog-heading,
 .actions-row,
