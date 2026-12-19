@@ -76,7 +76,9 @@ const EXCLUDED_IDS = new Set(['FJ2041', 'FJ2044']);
 const CEREBRAL_VENTRICLES = /third ventricle|fourth ventricle|lateral ventricle|interventricular foramen/i;
 
 function classifyThoraxPart(part: Part, lungConceptIds: Set<string>): number {
-  if (EXCLUDED_IDS.has(part.id)) return -1;
+  if (EXCLUDED_IDS.has(part.id) || part.id.startsWith('GUIDE:')) return -1;
+  if (part.id === 'FIT:thoracic-duct' || part.id === 'FIT:cisterna-chyli') return 7;
+  if (part.id === 'FIT:ligamentum-arteriosum') return 6;
   const name = part.name;
   if (part.id.startsWith('FIT:visceral-pleura-')) return 3;
 

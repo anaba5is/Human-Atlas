@@ -20,6 +20,8 @@ Bring an independent science graduate to **U.S. preclinical medical school gross
 
 ## Current baseline
 
+Three of the ten original gaps have [landmark-based surfaces](male-guides.md#reconstructed-thoracic-surfaces). The remaining seven have teaching overlays in the thorax. Prioritize resolving phrenic and recurrent laryngeal nerve collisions before promoting either into the composite. Neither donor matching nor expert anatomical approval is implied.
+
 The [male reference quality pass](male-quality-checks.md) corrects side labels, layer assignments, duplicate surfaces, eye fragments and distal nerve fit. A second anatomical review is still needed for the uncertain thigh vessel and for tissue relationships across donors. The inspector links directly to matching lab steps and dissection focus preserves existing moves.
 
 All ten diagrams support direct landmark selection and preserve dissection history across context changes. The two nerve diagrams with vagus landmarks include clinical recall prompts. Verify branch geometry independently before representing any connection as measured.
@@ -39,7 +41,7 @@ The [male diagram library](male-guides.md) offers spatial illustrations for all 
 - **Male-focused preclinical curriculum (31 total labs / 155 questions, 24 male labs / 120 questions by default):**
   - Default track is **Male labs** while female anatomy awaits a higher-fidelity full-body dataset (`All labs` toggle still includes the 7 HRA female labs).
   - Recently added M1 / Step 1 labs: `thyroid-neck` (Male), `male-lung-lobes` (Male), `coronary-circulation` (Female HRA), `posterior-mediastinum` (Male), `cerebral-arteries` (Male), `forearm-elbow` (Male), `leg-ankle-foot` (Male), and `retroperitoneum-aorta` (Male).
-- **Structured medical inspector (`app/medical-notes.ts`):** 457 preclinical cards (**Function, Attachments/Relations, Innervation + Spinal Levels, Blood Supply, Clinical Correlate**) integrated directly into `Details`.
+- **Structured medical inspector (`app/medical-notes.ts`):** 459 preclinical cards (**Function, Attachments/Relations, Innervation + Spinal Levels, Blood Supply, Clinical Correlate**) integrated directly into `Details`.
 - **Active-recall spotters, rotated review angles & spaced review:** Monochrome 3D spotters supporting both `Click in 3D` and `Type name` reverse free-recall (matched via `discovery.ts` aliases and clinical abbreviations), rotated camera angles on review repetitions, `streak` + `nextReview` (`[1, 3, 7, 14, 30]` days), `Review` filter + `Due` badges, JSON progress Backup/Restore, **"Try in 3D"** prompts, and final-step **Self-check** checklists. *(External Anki/plugin integrations remain deferred.)*
 - **Side-by-side Male vs. Female comparison view (`?compare=1`):** Split-screen dual-canvas view with synchronized camera orbit and zoom for inspecting skeletal dimorphism (pelvis, ribcage) and regional organ differences.
 - **3-axis WebGL `Slice` clipping plane & UX/data fixes:** Axial/Coronal/Sagittal slicing with clipped raycasting; `Focus` preserves `Isolate`; eye icons sync during `Isolate`; 5 misclassified male leg muscles fixed to `muscular` in `app/discovery.ts`.
@@ -53,7 +55,7 @@ Every curriculum addition and UI feature must account for what is actually model
 
 | Dataset | Strengths | Verified Gaps |
 | --- | --- | --- |
-| **Male BodyParts3D 4.0** (2,417 composite) | Whole-body reference with Z-Anatomy nerves and thoracic layers | Incomplete peripheral and lymphatic coverage. Visceral pleura is derived. |
+| **Male BodyParts3D 4.0** (2,420 composite) | Whole-body reference with Z-Anatomy nerves and thoracic layers | Incomplete peripheral and lymphatic coverage. Visceral pleura is derived. |
 | **Female HRA v1.10** (964 native / 1,158 composite) | Female CT skeleton, deep back groups, lower limb muscles, brain and viscera | Upper-body wall musculature and nerves are incomplete. The diaphragm is an inferred surface. |
 | **BoneHub CT Skeleton** (143 segments) | Native female CT osteology in original scan pose | Separate pose from HRA organs; incomplete elbow coverage; grouped phalanges; 6 labeled lumbar vertebrae; no costal cartilage |
 
@@ -69,8 +71,8 @@ Prioritized for maximum M1 / USMLE Step 1 readiness using current + near-term ge
 - **Cranial Nerves & Neck Triangles:** Anterior/posterior triangles, carotid sheath, and cranial nerve exit foramina *(pairs with Z-Anatomy for full peripheral nerve tracing)*.
 - **Brachial & Lumbosacral Plexuses:** Roots, trunks, divisions, cords, terminal branches, and classic nerve-injury patterns *(partial coverage in the male model; prioritized under Z-Anatomy integration)*.
 
-### 2. Expand Structured Medical Inspector Cards (457 → 500 Structures)
-- `app/medical-notes.ts` now ships **457** structured preclinical cards. Expand coverage to 500 structures (remaining deep back/neck/hand/foot muscles, skull foramina, and visceral ligaments) and link directly to open references (OpenStax, BlueLink, Texas Tech).
+### 2. Expand Structured Medical Inspector Cards (459 → 500 Structures)
+- `app/medical-notes.ts` now ships **459** structured preclinical cards. Expand coverage to 500 structures (remaining deep back/neck/hand/foot muscles, skull foramina, and visceral ligaments) and link directly to open references (OpenStax, BlueLink, Texas Tech).
 
 ### 3. Paired 2D Cross-Sectional Radiology
 - Sync open-licensed 2D **axial CT/MRI slices** alongside the 3D `Slice` clipping plane so learners map 3D organs directly to clinical radiology orientation (patient-right on viewer-left, vertebral level landmarks).

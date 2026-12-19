@@ -19,7 +19,7 @@ The [right cervical diagram](https://anaba5is.github.io/anatomy-studio/?body=mal
 
 ## Interpretation
 
-Some neighboring Z-Anatomy structures show a whole nerve tree where BodyParts3D labels one branch. Independently sourced surfaces can overlap or have gaps. The left anterior interosseous segment ends before pronator quadratus. The right segment reaches the vicinity of that muscle. Check the inspector for source differences. The ten thoracic checklist gaps remain open.
+Some neighboring Z-Anatomy structures show a whole nerve tree where BodyParts3D labels one branch. Independently sourced surfaces can overlap or have gaps. The left anterior interosseous segment ends before pronator quadratus. The right segment reaches the vicinity of that muscle. Check the inspector for source differences. Seven thoracic checklist items still have no dedicated main-model geometry.
 
 ## Reproduction and checks
 

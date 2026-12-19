@@ -6,6 +6,7 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { guides, withGuides, isGuide } from '../app/guides.ts';
+import { assembleThorax } from '../app/thorax-fit.ts';
 import { getRegions, prepareAtlas } from '../app/discovery.ts';
 
 const outDir = new URL('../docs/review-plates/', import.meta.url);
@@ -491,6 +492,21 @@ renderPlate('thorax-pericardium.png', [
   ...heartCardiac.filter(p => p.id !== 'FIT:fibrous-pericardium').map(p=>({id:p.id,color:0xaf4942,opacity:1})),
   {id:'FIT:fibrous-pericardium',color:0x269f9b,opacity:0.38},
 ], {yaw:-24,pitch:9,roll:0,fill:0.85});
+
+if (process.argv.includes('--reconstructions')) {
+  atlas = assembleThorax(atlas);
+  const refs = (keys,color,opacity=.45) => keys.map(id=>({id:'FJ'+id,color,opacity}));
+  renderPlate('reconstructed-lymphatics.png',[
+    ...refs([1931,1932],0xbc4a3d), ...refs([3416,3485,3486,3482],0x386c9e),
+    ...refs([2563],0xc3a579,.28), ...refs([3157,3169],0xb69b7d,.26),
+    {id:'FIT:thoracic-duct',color:0x007360,opacity:1},
+    {id:'FIT:cisterna-chyli',color:0x007360,opacity:1},
+  ],{yaw:155,pitch:0,fill:.95,lower:1.10,upper:1.48});
+  renderPlate('reconstructed-ligament.png',[
+    ...refs([3411],0xc04d45,.6),...refs([2924],0x5076a5,.65),
+    {id:'FIT:ligamentum-arteriosum',color:0x007360,opacity:1},
+  ],{yaw:78,pitch:-6,fill:.94,lower:1.34,upper:1.4});
+}
 
 // Optional diagrams are reviewed separately from the anatomy plates.
 if (process.argv.includes('--diagrams')) {

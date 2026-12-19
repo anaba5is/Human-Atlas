@@ -60,6 +60,23 @@ const CARDS: Record<string, MedicalCard> = {
     explore: 'Find the appendix at the cecum, then trace its mesenteric attachment toward the terminal ileum.',
     reading: statPearls('Appendectomy', 580514),
   },
+  'thoracic duct': {
+    summary: 'The thoracic duct carries lymph from the lower body and the upper left quadrant toward the venous system. This reconstruction shows a common course. Individual routes vary.',
+    explore: 'Follow the duct upward between the azygos vein and descending aorta, behind the esophagus. Find its turn toward the left venous angle.',
+    function: 'Returns lymph and absorbed dietary fats to the bloodstream. The usual drainage territory excludes the right upper limb and right side of the head, neck and chest.',
+    clinical: 'Leakage of chyle into the pleural space after damage to the duct can cause chylothorax.',
+    reading: statPearls('Thoracic duct', 513227),
+  },
+  'cisterna chyli': {
+    summary: 'This variable lymphatic reservoir receives lymph from the lumbar and intestinal trunks. Some people have a network of channels instead of a discrete sac.',
+    explore: 'Find the modeled reservoir beside the abdominal aorta at L1 and follow its superior outlet into the thoracic duct.',
+    reading: { title: 'Central lymphatics on CT', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3587101/' },
+  },
+  'ligamentum arteriosum': {
+    summary: 'This fibrous remnant of the fetal ductus arteriosus joins the left pulmonary artery to the aortic arch.',
+    explore: 'Identify the attachment beneath the arch. Use the recurrent laryngeal diagram to see the nearby loop of the left nerve.',
+    reading: statPearls('Aortic arch development', 553173),
+  },
   'oculomotor nerve': {
     summary: 'CN III leaves the midbrain and enters the orbit through the superior orbital fissure. Its branches move the eye, raise the upper eyelid and carry fibers that constrict the pupil.',
     explore: 'Trace the trunk toward the orbit. Which eye movements would still be possible if only CN IV and VI were working?',
@@ -2400,15 +2417,6 @@ const CARDS: Record<string, MedicalCard> = {
     function: 'Transports absorbed nutrients and venous drainage from the small intestine and colon to the liver for first-pass metabolism.',
     clinical:
       'In midgut malrotation/volvulus, the normal SMV-to-right-of-SMA relationship reverses on CT ("whirlpool sign"). Mesenteric venous thrombosis (hypercoagulable states, cirrhosis) causes subacute intestinal ischemia.',
-  },
-  'thoracic duct': {
-    summary:
-      'Largest lymphatic vessel in the body (~45 cm), beginning at the cisterna chyli (L1–L2) and ascending through the aortic hiatus (T12) to empty into the left venous angle.',
-    attachments:
-      'Ascends in the posterior mediastinum between the descending thoracic aorta (left) and azygos vein (right), posterior to the esophagus; crosses from right to left at T5 to arch behind the left carotid sheath into the junction of the left IJV and subclavian vein.',
-    function: 'Returns chyle (lymph and dietary chylomicrons) from the entire body EXCEPT the right head, neck, right upper limb, and right hemithorax (drained by the right lymphatic duct).',
-    clinical:
-      'Injury during esophagectomy or thoracic surgery causes milky, triglyceride-rich (>110 mg/dL) chylothorax (right-sided if injured below T5, left-sided if above T5). Gastric or abdominal malignancies metastasize via the thoracic duct to the left supraclavicular node (Virchow node).',
   },
   thymus: {
     summary:

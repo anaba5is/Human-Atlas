@@ -61,6 +61,8 @@ export function Details({
   scene,
   onClose,
   guide,
+  thoraxTopic,
+  returnToThorax,
   copyLink,
   openLab,
   changeContext,
@@ -79,6 +81,8 @@ export function Details({
   scene: SceneState;
   onClose: () => void;
   guide?: Guide;
+  thoraxTopic?: Guide;
+  returnToThorax?: () => void;
   compareSource: (guide: Guide) => void;
   openLab: (lesson: Practical, step: number) => void;
   copyLink?: () => void;
@@ -229,6 +233,7 @@ export function Details({
       if (p.id.startsWith('BH:COSTAL_')) return 'Female rib and sternum landmarks · BoneHub + HRA';
       if (p.id === 'FIT:diaphragm') return 'Female organ boundaries · HRA + CT Lite';
       if (p.id === 'FIT:fibrous-pericardium') return 'Derived heart envelope · BodyParts3D';
+      if (p.fittedSource === 'Thoracic reconstruction') return 'BodyParts3D landmark fit';
       if (p.fittedSource === 'CT') return 'TotalSegmentator CT';
       if (p.id.startsWith('BH:')) return 'BoneHub · Visible Human Female';
       if (p.id.startsWith('ZA:')) return 'Z-Anatomy · CC BY-SA 4.0';
@@ -242,7 +247,8 @@ export function Details({
   const actual = [...sources].join(' + ');
   const alternative = guide && comparisonFor(guide);
   const comparison = guide && isComparison(guide.target.id);
-  const check = guide && concept.elements.some(id => guide.target.elements.includes(id)) && clinicalChecks[guide.id];
+  const activeTopic = thoraxTopic ?? guide;
+  const check = activeTopic && concept.elements.some(id => activeTopic.target.elements.includes(id)) && clinicalChecks[activeTopic.id];
   const illustrated = parts.filter(p=>isGuide(p.id));
   const notes = [...new Map(illustrated.map(p=>[guideNotes[p.id].summary,guideNotes[p.id]])).values()];
   const readings = [...new Map(notes.map(n=>[n.url,n])).values()];
@@ -252,12 +258,15 @@ export function Details({
   const derived = parts.find(
     (p) =>
       p.id.startsWith('BH:COSTAL_') ||
+      p.fittedSource === 'Thoracic reconstruction' ||
       p.id === 'FIT:diaphragm' ||
       p.id === 'FIT:fibrous-pericardium' ||
       p.id.startsWith('FIT:visceral-pleura'),
   );
   const explanationOfFit =
-    first.id.startsWith('ZA:nerve-digital-')
+    first.fittedSource === 'Thoracic reconstruction'
+      ? 'Estimated from adjacent anatomy. The shape and dimensions were not segmented from this specimen.'
+      : first.id.startsWith('ZA:nerve-digital-')
       ? 'Right median nerve branches grouped by digit. Some paths were shifted slightly to fit the hand. Branch junctions are approximate.'
       : first.id.startsWith('BP43:')
       ? 'Aligned to the male atlas using shared skeletal landmarks. Source ID ' + first.id.slice(5) + '. Adjacent nerves from other references may overlap or end separately.'
@@ -318,6 +327,9 @@ export function Details({
       <div className="reader-scroll">
         <h2>{displayName(concept.name)}</h2>
         {common && <div className="common-name">{common}</div>}
+        {thoraxTopic && <button className="outline guide-context" onClick={()=>compareSource(thoraxTopic)}>
+          Open focused teaching diagram
+        </button>}
         {guide && (
           <>
             <details className="members">
@@ -332,6 +344,9 @@ export function Details({
                 );
               })}
             </details>
+            {returnToThorax && (
+              <button className="outline guide-context" onClick={returnToThorax}>Inspect in thorax</button>
+            )}
             {alternative && <button className="outline guide-context" onClick={() => compareSource(alternative)}>
               {comparison ? 'Return to teaching diagram' : 'Compare BodyParts3D 4.3'}
             </button>}
@@ -355,16 +370,16 @@ export function Details({
               {comparison ? <span>Source geometry aligned to the male model. Overlaps with vessels and the airway limit interpretation. Do not use for measurements.</span> :
               <span>Inferred location only. Sizes and paths are illustrative and may overlap nearby structures. Do not use for measurements.</span>}
             </div>
-            {(illustrated.some(p => p.id.startsWith("GUIDE:recurrent-laryngeal-")) || guide?.id === "guide-cardiac-plexus") && (
-              <SparcView key={concept.elements.join(',')} right={illustrated.length === 1 && illustrated[0].id.endsWith('-r')} cardiac={guide?.id === "guide-cardiac-plexus"} />
+            {(illustrated.some(p => p.id.startsWith("GUIDE:recurrent-laryngeal-")) || activeTopic?.id === "guide-cardiac-plexus") && (
+              <SparcView key={concept.elements.join(',')} right={illustrated.length === 1 && illustrated[0].id.endsWith('-r')} cardiac={activeTopic?.id === "guide-cardiac-plexus"} />
             )}
             {illustrated.some(p => p.id === "GUIDE:sinoatrial-node") && <SanView />}
             {check && (
-              <details className="members" key={guide?.id}>
+              <details className="members" key={activeTopic?.id}>
                 <summary>{check[0]}</summary>
                 <p>{check[1]}</p>
-                {guide && checkSources[guide.id] && (
-                  <a className="ref-link" target="_blank" rel="noreferrer" href={checkSources[guide.id]}>
+                {activeTopic && checkSources[activeTopic.id] && (
+                  <a className="ref-link" target="_blank" rel="noreferrer" href={checkSources[activeTopic.id]}>
                     Read the anatomy reference ↗
                   </a>
                 )}

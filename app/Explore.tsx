@@ -1,4 +1,6 @@
 import { guides, isComparison, isGuide } from './guides';
+import { isThoraxFit } from './thorax-fit';
+import { thoraxTopics } from './thorax-topics';
 import { familiar } from './common-names';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -151,6 +153,8 @@ type LayerProps = {
   systems: SystemId[];
   regions: Region[];
   activeRegion?: string;
+  thoraxTarget?: string;
+  onThoraxTarget: (id: string) => void;
   lungLayer: NonNullable<SceneState['lungLayer']>;
   setLungLayer: (layer: NonNullable<SceneState['lungLayer']>) => void;
   regionDepth: RegionDepthState;
@@ -180,6 +184,8 @@ export function Layers({
   systems,
   regions,
   activeRegion,
+  thoraxTarget,
+  onThoraxTarget,
   lungLayer,
   setLungLayer,
   regionDepth,
@@ -379,6 +385,24 @@ export function Layers({
                       </span>
                       <ChevronRight />
                     </button>
+                    {activeRegion === 'thorax' && r.id === 'thorax' && sex === 'male' && fitted && (
+                      <div className="thorax-topics">
+                        <label>Inspect in thorax
+                          <select aria-label="Inspect in thorax" value={thoraxTarget ?? ''}
+                            onChange={e=>onThoraxTarget(e.target.value)}>
+                            <option value="">Choose a structure</option>
+                            {[true,false].map(modeled => (
+                              <optgroup key={String(modeled)} label={modeled ? 'Reconstructed surfaces' : 'Illustrative overlays'}>
+                                {thoraxTopics.filter(t=>t.modeled===modeled).map(t=>(
+                                  <option value={t.id} key={t.id}>{t.title}</option>
+                                ))}
+                              </optgroup>
+                            ))}
+                          </select>
+                        </label>
+                        <small>Three reconstructed surfaces and seven optional diagrams. Positions are approximate.</small>
+                      </div>
+                    )}
                     {!bones && activeRegion === r.id && r.id in peelLayers && (
                       <RegionLayerPeel
                         region={r.id as PeelRegion}
@@ -528,7 +552,7 @@ export function SearchDialog({
             <span>
               {displayName(c.name)}
               <small>
-                {isComparison(c.id) ? 'Source comparison' : isGuide(c.id) ? 'Illustrative 3D guide' : c.id.startsWith('GROUP:')
+                {isThoraxFit(c.id) ? 'Reconstructed · Approximate' : isComparison(c.id) ? 'Source comparison' : isGuide(c.id) ? 'Illustrative 3D guide' : c.id.startsWith('GROUP:')
                   ? 'Muscle group'
                   : [familiar(c.name).label, c.id.startsWith('MUSCLE:') ? 'Both heads' : c.id]
                       .filter(Boolean)

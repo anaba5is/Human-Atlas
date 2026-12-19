@@ -1,3 +1,4 @@
+import { assembleThorax } from '../app/thorax-fit.ts';
 import { fitFeet } from "./fit-male-foot-nerves.mjs";
 // Remove only exactly collinear triangles. The topology audit also flags
 // near-coincident vertices after a 0.01 mm weld. Those faces stay intact.
@@ -20,7 +21,7 @@ assert.notEqual(dir, src, "Refusing to modify source assets");
 const source = (name) => resolve(src, basename(name));
 const file = (name) => resolve(dir, basename(name));
 const original = JSON.parse(readFileSync(source("atlas.json")));
-const atlas = structuredClone(original);
+const atlas = assembleThorax(structuredClone(original));
 assert.equal(atlas.sex, "male");
 
 // Products can cancel under ordinary floating-point arithmetic. Every

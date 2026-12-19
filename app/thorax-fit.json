@@ -1,0 +1,82 @@
+{
+  "parts": [
+    {
+      "id": "FIT:thoracic-duct",
+      "name": "Thoracic duct",
+      "system": "lymphatic",
+      "conceptId": "FIT:thoracic-duct",
+      "fittedSource": "Thoracic reconstruction",
+      "positions": 0,
+      "normals": 51840,
+      "indices": 77760,
+      "vertexCount": 4320,
+      "indexCount": 25908,
+      "bounds": [
+        [
+          -0.004828006494790316,
+          1.146803855895996,
+          -0.03669196739792824
+        ],
+        [
+          0.03781645745038986,
+          1.4547953605651855,
+          0.015458314679563046
+        ]
+      ]
+    },
+    {
+      "id": "FIT:cisterna-chyli",
+      "name": "Cisterna chyli",
+      "system": "lymphatic",
+      "conceptId": "FIT:cisterna-chyli",
+      "fittedSource": "Thoracic reconstruction",
+      "positions": 181392,
+      "normals": 186000,
+      "indices": 188304,
+      "vertexCount": 384,
+      "indexCount": 2292,
+      "bounds": [
+        [
+          -0.00526450527831912,
+          1.1288268566131592,
+          0.006717611104249954
+        ],
+        [
+          -0.0019418274750933051,
+          1.1471961736679077,
+          0.011340320110321045
+        ]
+      ]
+    },
+    {
+      "id": "FIT:ligamentum-arteriosum",
+      "name": "Ligamentum arteriosum",
+      "system": "connective",
+      "conceptId": "FIT:ligamentum-arteriosum",
+      "fittedSource": "Thoracic reconstruction",
+      "positions": 197472,
+      "normals": 204384,
+      "indices": 207840,
+      "vertexCount": 576,
+      "indexCount": 3444,
+      "bounds": [
+        [
+          0.028049999848008156,
+          1.3644108772277832,
+          -0.016179999336600304
+        ],
+        [
+          0.030950000509619713,
+          1.3744463920593262,
+          -0.013819999992847443
+        ]
+      ]
+    }
+  ],
+  "chunk": {
+    "url": "/models/male-thorax-fit.bin",
+    "gzip": "/models/male-thorax-fit.bin.gz",
+    "bytes": 221616,
+    "gzipBytes": 114963
+  }
+}

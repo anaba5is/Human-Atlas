@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ScanLine } from 'lucide-react';
 import type { Atlas, Concept, Part } from './anatomy';
+import { isThoraxFit } from './thorax-fit';
 import { ctFootprint } from './ct-reference';
 import { displayName } from './discovery';
 
@@ -349,7 +350,7 @@ export function ThoraxCT({
   // Compute selected structure highlight footprints at the current slice height
   const overlay = useMemo(() => {
     if (!activeManifest || !activeSlice || !trunkRange || cutY === null || !selected.length ||
-        selected.some(id => id.startsWith('GUIDE:'))) return null;
+        selected.some(id => id.startsWith('GUIDE:') || isThoraxFit(id))) return null;
     const sliceY = activeSlice.y;
     let outsideFrame = false;
     const boxes: {
@@ -642,8 +643,8 @@ export function ThoraxCT({
               )
             ) : (
               <span className="thorax-ct-hint">
-                {selected.some(id => id.startsWith('GUIDE:'))
-                  ? 'Diagram markers are excluded from the scan.'
+                {selected.some(id => id.startsWith('GUIDE:') || isThoraxFit(id))
+                  ? 'Diagrams and thoracic reconstructions have no CT overlay.'
                   : isAbdomen ? 'Select an abdominal structure' : 'Select a thoracic structure'}
               </span>
             )}

@@ -155,7 +155,7 @@ export function prepareAtlas(atlas: Atlas): Atlas {
     // https://anatomy.ttuhscep.edu/cardiovascular_system/thorax_wall_ans.html
     const superior = ['FMA3768', 'FJ3417', 'FJ3482', 'FJ3583', 'FMA4720', 'FMA9607'];
     const middle = [...maleHeart, 'FMA3736', 'FMA8612', 'FJ2924', 'FJ3019'];
-    const posterior = ['FJ1931', 'FJ3416', 'FJ3434'];
+    const posterior = ['FJ1931', 'FJ3416', 'FJ3434', 'FIT:thoracic-duct'];
     const inferior = [...middle, ...posterior, 'FMA9607'];
     const mediastinum = [...superior, ...inferior];
     replace(['FMA9826', 'FMA79273'], mediastinum);
@@ -225,6 +225,8 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
       )
     : pick(
         ...heart,
+        'FIT:ligamentum-arteriosum', 'FIT:thoracic-duct', 'FIT:cisterna-chyli',
+        'FJ1931', 'FJ3416', 'FJ3485', 'FJ3486',
         'FMA9607',
         'FMA7309',
         'FMA7310',
@@ -318,7 +320,7 @@ export function getRegions(raw: Atlas, _language: 'en' = 'en'): Region[] {
       id: 'thorax',
       title: 'Thorax',
       elements: thorax,
-      description: 'Heart, lungs, airways, esophagus, thymus and diaphragm.',
+      description: female ? 'Heart, lungs, airways, esophagus, thymus and diaphragm.' : 'Heart, lungs, thoracic duct and other mediastinal structures.',
     },
     {
       id: 'lungs',
@@ -577,6 +579,9 @@ const synonyms = new Map<string, string[]>(
     'subclavian nerve': ['nerve to subclavius'],
     'anterior interosseous nerve': ['AIN'],
     'phrenic nerves': ['phrenic nerve'],
+    'thoracic duct': ['left lymphatic duct', 'ductus thoracicus'],
+    'cisterna chyli': ['chyle cistern', 'receptaculum chyli'],
+    'ligamentum arteriosum': ['arterial ligament'],
     'thoracic splanchnic nerves': ['splanchnic nerves','splanchnic nerve'],
     'thyroid gland': ['thyroid'],
     'adrenal glands': ['adrenals', 'suprarenal glands', 'adrenal gland'],

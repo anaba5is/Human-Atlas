@@ -1,3 +1,4 @@
+import { isThoraxFit } from './thorax-fit.ts';
 import { commonGroups } from './common-names.ts';
 import { displayName, searchAtlas, prepareAtlas } from './discovery.ts';
 import type { Atlas, Concept } from './anatomy';
@@ -33,6 +34,7 @@ export function atlasTools(source: Atlas, inspect: (concept: Concept) => void): 
         return searchAtlas(atlas, q, 'en', 30).map((c) => ({
           id: c.id,
           name: displayName(c.name, 'en'),
+          reconstructed: isThoraxFit(c.id),
           illustrative: c.id.startsWith('GUIDE:') && !c.id.startsWith('GUIDE:bp43-'),
           sourceComparison: c.id.startsWith('GUIDE:bp43-'),
           pieces: c.elements.length,

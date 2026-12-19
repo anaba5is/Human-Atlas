@@ -1,6 +1,6 @@
 # Male reference quality checks
 
-The catalog retains 2,417 male mesh records. The viewer presents 2,412 distinct surfaces. Five pairs share identical coordinates, normals, face indices and anatomical memberships. Displaying both copies made a hidden or moved part appear to remain in place. Search still accepts both identifiers.
+The catalog retains 2,420 male mesh records. The viewer presents 2,415 distinct surfaces. Five pairs share identical coordinates, normals, face indices and anatomical memberships. Displaying both copies made a hidden or moved part appear to remain in place. Search still accepts both identifiers.
 
 | Retained | Equivalent ID | Structure |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ The system controls now place both tensor fasciae latae muscles in Muscles, wris
 
 ## Geometry in the viewer
 
-The [source audit](anatomy-audit.md) measures the original catalog in `public/models`. The development server, Pages build and offline preview use a separate prepared copy. A raw audit count therefore need not equal a displayed count.
+The [source audit](anatomy-audit.md) measures the source catalog with the three separately stored thoracic reconstructions assembled into it. The development server, Pages build and offline preview use a separate prepared copy. A raw audit count therefore need not equal a displayed count.
 
 - [Geometry preparation](../scripts/repair-male.mjs) removes 38 faces with mathematically zero area. Small triangles with nonzero area remain, including faces that collapse only at the audit's 0.01 mm rounding precision. It refreshes 18 stale bounds and assigns four disconnected choroid faces and 14 cornea faces to the matching side. The verifier checks retained triangles and normals against the source.
 - [Foot registration](../scripts/fit-male-foot-nerves.mjs) uses 26 bone landmarks on each foot, with a smooth transition below the calf. It adjusts the tibial, superficial fibular and deep fibular nerve meshes bilaterally and their three available high-detail equivalents. The left superficial fibular tip receives up to 0.4 mm of additional medial adjustment. Both dermal boundaries are tested. The original Z-Anatomy thorax alignment remains above the transition.
@@ -27,4 +27,4 @@ The [source audit](anatomy-audit.md) measures the original catalog in `public/mo
 
 Axial CT uses separate reference scans. Image boxes describe approximate model bounds at the displayed slice height. Off-image selections and diagram markers do not generate boxes. The reference pauses during spread or manual displacement and resumes in the assembled pose. A selected structure can also be inspected in isolation.
 
-The geometry checks establish internal consistency only. The ten thoracic gaps, variant anatomy and exact tissue contacts still require independent anatomical evidence. The inspector estimates spatial relationships from visible reference bounds. It does not measure contact or recalculate anatomy from a learner's dissection.
+The geometry checks establish internal consistency only. The seven remaining thoracic gaps, variant anatomy and exact tissue contacts still require independent anatomical evidence. The inspector estimates spatial relationships from visible reference bounds. It does not measure contact or recalculate anatomy from a learner's dissection.

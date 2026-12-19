@@ -1,29 +1,29 @@
 {
- "generated": "2026-12-18",
+ "generated": "2026-12-19",
  "models": {
   "male": {
    "file": "atlas.json",
    "source": "BodyParts3D",
-   "parts": 2417,
-   "triangles": 2521279,
-   "sourceTriangles": 6763804,
+   "parts": 2420,
+   "triangles": 2531827,
+   "sourceTriangles": 6774352,
    "provenance": {
     "native": 1993,
     "mirrored": 241,
     "registered": 180,
-    "approximate": 3
+    "approximate": 6
    },
    "provenanceTriangles": {
     "native": 1975620,
     "mirrored": 312648,
     "registered": 216011,
-    "approximate": 17000
+    "approximate": 27548
    },
    "systems": {
     "skeletal": 296,
     "sensory": 45,
     "nervous": 260,
-    "connective": 50,
+    "connective": 51,
     "muscular": 410,
     "arterial": 639,
     "cardiac": 24,
@@ -31,7 +31,7 @@
     "venous": 404,
     "digestive": 97,
     "respiratory": 146,
-    "lymphatic": 18,
+    "lymphatic": 20,
     "integumentary": 5,
     "reproductive": 12,
     "urinary": 6
@@ -641,10 +641,14 @@
      "region": "Thorax: mediastinum",
      "structure": "Ligamentum arteriosum",
      "priority": "high",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Ligamentum arteriosum"
+     ],
+     "tiers": [
+      "approximate"
+     ]
     },
     {
      "region": "Thorax: mediastinum",
@@ -704,10 +708,14 @@
      "region": "Thorax: mediastinum",
      "structure": "Thoracic duct",
      "priority": "critical",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Thoracic duct"
+     ],
+     "tiers": [
+      "approximate"
+     ]
     },
     {
      "region": "Thorax: mediastinum",
@@ -960,10 +968,14 @@
      "region": "Other regions",
      "structure": "Cisterna chyli",
      "priority": "medium",
-     "status": "missing",
-     "meshes": 0,
-     "examples": [],
-     "tiers": []
+     "status": "mesh",
+     "meshes": 1,
+     "examples": [
+      "Cisterna chyli"
+     ],
+     "tiers": [
+      "approximate"
+     ]
     },
     {
      "region": "Other regions",
@@ -997,8 +1009,8 @@
     }
    ],
    "geometry": {
-    "parts": 2417,
-    "closed": 2147,
+    "parts": 2420,
+    "closed": 2150,
     "open": 31,
     "nonManifold": 242,
     "inconsistentWinding": 0,

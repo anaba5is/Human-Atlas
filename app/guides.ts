@@ -1,3 +1,4 @@
+import { isThoraxFit } from './thorax-fit.ts';
 import neck from './mirrored-neck.json' with { type: 'json' };
 import bp43 from './bp43.json' with { type: 'json' };
 import teaching from './guide-data.json' with { type: 'json' };
@@ -86,10 +87,13 @@ export function guideFor(c: Concept) {
 export function withGuides(atlas: Atlas): Atlas {
   if (atlas.sex !== 'male' || atlas.parts.some((p) => isGuide(p.id))) return atlas;
   const parts = data.parts.map((p) => ({ ...p, chunk: p.chunk + atlas.chunks.length }) as Part);
+  const concepts = data.concepts.map(c =>
+    isThoraxFit(c.id.replace('GUIDE:', 'FIT:')) && atlas.parts.some(p=>p.id===c.id.replace('GUIDE:', 'FIT:'))
+      ? {...c, name: c.name + ' (diagram)'} : c);
   return {
     ...atlas,
     parts: [...atlas.parts, ...parts],
-    concepts: [...atlas.concepts, ...data.concepts],
+    concepts: [...atlas.concepts, ...concepts],
     chunks: [...atlas.chunks, ...data.chunks],
     triangles: atlas.triangles + parts.reduce((n, p) => n + p.indexCount / 3, 0),
   };
@@ -106,7 +110,9 @@ export function toggleGuideContext(scene: SceneState, guide: Guide): SceneState 
 }
 
 export function hiddenGuides(guide?: Guide) {
-  return guide ? guideIds.filter(id => !guide.elements.includes(id)) : guideIds;
+  if (!guide) return guideIds;
+  const twins = guide.elements.map(id=>id.replace('GUIDE:', 'FIT:')).filter(isThoraxFit);
+  return [...guideIds.filter(id => !guide.elements.includes(id)), ...twins];
 }
 
 export const checkSources: Record<string, string> = {

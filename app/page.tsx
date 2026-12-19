@@ -94,6 +94,7 @@ import {
 } from './limb-layers';
 import { thoraxLayers, thoraxLayerElements } from './thorax-layers';
 import { guides, guideFor, hiddenGuides, toggleGuideContext, withGuides } from './guides';
+import { studyInThorax, thoraxTopicFor, thoraxTopics } from './thorax-topics';
 import { BrandMark } from './BrandMark';
 import { canPairCT } from './ct-reference';
 
@@ -247,6 +248,7 @@ export default function Home() {
   const linkKey = useMemo(() => catalog && chosen && !run && !dragTarget
     ? selectionKey(catalog, chosen) : null, [catalog, chosen, run, dragTarget]);
   const guide = sex === 'male' && !run ? guides.find(g=>g.id===regionId) : undefined;
+  const linkedThorax = guide && thoraxTopics.find(t => t.guide.id === guide.id);
   const region = guide ?? regions.find((r) => r.id === regionId);
   const lungSurfaces = useMemo(
     () =>
@@ -814,6 +816,7 @@ export default function Home() {
     const id = pendingStructure.current;
     if (!catalog || !id || run || compareMode) return;
     pendingStructure.current = null;
+    const inThorax = pendingRegion.current === 'thorax';
     pendingRegion.current = undefined;
     requestedLayout.current = null;
     const match = lookupSelection(catalog, id);
@@ -821,7 +824,10 @@ export default function Home() {
       setNotice('This structure is unavailable in the selected reference.');
       return;
     }
-    showSearchResult(match);
+    if (inThorax && sex === 'male' && thoraxTopicFor(match)) {
+      setRegionTab(true);
+      inspectThorax(match.id);
+    } else showSearchResult(match);
     if (urlParams.get('isolate') === '1') setScene(s => ({...s, isolate: true}));
   }, [catalog, run, compareMode]);
   const setRegionLayer = (target: PeelRegion, depth?: number) => {
@@ -876,6 +882,23 @@ export default function Home() {
       focus: undefined,
     }));
   };
+  function inspectThorax(id: string) {
+    if (!catalog || sex !== 'male' || native || run) return;
+    const chest = regions.find(r=>r.id==='thorax');
+    if (!chest) return;
+    const base = regionDepth?.region === 'thorax'
+      ? thoraxLayerElements(catalog, regionDepth.depth) : chest.elements;
+    const target = catalog.concepts.find(c=>c.id===id);
+    if (target && !thoraxTopicFor(target)) return;
+    setRegionTab(true);
+    setRegionId('thorax');
+    setPresetId('region');
+    setChosen(target ?? null);
+    if (room) setClosed(true);
+    setHidden(old=>old.filter(key=>!key.startsWith('GUIDE:') && !target?.elements.includes(key)));
+    setScene(s=>target ? studyInThorax(catalog,s,base,target) :
+      {...s, only:base, selected:[], focus:undefined, isolate:false, reset:s.reset+1});
+  }
   const hideChosen = () => {
     if (!chosen) return;
     setHidden((h) => Array.from(new Set([...h, ...chosen.elements])));
@@ -1291,6 +1314,8 @@ export default function Home() {
           systems={active}
           regions={regions}
           activeRegion={regionId}
+          thoraxTarget={chosen ? thoraxTopicFor(chosen)?.id : undefined}
+          onThoraxTarget={inspectThorax}
           lungLayer={scene.lungLayer ?? 'Both'}
           setLungLayer={(lungLayer) => {
             setChosen(null);
@@ -1434,7 +1459,9 @@ export default function Home() {
             atlas={catalog}
             openLab={(lesson, index) => transition(begin(lesson, 'learn', index), false)}
             copyLink={linkKey && location.protocol !== 'file:' ? async () => {
-              const link = structureURL(location.href, linkKey, sex, bones, scene.isolate);
+              const shareURL = new URL(structureURL(location.href, linkKey, sex, bones, scene.isolate));
+              if (regionId === 'thorax' && thoraxTopicFor(chosen)) shareURL.searchParams.set('region','thorax');
+              const link = shareURL.href;
               try {
                 await navigator.clipboard.writeText(link);
                 setNotice('Structure link copied');
@@ -1444,6 +1471,8 @@ export default function Home() {
             } : undefined}
             concept={chosen}
             guide={guide}
+            returnToThorax={linkedThorax ? () => inspectThorax(linkedThorax.id) : undefined}
+            thoraxTopic={regionId === 'thorax' ? thoraxTopicFor(chosen)?.guide : undefined}
             compareSource={goRegion}
             changeContext={guide ? () => setScene(s => toggleGuideContext(s, guide)) : undefined}
             scene={sceneState}
@@ -1755,7 +1784,7 @@ export default function Home() {
             <Close label={'Close'} onClick={closeOverlay} />
           </div>
           <h2>{'Viewer guide'}</h2>
-          <p>On the male model, choose 3D diagrams to study routes and locations missing from the specimen. Purple guides turn teal when selected. Sizes, boundaries and contacts are illustrative.</p>
+          <p>In Regions, choose Thorax and use Inspect in thorax for reconstructed surfaces and optional overlays. Use 3D diagrams to study individual routes and landmarks. Purple guides turn teal when selected. Sizes, boundaries and contacts are illustrative.</p>
           <div className="appearance-row">
             <button className="outline" onClick={() => setDark(!dark)}>
               {dark ? <Sun /> : <Moon />}
