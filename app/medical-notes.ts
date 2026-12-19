@@ -19,44 +19,65 @@ const statPearls = (title: string, id: number) => ({
 const CARDS: Record<string, MedicalCard> = {
   'abdominal aorta': {
     summary: 'The abdominal aorta begins at the aortic hiatus of the diaphragm and ends at its division into the common iliac arteries, typically at L4.',
+    attachments: 'Descends retroperitoneally slightly left of midline anterior to T12–L4, giving off unpaired visceral (celiac, SMA, IMA), paired visceral (renal, gonadal, suprarenal), and parietal branches.',
     function: 'Its branches supply the abdominal organs and body wall. The common iliac arteries continue toward the pelvis and lower limbs.',
+    clinical: 'Infrarenal abdominal aortic aneurysms (AAA, classically below the renal arteries) carry high rupture risk once >5.5 cm, presenting with tearing flank/back pain, hypotension, and a pulsatile abdominal mass. Aortoiliac atherosclerosis causes Leriche syndrome (buttock/thigh claudication, impotence, absent femoral pulses).',
     explore: 'Trace the abdominal aorta from the diaphragm to its bifurcation. Locate the celiac trunk and the superior and inferior mesenteric arteries along the way.',
     reading: statPearls('Aorta', 537319),
   },
   'descending aorta': {
     summary: 'The descending aorta continues from the aortic arch through the chest and abdomen. Its thoracic portion passes through the aortic hiatus of the diaphragm at T12 and continues as the abdominal aorta.',
+    attachments: 'Descends in the posterior mediastinum to the left of T5–T12 before traversing the aortic hiatus at T12 with the thoracic duct and azygos vein.',
     function: 'Carries blood toward the trunk and lower limbs before dividing into the common iliac arteries, usually at L4.',
+    clinical: 'Blunt deceleration trauma classically shears the proximal descending aorta at the aortic isthmus just distal to the left subclavian artery. Stanford Type B dissections involve only the descending aorta and are typically managed medically with impulse (blood pressure and heart rate) control.',
     explore: 'Find the diaphragm and follow the aorta below it. Where does the name of the vessel change?',
     reading: statPearls('Aorta', 537319),
   },
   'segmental bronchial tree': {
     summary: 'A segmental bronchus branches from a lobar bronchus and divides into smaller airways within a bronchopulmonary segment. The highlighted branches represent the airway inside that region of lung tissue.',
+    bloodSupply: 'Bronchial arteries supply the airway walls; paired segmental pulmonary arteries run alongside each segmental bronchus.',
+    function: 'Ventilates an individual bronchopulmonary segment, the smallest anatomically and functionally independent surgical unit of the lung.',
+    clinical: 'Because each bronchopulmonary segment has its own tertiary bronchus and pulmonary artery branch while veins run in intersegmental septa, surgeons can perform segmentectomy without disrupting adjacent segments. Supine aspiration preferentially enters the superior segment of the right lower lobe or posterior segment of the right upper lobe.',
     explore: 'Follow the small airways back toward the hilum. Compare their branching pattern with the surrounding lung segment.',
     reading: statPearls('Lungs', 470197),
   },
   'lingular bronchial tree': {
     summary: 'The superior and inferior lingular bronchi supply the lingula of the left upper lobe. Each branching airway serves its corresponding bronchopulmonary segment.',
+    bloodSupply: 'Left bronchial arteries and corresponding branches of the left pulmonary artery.',
+    function: 'Ventilates the superior and inferior lingular segments, the left-sided anatomical analogue of the right middle lobe.',
+    clinical: 'Because the lingula abuts the left cardiac border, lingular pneumonia or atelectasis obscures the left heart border on a frontal chest radiograph (positive silhouette sign).',
     explore: 'Locate the superior and inferior lingular airways, then trace them back toward the left upper lobar bronchus.',
     reading: statPearls('Lungs', 470197),
   },
   'intrahepatic biliary tree': {
     summary: 'Small ducts inside the liver collect bile and converge into larger branches. These tributaries usually drain toward the right or left hepatic duct. Their branching patterns vary.',
+    bloodSupply: 'Peribiliary arterial plexus derived exclusively from the hepatic artery.',
+    function: 'Conveys bile secreted by hepatocytes from canaliculi and interlobular ducts toward the extrahepatic biliary tree.',
+    clinical: 'Because bile ducts depend solely on hepatic arterial flow, hepatic artery thrombosis (e.g., post-transplant) causes ischemic cholangiopathy and strictures. Obstruction with bacterial infection produces ascending cholangitis (Charcot triad: fever, jaundice, right upper quadrant pain).',
     explore: 'Follow a tributary toward the porta hepatis. Which larger duct receives it before the two hepatic ducts meet?',
     reading: statPearls('Biliary ducts', 459246),
   },
   'left hepatic duct': {
     summary: 'The left hepatic duct collects bile from the left side of the liver. It usually joins the right hepatic duct at the liver hilum to form the common hepatic duct.',
+    attachments: 'Drains Couinaud segments II–IV (and variably segment I) with a longer, more horizontal extrahepatic course than the right hepatic duct.',
+    bloodSupply: 'Peribiliary plexus from the left hepatic artery.',
+    clinical: 'Hilar cholangiocarcinoma (Klatskin tumor) arises at the confluence of the right and left hepatic ducts, causing painless obstructive jaundice and bilateral intrahepatic biliary dilation.',
     explore: 'Start at the junction of the hepatic ducts and trace the left duct back toward its tributaries.',
     reading: statPearls('Biliary ducts', 459246),
   },
   'right hepatic duct': {
     summary: 'The right hepatic duct usually receives bile from the right anterior and posterior sectoral ducts. Its union with the left hepatic duct forms the common hepatic duct.',
+    attachments: 'Drains Couinaud segments V–VIII via a short extrahepatic segment at the porta hepatis.',
+    bloodSupply: 'Peribiliary plexus from the right hepatic artery.',
+    clinical: 'Frequent anatomic variants—such as an aberrant right posterior sectoral duct draining directly into the common hepatic or cystic duct—create a major risk of iatrogenic bile duct injury during cholecystectomy.',
     explore: 'Follow the right duct toward the liver hilum. Which duct continues below the junction?',
     reading: statPearls('Biliary ducts', 459246),
   },
   mesoappendix: {
     summary: 'The mesoappendix is a peritoneal fold that connects the appendix to the mesentery of the terminal ileum.',
+    attachments: 'Suspends the vermiform appendix from the posterior aspect of the terminal ileal mesentery and carries vessels, lymphatics, and autonomic nerves.',
     bloodSupply: 'The appendicular artery travels in this fold to reach the appendix.',
+    clinical: 'The appendicular artery (from the ileocolic artery) is a functional end artery within the mesoappendix; thrombosis during acute appendicitis accelerates transmural ischemia and perforation, and the mesoappendix is ligated during appendectomy.',
     explore: 'Find the appendix at the cecum, then trace its mesenteric attachment toward the terminal ileum.',
     reading: statPearls('Appendectomy', 580514),
   },
@@ -69,16 +90,23 @@ const CARDS: Record<string, MedicalCard> = {
   },
   'cisterna chyli': {
     summary: 'This variable lymphatic reservoir receives lymph from the lumbar and intestinal trunks. Some people have a network of channels instead of a discrete sac.',
+    attachments: 'Lies retroperitoneally anterior to L1–L2, immediately to the right of the abdominal aorta and posterior to the right crus of the diaphragm.',
+    function: 'Collects lipid-rich chyle from the gut and lymph from the pelvis and lower limbs before channeling it superiorly into the thoracic duct.',
+    clinical: 'Iatrogenic injury during retroperitoneal lymph node dissection or abdominal aortic surgery can cause milky, triglyceride-rich chylous ascites.',
     explore: 'Find the modeled reservoir beside the abdominal aorta at L1 and follow its superior outlet into the thoracic duct.',
     reading: { title: 'Central lymphatics on CT', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3587101/' },
   },
   'ligamentum arteriosum': {
     summary: 'This fibrous remnant of the fetal ductus arteriosus joins the left pulmonary artery to the aortic arch.',
+    attachments: 'Tethers the proximal left pulmonary artery to the inferior concavity of the aortic arch just distal to the origin of the left subclavian artery.',
+    clinical: 'The left recurrent laryngeal nerve hooks directly beneath the aortic arch lateral to this ligament. Failure of fetal closure leaves a patent ductus arteriosus (continuous "machine-like" murmur, responsive to indomethacin); its tethering also predisposes the adjacent aortic isthmus to coarctation and deceleration shear injury.',
     explore: 'Identify the attachment beneath the arch. Use the recurrent laryngeal diagram to see the nearby loop of the left nerve.',
     reading: statPearls('Aortic arch development', 553173),
   },
   'oculomotor nerve': {
     summary: 'CN III leaves the midbrain and enters the orbit through the superior orbital fissure. Its branches move the eye, raise the upper eyelid and carry fibers that constrict the pupil.',
+    function: 'Somatic motor to levator palpebrae superioris and all extraocular muscles except lateral rectus (CN VI) and superior oblique (CN IV); preganglionic parasympathetic (Edinger-Westphal) fibers to sphincter pupillae and ciliary muscle.',
+    clinical: 'Complete CN III palsy produces ptosis and a "down and out" eye. A dilated, unreactive pupil ("blown pupil") signals external compression of superficial parasympathetic fibers (e.g., posterior communicating artery aneurysm or uncal herniation), whereas diabetic microvascular ischemia typically spares the pupil.',
     explore: 'Trace the trunk toward the orbit. Which eye movements would still be possible if only CN IV and VI were working?',
     reading: statPearls('Oculomotor nerve', 537126),
   },
@@ -90,119 +118,162 @@ const CARDS: Record<string, MedicalCard> = {
   },
   'vestibulocochlear nerve': {
     summary: 'CN VIII carries sensory signals from the inner ear to the brainstem. The cochlear division conveys sound and the vestibular division conveys head motion and position.',
+    attachments: 'Emerges at the cerebellopontine angle lateral to CN VII and enters the internal acoustic meatus of the petrous temporal bone.',
+    clinical: 'Vestibular schwannoma (acoustic neuroma) at the cerebellopontine angle classically causes progressive unilateral sensorineural hearing loss, tinnitus, and disequilibrium; bilateral schwannomas are hallmark of neurofibromatosis type 2 (NF2).',
     explore: 'Start at the lateral border of the brainstem. Which paired nerve in this view travels toward the ear instead of the orbit?',
     reading: statPearls('Neuroanatomy of the ear', 551658),
   },
   'maxillary nerve': {
     summary: 'The second trigeminal division (V2) carries sensation from the midface. It passes through the foramen rotundum to the pterygopalatine fossa.',
+    attachments: 'Purely sensory division exiting the middle cranial fossa via the foramen rotundum and continuing into the orbit and cheek as the infraorbital nerve.',
+    clinical: 'Trigeminal neuralgia causes paroxysmal, electric-shock facial pain most commonly along V2 or V3. Orbital floor blowout fractures can entrap or injure the infraorbital branch, producing anesthesia of the cheek, upper lip, and maxillary gingiva.',
     explore: 'Locate the superior alveolar branches along the upper jaw. Which division supplies the lower teeth?',
     reading: statPearls('Permanent dentition', 570590),
   },
   'mandibular nerve': {
     summary: 'The third trigeminal division (V3) passes through the foramen ovale. It carries sensation from the lower face and motor fibers to the muscles of mastication.',
+    attachments: 'Only mixed motor-sensory branch of CN V; descends into the infratemporal fossa to supply temporalis, masseter, pterygoids, mylohyoid, anterior digastric, tensor tympani, and tensor veli palatini.',
+    clinical: 'A V3 lesion causes lower-jaw sensory loss, an absent jaw-jerk reflex, and deviation of the opened jaw toward the ipsilateral (weak) side due to unopposed action of the contralateral lateral pterygoid.',
     explore: 'Compare the lingual and inferior alveolar nerves. Which one enters the mandible?',
     reading: statPearls('Mandibular nerve', 507820),
   },
   'inferior alveolar nerve': {
     summary: 'This branch of V3 enters the mandibular foramen and travels in the mandibular canal. Its dental branches supply the lower teeth.',
+    attachments: 'Gives off the nerve to mylohyoid just before entering the mandibular foramen on the medial surface of the ramus and terminates anteriorly as the mental and incisive nerves.',
+    clinical: 'Targeted near the mandibular lingula for dental inferior alveolar nerve blocks; vulnerable during impacted mandibular third-molar extraction or mandibular body fractures, causing numbness of the ipsilateral lower teeth, lip, and chin.',
     explore: 'Hide the mandible and follow the course toward the mental nerve. Restore the bone to see which segment it encloses.',
     reading: statPearls('Inferior alveolar and lingual nerves', 589668),
   },
   'lingual nerve': {
     summary: 'This V3 branch carries general sensation from the anterior two-thirds of the tongue. Taste fibers from the chorda tympani join it along its course.',
+    attachments: 'Descends anterior to the inferior alveolar nerve, lies immediately medial to the mandibular third molar, and loops inferior to the submandibular (Wharton) duct.',
+    clinical: 'At high risk during mandibular third-molar surgery or submandibular gland excision; injury distal to the chorda tympani junction causes ipsilateral loss of both general sensation and taste on the anterior two-thirds of the tongue.',
     explore: 'Compare the paths of the lingual and inferior alveolar nerves near the inner surface of the jaw.',
     reading: statPearls('Inferior alveolar and lingual nerves', 589668),
   },
   'mental nerve': {
     summary: 'The mental nerve branches from the inferior alveolar nerve. It emerges through the mental foramen and supplies sensation to the lower lip and chin.',
+    attachments: 'Exits the anterior mandibular body below the second premolar to innervate the skin and mucosa of the lower lip and chin.',
+    clinical: 'Isolated unilateral chin and lower-lip numbness ("numb chin syndrome") without trauma or dental surgery is a classic red flag for mandibular bone metastasis, lymphoma, or perineural malignancy.',
     explore: 'Locate its exit on the front of the mandible and trace the parent nerve back toward the ramus.',
     reading: statPearls('Inferior alveolar and lingual nerves', 589668),
   },
   'superior subscapular nerve': {
     summary: 'The superior (upper) subscapular nerve branches from the posterior cord of the brachial plexus and supplies subscapularis.',
+    function: 'Carries C5–C6 motor fibers to the superior portion of subscapularis, assisting shoulder internal rotation and anterior glenohumeral stabilization.',
+    clinical: 'Rarely injured in isolation, but affected in upper trunk (Erb-Duchenne, C5–C6) or posterior cord brachial plexus injuries, contributing to weakened internal rotation.',
     explore: 'Find the upper branch on the anterior surface of the scapula, then compare its course with the inferior branch.',
     reading: statPearls('Brachial plexus', 500016),
   },
   'inferior subscapular nerve': {
     summary: 'The inferior (lower) subscapular nerve leaves the posterior cord to supply subscapularis and teres major.',
+    function: 'Carries C5–C6 motor fibers for shoulder internal rotation, adduction, and extension via the inferior subscapularis and teres major.',
+    clinical: 'Injury in posterior cord lesions weakens shoulder adduction and internal rotation alongside axillary and radial nerve deficits.',
     explore: 'Which of the two subscapular nerves supplies a second muscle beyond subscapularis?',
     reading: statPearls('Brachial plexus', 500016),
   },
   'dorsal scapular nerve': {
     summary: 'The dorsal scapular nerve usually arises from C5 and supplies the rhomboids. It may also supply levator scapulae.',
+    function: 'Provides C5 motor innervation for scapular retraction, elevation, and downward rotation along the medial scapular border.',
+    clinical: 'Pierces the middle scalene muscle, where entrapment or C5 root injury causes interscapular pain and mild lateral scapular winging with weakened retraction.',
     explore: 'Rotate to a posterior view and trace the branch toward the medial border of the scapula.',
     reading: statPearls('Brachial plexus', 500016),
   },
   'thoracodorsal nerve': {
     summary: 'The thoracodorsal nerve carries motor fibers from the posterior cord to latissimus dorsi.',
+    function: 'Supplies C6–C8 motor fibers to latissimus dorsi for forceful shoulder adduction, extension, and internal rotation.',
+    clinical: 'Travels along the posterior axillary wall with the thoracodorsal artery; vulnerable during axillary lymph node dissection or mastectomy, causing weakness when climbing, swimming, or using crutches.',
     explore: 'Compare its descent with the shorter subscapular branches. Which nerve would you follow toward latissimus dorsi?',
     reading: statPearls('Brachial plexus', 500016),
   },
   'subclavian nerve': {
     summary: 'The nerve to subclavius travels from the superior trunk of the brachial plexus toward the muscle beneath the clavicle.',
+    function: 'Supplies C5–C6 motor fibers to subclavius, which depresses and stabilizes the clavicle at the sternoclavicular joint.',
+    clinical: 'Frequently gives rise to an accessory phrenic nerve (C5) that joins the main phrenic nerve in the thorax; clavicular fractures can injure it alongside the underlying subclavian vessels.',
     explore: 'Locate the clavicle. Hide it to inspect the nearby course of this short branch.',
     reading: statPearls('Shoulder and upper limb', 532942),
   },
   'medial pectoral nerve': {
     summary: 'The medial pectoral nerve arises from the medial cord and supplies pectoralis minor and pectoralis major.',
+    function: 'Carries C8–T1 motor fibers piercing pectoralis minor to reach the lower sternocostal head of pectoralis major.',
+    clinical: 'Vulnerable during axillary lymph node dissection or breast surgery; injury leads to atrophy of pectoralis minor and the inferior sternocostal border of pectoralis major.',
     explore: 'Use pectoralis minor as a landmark. Which pectoral nerve supplies both pectoral muscles?',
     reading: statPearls('Brachial plexus', 500016),
   },
   'lateral pectoral nerve': {
     summary: 'The lateral pectoral nerve arises from the lateral cord of the brachial plexus and supplies pectoralis major.',
+    function: 'Carries C5–C7 motor fibers piercing the clavipectoral fascia to innervate primarily the clavicular head of pectoralis major.',
+    clinical: 'Injury during infraclavicular surgery or brachial plexus trauma weakens shoulder flexion and horizontal adduction.',
     explore: 'Trace this branch from the plexus and compare it with the medial pectoral nerve.',
     reading: statPearls('Brachial plexus', 500016),
   },
   'median palmar digital branches': {
     summary: 'The median nerve supplies the palmar surfaces of the thumb, index and middle fingers and the thumb-facing half of the ring finger through digital branches.',
+    function: 'Convey cutaneous sensation from the palmar lateral 3½ digits (and their dorsal distal phalanges) while motor fibers to the lateral two lumbricals branch nearby.',
+    clinical: 'Compressed distally in carpal tunnel syndrome, producing nocturnal paresthesias and numbness over the lateral 3½ fingertips while sparing the central palm/thenar skin innervated by the superficial palmar cutaneous branch.',
     explore: 'Compare the number of branches reaching the middle and ring fingers. Which side of the ring finger has a different nerve supply?',
     reading: { title: 'Palmar digital nerve anatomy and variation', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6637065/' },
   },
   'anterior interosseous nerve': {
     summary: 'This deep branch of the median nerve supplies flexor pollicis longus, pronator quadratus and part of flexor digitorum profundus. The left model shows a proximal segment. The right model extends toward pronator quadratus.',
+    function: 'Purely motor branch (C8–T1) of the median nerve driving thumb IP flexion, index/middle DIP flexion, and forearm pronation.',
+    clinical: 'Anterior interosseous nerve syndrome (Kiloh-Nevin syndrome) causes a pure motor deficit with no sensory loss: patients cannot make a round "OK" sign because the thumb IP and index DIP joints fail to flex, yielding a flat pinch.',
     explore: 'Locate the nerve between the radius and ulna. Compare how far each side extends toward pronator quadratus.',
     reading: statPearls('Anterior interosseous nerve', 532280),
   },
   heart: {
     summary: 'The heart lies between the lungs, behind the sternum and above the diaphragm. The right ventricle forms much of the anterior surface. The left ventricle forms the apex.',
+    innervation: 'Cardiac plexus (sympathetic T1–T4 increases heart rate/contractility; parasympathetic vagus CN X slows SA/AV nodal conduction).',
     function: 'The right ventricle pumps blood through the pulmonary trunk toward the lungs. The left ventricle pumps through the aorta into the systemic circulation.',
     bloodSupply: 'The right and left coronary arteries arise from the ascending aorta near the aortic valve.',
+    clinical: 'Left-sided heart failure causes pulmonary venous congestion (dyspnea, orthopnea, crackles), whereas right-sided failure causes JVD, hepatomegaly, and peripheral edema. Rapid pericardial fluid accumulation produces cardiac tamponade (Beck triad: hypotension, JVD, muffled heart sounds).',
     explore: 'Start anteriorly. Rotate toward the back and identify the pulmonary veins entering the left atrium. Which chamber would you encounter first from the sternum?',
     reading: openStax('Heart anatomy', '19-1-heart-anatomy'),
   },
   brain: {
     summary: 'Use the cerebral hemispheres, cerebellum and brainstem to orient yourself. The diencephalon lies deep between the hemispheres.',
+    bloodSupply: 'Internal carotid (anterior circulation) and vertebrobasilar (posterior circulation) systems anastomosing at the circle of Willis.',
     function: 'The cerebrum integrates sensory information and plans voluntary actions. The cerebellum helps correct movements. The brainstem links these regions with the spinal cord.',
+    clinical: 'Mass lesions or edema within the rigid cranial vault elevate intracranial pressure, risking subfalcine, uncal (transtentorial), or cerebellar tonsillar herniation and Cushing triad (hypertension, bradycardia, irregular respirations).',
     explore: 'Rotate to the inferior surface. Find the brainstem in front of the cerebellum, then follow it toward the spinal cord.',
     reading: centralNervousSystem,
   },
   brainstem: {
     summary: 'From superior to inferior, the brainstem consists of the midbrain, pons and medulla. The medulla continues into the spinal cord.',
+    bloodSupply: 'Vertebrobasilar system (vertebral, basilar, PICA, AICA, SCA, and paramedian pontine/medullary perforators).',
     function: 'Ascending and descending pathways travel alongside cranial nerve nuclei and circuits involved in breathing and arousal.',
+    clinical: 'Unilateral brainstem strokes classically produce crossed neurological deficits—ipsilateral cranial nerve palsy paired with contralateral hemiparesis or hemisensory loss—because cranial nerve nuclei act ipsilaterally while long tracts decussate.',
     explore: 'Locate the bulge of the pons. Turn to a lateral view and predict where the fourth ventricle lies between the brainstem and cerebellum.',
     reading: centralNervousSystem,
   },
   'spinal cord': {
     summary: 'The cord occupies the vertebral canal. Its segments give rise to spinal nerve roots. Lower roots descend within the canal before reaching their exit levels.',
+    bloodSupply: 'Single anterior spinal artery (anterior two-thirds) and paired posterior spinal arteries (dorsal columns), reinforced by segmental radicular arteries including the artery of Adamkiewicz (T9–T12).',
     function: 'Ascending tracts relay sensory signals and descending tracts carry motor commands. Local spinal circuits also mediate reflexes.',
+    clinical: 'Terminates at the conus medullaris around L1–L2 in adults, making L3–L4 or L4–L5 safe for lumbar puncture. Hemisection produces Brown-Séquard syndrome (ipsilateral UMN weakness and vibration/proprioception loss; contralateral pain/temperature loss below the lesion).',
     explore: 'Compare the lower end of the cord with the lower end of the vertebral column. Why does a lumbar cord segment differ in height from the vertebra of the same number?',
     reading: centralNervousSystem,
   },
   'ventricular system of brain': {
     summary: 'The paired lateral ventricles communicate with the third ventricle through the interventricular foramina. The cerebral aqueduct connects the third ventricle to the fourth.',
     function: 'Cerebrospinal fluid circulates through these cavities before leaving the fourth ventricle for the subarachnoid space.',
+    clinical: 'Obstruction within the ventricles (e.g., aqueductal stenosis) causes non-communicating hydrocephalus with upstream dilation, while impaired arachnoid granulation resorption causes communicating hydrocephalus. Normal pressure hydrocephalus presents with gait apraxia, urinary incontinence, and dementia ("wet, wobbly, wacky").',
     explore: 'Trace the route from one lateral ventricle. If the aqueduct were blocked, which cavities would lie upstream?',
     reading: openStax('Cerebrospinal fluid circulation', '13-3-circulation-and-the-central-nervous-system'),
   },
   'small intestine': {
     summary: 'Follow the digestive tract from the pylorus through the duodenum, jejunum and ileum to the cecum. The duodenum curves around the pancreatic head.',
+    bloodSupply: 'Celiac trunk (proximal duodenum) and superior mesenteric artery (distal duodenum, jejunum, and ileum) via vasa recta and arterial arcades.',
     function: 'The duodenum receives bile and pancreatic secretions. Folds, villi and microvilli increase the area available for absorption.',
+    clinical: 'Acute SMA thromboembolism causes acute mesenteric ischemia with severe abdominal pain out of proportion to physical exam. Postsurgical adhesions are the leading cause of small bowel obstruction, and terminal ileal disease (e.g., Crohn disease) causes vitamin B12 and bile acid malabsorption.',
     explore: 'Find the short curve beside the pancreas and the terminal loop near the cecum. Use these two landmarks to orient the intervening coils.',
     reading: openStax('The small and large intestines', '23-5-the-small-and-large-intestines'),
   },
   'visceral pleura': {
     summary: 'The visceral pleura covers the lung surface and extends into the fissures. At the lung root it reflects to become continuous with the parietal pleura.',
+    innervation: 'Autonomic fibers from the pulmonary plexus only (insensitive to sharp somatic pain, unlike the somatically innervated parietal pleura).',
     function: 'A thin film of fluid between the layers lets the lung slide against the chest wall as the thorax moves.',
+    clinical: 'Because it lacks somatic pain fibers, pure visceral pleural irritation is painless until inflammation involves the adjacent parietal pleura (pleuritic chest pain). Rupture of a subpleural apical bleb through the visceral pleura causes primary spontaneous pneumothorax.',
     explore: 'In the male thorax, compare stages three and four. Which layer would follow the lung as it moves? The reconstructed shells illustrate location. Their thickness and fissure detail are approximate.',
     reading: openStax('The lungs and pleura', '22-2-the-lungs'),
   },
@@ -1511,7 +1582,7 @@ const CARDS: Record<string, MedicalCard> = {
     bloodSupply: 'Inferior vesical and middle rectal arteries; drains into the prostatic venous plexus communicating with Batson vertebral venous plexus.',
     function: 'Secretes slightly alkaline fluid (~30% of semen volume) containing PSA and citrate to nourish and liquefy semen.',
     clinical:
-      'Benign prostatic hyperplasia (BPH) enlarges the central/transitional zone, compressing the urethra (hesitancy, nocturia); prostate adenocarcinoma typically arises in the posterior peripheral zone and metastasizes to lumbar spine/pelvis via Batson venous plexus.',
+      'Benign prostatic hyperplasia (BPH) enlarges the periurethral transition zone, compressing the prostatic urethra (hesitancy, weak stream, nocturia); prostate adenocarcinoma typically arises in the posterior peripheral zone and metastasizes to the lumbar spine and pelvis via Batson vertebral venous plexus.',
   },
   'seminal vesicle': {
     summary:
@@ -4721,9 +4792,313 @@ const CARDS: Record<string, MedicalCard> = {
     clinical:
       'Progressive proteoglycan dehydration with aging reduces disc height and shock absorption; posterolateral herniation through a torn annulus fibrosus compresses adjacent spinal nerve roots (sciatica/radiculopathy).',
   },
+  'cerebral aqueduct': {
+    summary:
+      'Narrow (~1.5–2 cm) CSF conduit (aqueduct of Sylvius) running through the midbrain between the tectum posteriorly and tegmentum anteriorly, connecting the third and fourth ventricles.',
+    attachments:
+      'Surrounded by the periaqueductal gray (PAG), with the superior and inferior colliculi immediately dorsal and the oculomotor/trochlear nuclei ventral.',
+    bloodSupply: 'Perforating branches of the posterior cerebral and superior cerebellar arteries.',
+    function: 'Channels cerebrospinal fluid from the third ventricle into the fourth ventricle; the surrounding PAG modulates descending pain inhibition.',
+    clinical:
+      'Aqueductal stenosis (congenital X-linked L1CAM mutation, pineal region tumor compression, or intraventricular hemorrhage) is the narrowest bottleneck in the ventricular system and causes non-communicating hydrocephalus with enlarged lateral and third ventricles but a normal-sized fourth ventricle.',
+  },
+  'inferior epigastric artery': {
+    summary:
+      'Deep anterior abdominal wall artery arising from the external iliac artery just proximal to the inguinal ligament and ascending superomedially toward the umbilicus.',
+    attachments:
+      'Ascends in the extraperitoneal tissue medial to the deep inguinal ring, pierces the transversalis fascia, enters the rectus sheath at the arcuate line, and anastomoses with the superior epigastric artery.',
+    function:
+      'Perfuses the lower rectus abdominis and anterior abdominal wall and forms an important collateral pathway between the subclavian (internal thoracic) and external iliac systems.',
+    clinical:
+      'Forms the lateral border of Hesselbach (inguinal) triangle: indirect inguinal hernias protrude lateral to the inferior epigastric vessels through the deep ring, whereas direct inguinal hernias protrude medial to them. Vulnerable to injury during laparoscopic trocar placement or rectus sheath hematoma.',
+  },
+  'extensor carpi ulnaris': {
+    summary:
+      'Medialmost superficial muscle of the posterior forearm compartment extending along the ulnar border to the wrist.',
+    attachments:
+      'Originates from the lateral epicondyle of the humerus (common extensor tendon) and posterior border of the ulna; inserts on the dorsal base of the 5th metacarpal via the 6th dorsal wrist compartment.',
+    innervation: 'Posterior interosseous nerve (deep branch of radial nerve, C7–C8).',
+    bloodSupply: 'Ulnar and posterior interosseous arteries.',
+    function: 'Extends and adducts (ulnarly deviates) the wrist; dynamically stabilizes the ulnar side of the carpus.',
+    clinical:
+      'Tendinopathy or subluxation of the ECU tendon out of its ulnar styloid groove produces ulnar-sided wrist pain and snapping during forceful forearm supination and ulnar deviation (common in tennis and golf).',
+  },
+  'extensor carpi radialis brevis': {
+    summary:
+      'Superficial posterior forearm extensor lying immediately deep to extensor carpi radialis longus along the radial side of the forearm.',
+    attachments:
+      'Originates from the lateral epicondyle of the humerus (common extensor tendon); passes through the 2nd dorsal wrist compartment to insert on the dorsal base of the 3rd metacarpal.',
+    innervation: 'Deep branch of the radial nerve / posterior interosseous nerve (C7–C8).',
+    bloodSupply: 'Radial artery and radial recurrent artery.',
+    function: 'Extends and abducts (radially deviates) the wrist, stabilizing the wrist during powerful finger flexion (grip).',
+    clinical:
+      'Primary tendon involved in lateral epicondylitis ("tennis elbow"), presenting with point tenderness over the lateral epicondyle and pain reproduced by resisted wrist or middle-finger extension.',
+  },
+  'extensor carpi radialis longus': {
+    summary:
+      'Lateral superficial posterior forearm extensor forming the radial contour of the proximal forearm beside brachioradialis.',
+    attachments:
+      'Originates from the distal third of the lateral supracondylar ridge of the humerus; passes through the 2nd dorsal wrist compartment to insert on the dorsal base of the 2nd metacarpal.',
+    innervation: 'Radial nerve (C6–C7), proximal to its bifurcation into the posterior interosseous nerve.',
+    bloodSupply: 'Radial artery and radial collateral artery.',
+    function: 'Extends and abducts (radially deviates) the wrist and assists elbow flexion.',
+    clinical:
+      'Because it is innervated proximal to the supinator tunnel, ECRL is spared in posterior interosseous nerve (PIN) palsy—allowing weak, radially deviated wrist extension despite finger drop—whereas a spiral groove radial nerve lesion causes complete wrist drop.',
+  },
+  'pronator quadratus': {
+    summary:
+      'Flat, quadrilateral muscle forming the deepest layer of the distal anterior forearm immediately superficial to the interosseous membrane.',
+    attachments:
+      'Originates from the distal quarter of the anterior surface of the ulna and inserts onto the distal quarter of the anterior surface of the radius.',
+    innervation: 'Anterior interosseous nerve (branch of median nerve, C8–T1).',
+    bloodSupply: 'Anterior interosseous artery.',
+    function: 'Prime mover of forearm pronation and key dynamic stabilizer of the distal radioulnar joint.',
+    clinical:
+      'Weakened in anterior interosseous nerve (Kiloh-Nevin) syndrome; isolated clinically by testing resisted pronation with the elbow fully flexed (which mechanically neutralizes pronator teres).',
+  },
+  sternohyoid: {
+    summary:
+      'Thin, ribbon-like superficial infrahyoid (strap) muscle ascending beside the midline of the anterior neck from the sternum to the hyoid bone.',
+    attachments:
+      'Originates from the posterior surface of the manubrium and medial clavicle; inserts onto the inferior border of the body of the hyoid bone.',
+    innervation: 'Ansa cervicalis (C1–C3).',
+    bloodSupply: 'Superior thyroid artery (infrahyoid branch).',
+    function: 'Depresses the hyoid bone and larynx after swallowing and stabilizes the hyoid during phonation.',
+    clinical:
+      'Separated along the avascular midline raphe during thyroidectomy and tracheostomy to gain rapid anterior exposure of the thyroid isthmus and trachea.',
+  },
+  'spinalis thoracis': {
+    summary:
+      'Medialmost column of the erector spinae musculature, running closely alongside the thoracic spinous processes.',
+    attachments:
+      'Originates from the spinous processes of T11–L2 and inserts onto the spinous processes of the upper thoracic vertebrae (T1–T4/T8).',
+    innervation: 'Posterior (dorsal) rami of thoracic spinal nerves.',
+    bloodSupply: 'Dorsal branches of the posterior intercostal arteries.',
+    function: 'Extends and stabilizes the thoracic vertebral column bilaterally and assists ipsilateral lateral flexion.',
+    clinical:
+      'Works with longissimus and iliocostalis to maintain upright thoracic posture; eccentric overload or facet irritation causes paraspinal thoracic back spasm.',
+  },
+  triquetral: {
+    summary:
+      'Pyramidal carpal bone (triquetrum) on the ulnar side of the proximal carpal row, immediately deep to the pisiform.',
+    attachments:
+      'Articulates radially with the lunate, distally with the hamate, palmarly with the pisiform, and proximally with the triangular fibrocartilage complex (TFCC) rather than directly with the ulna.',
+    bloodSupply: 'Dorsal and palmar carpal arches (ulnar artery).',
+    function: 'Transfers ulnar wrist loads across the midcarpal joint and anchors the pisiform and ulnar carpal ligaments.',
+    clinical:
+      'Second most commonly fractured carpal bone after the scaphoid—classically a dorsal cortical avulsion fracture from a fall onto a dorsiflexed, ulnarly deviated wrist, best visualized on a lateral radiograph.',
+  },
+  hypothalamus: {
+    summary:
+      'Ventral portion of the diencephalon forming the floor and lower lateral walls of the third ventricle, immediately superior to the optic chiasm and connected to the pituitary gland via the infundibulum.',
+    attachments:
+      'Contains discrete homeostatic nuclei including suprachiasmatic, supraoptic, paraventricular, ventromedial, lateral, anterior, posterior, and arcuate nuclei, plus the mamillary bodies posteriorly.',
+    bloodSupply: 'Perforating branches of the circle of Willis (anterior and posterior communicating arteries and superior hypophyseal arteries).',
+    function:
+      'Master regulator of homeostasis: integrates circadian rhythm, thermoregulation (anterior cooling, posterior heating), appetite (lateral hunger, ventromedial satiety), water balance (ADH/oxytocin), autonomic tone, and anterior pituitary hormone release.',
+    clinical:
+      'Compression by craniopharyngioma or pituitary macroadenoma causes central diabetes insipidus, poikilothermia, hyperphagia, or hypopituitarism; mamillary body hemorrhage/necrosis in thiamine deficiency causes Wernicke-Korsakoff syndrome.',
+  },
+  'xiphoid process': {
+    summary:
+      'Small, sword-shaped inferior segment of the sternum lying in the epigastrium at the level of T9–T10; hyaline cartilage in youth that typically ossifies in adulthood.',
+    attachments:
+      'Articulates superiorly with the sternal body at the xiphisternal joint; anchors the linea alba, rectus abdominis, transversus thoracis, and sternal slips of the diaphragm.',
+    bloodSupply: 'Internal thoracic and superior epigastric arteries.',
+    function: 'Provides midline anchor for the anterior abdominal wall and anterior diaphragm.',
+    clinical:
+      'Key surface landmark for CPR (compressions are applied to the lower half of the sternal body, avoiding the xiphoid to prevent fracture and laceration of the underlying left hepatic lobe) and for subxiphoid pericardiocentesis.',
+  },
+  'accessory hemiazygos vein': {
+    summary:
+      'Left-sided paravertebral venous trunk descending along the upper-to-mid thoracic vertebrae (T4–T8) posterior to the descending thoracic aorta.',
+    attachments:
+      'Drains the left 4th–8th posterior intercostal veins and left bronchial veins, then crosses the midline around T7–T8 posterior to the aorta to enter the azygos vein (often communicating with the hemiazygos and left superior intercostal veins).',
+    function: 'Returns venous blood from the upper-mid left posterior thoracic wall to the azygos system.',
+    clinical:
+      'Participates in the cavocaval collateral network bypassing SVC or IVC obstruction; when dilated, it can mimic a left posterior mediastinal mass or aortic pathology on chest CT.',
+  },
+  'vocal ligament': {
+    summary:
+      'Paired elastic fibrous band forming the thickened superior free margin of the conus elasticus (cricovocal membrane) and the structural core of each true vocal fold.',
+    attachments:
+      'Stretches anteriorly from the inner midline angle of the thyroid cartilage to the vocal process of the arytenoid cartilage posteriorly.',
+    innervation: 'Overlying laryngeal mucosa at and below the vocal fold receives sensory innervation from the recurrent laryngeal nerve (CN X).',
+    bloodSupply: 'Superior and inferior laryngeal arteries.',
+    function: 'Provides the resonant elastic edge whose tension and apposition generate vocal fold vibration during phonation.',
+    clinical:
+      'Lesions of the true vocal fold—such as Reinke edema (chronic smoking), bilateral vocal nodules ("singer’s nodules"), or glottic squamous cell carcinoma—present early with persistent hoarseness.',
+  },
+  'lateral cricoarytenoid': {
+    summary:
+      'Paired intrinsic laryngeal muscle lying deep to the thyroid lamina that acts as a primary vocal fold adductor.',
+    attachments:
+      'Originates from the superior border of the arch of the cricoid cartilage and inserts onto the muscular process of the arytenoid cartilage.',
+    innervation: 'Recurrent laryngeal nerve (branch of CN X).',
+    bloodSupply: 'Inferior laryngeal artery.',
+    function: 'Rotates the arytenoid cartilage medially around its vertical axis to adduct the vocal folds and close the rima glottidis for phonation and airway protection.',
+    clinical:
+      'Recurrent laryngeal nerve palsy denervates this muscle along with all other intrinsic laryngeal muscles except cricothyroid, producing breathy hoarseness, weak cough, and aspiration risk.',
+  },
+  'transverse arytenoid': {
+    summary:
+      'Only unpaired intrinsic muscle of the larynx, bridging the posterior surfaces of the two arytenoid cartilages.',
+    attachments:
+      'Extends horizontally between the posterior surface and lateral border of one arytenoid cartilage and the corresponding surface of the contralateral arytenoid.',
+    innervation: 'Bilateral recurrent laryngeal nerves (branches of CN X).',
+    bloodSupply: 'Inferior laryngeal artery.',
+    function: 'Draws the arytenoid cartilages together to close the posterior (intercartilaginous) portion of the rima glottidis during phonation and swallowing.',
+    clinical:
+      'Works synergistically with the lateral cricoarytenoid and oblique arytenoid muscles as a laryngeal sphincter; bilateral recurrent laryngeal nerve injury eliminates active glottic control and can cause stridor and airway obstruction.',
+  },
+  'rhomboid major': {
+    summary:
+      'Quadrilateral superficial extrinsic back muscle lying deep to the trapezius between the upper thoracic spine and medial scapula.',
+    attachments:
+      'Originates from the spinous processes of T2–T5 and supraspinous ligament; inserts onto the medial border of the scapula from the root of the spine to the inferior angle.',
+    innervation: 'Dorsal scapular nerve (C5).',
+    bloodSupply: 'Dorsal scapular artery.',
+    function: 'Retracts, elevates, and downwardly rotates the scapula, keeping its medial border anchored against the thoracic wall.',
+    clinical:
+      'Dorsal scapular nerve injury weakens scapular retraction and produces subtle lateral displacement and winging of the inferior angle of the scapula when lowering the arm.',
+  },
+  'rhomboid minor': {
+    summary:
+      'Narrow cylindrical superficial extrinsic back muscle positioned immediately superior to rhomboid major.',
+    attachments:
+      'Originates from the inferior nuchal ligament and spinous processes of C7–T1; inserts onto the medial border of the scapula at the root of the scapular spine.',
+    innervation: 'Dorsal scapular nerve (C5).',
+    bloodSupply: 'Dorsal scapular artery.',
+    function: 'Retracts and stabilizes the scapula against the posterior rib cage during upper-limb movements.',
+    clinical:
+      'Entrapment of the dorsal scapular nerve within the middle scalene causes aching medial scapular pain and weakened scapular retraction.',
+  },
+  'levator scapulae': {
+    summary:
+      'Strap-like muscle bridging the upper cervical spine and superior medial scapula, forming part of the floor of the posterior triangle of the neck.',
+    attachments:
+      'Originates from the posterior tubercles of the transverse processes of C1–C4; inserts onto the medial border of the scapula from the superior angle to the root of the spine.',
+    innervation: 'Anterior rami of C3–C4 and dorsal scapular nerve (C5).',
+    bloodSupply: 'Dorsal scapular and transverse cervical arteries.',
+    function: 'Elevates the scapula, downwardly rotates the glenoid cavity, and laterally flexes the cervical spine when the scapula is fixed.',
+    clinical:
+      'A frequent source of myofascial neck-shoulder pain and tenderness at the superior scapular angle; the spinal accessory nerve (CN XI) crosses directly superficial to it in the posterior triangle, making it a surgical landmark.',
+  },
+  'flexor digitorum superficialis': {
+    summary:
+      'Largest superficial-to-intermediate flexor of the anterior forearm, forming the sole muscle of the intermediate layer.',
+    attachments:
+      'Humeroulnar head from the medial epicondyle and coronoid process, radial head from the anterior oblique line of the radius; four tendons split at the proximal phalanges (Camper chiasm) to insert on the sides of the middle phalanges of digits 2–5.',
+    innervation: 'Median nerve (C7–T1).',
+    bloodSupply: 'Ulnar and radial arteries.',
+    function: 'Flexes the proximal interphalangeal (PIP) and metacarpophalangeal (MCP) joints of digits 2–5 and assists wrist flexion.',
+    clinical:
+      'The median nerve and ulnar artery pass deep to its fibrous tendinous arch (a potential entrapment site). Tested selectively by flexing one finger’s PIP joint while holding the other fingers fully extended to neutralize FDP.',
+  },
+  'flexor digitorum profundus': {
+    summary:
+      'Deep anterior forearm flexor lying along the ulna and interosseous membrane, giving rise to four deep digital flexor tendons.',
+    attachments:
+      'Originates from the proximal three-quarters of the anterior/medial ulna and interosseous membrane; tendons traverse the carpal tunnel and pierce the FDS chiasm to insert on the palmar bases of the distal phalanges of digits 2–5.',
+    innervation:
+      'Dual innervation: lateral half (digits 2–3) by anterior interosseous nerve (median, C8–T1); medial half (digits 4–5) by ulnar nerve (C8–T1).',
+    bloodSupply: 'Ulnar and anterior interosseous arteries.',
+    function: 'Sole flexor of the distal interphalangeal (DIP) joints of digits 2–5; also assists PIP, MCP, and wrist flexion.',
+    clinical:
+      'Closed avulsion of the FDP tendon from the distal phalanx ("jersey finger," most often the ring finger) abolishes active DIP flexion. High median palsy causes loss of lateral DIP flexion ("hand of benediction" on attempting a fist), whereas ulnar palsy weakens medial DIP flexion.',
+  },
+  capitate: {
+    summary:
+      'Largest carpal bone, occupying the center of the distal carpal row and serving as the mechanical keystone of the wrist.',
+    attachments:
+      'Articulates proximally with the lunate and scaphoid, laterally with the trapezoid, medially with the hamate, and distally predominantly with the 3rd metacarpal.',
+    bloodSupply: 'Dorsal and palmar carpal arches entering distally with retrograde flow toward the proximal pole.',
+    function: 'Transmits axial forces from the 3rd metacarpal to the proximal carpal row and forms the central axis of wrist motion.',
+    clinical:
+      'High-energy wrist hyperextension or perilunate dislocations can fracture the capitate neck; like the scaphoid, its retrograde blood supply puts the proximal pole at risk of avascular necrosis and nonunion.',
+  },
+  trapezoid: {
+    summary:
+      'Smallest, wedge-shaped bone of the distal carpal row, wedged tightly between the trapezium and capitate.',
+    attachments:
+      'Articulates proximally with the scaphoid, laterally with the trapezium, medially with the capitate, and distally with the base of the 2nd metacarpal.',
+    bloodSupply: 'Dorsal and palmar carpal branches of the radial artery.',
+    function: 'Provides a rigid, stable keystone base for the 2nd metacarpal during precision pinch and power grip.',
+    clinical:
+      'Deeply recessed and reinforced by strong intercarpal ligaments, making it the least commonly fractured carpal bone (<1% of carpal fractures), typically seen only after high-energy axial loading along the index ray.',
+  },
+  'external iliac vein': {
+    summary:
+      'Major deep pelvic vein continuing directly from the femoral vein proximal to the inguinal ligament and ascending along the pelvic brim.',
+    attachments:
+      'Runs medial (and slightly posterior) to the external iliac artery along the iliopectineal line, receives the inferior epigastric and deep circumflex iliac veins, and joins the internal iliac vein anterior to the sacroiliac joint to form the common iliac vein.',
+    function: 'Returns virtually all venous blood from the lower limb and lower anterior abdominal wall toward the inferior vena cava.',
+    clinical:
+      'Primary conduit for proximal propagation of lower-extremity deep venous thrombosis (DVT) toward the IVC and pulmonary arteries; compression by pelvic masses or iliac lymphadenopathy produces unilateral leg edema.',
+  },
+  'superior pharyngeal constrictor': {
+    summary:
+      'Uppermost of the three overlapping circular skeletal muscles forming the posterior and lateral walls of the pharynx.',
+    attachments:
+      'Originates from the pterygoid hamulus, pterygomandibular raphe, and posterior mylohyoid line of the mandible; inserts posteriorly into the midline pharyngeal raphe and pharyngeal tubercle of the occipital bone.',
+    innervation: 'Pharyngeal plexus (vagus nerve, CN X).',
+    bloodSupply: 'Ascending pharyngeal and tonsillar branch of the facial artery.',
+    function: 'Initiates sequential pharyngeal peristalsis during swallowing and forms Passavant ridge to seal the nasopharynx against regurgitation.',
+    clinical:
+      'The superior gap between its upper border and the skull base (sinus of Morgagni) transmits the auditory tube and levator veli palatini; vagal lesions cause dysphagia and nasal regurgitation of liquids.',
+  },
+  'middle pharyngeal constrictor': {
+    summary:
+      'Fan-shaped middle circular muscle of the pharynx, partially overlapping the inferior margin of the superior constrictor.',
+    attachments:
+      'Originates from the greater and lesser horns of the hyoid bone and lower stylohyoid ligament; fans posteriorly to insert into the midline pharyngeal raphe.',
+    innervation: 'Pharyngeal plexus (vagus nerve, CN X).',
+    bloodSupply: 'Ascending pharyngeal and superior thyroid arteries.',
+    function: 'Constricts the oropharynx sequentially during the pharyngeal phase of deglutition to propel the food bolus inferiorly.',
+    clinical:
+      'The glossopharyngeal nerve (CN IX) and stylopharyngeus muscle enter the pharyngeal wall through the gap between the superior and middle constrictors; neuromuscular impairment causes oropharyngeal dysphagia and aspiration.',
+  },
+  'inferior pharyngeal constrictor': {
+    summary:
+      'Lowest and thickest circular pharyngeal muscle, composed of an oblique thyropharyngeus part and a horizontal cricopharyngeus part.',
+    attachments:
+      'Thyropharyngeus originates from the oblique line of the thyroid cartilage to the pharyngeal raphe; cricopharyngeus loops horizontally from one side of the cricoid cartilage to the other without a raphe, forming the upper esophageal sphincter.',
+    innervation: 'Pharyngeal plexus (CN X) with contributions from the external and recurrent laryngeal nerves.',
+    bloodSupply: 'Inferior thyroid and ascending pharyngeal arteries.',
+    function: 'Propels the swallowed bolus into the esophagus while tonic cricopharyngeus contraction prevents aerophagia and esophagopharyngeal reflux.',
+    clinical:
+      'Killian dehiscence (triangle) between the oblique thyropharyngeus and horizontal cricopharyngeus is an anatomic weak point where elevated pharyngeal pressure causes mucosal/submucosal herniation—a Zenker (pharyngoesophageal) diverticulum presenting with dysphagia, halitosis, and regurgitation of undigested food.',
+  },
+  'posterior descending artery': {
+    summary:
+      'Coronary artery branch (posterior interventricular artery) descending in the posterior interventricular sulcus toward the cardiac apex.',
+    attachments:
+      'Arises from the right coronary artery in ~85% of hearts (right-dominant), from the left circumflex artery in ~8% (left-dominant), or from both in ~7% (codominant).',
+    function: 'Perfuses the inferior left ventricular wall, posterior third of the interventricular septum, and the posteromedial papillary muscle.',
+    clinical:
+      'Occlusion causes inferior wall STEMI (ST elevations in leads II, III, aVF) and can cause ischemic rupture of the single-supply posteromedial papillary muscle, producing acute severe mitral regurgitation and cardiogenic shock.',
+  },
+  'trochlear nerve': {
+    summary:
+      'Smallest cranial nerve (CN IV) and the only cranial nerve to emerge from the dorsal (posterior) aspect of the brainstem, decussating completely in the superior medullary velum.',
+    attachments:
+      'Courses around the cerebral peduncle, travels in the lateral wall of the cavernous sinus, and enters the orbit via the superior orbital fissure outside the common tendinous ring to supply the contralateral superior oblique muscle.',
+    function: 'Purely somatic motor to the superior oblique muscle, which intorts, depresses (especially in adduction), and abducts the eyeball.',
+    clinical:
+      'Long intracranial course makes CN IV vulnerable to closed head trauma; palsy causes vertical diplopia worsened by looking down and in (e.g., descending stairs or reading) with compensatory head tilt away from the affected eye.',
+  },
 };
 
 const ALIASES: Record<string, string> = {
+  spinalis: 'spinalis thoracis',
+  triquetrum: 'triquetral',
+  'posterior interventricular branch of right coronary artery': 'posterior descending artery',
+  'posterior interventricular branch of left coronary artery': 'posterior descending artery',
+  'posterior interventricular artery': 'posterior descending artery',
+  pda: 'posterior descending artery',
+  'trochlea of superior oblique': 'superior oblique',
+  'trochlea of left superior oblique': 'superior oblique',
+  'trochlea of right superior oblique': 'superior oblique',
   'arch of aorta': 'aortic arch',
   'thoracic aorta': 'descending thoracic aorta',
   'left cardiac atrium': 'left atrium',
@@ -5005,7 +5380,7 @@ function normalize(raw: string): string {
 function stripSubpart(key: string, dropSide: boolean): string {
   const side = dropSide ? '(?:(?:left|right)\\s+)?' : '';
   const leadPart = new RegExp(
-    `^(?:long|short|medial|lateral|humeral|ulnar|sternocostal|clavicular|abdominal|oblique|straight|ascending|transverse|descending|anterior|posterior|superior|inferior|superficial|deep|basilar|pyramidal|upper|middle|lower|left\\s+anterior|right\\s+anterior|septal)\\s+(?:head|part|lobe|belly|division|portion|leaflet|cusp)\\s+of\\s+${side}`,
+    `^(?:long|short|medial|lateral|humeral|ulnar|sternocostal|clavicular|abdominal|oblique|straight|ascending|transverse|descending|anterior|posterior|superior|inferior|superficial|deep|basilar|pyramidal|upper|middle|lower|left\\s+anterior|right\\s+anterior|septal|insular|sphenoid|precommunicating|postcommunicating|acromial|spinal)\\s+(?:head|part|lobe|belly|division|portion|leaflet|cusp)\\s+of\\s+${side}`,
   );
   const leadZone = new RegExp(`^(?:zone|trunk|wall|cavity|body|tendon|leaflet|cusp)\\s+of\\s+${side}`);
   let out = key

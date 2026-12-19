@@ -37,13 +37,13 @@ export const ABDOMEN_LAYERS: readonly AbdomenLayer[] = [
     id: 'viscera',
     title: 'Intraperitoneal viscera',
     summary:
-      'Liver, gallbladder, biliary ducts, stomach, spleen, small intestine, colon, and appendix.',
+      'Liver, gallbladder, biliary ducts, stomach, spleen, jejunum, ileum, cecum, transverse colon, and appendix.',
   },
   {
     id: 'retroperitoneum',
     title: 'Retroperitoneum',
     summary:
-      'Kidneys, ureters, adrenal glands, pancreas, abdominal aorta, inferior vena cava, renal vessels, and para-aortic and iliac lymph nodes.',
+      'Kidneys, ureters, adrenal glands, pancreas, secondarily retroperitoneal duodenum and ascending/descending colon, abdominal aorta, inferior vena cava, celiac/mesenteric/renal/gonadal/common iliac vessels, cisterna chyli, psoas major, and para-aortic and iliac lymph nodes.',
   },
 ] as const;
 
@@ -84,17 +84,29 @@ const RECTUS_IDS = new Set([
 
 const WALL_LYMPH_IDS = new Set(['ZA:abd-lymph-inguinal-l', 'ZA:abd-lymph-inguinal-r']);
 
+const SECONDARILY_RETROPERITONEAL_IDS = new Set([
+  'FJ2573', // Duodenum
+  'FJ2566', // Ascending colon
+  'FJ2567', // Descending colon
+]);
+
 function classifyAbdomenPart(part: Part, abdomenRegionIds: Set<string>): number {
   const { id, name } = part;
 
-  // Layer 5: Retroperitoneum
+  // Layer 5: Retroperitoneum (primary and secondarily retroperitoneal organs, major vessels, and posterior wall muscles)
   if (
     RETROPERITONEAL_LYMPH_IDS.has(id) ||
+    SECONDARILY_RETROPERITONEAL_IDS.has(id) ||
+    id === 'FIT:cisterna-chyli' ||
+    /^(duodenum|ascending colon|descending colon)$/i.test(name) ||
     /^(left|right) (kidney|ureter|adrenal gland)$/i.test(name) ||
     /pancrea/i.test(name) ||
     /^abdominal aorta$/i.test(name) ||
     /^inferior vena cava$/i.test(name) ||
-    /renal (artery|vein)|suprarenal (artery|vein)/i.test(name)
+    /renal (artery|vein)|suprarenal (artery|vein)/i.test(name) ||
+    /^(celiac (artery|trunk)|(trunk of )?(superior|inferior) mesenteric (artery|vein))$/i.test(name) ||
+    /^(left|right) (common iliac|testicular|ovarian|gonadal) (artery|vein)$/i.test(name) ||
+    /^(left|right) (psoas major|quadratus lumborum)$/i.test(name)
   ) {
     return 5;
   }

@@ -76,6 +76,15 @@ for (const id of changed) {
   assert.equal(subset.concepts[0].id, subset.parts[0].conceptId);
   assert.deepEqual(subset.concepts[0].elements, [id]);
 }
+assert.equal(parts.get("FJ1450").name, "External anal sphincter");
+assert.equal(parts.get("FJ1450").conceptId, "FMA21930");
+assert.equal(parts.get("FJ2041").name, "Right anterior segmental renal artery");
+assert.equal(parts.get("FJ2044").name, "Right anterior segmental renal artery");
+assert.equal(
+  parts.get("BP43:FJ4285").name,
+  "Lateral proper palmar digital branch of left median nerve to left middle finger",
+);
+assert.equal(parts.get("FJ1560").name, "Left intermediate tendon of digastric");
 assert.equal(JSON.stringify(raw), original);
 assert.deepEqual(correctMaleLaterality(atlas), atlas);
 console.log(

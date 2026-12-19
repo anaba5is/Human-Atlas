@@ -11,15 +11,26 @@ export const maleAliases = new Map([
   ["FJ3201", "FJ2772"],
 ]);
 
+// Geometrically overlapping duplicate meshes with distinct triangulation.
+// - FJ1448 overlaps ZA:abd-linea-alba (kept because lessons and abdomen layers reference ZA:abd-linea-alba).
+// - FJ2553/FJ2552 duplicate FJ1465/FJ1465M with identical bounding boxes for tendinous arch of levator ani.
+// Note: FJ1778 (left stria terminalis) vs FJ1825 (bilateral stria terminalis) is intentionally NOT
+// deduplicated because FJ1825 is the only mesh carrying the right stria terminalis.
+export const maleOverlapAliases = new Map([
+  ["FJ1448", "ZA:abd-linea-alba"],
+  ["FJ2553", "FJ1465"],
+  ["FJ2552", "FJ1465M"],
+]);
+
 export function canonicalPart(id: string) {
-  return maleAliases.get(id) ?? id;
+  return maleAliases.get(id) ?? maleOverlapAliases.get(id) ?? id;
 }
 
 export function distinctMaleSurfaces(atlas: Atlas): Atlas {
   if (atlas.sex !== "male") return atlas;
   const present = new Set(atlas.parts.map((p) => p.id));
   const duplicate = new Set(
-    [...maleAliases]
+    [...maleAliases, ...maleOverlapAliases]
       .filter(([id, primary]) => present.has(id) && present.has(primary))
       .map(([id]) => id),
   );

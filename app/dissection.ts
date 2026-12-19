@@ -38,6 +38,23 @@ const ORGAN_CONCEPT_IDS = [
   'FMA7200', // remaining small intestine
   'FMA14541', // cecum / large intestine
   'FMA14542', // appendix / small intestine
+  'FMA13295', // diaphragm
+  'FIT:thyroid-male', // thyroid gland
+  'FMA55108', // laryngeal cartilage (larynx)
+  'FMA46562', // muscle of larynx
+  'FMA46619', // muscle of pharynx
+  'FMA3734', // aorta
+  'FMA4720', // superior vena cava
+  'FMA10951', // inferior vena cava
+  'ZA:pleura', // parietal pleura
+  'FIT:visceral-pleura', // visceral pleura
+  'FIT:fibrous-pericardium', // fibrous pericardium
+  'ZA:nerve-brachial-plexus', // brachial plexus
+  'ZA:nerve-lumbosacral-plexus', // lumbosacral plexus
+  'FMA7210', // testis
+  'FMA18255', // epididymis
+  'FMA9604', // adrenal gland
+  'FMA14544', // rectum
   // Female HRA
   'HRA:liver',
   'HRA:heart',
@@ -63,6 +80,31 @@ const ORGAN_CONCEPT_IDS = [
 
 const MUSCLE_HEAD_RE =
   /^(?:long|short|lateral|medial|humeral|ulnar|clavicular|acromial|spinal|abdominal|sternal|sternocostal|costal|oblique|straight|transverse|anterior|posterior|superior|inferior|superficial|deep)\s+(?:head|part|belly)\s+of\s+/i;
+
+function extractSide(name: string): 'Left' | 'Right' | null {
+  if (/^left\b/i.test(name) || /\(left\)$/i.test(name)) return 'Left';
+  if (/^right\b/i.test(name) || /\(right\)$/i.test(name)) return 'Right';
+  return null;
+}
+
+function muscleGroupLabel(name: string): string | null {
+  const head = name.match(MUSCLE_HEAD_RE);
+  if (head) return name.slice(head[0].length).trim();
+  if (/^(?:external|internal|innermost)\s+intercostal\s+muscle$/i.test(name)) {
+    return 'Intercostal muscle';
+  }
+  if (/^(?:(?:left|right)\s+)?rectus\s+abdominis(?:\s+\((?:left|right)\))?$/i.test(name)) {
+    return 'Rectus abdominis';
+  }
+  const side = extractSide(name);
+  if (side && /\b(?:iliocostalis|longissimus|spinalis)\b/i.test(name)) {
+    return `${side} erector spinae`;
+  }
+  if (side && /\b(?:rectus femoris|vastus (?:lateralis|medialis|intermedius))\b/i.test(name)) {
+    return `${side} quadriceps femoris`;
+  }
+  return null;
+}
 
 const systemFamily = (system: SystemId): SystemId =>
   system === 'borrowed' ? 'skeletal' : system === 'donor-muscle' ? 'muscular' : system;
@@ -102,9 +144,8 @@ function getGroupIndex(atlas: Atlas): GroupIndex {
   const muscleGroups = new Map<string, { label: string; ids: string[] }>();
   for (const p of atlas.parts) {
     if (p.system !== 'muscular' && p.system !== 'donor-muscle') continue;
-    const match = p.name.match(MUSCLE_HEAD_RE);
-    if (!match) continue;
-    const label = p.name.slice(match[0].length).trim();
+    const label = muscleGroupLabel(p.name);
+    if (!label) continue;
     const key = label.toLowerCase();
     const existing = muscleGroups.get(key);
     if (existing) existing.ids.push(p.id);

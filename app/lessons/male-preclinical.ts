@@ -1348,7 +1348,7 @@ export const cranialNervesBrainstem: Practical = {
       [...cnBrainstem, ...bp(3386, 3289), 'ZA:nerve-facial-r', 'ZA:nerve-trigeminal-r', 'BP43:FJ3891', 'BP43:FJ3894'],
       -70,
       [
-        'Right lower motor neuron facial nerve (CN VII) lesion proximal to the chorda tympani',
+        'Right lower motor neuron facial nerve (CN VII) lesion proximal to the nerve to stapedius and chorda tympani',
         'Left upper motor neuron corticobulbar stroke sparing the forehead',
         'Right ophthalmic trigeminal (CN V1) afferent lesion',
         'Right hypoglossal nerve (CN XII) lesion in the hypoglossal canal',

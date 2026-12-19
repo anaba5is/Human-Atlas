@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { thoraxLayerElements, thoraxLayers } from '../app/thorax-layers.ts';
+import { abdomenLayerElements, abdomenLayers } from '../app/abdomen-layers.ts';
 import { displayName, getRegions, prepareAtlas, searchAtlas, nativeCatalog } from '../app/discovery.ts';
 
 import { abdominalSeparation, lungSeparation, backSeparation } from '../app/explosion-layout.ts';
@@ -254,12 +255,16 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   const native = nativeCatalog(atlas);
   if (female) assert.equal(searchAtlas(native, 'hamstrings').length, 0);
   assert.equal(nativeCatalog(raw).parts.length, female ? 964 : 1993);
-  assert.equal(native.parts.length, female ? 964 : 1988);
+  assert.equal(native.parts.length, female ? 964 : 1985);
   if (!female) {
-    assert.equal(atlas.parts.length, 2412);
+    assert.equal(atlas.parts.length, 2409);
     for (const [system, pair] of [
-      ['muscular',['FJ1438','FJ1438M']], ['connective',['FJ1471','FJ1471M']],
-      ['skeletal',['FJ3265','FJ3371']], ['nervous',['FJ1755','FJ1803']],
+      ['muscular',['FJ1438','FJ1438M','FJ1532','FJ1532M']],
+      ['connective',['FJ1471','FJ1471M','FJ1560','FJ3396','FJ3397','FJ3398','ZA:abd-greater-omentum','ZA:abd-lesser-omentum','ZA:abd-mesocolon']],
+      ['skeletal',['FJ3265','FJ3371']],
+      ['nervous',['FJ1755','FJ1803']],
+      ['digestive',['FJ1254','FJ1281']],
+      ['respiratory',['FJ2554','FJ2555','FJ2769','FJ2773','FJ2795','FJ2775','FJ2792','FJ2776','FJ2793','FJ2808']],
     ]) for (const id of pair) assert.equal(parts.get(id).system, system, id);
   }
   const allowed = new Set(native.parts.map((p) => p.id));
@@ -280,12 +285,35 @@ for (const file of ['atlas.json', 'atlas-female.json']) {
   } else {
     assert.equal(stages.length,8);
     assert.ok(stages[5].has('FIT:fibrous-pericardium') && !stages[6].has('FIT:fibrous-pericardium'));
+    assert.ok(stages[5].has('ZA:lymph-pericardial-lat') && !stages[6].has('ZA:lymph-pericardial-lat'));
+    // Thymus, prepericardial nodes, trachea, and main bronchi are superficial to pericardium / in airways, not posterior mediastinum.
+    for (const id of ['FJ3150', 'FJ3151', 'ZA:lymph-prepericardial', 'FJ2541', 'FJ2450', 'FJ2539']) {
+      assert.ok(stages[4].has(id) && !stages[5].has(id), id + ' expected in layer 4');
+    }
+    // Internal thoracic and posterior intercostal arteries are classified in thoracic ribcage vascular layer (1).
+    for (const id of ['FJ1937', 'FJ1972', 'FJ1961', 'FJ1975']) {
+      assert.ok(stages[1].has(id) && !stages[2].has(id), id + ' expected in layer 1');
+    }
+    // Cisterna chyli is subdiaphragmatic retroperitoneal (L1-L2), excluded from thorax posterior mediastinum.
+    assert.ok(!stages[0].has('FIT:cisterna-chyli'));
     assert.ok(stages[2].has('ZA:pleura') && !stages[3].has('ZA:pleura'));
     for (const side of ['l', 'r']) {
       const id = 'FIT:visceral-pleura-' + side;
       assert.ok(stages[3].has(id) && !stages[4].has(id));
     }
     assert.ok(find('heart').elements.includes('FIT:interventricular-septum'));
+    // Abdomen layers: secondarily retroperitoneal organs, major retroperitoneal vessels, cisterna chyli, and psoas major in layer 5.
+    const abdStages = abdomenLayers(atlas.sex).map((_, i) => new Set(abdomenLayerElements(atlas, i)));
+    assert.equal(abdStages.length, 6);
+    for (const id of ['FJ2573', 'FJ2566', 'FJ2567', 'FJ3421', 'FJ1928', 'FJ3442', 'FJ3464', 'FJ3532', 'FJ1431', 'FJ1431M']) {
+      assert.ok(abdStages[5].has(id), id + ' expected in abdomen retroperitoneum');
+    }
+    // Dissection organ and multi-part muscle grouping checks.
+    assert.equal(resolveGroup(atlas, 'FJ1451', 'organ', allVisible).ids.length, 6);
+    assert.equal(resolveGroup(atlas, 'ZA:abd-rectus-abdominis-l', 'organ', allVisible).ids.length, 2);
+    assert.equal(resolveGroup(atlas, 'FJ1526', 'organ', allVisible).ids.length, 7);
+    assert.equal(resolveGroup(atlas, 'FJ1433', 'organ', allVisible).ids.length, 4);
+    assert.equal(resolveGroup(atlas, 'FJ3411', 'organ', allVisible).concept.id, 'FMA3734');
   }
   const regions = getRegions(raw);
   assert.deepEqual(

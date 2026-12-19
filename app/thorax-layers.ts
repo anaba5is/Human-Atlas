@@ -17,7 +17,7 @@ export const THORAX_LAYERS: readonly ThoraxLayer[] = [
   {
     id: 'ribcage',
     title: 'Ribs and sternum',
-    summary: 'Sternum, ribs, costal cartilages, and intercostal nerves.',
+    summary: 'Sternum, ribs, costal cartilages, internal thoracic and intercostal vessels, and intercostal nerves.',
   },
   {
     id: 'pleura',
@@ -32,12 +32,12 @@ export const THORAX_LAYERS: readonly ThoraxLayer[] = [
   {
     id: 'lungs',
     title: 'Lungs and airways',
-    summary: 'Lung lobes, bronchopulmonary segments, bronchial tree, and pulmonary vessels.',
+    summary: 'Lung lobes, bronchopulmonary segments, trachea, main bronchi, bronchial tree, pulmonary vessels, thymus, and anterior mediastinal lymph nodes.',
   },
   {
     id: 'pericardium',
     title: 'Fibrous pericardium',
-    summary: 'Reconstructed envelope of the heart and proximal great vessel roots. Peel once more to expose the myocardium and coronaries.',
+    summary: 'Reconstructed fibrous pericardium and lateral pericardial lymph nodes around the heart and great vessel roots. Peel once more to expose the myocardium and coronaries.',
   },
   {
     id: 'heart',
@@ -48,7 +48,7 @@ export const THORAX_LAYERS: readonly ThoraxLayer[] = [
     id: 'posterior',
     title: 'Posterior mediastinum',
     summary:
-      'Esophagus, descending thoracic aorta, azygos system, sympathetic chains, lymph nodes, diaphragm, and thoracic spine.',
+      'Esophagus, descending thoracic aorta, azygos system, thoracic duct, sympathetic chains, posterior/tracheobronchial lymph nodes, diaphragm, and thoracic spine.',
   },
 ] as const;
 
@@ -77,10 +77,26 @@ const CEREBRAL_VENTRICLES = /third ventricle|fourth ventricle|lateral ventricle|
 
 function classifyThoraxPart(part: Part, lungConceptIds: Set<string>): number {
   if (EXCLUDED_IDS.has(part.id) || part.id.startsWith('GUIDE:')) return -1;
-  if (part.id === 'FIT:thoracic-duct' || part.id === 'FIT:cisterna-chyli') return 7;
+  // Cisterna chyli sits at L1-L2 (retroperitoneal, subdiaphragmatic) and belongs in abdomen-layers.ts.
+  if (part.id === 'FIT:cisterna-chyli') return -1;
+  if (part.id === 'FIT:thoracic-duct') return 7;
   if (part.id === 'FIT:ligamentum-arteriosum') return 6;
   const name = part.name;
   if (part.id.startsWith('FIT:visceral-pleura-')) return 3;
+
+  // Anterior mediastinum (superficial to fibrous pericardium)
+  if (/thymus/i.test(name) || part.id === 'ZA:lymph-prepericardial') {
+    return 4;
+  }
+
+  // Layer 5: Fibrous pericardium & middle mediastinal pericardial nodes
+  if (
+    part.id === 'FIT:fibrous-pericardium' ||
+    part.id === 'ZA:lymph-pericardial-lat' ||
+    /pericardium/i.test(name)
+  ) {
+    return 5;
+  }
 
   // Layer 7: Posterior mediastinum
   if (
@@ -91,8 +107,7 @@ function classifyThoraxPart(part: Part, lungConceptIds: Set<string>): number {
     /^diaphragm$/i.test(name) ||
     (/inferior vena cava/i.test(name) && part.bounds[1][1] >= 1.2) ||
     part.id.startsWith('ZA:sympathetic-') ||
-    part.id.startsWith('ZA:lymph-') ||
-    /^(trachea|left main bronchus|right main bronchus)/i.test(name)
+    part.id.startsWith('ZA:lymph-')
   ) {
     return 7;
   }
@@ -104,23 +119,17 @@ function classifyThoraxPart(part: Part, lungConceptIds: Set<string>): number {
     /^(ascending aorta|arch of aorta|aortic arch|pulmonary trunk|(left|right) pulmonary artery|(left|right) (superior|inferior) pulmonary vein|superior vena cava|(left |right )?brachiocephalic (artery|vein))$/i.test(
       name,
     ) ||
-    /thymus/i.test(name) ||
     part.id.startsWith('ZA:vagus-') ||
     /vagus nerve/i.test(name)
   ) {
     return 6;
   }
 
-  // Layer 5: Fibrous pericardium
-  if (part.id === 'FIT:fibrous-pericardium' || /pericardium/i.test(name)) {
-    return 5;
-  }
-
-  // Layer 4: Lungs and airways
+  // Layer 4: Lungs and airways (includes trachea and main bronchi)
   if (
     part.id.startsWith('FIT:lung-') ||
     lungConceptIds.has(part.id) ||
-    (part.system === 'respiratory' && /bronch/i.test(name))
+    (part.system === 'respiratory' && /bronch|^trachea$/i.test(name))
   ) {
     return 4;
   }
@@ -130,11 +139,12 @@ function classifyThoraxPart(part: Part, lungConceptIds: Set<string>): number {
     return 2;
   }
 
-  // Layer 1: Ribs and sternum
+  // Layer 1: Ribs, sternum, and thoracic wall neurovascular bundles
   if (
     (part.system === 'skeletal' && /sternum|manubrium|xiphoid|\brib\b|costal cartilage/i.test(name)) ||
     part.id.startsWith('ZA:intercostal-') ||
-    /intercostal nerve/i.test(name)
+    /intercostal nerve/i.test(name) ||
+    /internal thoracic (artery|vein)|intercostal (artery|arteries|vein|veins)/i.test(name)
   ) {
     return 1;
   }

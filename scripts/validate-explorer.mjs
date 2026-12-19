@@ -5,7 +5,7 @@ import { Box3, Vector3 } from "three";
 import { prepareAtlas, getRegions, searchAtlas, nativeCatalog } from "../app/discovery.ts";
 import { initial, visibleIds } from "../app/studio.ts";
 import { withGuides, guides, guideFor } from "../app/guides.ts";
-import { maleAliases, distinctMaleSurfaces } from "../app/male-duplicates.ts";
+import { maleAliases, maleOverlapAliases, distinctMaleSurfaces } from "../app/male-duplicates.ts";
 import { relatedStudy } from "../app/related-study.ts";
 import { PRACTICALS } from "../app/practicals.ts";
 import { Navigation } from "../app/scene-math.ts";
@@ -58,11 +58,23 @@ for (const [duplicate, primary] of maleAliases) {
   };
   assert.equal(distinctMaleSurfaces(subset), subset);
 }
+for (const [duplicate, primary] of maleOverlapAliases) {
+  const a = before.get(duplicate),
+    b = before.get(primary);
+  assert.ok(a && b, duplicate + " missing");
+  assert.equal(after.has(duplicate), false);
+  assert.ok(after.has(primary));
+  assert.equal(searchAtlas(male, duplicate)[0].id, b.conceptId);
+  assert.equal(lookupSelection(full, duplicate).elements[0], primary);
+  assert.ok(!male.concepts.some((c) => c.elements.includes(duplicate)));
+  const hidden = visibleIds(male, { ...initial("male"), hidden: [primary] });
+  assert.ok(!hidden.includes(duplicate) && !hidden.includes(primary));
+}
 assert.equal(
   male.triangles,
   male.parts.reduce((sum, p) => sum + p.indexCount / 3, 0),
 );
-assert.equal(raw.parts.length - male.parts.length, 5);
+assert.equal(raw.parts.length - male.parts.length, 8);
 assert.equal(distinctMaleSurfaces(female), female);
 assert.equal(parseComparePreset("lungs"), "thorax");
 assert.equal(parseComparePreset("bones"), "skeleton");

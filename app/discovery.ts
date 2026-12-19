@@ -83,6 +83,31 @@ const malePelvis = ['FMA19386', 'FMA19234', 'FMA16580', 'FMA15900', 'FMA14544', 
 // https://www.ncbi.nlm.nih.gov/books/NBK532932/
 const cerebral = new Set(['FJ1730', 'FJ1731', 'FJ1752', 'FJ1767', 'FJ1814']);
 
+// Laryngeal and nasal cartilages belong to the respiratory system (consistent with Epiglottis).
+const respiratoryCartilages = new Set([
+  'FJ2554', // Right major alar cartilage
+  'FJ2555', // Left major alar cartilage
+  'FJ2769', // Cricoid cartilage
+  'FJ2773', // Left cuneiform cartilage
+  'FJ2795', // Right cuneiform cartilage
+  'FJ2775', // Left arytenoid cartilage
+  'FJ2792', // Right arytenoid cartilage
+  'FJ2776', // Left corniculate cartilage
+  'FJ2793', // Right corniculate cartilage
+  'FJ2808', // Thyroid cartilage
+]);
+
+// Unify peritoneal folds (mesenteries, mesocolon, omenta) into connective tissue,
+// consistent with serous membranes (pleura, pericardium) and ZA abdominal omenta.
+const peritonealFolds = new Set([
+  'FJ3396', // Mesentery of small intestine
+  'FJ3397', // Mesoappendix
+  'FJ3398', // Transverse mesocolon
+  'ZA:abd-greater-omentum',
+  'ZA:abd-lesser-omentum',
+  'ZA:abd-mesocolon',
+]);
+
 export function prepareAtlas(atlas: Atlas): Atlas {
   if (atlas.version.includes('BoneHub')) return atlas;
   const cached = prepared.get(atlas);
@@ -114,10 +139,13 @@ export function prepareAtlas(atlas: Atlas): Atlas {
       if (/^hepatovenous segment /i.test(p.name)) return { ...p, system: 'digestive' };
       // Source system tags group some structures by neighboring organ instead of tissue.
       if (p.id === 'FJ1438' || p.id === 'FJ1438M') return { ...p, system: 'muscular' };
-      if (p.id === 'FJ1471' || p.id === 'FJ1471M') return { ...p, system: 'connective' };
+      if (p.id === 'FJ1471' || p.id === 'FJ1471M' || p.id === 'FJ1560') return { ...p, system: 'connective' };
       if (p.id === 'FJ3265' || p.id === 'FJ3371') return { ...p, system: 'skeletal' };
       if (p.id === 'FJ1755' || p.id === 'FJ1803') return { ...p, system: 'nervous' };
       if (cerebral.has(p.id)) return { ...p, system: 'nervous' };
+      if (respiratoryCartilages.has(p.id)) return { ...p, system: 'respiratory' };
+      if (peritonealFolds.has(p.id)) return { ...p, system: 'connective' };
+      if (/\btooth$/i.test(p.name)) return { ...p, system: 'digestive' };
       if (/papillary muscle of (left|right) ventricle$/i.test(p.name)) return { ...p, system: 'cardiac' };
       if (/(levator scapulae|subscapularis)$/i.test(p.name)) return { ...p, system: 'muscular' };
       if (/(fibularis (longus|brevis|tertius)|tibialis (anterior|posterior))$/i.test(p.name))
@@ -771,7 +799,7 @@ export function searchAtlas(raw: Atlas, query: string, language: 'en' = 'en', li
   }
   const tokens = q.split(' ');
   const rawId = canonicalPart(query.trim().toUpperCase()).toLowerCase();
-  const part = /^(fj|hraf|bm|vhf)\d/.test(rawId)
+  const part = /^(?:(?:fj|hraf|bm|vhf)\d|(?:za|fit):)/.test(rawId)
     ? atlas.parts.find((p) => p.id.toLowerCase() === rawId || p.id.toLowerCase() === 'bp43:' + rawId)
     : undefined;
   const identifier = /^(?:bh|fma|hra|borrowed|vhf)/.test(q);
