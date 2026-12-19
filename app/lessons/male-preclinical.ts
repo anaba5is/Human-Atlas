@@ -114,7 +114,7 @@ export const forearmElbow: Practical = {
       correctIds: pronatorTeres,
       recallPrompt: 'Name the muscle that forms the medial border of the cubital fossa. The median nerve passes between its two heads.',
       answer: 'Right pronator teres',
-      angle: 0,
+      angle: 15,
       explanation:
         'Pronator teres forms the medial boundary of the cubital fossa (with brachioradialis laterally). The median nerve passes directly between its humeral and ulnar heads before supplying most anterior forearm flexors.',
     },

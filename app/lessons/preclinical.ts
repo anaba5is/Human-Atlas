@@ -412,7 +412,7 @@ export const cerebralArteries: Practical = {
       correctIds: ['FJ1713', 'FJ1713M'],
       recallPrompt: 'Name the vessel linking the internal carotid and posterior cerebral arteries on each side.',
       answer: 'Posterior communicating artery',
-      angle: 90,
+      angle: 75,
       explanation:
         'Each posterior communicating artery bridges the internal carotid and posterior cerebral arteries right beside the course of the oculomotor nerve (CN III).',
     },
