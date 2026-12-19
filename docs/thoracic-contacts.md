@@ -1,0 +1,24 @@
+# Thoracic surface-crossing inventory
+
+Run `node scripts/audit-thoracic-contacts.mjs` from the repository root. It prints one JSON object for each side, with every detected lung or visceral-pleura pairing against the ipsilateral ribs or diaphragm, first without and then with the phrenic fitting overlays. Positions are in atlas millimetres: positive x is left, positive y is superior, and positive z is anterior. `lowY` and `highY` are actual sampled crossing points; the bounds summarize all detected points for that mesh pair and do not imply a continuous crossing throughout the box.
+
+The script validates mesh inventory, finite coordinates, nonempty triangle arrays, index bounds and nondegenerate faces before building its spatial index; malformed-geometry controls exercise those failures. It intersects triangle edges against triangles using a 15 mm spatial grid as a broad phase. A synthetic crossing is required to intersect at its known coordinate; separated surfaces, parallel surfaces 0.001 mm apart and identical coplanar triangles are required not to report a crossing. Thus the reported events are **detected non-coplanar surface crossings**, not merely close points. Coplanar overlaps, contact confined to edge endpoints, containment without surface crossing, and continuous motion are not covered. This is not an anatomical or surgical-clearance assessment.
+
+`pairs` counts intersecting triangle pairs, not independent anatomical lesions. Multiple triangles can represent one crossing curve; lung segment meshes share surfaces and the derived visceral shell overlaps the lung envelope. Do not add counts across those meshes as independent events. `points01mm` counts detected intersection-point coordinates rounded to 0.1 mm within that single mesh pair; it reduces repeated coordinates but is not a count of separate contacts. Surface tessellation and point rounding affect both measures.
+
+## Localized examples
+
+These examples use the assembled overlays; coordinates are representative actual crossing points, not centroids. The script reports all detected pairings and their bounding boxes.
+
+| Lung or derived surface | Obstacle | Pairs without → with overlay | Example (x, y, z), mm | Interpretation |
+| --- | --- | ---: | --- | --- |
+| Left posterior basal segment `FIT:lung-11` | Diaphragm `FJ3131` | 262 → 262 | (80.61, 1190.53, −67.28) | Lower posterior region; the segment itself is unchanged by the overlay. |
+| Left inferior lingular segment `FIT:lung-06` | Diaphragm `FJ3131` | 195 → 187 | (93.51, 1220.48, 61.29) | Lower anterior region; the overlay shifts up to 6.704 mm on this segment. |
+| Left visceral pleura `FIT:visceral-pleura-l` | Left fifth rib `FJ3232` | 274 → 276 | (99.63, 1265.32, 62.40) | Anterior costal crossing; the derived shell is a separate, overlapping surface. |
+| Right medial segment `FIT:lung-15` | Diaphragm `FJ3131` | 357 → 357 | (−84.92, 1230.76, 75.21) | Anterior right lower thorax; equal pair counts do not prove identical crossing locations. |
+| Right anterior basal segment `FIT:lung-18` | Diaphragm `FJ3131` | 343 → 343 | (−116.80, 1231.31, 30.63) | Lateral right diaphragmatic region; that segment shifts up to 4.239 mm. |
+| Right visceral pleura `FIT:visceral-pleura-r` | Diaphragm `FJ3131` | 1,004 → 1,006 | (−72.37, 1193.02, −66.79) | Posterior right diaphragmatic region on the derived shell. |
+
+The overlay comparison verifies that diaphragm and rib positions and indices are unchanged, and checks identical indices and vertex counts for corresponding lung and visceral surfaces and prints each surface's number of moved vertices and largest displacement. Across the reported mesh–obstacle groups, only three left group counts changed: inferior lingula–diaphragm 195 → 187, left visceral–diaphragm 727 → 724, and left visceral–fifth rib 274 → 276. On the right, the visceral–diaphragm count changed 1,004 → 1,006; all other grouped pair counts stayed equal. Equal counts can conceal changed triangle pairs or moved intersection locations. These findings show that several crossings already exist without the phrenic overlays; they do not establish when or why those crossings arose.
+
+The multi-donor registration makes some surface overlap plausible as a model discrepancy. Prioritize visual and expert review of left posterior basal–diaphragm, right medial/anterior basal–diaphragm, and anterior left fifth-rib contact before attempting a correction. Compare the source segmentations and original donor boundaries; constrain the diaphragm, ribs, airway trees and pleura together. Any proposed geometry change still needs topology, continuous collision, clearance and airway tests. The older report's prior zero-pleural-protrusion statement was corrected in the current [review packet](thorax-review-packet.md); [pleural experiments](pleural-experiments.md) retains the historical discrepancy with that qualification.
